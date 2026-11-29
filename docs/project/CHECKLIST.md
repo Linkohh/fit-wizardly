@@ -2,7 +2,7 @@
 
 > The quick view: what's done, what's in progress, and what's left. It's updated after every step.
 > `BOARD.md` has the full day-by-day grid and the gate checklists; this page is the short version.
-> **Last updated:** 2026-11-28 (Lane A Day 8). **Wave 1 is complete**; Gate 1's app checks pass, and its database checks wait on L10 and L11 (on hold). **Wave 2 is merged** except Lane C Day 6, which is in progress. Open: Lane A Day 8 (GDPR pre-review pack for L9, this PR). Gate 3 waits, by your decision.
+> **Last updated:** 2026-11-29 (coordinator, after #101 and #102). **Wave 1 and Wave 2 are complete**; Gate 1's app checks pass, and its database checks wait on L10 and L11 (on hold). Wave 3: Lane A Day 8 is done (#102); the rest waits. No PRs are open. Gate 3 waits, by your decision.
 
 ## Done
 
@@ -75,22 +75,23 @@
 | 65 | **Merged #98** Lane C Day 5: crash reports and usage statistics are separate switches, both off by default, and turning one off works at once | `12be8f5` |
 | 66 | **Merged #99** Lane B Day 6: honest home headline; no coach or premium wording while the coach flag is off | `79c03ab` |
 | 67 | **Merged #100** Coordinator: Gate 1 checks (app side passes) and your 2026-11-27 decisions | `cffb4a7` |
-| 68 | Lane A Day 8: final privacy text; GDPR pre-review (`docs/store/GDPR_PRE_REVIEW.md`); clean copy for the reviewer (`docs/store/PRIVACY_FOR_REVIEW.md`) | This PR |
+| 68 | **Merged #101** Lane C Day 6: error-screen tests for Plan, Workout logger and Analytics; Vercel Analytics page addresses masked; leftover "Coach Intake" label fixed. **Wave 2 complete** | `77d010f` |
+| 69 | **Merged #102** Lane A Day 8: final privacy text; GDPR pre-review (`docs/store/GDPR_PRE_REVIEW.md`); clean copy for the reviewer (`docs/store/PRIVACY_FOR_REVIEW.md`) | `079d457` |
+| 70 | Final scan (coordinator): no open PRs; every session branch is inside `preview_b`; all checks and CI pass. Local leftover branches removed. The 40 merged `lane-*` branches on GitHub are safe to delete; this session can't (403), so Lincoln deletes them | 2026-11-29 |
 
 ## In progress
 
 | What | Status |
 |---|---|
 | Gate 1 | App checks pass (2026-11-27). Database checks wait on L10 (staging Supabase, on hold) and L11 (email-code template) |
-| Lane C Day 6 | In progress: error-boundary tests, source maps, Vercel Analytics URL masking (DEBT-149) |
 | L9 legal review | **Go.** The pack is ready: answer the 12 decisions in `docs/store/GDPR_PRE_REVIEW.md` §D (2 need your answer: D-1 controller name and address, D-2 support email; the rest have defaults), then send `PRIVACY_FOR_REVIEW.md` and §C's questions to a qualified reviewer |
 | Store forms and listing | **Waiting on you:** the questions in `docs/store/APPLE_PRIVACY.md`, `GOOGLE_DATA_SAFETY.md`, `COMPLIANCE.md` and `LISTING.md` (minimum age, L6 keys, domain, support email, copyright holder, name clearance). Health and the encryption exemption were applied with their defaults in #92. Google's wording couldn't be checked from here |
 
 ## Next up, in order
 
-0. **Gate 2 (you):** merge this PR into `preview_b`, run the Gate 2 checklist in `BOARD.md`, promote `preview_b` to `main` and tag `v1.1.0`.
+0. **Gate 2 (you, when ready):** run the rest of the Gate 2 checklist in `BOARD.md`, promote `preview_b` to `main` and tag the release. When promoting, keep `preview_b`'s `ngrok.yml` handling (`main` has a parallel fix, #42, that conflicts). Revoke the old ngrok token from the March commit `0adbf24` in the ngrok dashboard.
 1. **Gate 1 (you):** create the staging Supabase project and apply migrations 001–008 (repair 001–006 first; steps in `docs/SUPABASE_MIGRATIONS.md`), add the email-code template (`docs/IOS_DEVELOPMENT.md`, "Auth email"), deploy `delete-account` (its README), then run the checklist in `BOARD.md`.
-2. **Lane C:** Day 6 (in progress). **New, recommended before launch:** the health-data consent screen at first sign-in (DEBT-155; Lanes H, E, F), see the pre-review §A row 9.3.
+2. **New, recommended before launch (needs your OK):** the health-data consent screen at first sign-in (DEBT-155; Lanes H, E, F), see the pre-review §A row 9.3.
 3. **Wave 3 (Days 8–10):** device checks with Lane H, Spanish (J1, J2), final privacy text, screenshots on the final build, readiness rubric.
 
 ## Still remaining
@@ -118,8 +119,8 @@
 - [x] Sync triggers, first upload, Profile indicator (Lane E Day 6)
 - [x] Sync on sign-out, plans on the engine (Lane E Day 7, #81); sign-out now clears device data
 - [x] Account deletion in the app (Lane F, #73; the function is deployed at L10)
-- [ ] Sessions that last (✅ #74); native plugins (✅ #83); notifications (✅ #89)
-- [ ] Analytics and consent (✅ #75, #98; Day 6 in progress); end-to-end test (✅ #78) and accessibility part 1 (✅ #84)
+- [x] Sessions that last (#74); native plugins (#83); notifications (#89). *Native behaviour unverified on devices until L7*
+- [x] Analytics and consent (#75, #98, #101); end-to-end test (#78) and accessibility part 1 (#84)
 - [x] Privacy policy (#77), store forms (#88), listing copy and screenshot script (#94)
 - [x] v1.1.0 release: versions, changelog, release notes (Lane A Day 7, #95)
 - [x] CI gates: npm audit and Dependabot (Lane D, #91); Android release bundle (Lane H, #92)
