@@ -203,6 +203,26 @@ describe('changeThemeWithFade', () => {
       document.removeEventListener('pointerdown', outsideHandler);
     });
 
+    it('replays a press outside an open dialog, so a backdrop tap still closes the drawer', () => {
+      startFade();
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+      const backdrop = document.createElement('div');
+      document.body.append(backdrop, dialog);
+      document.elementFromPoint = vi.fn(() => backdrop);
+      const outsidePresses: EventTarget[] = [];
+      const onPress = (event: Event) => { if (event.target !== document.documentElement) outsidePresses.push(event.target!); };
+      const onClick = vi.fn();
+      document.addEventListener('pointerdown', onPress);
+      backdrop.addEventListener('click', onClick);
+
+      tapOnOverlay(5, 5, 4);
+
+      expect(outsidePresses).toEqual([backdrop]);
+      expect(onClick).not.toHaveBeenCalled();
+      document.removeEventListener('pointerdown', onPress);
+    });
+
     it("doesn't turn a swipe into a tap", () => {
       startFade();
       const button = document.createElement('button');

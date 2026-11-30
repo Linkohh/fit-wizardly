@@ -61,6 +61,8 @@ const TAP_SLOP_PX = 10;
 /** Frames to wait for the overlay to go away before giving up on a tap. */
 const TAP_FORWARD_FRAMES = 4;
 
+const DIALOG_SELECTOR = '[role="dialog"]';
+
 const INTERACTIVE_SELECTOR = 'button, a[href], input, select, textarea, label, [role="button"], [role="switch"], [tabindex]';
 
 function forwardTap(x: number, y: number, framesLeft: number): void {
@@ -69,12 +71,23 @@ function forwardTap(x: number, y: number, framesLeft: number): void {
     if (framesLeft > 0) requestAnimationFrame(() => forwardTap(x, y, framesLeft - 1));
     return;
   }
+  // Outside an open dialog (the menu drawer's dimmed backdrop, say): replay the
+  // press, not a click, because that is what closes a Radix dialog.
+  if (document.querySelector(DIALOG_SELECTOR) && !target.closest(DIALOG_SELECTOR)) {
+    const init = { bubbles: true, cancelable: true, clientX: x, clientY: y };
+    target.dispatchEvent(
+      typeof PointerEvent === 'function'
+        ? new PointerEvent('pointerdown', { ...init, pointerType: 'mouse', isPrimary: true })
+        : new MouseEvent('pointerdown', init),
+    );
+    return;
+  }
   const interactive = target.closest(INTERACTIVE_SELECTOR);
   if (interactive instanceof HTMLElement) {
     interactive.click();
     return;
   }
-  target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window }));
+  target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y }));
 }
 
 function handleFadePointerDown(event: PointerEvent): void {
