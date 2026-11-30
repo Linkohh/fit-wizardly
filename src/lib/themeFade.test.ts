@@ -145,4 +145,87 @@ describe('changeThemeWithFade', () => {
     await Promise.resolve();
     expect(document.documentElement.hasAttribute(THEME_FADE_ATTRIBUTE)).toBe(false);
   });
+
+  describe('taps made during a fade', () => {
+    const originalElementFromPoint = document.elementFromPoint;
+    let finishFade: () => void = () => undefined;
+
+    afterEach(async () => {
+      finishFade();
+      await Promise.resolve();
+      await Promise.resolve();
+      document.elementFromPoint = originalElementFromPoint;
+      document.body.innerHTML = '';
+    });
+
+    /** Chromium sends a tap made during a View Transition to <html>; mimic that. */
+    function tapOnOverlay(x: number, y: number, pointerId = 1, liftAt: { x: number; y: number } = { x, y }) {
+      const make = (type: string, at: { x: number; y: number }) => {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: at.x, clientY: at.y });
+        Object.defineProperty(event, 'pointerId', { value: pointerId });
+        return event;
+      };
+      const down = make('pointerdown', { x, y });
+      document.documentElement.dispatchEvent(down);
+      document.documentElement.dispatchEvent(make('pointerup', liftAt));
+      return down;
+    }
+
+    function startFade() {
+      const skipTransition = vi.fn();
+      setViewTransitions((callback) => {
+        callback();
+        return { finished: new Promise<void>((resolve) => { finishFade = resolve; }), skipTransition };
+      });
+      changeThemeWithFade('dark', applyDark);
+      return skipTransition;
+    }
+
+    it('hides the tap from outside-click handlers, ends the fade and passes the tap to the button underneath', () => {
+      const skipTransition = startFade();
+      const button = document.createElement('button');
+      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      button.appendChild(icon);
+      document.body.appendChild(button);
+      const onClick = vi.fn();
+      button.addEventListener('click', onClick);
+      document.elementFromPoint = vi.fn(() => icon as unknown as Element);
+      const outsideHandler = vi.fn();
+      document.addEventListener('pointerdown', outsideHandler);
+
+      const down = tapOnOverlay(40, 60);
+
+      expect(outsideHandler).not.toHaveBeenCalled();
+      expect(down.defaultPrevented).toBe(true);
+      expect(skipTransition).toHaveBeenCalledTimes(1);
+      expect(document.elementFromPoint).toHaveBeenCalledWith(40, 60);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      document.removeEventListener('pointerdown', outsideHandler);
+    });
+
+    it("doesn't turn a swipe into a tap", () => {
+      startFade();
+      const button = document.createElement('button');
+      document.body.appendChild(button);
+      const onClick = vi.fn();
+      button.addEventListener('click', onClick);
+      document.elementFromPoint = vi.fn(() => button);
+
+      tapOnOverlay(40, 60, 2, { x: 40, y: 160 });
+
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('leaves taps alone when no fade is running', () => {
+      const outsideHandler = vi.fn();
+      document.addEventListener('pointerdown', outsideHandler);
+      document.elementFromPoint = vi.fn(() => null);
+
+      tapOnOverlay(10, 10, 3);
+
+      expect(outsideHandler).toHaveBeenCalledTimes(1);
+      expect(document.elementFromPoint).not.toHaveBeenCalled();
+      document.removeEventListener('pointerdown', outsideHandler);
+    });
+  });
 });

@@ -1202,6 +1202,7 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
    * class still changes in one step; this only crossfades the old and new
    * snapshots. The overlay ignores pointer events so the drawer stays usable.
    */
+  /* Chromium ignores this for hit-testing (taps still go to <html>); themeFade.ts rescues those taps. */
   html[data-theme-fade]::view-transition {
     pointer-events: none;
   }

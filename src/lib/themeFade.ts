@@ -15,7 +15,12 @@ import { flushSync } from 'react-dom';
  *   and the living background) fade too; CSS transitions can't interpolate them.
  * - It uses its own `data-theme-fade` attribute, not the old
  *   `data-theme-transition` one, so none of the legacy transition rules fire.
- * - The overlay ignores pointer events (index.css), so the drawer stays usable.
+ * - Taps during a fade still work. Chromium sends every tap made while a View
+ *   Transition runs to <html>, even with `pointer-events: none` on the overlay,
+ *   so a quick Light→Dark→Light tap used to land "outside" the menu drawer,
+ *   close it, and lose the tap. `guardTapsDuringFade` catches such a tap before
+ *   anything else sees it, ends the fade, and passes the tap on to whatever is
+ *   really under the finger.
  * - No fade when Reduce Motion is on, when the browser has no View Transitions
  *   (older iOS Safari, for example), or when the visible theme won't change.
  *   In those cases the change applies immediately, exactly as before.
@@ -28,6 +33,7 @@ type ResolvedTheme = 'light' | 'dark';
 
 interface ViewTransitionLike {
   finished: Promise<void>;
+  skipTransition?: () => void;
 }
 
 type DocumentWithViewTransitions = Document & {
@@ -40,6 +46,69 @@ type DocumentWithViewTransitions = Document & {
  * change then does nothing, and the newest choice wins.
  */
 let latestSelection = 0;
+
+/** The fade on screen right now, if any. */
+let activeTransition: ViewTransitionLike | null = null;
+
+/** A tap that hit the fade overlay, waiting to be passed on when the finger lifts. */
+let pendingTap: { pointerId: number; x: number; y: number } | null = null;
+
+let tapGuardInstalled = false;
+
+/** Finger movement (px) beyond which a press is a scroll or swipe, not a tap. */
+const TAP_SLOP_PX = 10;
+
+/** Frames to wait for the overlay to go away before giving up on a tap. */
+const TAP_FORWARD_FRAMES = 4;
+
+const INTERACTIVE_SELECTOR = 'button, a[href], input, select, textarea, label, [role="button"], [role="switch"], [tabindex]';
+
+function forwardTap(x: number, y: number, framesLeft: number): void {
+  const target = document.elementFromPoint(x, y);
+  if (!target || target === document.documentElement) {
+    if (framesLeft > 0) requestAnimationFrame(() => forwardTap(x, y, framesLeft - 1));
+    return;
+  }
+  const interactive = target.closest(INTERACTIVE_SELECTOR);
+  if (interactive instanceof HTMLElement) {
+    interactive.click();
+    return;
+  }
+  target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window }));
+}
+
+function handleFadePointerDown(event: PointerEvent): void {
+  if (!activeTransition || event.target !== document.documentElement) return;
+  // Hide this tap from everything else (Radix would treat it as "outside" and close the drawer).
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  pendingTap = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  // End the fade now so the real page is under the finger again by the time it lifts.
+  activeTransition.skipTransition?.();
+}
+
+function handleFadePointerUp(event: PointerEvent): void {
+  if (!pendingTap || event.pointerId !== pendingTap.pointerId) return;
+  const tap = pendingTap;
+  pendingTap = null;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const moved = Math.hypot(event.clientX - tap.x, event.clientY - tap.y);
+  if (moved <= TAP_SLOP_PX) forwardTap(tap.x, tap.y, TAP_FORWARD_FRAMES);
+}
+
+function handleFadePointerCancel(event: PointerEvent): void {
+  if (pendingTap && event.pointerId === pendingTap.pointerId) pendingTap = null;
+}
+
+/** Installs, once, the capture-phase listeners that rescue taps made during a fade. */
+function guardTapsDuringFade(): void {
+  if (tapGuardInstalled) return;
+  tapGuardInstalled = true;
+  window.addEventListener('pointerdown', handleFadePointerDown, true);
+  window.addEventListener('pointerup', handleFadePointerUp, true);
+  window.addEventListener('pointercancel', handleFadePointerCancel, true);
+}
 
 function prefersReducedMotion(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,17 +147,23 @@ export function changeThemeWithFade(nextTheme: ResolvedTheme, applyChange: () =>
 
   root.setAttribute(THEME_FADE_ATTRIBUTE, nextTheme === 'dark' ? 'to-dark' : 'to-light');
 
+  let transition: ViewTransitionLike | null = null;
   const clear = () => {
+    if (activeTransition === transition) activeTransition = null;
     // A newer tap may have started its own fade; only the latest one clears.
     if (selectionId === latestSelection) root.removeAttribute(THEME_FADE_ATTRIBUTE);
   };
 
+  guardTapsDuringFade();
+
+
   try {
-    const transition = doc.startViewTransition!(() => {
+    transition = doc.startViewTransition!(() => {
       // Stale: a newer tap has already chosen. Skip, so it can't be overwritten.
       if (selectionId !== latestSelection) return;
       flushSync(applyChange);
     });
+    activeTransition = transition;
     transition.finished.then(clear, clear);
   } catch (error) {
     console.error('[FitWizard] Theme fade failed; applying the theme directly.', error);
