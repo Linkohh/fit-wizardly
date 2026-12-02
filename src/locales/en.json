@@ -983,6 +983,14 @@
         "tooltip_status": "Status:"
     },
     "profile": {
+        "exercise_data": {
+            "button": "Refresh exercise data",
+            "working": "Refreshing...",
+            "description": "If exercises look out of date or something seems off, download the list again. Your own exercises, favorites and workouts are not changed.",
+            "offline": "Connect to the internet to refresh the exercise list.",
+            "success": "Exercise data refreshed",
+            "failed": "Could not reach the exercise service. The built-in list is still available."
+        },
         "about_support": {
             "title": "About & Support",
             "about": "About FitWizard",

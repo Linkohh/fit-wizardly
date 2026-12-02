@@ -7,7 +7,8 @@
  *
  * The preview server has no /api, so the wger proxy is stubbed with 885 fake
  * records over 9 pages and 150 ms of latency per page. CPU is throttled 4x on
- * a phone-sized viewport. Set CHROMIUM_PATH to use a specific Chromium binary. These are lab numbers, not real-device numbers: use
+ * a phone-sized viewport. With MEASURE_REAL_CATALOG=1 the live sync is blocked, so typing is
+ * measured on the real catalog (885 exercises) instead of the stub's look-alike names. Set CHROMIUM_PATH to use a specific Chromium binary. These are lab numbers, not real-device numbers: use
  * them to compare two builds on the same machine, not as absolute figures.
  */
 import { chromium } from '@playwright/test';
@@ -57,13 +58,19 @@ async function newMeasuredPage(context) {
     window.localStorage.setItem('fitwizard_consent_v1', new Date().toISOString());
     window.localStorage.setItem('fitwizard_analytics_consent', 'false');
   });
-  const stats = { snapshot: 0, legacy: 0, proxy: 0, bytes: 0, snapshotBytes: 0, legacyBytes: 0, proxyBytes: 0 };
+  const stats = { lastProxyAt: 0, snapshot: 0, legacy: 0, proxy: 0, bytes: 0, snapshotBytes: 0, legacyBytes: 0, proxyBytes: 0 };
   await page.route('**/api/proxy-wger**', async (route) => {
+    // MEASURE_REAL_CATALOG=1: no live sync, so typing runs against the real shipped catalog.
+    if (process.env.MEASURE_REAL_CATALOG === '1') {
+      await route.abort();
+      return;
+    }
     const inner = new URL(route.request().url()).searchParams.get('url') || '';
     const offset = Number(new URL(inner).searchParams.get('offset') || 0);
     await new Promise((resolve) => setTimeout(resolve, API_LATENCY_MS));
     const body = JSON.stringify(wgerPage(offset));
     stats.proxy += 1;
+    stats.lastProxyAt = Date.now();
     stats.proxyBytes += Buffer.byteLength(body);
     await route.fulfill({ status: 200, contentType: 'application/json', body });
   });
@@ -112,9 +119,11 @@ async function typingLatency(page) {
       await frame();
       samples.push(performance.now() - t0);
     }
+    const first = samples[0];
     samples.sort((a, b) => a - b);
     const avg = samples.reduce((s, v) => s + v, 0) / samples.length;
-    return { avg: Math.round(avg), p90: Math.round(samples[Math.floor(samples.length * 0.9)]), max: Math.round(samples[samples.length - 1]) };
+    // `first` is the very first keystroke, which pays any one-time setup (such as building a search index).
+    return { avg: Math.round(avg), first: Math.round(first), p90: Math.round(samples[Math.floor(samples.length * 0.9)]), max: Math.round(samples[samples.length - 1]) };
   });
 }
 
@@ -127,9 +136,12 @@ async function typingLatency(page) {
   let { page, stats } = await newMeasuredPage(context);
   const client = await context.newCDPSession(page);
   await client.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const coldStart = Date.now();
   await page.goto(`${baseUrl}/exercises`, { waitUntil: 'domcontentloaded' });
   result.coldFirstCardMs = await firstCard(page);
   await settle(page, stats);
+  // From navigation to the last catalog page answered: how long the full sync takes.
+  result.coldSyncMs = stats.lastProxyAt ? stats.lastProxyAt - coldStart : null;
   result.cold = { ...stats };
   result.typing = await typingLatency(page);
   await page.close();

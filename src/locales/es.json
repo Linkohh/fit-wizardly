@@ -927,6 +927,14 @@
         "tooltip_status": "Estado:"
     },
     "profile": {
+        "exercise_data": {
+            "button": "Actualizar datos de ejercicios",
+            "working": "Actualizando...",
+            "description": "Si los ejercicios parecen desactualizados o algo no va bien, vuelve a descargar la lista. Tus propios ejercicios, favoritos y entrenamientos no cambian.",
+            "offline": "Conéctate a internet para actualizar la lista de ejercicios.",
+            "success": "Datos de ejercicios actualizados",
+            "failed": "No se pudo conectar con el servicio de ejercicios. La lista integrada sigue disponible."
+        },
         "about_support": {
             "title": "Información y ayuda",
             "about": "Acerca de FitWizard",

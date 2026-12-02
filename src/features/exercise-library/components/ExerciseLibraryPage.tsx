@@ -31,9 +31,11 @@ import type {
   ExerciseLibraryRecord,
 } from '../types';
 import { buildCatalogView, getSetupScores } from '../catalogView';
+import { getRecordSearchIndex } from '../recordSearch';
 import { adaptCustomExerciseRecord } from '../legacy';
 import { useExerciseLibrary } from '../useExerciseLibrary';
 import { useLiveTopUp } from '../useLiveTopUp';
+import { usePreconnect } from '../usePreconnect';
 import { ExerciseLibraryCard } from './ExerciseLibraryCard';
 import { ExerciseLibraryDetailModal } from './ExerciseLibraryDetailModal';
 import { ExerciseLibraryFilters } from './ExerciseLibraryFilters';
@@ -223,6 +225,30 @@ export function ExerciseLibraryPage() {
   );
   const hasMore = pagedRecords.length < filteredRecords.length;
   const hasLocalCatalog = records.length > 0;
+
+  // Card photos come from one host: start connecting to it while this screen is open.
+  const imageOrigin = useMemo(() => {
+    const withImage = records.find((record) => record.imageUrl);
+    if (!withImage?.imageUrl) return null;
+    try {
+      return new URL(withImage.imageUrl).origin;
+    } catch {
+      return null;
+    }
+  }, [records]);
+  usePreconnect(imageOrigin);
+
+  // Build the search index while the browser is idle, as soon as the catalog arrives,
+  // so the first keystroke does not pay for it. (It is memoized per catalog.)
+  useEffect(() => {
+    if (records.length === 0) return;
+    if (typeof requestIdleCallback !== 'function') {
+      const timer = setTimeout(() => getRecordSearchIndex(records), 0);
+      return () => clearTimeout(timer);
+    }
+    const handle = requestIdleCallback(() => getRecordSearchIndex(records), { timeout: 2000 });
+    return () => cancelIdleCallback(handle);
+  }, [records]);
 
   const filteredCustomRecords = useMemo(
     () => buildCatalogView(customRecords, { filters: deferredFilters }),

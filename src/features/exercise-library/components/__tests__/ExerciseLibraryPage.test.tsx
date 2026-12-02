@@ -4,6 +4,19 @@ import { usePreferencesStore } from '@/stores/preferencesStore';
 import { ExerciseLibraryPage } from '../ExerciseLibraryPage';
 import type { ExerciseLibraryRecord } from '../../types';
 
+const indexSpy = vi.hoisted(() => vi.fn());
+
+vi.mock('../../recordSearch', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../recordSearch')>();
+  return {
+    ...actual,
+    getRecordSearchIndex: (records: Parameters<typeof actual.getRecordSearchIndex>[0]) => {
+      indexSpy(records);
+      return actual.getRecordSearchIndex(records);
+    },
+  };
+});
+
 const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   liveSearch: vi.fn(),
@@ -125,6 +138,7 @@ describe('ExerciseLibraryPage', () => {
     mocks.wizardSelections = { targetMuscles: [], equipment: [] };
     mocks.liveSearch.mockReset();
     mocks.liveSearch.mockResolvedValue([]);
+    indexSpy.mockClear();
     usePreferencesStore.setState({ favorites: [] });
   });
 
@@ -356,5 +370,35 @@ describe('ExerciseLibraryPage', () => {
     expect(shownNames()).toEqual(['Exercise 02', 'Exercise 01']); // setup match first
     fireEvent.click(screen.getByRole('button', { name: 'Fits my setup' }));
     expect(shownNames()).toEqual(['Exercise 02']);
+  });
+
+  it('starts connecting to the photo host while open, and stops when it closes', () => {
+    const { unmount } = render(<ExerciseLibraryPage />);
+    const hint = () => document.head.querySelectorAll('link[rel="preconnect"][href="https://cdn.example.com"]');
+
+    expect(hint()).toHaveLength(1);
+    unmount();
+    expect(hint()).toHaveLength(0);
+  });
+
+  it('adds no connection hint when no exercise has a photo', () => {
+    mocks.libraryState.records = [buildExercise({ imageUrl: null, imageUrls: [] })];
+    render(<ExerciseLibraryPage />);
+
+    expect(document.head.querySelectorAll('link[rel="preconnect"]')).toHaveLength(0);
+  });
+
+  it('builds the search index in the background once the catalog is there, before anyone types', async () => {
+    render(<ExerciseLibraryPage />);
+
+    await vi.waitFor(() => expect(indexSpy).toHaveBeenCalledWith(mocks.libraryState.records));
+  });
+
+  it('builds no index for an empty catalog', async () => {
+    mocks.libraryState.records = [];
+    render(<ExerciseLibraryPage />);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(indexSpy).not.toHaveBeenCalled();
   });
 });

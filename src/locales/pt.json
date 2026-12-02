@@ -346,6 +346,14 @@
         "about": "Sobre o FitWizard"
     },
     "profile": {
+        "exercise_data": {
+            "button": "Atualizar dados de exercícios",
+            "working": "Atualizando...",
+            "description": "Se os exercícios parecerem desatualizados ou algo estiver estranho, baixe a lista de novo. Seus próprios exercícios, favoritos e treinos não mudam.",
+            "offline": "Conecte-se à internet para atualizar a lista de exercícios.",
+            "success": "Dados de exercícios atualizados",
+            "failed": "Não foi possível acessar o serviço de exercícios. A lista integrada continua disponível."
+        },
         "about_support": {
             "title": "Sobre e suporte",
             "about": "Sobre o FitWizard",

@@ -437,6 +437,14 @@
         "about": "Über FitWizard"
     },
     "profile": {
+        "exercise_data": {
+            "button": "Übungsdaten aktualisieren",
+            "working": "Wird aktualisiert...",
+            "description": "Wenn Übungen veraltet wirken oder etwas nicht stimmt, lade die Liste neu herunter. Deine eigenen Übungen, Favoriten und Workouts bleiben unverändert.",
+            "offline": "Verbinde dich mit dem Internet, um die Übungsliste zu aktualisieren.",
+            "success": "Übungsdaten aktualisiert",
+            "failed": "Der Übungsdienst ist nicht erreichbar. Die integrierte Liste bleibt verfügbar."
+        },
         "about_support": {
             "title": "Info & Hilfe",
             "about": "Über FitWizard",
