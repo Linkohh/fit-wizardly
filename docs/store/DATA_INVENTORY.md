@@ -78,6 +78,7 @@ The consent timestamp and the analytics and food-lookup choices are in the expor
 |---|---|---|---|---|
 | Exercise catalogue (bundled snapshot) | Cache Storage `exercise-data` (service worker) | Same origin, `/exercise-data/*.json` | Public exercise catalogue JSON, up to 4 entries, refreshed in the background (Lane D Day 1) | **Now** |
 | Exercise library last-known-good copy | localStorage `fitwizard:exercise-library:last-known-good:v2`, `fitwizard:exercise-library:failure-meta:v1` | wger | Offline fallback | **Now** |
+| Exercise catalog cache (live-synced wger records, no personal data) | IndexedDB database `fitwizard-cache`, store `exercise-catalog` | wger | Skips re-downloading the catalog on every load; offline use | **Now** |
 | Exercise search results | In memory, 10 minutes | wger, API Ninjas | The search text is sent to wger or API Ninjas; see below | **Now** |
 | Daily quote | localStorage `fitwizard:motivation-quote:v1` | API Ninjas through `/api/motivation-quote` | | **Now** |
 | App shell | Service worker precache | Same origin | Scripts, styles, icons | **Now** |

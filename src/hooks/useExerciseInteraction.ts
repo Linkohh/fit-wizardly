@@ -56,6 +56,8 @@ interface InteractionState {
 }
 
 // Create store
+let trendingInFlight: Promise<void> | null = null;
+
 export const useInteractionStore = create<InteractionState>((set, get) => ({
     viewedExercises: new Set(),
     performedExercises: new Map(),
@@ -163,6 +165,10 @@ export const useInteractionStore = create<InteractionState>((set, get) => ({
             return;
         }
 
+        // Concurrent callers share one request instead of each firing an RPC.
+        if (trendingInFlight) return trendingInFlight;
+
+        const request = (async () => {
         try {
             const { data, error } = await supabase.rpc('get_trending_exercises', {
                 p_limit: 20,
@@ -183,6 +189,12 @@ export const useInteractionStore = create<InteractionState>((set, get) => ({
                 (window as any).__lastTrendingError = now;
             }
         }
+        })();
+
+        trendingInFlight = request.finally(() => {
+            trendingInFlight = null;
+        });
+        return trendingInFlight;
     },
 
     // Fetch user stats (streak, badges)
@@ -217,24 +229,16 @@ export const useInteractionStore = create<InteractionState>((set, get) => ({
 }));
 
 /**
- * Hook for tracking exercise interactions
+ * Flush timer, unload flush and trending/stats fetch. Run this ONCE per screen
+ * (never per list item): each call adds an interval, a listener and a fetch.
  */
-export function useExerciseInteraction() {
-    const { user } = useAuthStore();
+export function useInteractionLifecycle() {
+    const user = useAuthStore((state) => state.user);
     const flushIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
     const flushInteractions = useInteractionStore((state) => state.flushInteractions);
     const fetchTrending = useInteractionStore((state) => state.fetchTrending);
     const fetchUserStats = useInteractionStore((state) => state.fetchUserStats);
-    const trackViewStore = useInteractionStore((state) => state.trackView);
-    const trackPerformStore = useInteractionStore((state) => state.trackPerform);
-    const trackAddToWorkout = useInteractionStore((state) => state.trackAddToWorkout);
-
-    const viewedExercises = useInteractionStore((state) => state.viewedExercises);
-    const performedExercises = useInteractionStore((state) => state.performedExercises);
-    const trendingExercises = useInteractionStore((state) => state.trendingExercises);
-    const streak = useInteractionStore((state) => state.streak);
-    const badges = useInteractionStore((state) => state.badges);
 
     // Set up periodic flushing of interactions
     useEffect(() => {
@@ -268,6 +272,26 @@ export function useExerciseInteraction() {
             fetchUserStats();
         }
     }, [user, fetchTrending, fetchUserStats]);
+}
+
+/**
+ * Hook for tracking exercise interactions
+ */
+export function useExerciseInteraction() {
+    useInteractionLifecycle();
+
+    const flushInteractions = useInteractionStore((state) => state.flushInteractions);
+    const fetchTrending = useInteractionStore((state) => state.fetchTrending);
+    const fetchUserStats = useInteractionStore((state) => state.fetchUserStats);
+    const trackViewStore = useInteractionStore((state) => state.trackView);
+    const trackPerformStore = useInteractionStore((state) => state.trackPerform);
+    const trackAddToWorkout = useInteractionStore((state) => state.trackAddToWorkout);
+
+    const viewedExercises = useInteractionStore((state) => state.viewedExercises);
+    const performedExercises = useInteractionStore((state) => state.performedExercises);
+    const trendingExercises = useInteractionStore((state) => state.trendingExercises);
+    const streak = useInteractionStore((state) => state.streak);
+    const badges = useInteractionStore((state) => state.badges);
 
     // Track exercise view with debounce
     const trackView = useCallback(

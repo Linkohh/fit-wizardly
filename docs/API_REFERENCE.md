@@ -6,7 +6,7 @@ FitWizard has two kinds of server code:
 
 | Kind | Where | What |
 |---|---|---|
-| Vercel functions | `api/` | Exercise search, motivation quotes, wger proxy. Public, no sign-in |
+| Vercel functions | `api/` | Exercise search, motivation quotes, wger search and proxy. Public, no sign-in |
 | Supabase Edge Function | `supabase/functions/delete-account/` | Account deletion (contract #4). See its `README.md` |
 
 Everything else (plans, workout logs, nutrition, measurements and so on) is read and written with the Supabase client (`src/lib/supabase.ts`, `src/lib/plans/supabasePlansRepo.ts`, `src/lib/sync/`).
@@ -17,7 +17,7 @@ Everything else (plans, workout logs, nutrition, measurements and so on) is read
 
 - **Web:** call the path as-is (`/api/...`); it resolves against the page origin.
 - **Native (Capacitor):** wrap the path in `apiUrl()` from `src/lib/apiBase.ts` (contract #6). It prefixes `VITE_PUBLIC_APP_ORIGIN`, because the WebView origin has no `/api`.
-- **Local dev:** `npm run dev` serves the same three paths from the Vite dev server (`vite.config.ts`, `wgerProxyPlugin`). No separate server is needed.
+- **Local dev:** `npm run dev` serves the same paths from the Vite dev server (`vite.config.ts`, `devApiPlugin`), running the very same handlers as production (`src/lib/.../*Endpoint*.ts`, `wgerEndpoints.ts`), so timeouts, cache headers and error bodies match. The guard (origin check, rate limit) is not applied in dev. No separate server is needed.
 
 ## Shared guard (`api/_lib/guard.ts`)
 
@@ -44,9 +44,27 @@ Searches API Ninjas for exercises. Needs `API_NINJAS_API_KEY` (server-only; neve
 
 `200 { "results": NormalizedExercise[] }`. Source: `src/lib/services/api/apiNinjasExerciseEndpoint.ts`.
 
+### `GET /api/exercises/search?q=<text>&limit=<n>`
+
+Searches wger for exercises and returns only what the app shows. wger's own records carry every translation, image and license entry; this route trims them.
+
+| Query | Required | Notes |
+|---|---|---|
+| `q` | Yes | Trimmed, lowercased, spaces collapsed, capped at 200 characters (so equal searches share a cache entry). Missing or blank: `400 { "error": "Missing q parameter" }` |
+| `limit` | No | Default 20, at most 50. Anything invalid falls back to 20 |
+
+`200 { "results": NormalizedExercise[] }` with `source: "wger"`. Names prefer the English translation; HTML is stripped from descriptions.
+
+| Status | When |
+|---|---|
+| `502` | The upstream request failed. Generic body, no details |
+| `504` | wger did not answer within 8 seconds |
+
+Caching: results are `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`; an empty result is `s-maxage=60`; errors are never cached. Source: `src/lib/services/api/wgerEndpoints.ts`, entry point `api/exercises/search.ts`.
+
 ### `GET /api/motivation-quote`
 
-Returns one motivation quote from API Ninjas. `200 { "quote": RemoteMotivationQuote | null }`; `null` when the key is missing or the upstream fails, and the app then shows a bundled quote. Source: `src/lib/motivation/motivationQuoteEndpoint.ts`.
+Returns one motivation quote from API Ninjas. `200 { "quote": RemoteMotivationQuote | null }`; `null` when the key is missing or the upstream fails, and the app then shows a bundled quote. A real quote is sent with `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`; a `null` is never cached. Source: `src/lib/motivation/motivationQuoteEndpoint.ts`.
 
 ### `GET /api/proxy-wger?url=<https://wger.de/...>`
 
@@ -59,8 +77,9 @@ Fetches a wger.de API URL on the client's behalf.
 | `403` | Not `https:`, or the host isn't `wger.de` / `www.wger.de` |
 | upstream status | wger answered with an error: `{ "error": "Wger API returned HTTP <status>" }` |
 | `502` | The upstream request failed (redirects are refused). Generic body, no details |
+| `504` | wger did not answer within 8 seconds |
 
-Source: `api/proxy-wger.ts`.
+Success is sent with `Cache-Control: public, s-maxage=86400, stale-while-revalidate=604800`; errors are never cached. The client uses it for the full catalog sync, which needs the complete records (live search uses `/api/exercises/search`). Source: `src/lib/services/api/wgerEndpoints.ts`, entry point `api/proxy-wger.ts`.
 
 ## Delete account (Supabase Edge Function)
 

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { NormalizedExercise } from '@/lib/services/api/types';
 import { searchPrimary } from '@/lib/services/exerciseSearch';
 
@@ -20,6 +20,16 @@ export function useExerciseSearch(): UseExerciseSearchResult {
   const [isLoading, setIsLoading] = useState(false);
   const [hasEmptyResults, setHasEmptyResults] = useState(false);
   const [currentQuery, setCurrentQuery] = useState('');
+  // Each search takes a number. Only the newest number may touch state, so a slow
+  // older search can never overwrite a newer one (or update after unmount/reset).
+  const latestRequest = useRef(0);
+
+  useEffect(
+    () => () => {
+      latestRequest.current += 1;
+    },
+    []
+  );
 
   const handleSearchPrimary = useCallback(async (query: string) => {
     const trimmedQuery = query.trim();
@@ -35,6 +45,9 @@ export function useExerciseSearch(): UseExerciseSearchResult {
       return;
     }
 
+    const requestId = ++latestRequest.current;
+    const isCurrent = () => requestId === latestRequest.current;
+
     setIsLoading(true);
     setError(null);
     setWarning(null);
@@ -43,20 +56,23 @@ export function useExerciseSearch(): UseExerciseSearchResult {
 
     try {
       const result = await searchPrimary(trimmedQuery);
+      if (!isCurrent()) return;
 
       setData(result.results);
       setHasEmptyResults(result.hasEmptyResults);
       setWarning(result.warning ?? null);
     } catch (err) {
+      if (!isCurrent()) return;
       setError(err instanceof Error ? err.message : 'Failed to search exercises');
       setWarning(null);
       setData([]);
     } finally {
-      setIsLoading(false);
+      if (isCurrent()) setIsLoading(false);
     }
   }, []);
 
   const handleReset = useCallback(() => {
+    latestRequest.current += 1; // drop any search still in flight
     setData([]);
     setError(null);
     setWarning(null);

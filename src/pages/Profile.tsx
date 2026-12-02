@@ -38,6 +38,7 @@ import { requestConsentModal } from '@/lib/consent';
 import { AboutSupportCard } from '@/components/about/AboutSupportCard';
 import { SyncStatusRow } from '@/components/sync/SyncStatusRow';
 import { WorkoutRemindersCard } from '@/components/notifications/WorkoutRemindersCard';
+import { RefreshExerciseDataRow } from '@/features/exercise-library/components/RefreshExerciseDataRow';
 import { isNativeApp } from '@/lib/platform';
 import { LAUNCH_LANGUAGES, changeLanguage, isLaunchLanguage } from '@/lib/i18n';
 
@@ -398,6 +399,8 @@ export function Profile() {
                                     </span>
                                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
                                 </Button>
+
+                                <RefreshExerciseDataRow />
 
                                 <Separator />
                                 <AccountDeletionSection onExportData={handleExportData} />

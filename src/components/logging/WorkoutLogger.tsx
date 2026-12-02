@@ -35,6 +35,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useTranslation } from 'react-i18next';
+import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { useWorkoutTimer } from '@/hooks/useWorkoutTimer';
 import { NotificationType, useHaptics } from '@/hooks/useHaptics';
 import { useReadinessStore } from '@/stores/readinessStore';
@@ -42,7 +43,7 @@ import { ReadinessCheck } from './ReadinessCheck';
 import type { ReadinessEntry } from '@/types/readiness';
 
 export function WorkoutLogger() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { planId, dayIndex } = useParams();
     const navigate = useNavigate();
     const haptics = useHaptics();
@@ -379,7 +380,7 @@ export function WorkoutLogger() {
                     <WarmUpSets
                         workingWeight={Math.max(...lastPerformance.sets.map(s => s.weight || 0))}
                         weightUnit={preferredWeightUnit}
-                        exerciseName={prescription.exercise.name}
+                        exerciseName={getExerciseDisplayName(prescription.exercise, i18n.language)}
                     />
                 )}
 
@@ -397,7 +398,7 @@ export function WorkoutLogger() {
                     </Button>
 
                     <div className="text-center">
-                        <h2 className="text-xl font-bold">{prescription.exercise.name}</h2>
+                        <h2 className="text-xl font-bold">{getExerciseDisplayName(prescription.exercise, i18n.language)}</h2>
                         <p className="text-sm text-muted-foreground">
                             {currentExerciseIndex + 1} of {totalExercises}
                         </p>

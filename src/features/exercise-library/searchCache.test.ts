@@ -10,33 +10,23 @@ function jsonResponse(body: unknown) {
   );
 }
 
+// The wger search route answers with results already trimmed to what the app shows.
 const wgerHit = {
-  count: 1,
-  next: null,
-  previous: null,
   results: [
-    {
-      id: 77,
-      name: 'Bench Press',
-      description: '',
-      muscles: [{ id: 4, name: 'Chest', name_en: 'Chest' }],
-      muscles_secondary: [],
-      equipment: [{ id: 1, name: 'Barbell' }],
-      translations: [],
-    },
+    { id: 'wger-77', name: 'Bench Press', targetMuscles: ['Chest'], equipment: ['Barbell'], source: 'wger' },
   ],
 };
 
-// wger is reached through /api/proxy-wger?url=<encoded wger URL>, so decode before matching.
+// wger search goes through /api/exercises/search?q=<query>&limit=<n>.
 const requestedUrl = (input: unknown) => decodeURIComponent(String(input));
-const wgerCalls = () => fetchMock.mock.calls.filter(([input]) => requestedUrl(input).includes('/exerciseinfo/'));
+const wgerCalls = () => fetchMock.mock.calls.filter(([input]) => requestedUrl(input).includes('/api/exercises/search'));
 
 describe('cachedExerciseSearch', () => {
   beforeEach(() => {
     apiCache.clear();
     fetchMock.mockReset();
     fetchMock.mockImplementation((input) =>
-      requestedUrl(input).includes('/exerciseinfo/') ? jsonResponse(wgerHit) : jsonResponse({ results: [] })
+      requestedUrl(input).includes('/api/exercises/search') ? jsonResponse(wgerHit) : jsonResponse({ results: [] })
     );
     vi.stubGlobal('fetch', fetchMock);
   });
@@ -81,7 +71,7 @@ describe('cachedExerciseSearch', () => {
     await cachedExerciseSearch('a'.repeat(600));
 
     const url = requestedUrl(fetchMock.mock.calls[0][0]);
-    expect(url).toContain(`search=${'a'.repeat(200)}`);
+    expect(url).toContain(`q=${'a'.repeat(200)}&`);
     expect(url).not.toContain('a'.repeat(201));
   });
 

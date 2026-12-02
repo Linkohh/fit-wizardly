@@ -20,7 +20,8 @@ describe('exercise offline assets', () => {
     const config = await readViteConfig();
 
     expect(config).toContain("url.pathname.startsWith('/exercise-data/')");
-    expect(config).toContain("handler: 'StaleWhileRevalidate'");
+    // Cache-first is only safe because the file names carry a content hash.
+    expect(config).toContain("handler: 'CacheFirst'");
     expect(config).toContain("cacheName: 'exercise-data'");
   });
 });

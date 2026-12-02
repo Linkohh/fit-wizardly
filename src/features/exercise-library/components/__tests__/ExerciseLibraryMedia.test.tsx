@@ -54,6 +54,21 @@ describe('ExerciseLibraryMedia', () => {
     expect(screen.getByText('Image')).toBeInTheDocument();
   });
 
+  it('loads photos lazily and decodes them off the main thread', () => {
+    render(
+      <ExerciseLibraryMedia
+        exercise={buildExercise({
+          imageUrl: 'https://cdn.example.com/push-up.jpg',
+          imageUrls: ['https://cdn.example.com/push-up.jpg'],
+        })}
+      />
+    );
+
+    const image = screen.getByRole('img', { name: 'Push-Up' });
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(image).toHaveAttribute('decoding', 'async');
+  });
+
   it('renders the anatomy fallback when no image is available but muscles are mappable', () => {
     render(<ExerciseLibraryMedia exercise={buildExercise()} />);
 

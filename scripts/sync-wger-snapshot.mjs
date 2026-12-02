@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { ASSET_BASES, publishExerciseAsset } from './exercise-data-assets.mjs';
 
 const API_URL = 'https://wger.de/api/v2/exerciseinfo/';
 const PAGE_SIZE = 100;
@@ -14,10 +15,6 @@ const WGER_LANGUAGE_BY_LOCALE = {
 };
 
 const ROOT_DIR = process.cwd();
-const PUBLIC_SNAPSHOT_PATH = path.join(
-  ROOT_DIR,
-  'public/exercise-data/wger-snapshot.v1.json'
-);
 const REPORT_PATH = path.join(ROOT_DIR, 'docs/exercise-library-wger.md');
 
 function slugify(value) {
@@ -348,15 +345,19 @@ async function main() {
     records: normalizedRecords,
   };
 
-  await fs.mkdir(path.dirname(PUBLIC_SNAPSHOT_PATH), { recursive: true });
-  await fs.writeFile(PUBLIC_SNAPSHOT_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  // Compact JSON under a content-hashed name (see scripts/exercise-data-assets.mjs).
+  const snapshotFileName = await publishExerciseAsset({
+    rootDir: ROOT_DIR,
+    base: ASSET_BASES.wgerSnapshot,
+    value: payload,
+  });
   await writeReport(
     normalizedRecords.length,
     normalizedRecords.filter((record) => record.imageUrl).length
   );
 
   console.log(
-    `Generated wger snapshot with ${normalizedRecords.length} records at ${PUBLIC_SNAPSHOT_PATH}`
+    `Generated wger snapshot with ${normalizedRecords.length} records as public/exercise-data/${snapshotFileName}`
   );
 }
 

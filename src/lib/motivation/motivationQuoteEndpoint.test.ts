@@ -89,4 +89,42 @@ describe('motivation quote endpoint handler', () => {
     expect(res.statusCode).toBe(204);
     expect(mocks.fetchApiNinjasMotivationQuote).not.toHaveBeenCalled();
   });
+
+  it('lets the CDN keep a real quote for an hour', async () => {
+    mocks.fetchApiNinjasMotivationQuote.mockResolvedValue({
+      text: 'Consistent effort builds strength.',
+      author: 'Coach Example',
+      categories: ['wisdom'],
+      source: 'api-ninjas',
+    });
+    const { handleMotivationQuoteRequest, MOTIVATION_QUOTE_CACHE_CONTROL } = await loadHandler();
+    const res = createResponse();
+
+    await handleMotivationQuoteRequest({ method: 'GET' }, res);
+
+    expect(res.headers['Cache-Control']).toBe(MOTIVATION_QUOTE_CACHE_CONTROL);
+    expect(MOTIVATION_QUOTE_CACHE_CONTROL).toContain('s-maxage=3600');
+  });
+
+  it('does not cache a failed lookup, so the next request tries again', async () => {
+    mocks.fetchApiNinjasMotivationQuote.mockResolvedValue(null);
+    const { handleMotivationQuoteRequest } = await loadHandler();
+    const res = createResponse();
+
+    await handleMotivationQuoteRequest({ method: 'GET' }, res);
+
+    expect(res.body).toEqual({ quote: null });
+    expect(res.headers['Cache-Control']).toBeUndefined();
+  });
+
+  it('does not cache refusals', async () => {
+    const { handleMotivationQuoteRequest } = await loadHandler();
+    const res = createResponse();
+
+    await handleMotivationQuoteRequest({ method: 'POST' }, res);
+
+    expect(res.statusCode).toBe(405);
+    expect(res.headers['Cache-Control']).toBeUndefined();
+    expect(mocks.fetchApiNinjasMotivationQuote).not.toHaveBeenCalled();
+  });
 });

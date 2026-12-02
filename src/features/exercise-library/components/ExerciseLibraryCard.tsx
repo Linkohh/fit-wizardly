@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { useHaptics } from '@/hooks/useHaptics';
 import { usePreferencesStore } from '@/hooks/useUserPreferences';
-import { useExerciseInteraction } from '@/hooks/useExerciseInteraction';
+import { useInteractionStore } from '@/hooks/useExerciseInteraction';
 import { cn } from '@/lib/utils';
 import { resolveExerciseLibraryDisplayContent } from '../display';
 import type { ExerciseLibraryRecord } from '../types';
 import { ExerciseLibraryMedia } from './ExerciseLibraryMedia';
+
+const STAGGER_GROUP = 12;
 
 interface ExerciseLibraryCardProps {
   exercise: ExerciseLibraryRecord;
@@ -22,22 +24,23 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
   onSelect,
   index,
 }: ExerciseLibraryCardProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
   const haptics = useHaptics();
-  const { isFavorite, toggleFavorite } = usePreferencesStore();
-  const { trackView } = useExerciseInteraction();
-  const favorite = isFavorite(exercise.id);
+  // Selectors, not the whole store: toggling one favorite re-renders only that card.
+  const favorite = usePreferencesStore((state) => state.favorites.includes(exercise.id));
+  const toggleFavorite = usePreferencesStore((state) => state.toggleFavorite);
   const displayContent = resolveExerciseLibraryDisplayContent(
     exercise,
     i18n.language
   );
 
   const handleSelect = useCallback(() => {
-    trackView(exercise.id);
+    // Read at click time: no per-card subscription, timer or listener.
+    useInteractionStore.getState().trackView(exercise.id);
     haptics.impact('light');
     onSelect(exercise);
-  }, [exercise, haptics, onSelect, trackView]);
+  }, [exercise, haptics, onSelect]);
 
   const handleFavoriteToggle = useCallback(
     async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -60,14 +63,14 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
   return (
     <motion.article
       data-click-feedback="on"
-      layout
       initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
       animate={{
         opacity: 1,
         y: 0,
         transition: {
           duration: prefersReducedMotion ? 0 : 0.28,
-          delay: prefersReducedMotion ? 0 : index * 0.02,
+          // Stagger within a page only; later pages must not wait seconds to appear.
+          delay: prefersReducedMotion ? 0 : (index % STAGGER_GROUP) * 0.02,
           ease: 'easeOut',
         },
       }}
@@ -77,7 +80,7 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
       onKeyDown={handleKeyDown}
       role="button"
       tabIndex={0}
-      aria-label={`Open ${displayContent.name}`}
+      aria-label={t('exercises.library.card.open', { name: displayContent.name })}
     >
       <div className="relative flex h-full min-h-[312px] flex-col overflow-hidden rounded-[28px] border border-border/40 bg-card shadow-lg dark:border-white/10 dark:bg-[linear-gradient(180deg,rgba(17,10,27,0.96),rgba(25,13,32,0.96))] dark:shadow-[0_18px_60px_rgba(5,4,10,0.35)] sm:min-h-[328px]">
         <div className="pointer-events-none absolute inset-0 rounded-[28px] bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.06),transparent_35%)] dark:bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.14),transparent_35%),linear-gradient(180deg,transparent,rgba(255,255,255,0.02))]" />
@@ -100,7 +103,7 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
                 'inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/40 bg-background/60 text-muted-foreground backdrop-blur-md transition dark:border-white/15 dark:bg-black/35 dark:text-white/70',
                 favorite && 'border-rose-300/35 text-rose-300'
               )}
-              aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
+              aria-label={favorite ? t('exercises.library.card.favorite_remove') : t('exercises.library.card.favorite_add')}
             >
               <Heart className={cn('h-5 w-5', favorite && 'fill-current')} />
             </button>
@@ -121,7 +124,7 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
               {displayContent.name}
             </h3>
             <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-              {displayContent.description || 'Open this exercise to view verified movement details and source metadata.'}
+              {displayContent.description || t('exercises.library.card.fallback_description')}
             </p>
           </div>
 
@@ -142,8 +145,8 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
           </div>
 
           <div className="mt-auto flex items-center justify-between border-t border-border/30 pt-4 text-[11px] uppercase tracking-[0.18em] text-muted-foreground/60 dark:border-white/10 dark:text-white/45">
-            <span>{exercise.source === 'wger' ? 'wger content' : 'local backup'}</span>
-            <span>Open details</span>
+            <span>{exercise.source === 'wger' ? t('exercises.library.card.source_wger') : t('exercises.library.card.source_local')}</span>
+            <span>{t('exercises.library.card.open_details')}</span>
           </div>
         </div>
       </div>

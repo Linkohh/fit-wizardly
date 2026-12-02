@@ -21,6 +21,14 @@
         "clients": "Kunden"
     },
     "plan": {
+        "exercise_swap": {
+            "best_title": "Beste Alternativen",
+            "search_results": "Suchergebnisse",
+            "browse_all": "Alle Alternativen anzeigen",
+            "show_best_only": "Nur die besten zeigen",
+            "loading": "Übungen werden geladen...",
+            "load_error": "Die Übungsliste konnte nicht geladen werden. Bitte versuche es gleich noch einmal."
+        },
         "title": "Dein Trainingsplan",
         "export": "PDF exportieren",
         "mrv_warning": "Volumenwarnung: Sie liegen diese Woche möglicherweise über dem MRV.",
@@ -307,6 +315,104 @@
         "cancel": "Abbrechen",
         "confirm": "Bestätigen"
     },
+    "exercises": {
+        "library": {
+            "title": "Übungsbibliothek",
+            "subtitle": "Suche nach Name, Muskel oder Ausrüstung. Deine Favoriten und Übungen, die zu deinem Equipment passen, stehen zuerst.",
+            "showing": "{{shown}} von {{total}} Übungen angezeigt",
+            "search": {
+                "placeholder": "Übungen oder Muskeln suchen",
+                "label": "Übungsbibliothek durchsuchen"
+            },
+            "filters": {
+                "title": "Übungen finden",
+                "muscle_label": "Nach Muskel filtern",
+                "muscle_placeholder": "Muskel",
+                "all_muscles": "Alle Muskeln",
+                "equipment_label": "Nach Ausrüstung filtern",
+                "equipment_placeholder": "Ausrüstung",
+                "all_equipment": "Alle Ausrüstung",
+                "category_label": "Nach Kategorie filtern",
+                "category_placeholder": "Kategorie",
+                "all_categories": "Alle Kategorien",
+                "favorites": "Favoriten",
+                "fits_setup": "Passt zu mir",
+                "more": "Mehr Filter",
+                "fewer": "Weniger Filter",
+                "clear": "Löschen",
+                "clear_label": "Filter der Übungsbibliothek löschen"
+            },
+            "list": {
+                "heading": "Übungen",
+                "show_more": "Mehr Übungen anzeigen",
+                "empty_title": "Keine passenden Übungen",
+                "empty_description": "Versuch ein anderes Wort oder entferne einen Filter.",
+                "no_favorites_title": "Noch keine Favoriten",
+                "no_favorites_description": "Tippe auf das Herz einer Übung, um sie hier zu speichern."
+            },
+            "online": {
+                "title": "Auch online gefunden",
+                "subtitle": "Diese sind noch nicht in der integrierten Bibliothek.",
+                "searching": "Online wird gesucht..."
+            },
+            "mine": {
+                "title": "Meine Übungen",
+                "description": "Deine eigenen Übungen bleiben auf diesem Gerät und funktionieren offline.",
+                "add": "Eigene Übung hinzufügen",
+                "close": "Editor schließen",
+                "empty": "Du hast noch keine eigenen Übungen erstellt.",
+                "no_match": "Noch keine eigenen Übungen passen zu den aktuellen Filtern.",
+                "name_label": "Name der Übung",
+                "name_placeholder": "Kettlebell-Anti-Rotations-Rudern",
+                "description_label": "Beschreibung",
+                "description_placeholder": "Kurzer Coaching-Hinweis",
+                "muscle_label": "Hauptmuskel",
+                "muscle_placeholder": "Muskel auswählen",
+                "equipment_label": "Ausrüstung",
+                "equipment_placeholder": "Ausrüstung auswählen",
+                "cues_label": "Hinweise",
+                "cues_placeholder": "Rumpf anspannen, Ellbogen eng halten",
+                "local_note": "Eigene Übungen bleiben auf diesem Gerät und sind auch verfügbar, wenn der Live-Katalog nicht erreichbar ist.",
+                "default_cue": "Eigene Bewegung",
+                "save": "Eigene Übung speichern"
+            },
+            "toast": {
+                "refreshed": "Übungsbibliothek von wger aktualisiert",
+                "refresh_failed": "Live-Aktualisierung fehlgeschlagen. Die aktuelle lokale Quelle bleibt erhalten.",
+                "name_required": "Name der eigenen Übung ist erforderlich",
+                "saved": "Eigene Übung gespeichert"
+            },
+            "status": {
+                "summary": "Datenquelle",
+                "summary_refresh_unavailable": "Datenquelle (Aktualisierung nicht verfügbar)",
+                "backup_title": "Backup-Start aktiv",
+                "backup_description": "Die Übungsbibliothek wurde aus einer lokalen Quelle gestartet und übernimmt Live-Daten erst nach erfolgreicher Prüfung.",
+                "live_title": "Live-Katalog verfügbar",
+                "live_description": "Die Bibliothek nutzt verifizierte Live-Inhalte vom öffentlichen wger-Endpunkt.",
+                "source_title": "Katalogquelle",
+                "active_source": "Aktive Quelle",
+                "stale": "Veraltet",
+                "yes": "Ja",
+                "no": "Nein",
+                "sync_status": "Sync-Status",
+                "last_synced": "Zuletzt synchronisiert",
+                "never": "Nie",
+                "refresh": "Katalog aktualisieren",
+                "error_title": "Live-Aktualisierung nicht verfügbar",
+                "error_description": "Der lokale Übungskatalog bleibt verfügbar. Live-Inhalte von wger werden genutzt, sobald eine Aktualisierung erfolgreich ist.",
+                "issue_title": "Problem bei der Katalogaktualisierung"
+            },
+            "card": {
+                "open": "{{name}} öffnen",
+                "favorite_add": "Zu Favoriten hinzufügen",
+                "favorite_remove": "Aus Favoriten entfernen",
+                "fallback_description": "Öffne diese Übung, um verifizierte Bewegungsdetails und Quellen-Metadaten zu sehen.",
+                "open_details": "Details öffnen",
+                "source_wger": "wger-Inhalt",
+                "source_local": "lokales Backup"
+            }
+        }
+    },
     "recovery": {
         "title": "Heutige Bereitschaft",
         "check_in": "Einchecken",
@@ -331,6 +437,14 @@
         "about": "Über FitWizard"
     },
     "profile": {
+        "exercise_data": {
+            "button": "Übungsdaten aktualisieren",
+            "working": "Wird aktualisiert...",
+            "description": "Wenn Übungen veraltet wirken oder etwas nicht stimmt, lade die Liste neu herunter. Deine eigenen Übungen, Favoriten und Workouts bleiben unverändert.",
+            "offline": "Verbinde dich mit dem Internet, um die Übungsliste zu aktualisieren.",
+            "success": "Übungsdaten aktualisiert",
+            "failed": "Der Übungsdienst ist nicht erreichbar. Die integrierte Liste bleibt verfügbar."
+        },
         "about_support": {
             "title": "Info & Hilfe",
             "about": "Über FitWizard",

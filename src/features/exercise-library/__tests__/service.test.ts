@@ -9,6 +9,7 @@ import {
 } from '../service';
 import type { ExerciseLibraryRecord, WgerExerciseInfoRecord } from '../types';
 import { isNativeApp } from '@/lib/platform';
+import { WGER_SNAPSHOT_FILE } from '../snapshotVersion';
 
 vi.mock('@/lib/platform', () => ({
   isNativeApp: vi.fn(() => false),
@@ -128,7 +129,7 @@ describe('exercise-library service', () => {
     fetchMock.mockReset();
     fetchMock.mockImplementation((input) => {
       const url = input instanceof Request ? input.url : input.toString();
-      if (url.includes('wger-snapshot.v1.json')) {
+      if (url.includes(WGER_SNAPSHOT_FILE)) {
         return createJsonResponse(createSnapshotPayload());
       }
 
@@ -195,7 +196,7 @@ describe('exercise-library service', () => {
     const state = await loadExerciseLibrary();
 
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('wger-snapshot.v1.json'),
+      expect.stringContaining(WGER_SNAPSHOT_FILE),
       expect.objectContaining({
         cache: 'force-cache',
       })

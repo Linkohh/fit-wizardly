@@ -38,7 +38,9 @@ async function openExercises(page: Page) {
   await page.route(TRENDING_EXERCISE_PATTERN, (route) => route.abort());
   await seedOnboarding(page);
   await page.goto('/exercises');
-  await expect(page.getByRole('heading', { name: /premium exercise library/i })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^exercise library$/i })).toBeVisible();
+  // Where the catalog came from is a quiet footer: collapsed until opened.
+  await page.getByText(/^data source/i).click();
   await expect(page.getByText(/backup boot sequence active/i)).toBeVisible();
 }
 

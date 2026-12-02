@@ -93,6 +93,7 @@ function logSet(exerciseIndex: number, setLog: SetLog) {
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (key: string, fallback?: string) => (typeof fallback === 'string' ? fallback : key),
+        i18n: { language: 'en' },
     }),
 }));
 

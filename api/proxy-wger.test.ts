@@ -70,6 +70,43 @@ describe('/api/proxy-wger', () => {
     expect(response.body).toEqual({ error: 'Upstream request failed' });
   });
 
+  it('lets the CDN cache successful responses, and never errors', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ results: [] }) }));
+    await call({ url: 'https://wger.de/api/v2/exerciseinfo/' });
+    expect(response.headers.get('cache-control')).toBe(
+      'public, s-maxage=86400, stale-while-revalidate=604800'
+    );
+
+    response = createTestResponse();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 503 }));
+    await call({ url: 'https://wger.de/api/v2/exerciseinfo/' });
+    expect(response.headers.has('cache-control')).toBe(false);
+  });
+
+  it('answers 504 when the upstream does not respond in time', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => {
+              reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
+            });
+          })
+      )
+    );
+
+    const pending = call({ url: 'https://wger.de/api/v2/exerciseinfo/' });
+    await vi.advanceTimersByTimeAsync(8000);
+    await pending;
+    vi.useRealTimers();
+
+    expect(response.statusCode).toBe(504);
+    expect(response.headers.has('cache-control')).toBe(false);
+  });
+
   it('passes upstream HTTP errors through by status', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 503 }));
 

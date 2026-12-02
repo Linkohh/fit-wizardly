@@ -441,6 +441,12 @@
             "description": "Replace <1>{{name}}</1> with an alternative exercise",
             "search_placeholder": "Search exercises...",
             "no_matches": "No matching exercises found",
+            "best_title": "Best alternatives",
+            "search_results": "Search results",
+            "browse_all": "Browse all alternatives",
+            "show_best_only": "Show best only",
+            "loading": "Loading exercises...",
+            "load_error": "Could not load the exercise list. Please try again in a moment.",
             "swap_button": "Swap Exercise",
             "variation_headings": {
                 "regression": "Easier Options",
@@ -467,6 +473,102 @@
         "confirm": "Confirm"
     },
     "exercises": {
+        "library": {
+            "title": "Exercise library",
+            "subtitle": "Search by name, muscle or equipment. Your favorites and exercises that fit your setup come first.",
+            "showing": "Showing {{shown}} of {{total}} exercises",
+            "search": {
+                "placeholder": "Search exercises or muscles",
+                "label": "Search exercise library"
+            },
+            "filters": {
+                "title": "Find exercises",
+                "muscle_label": "Filter by muscle",
+                "muscle_placeholder": "Muscle",
+                "all_muscles": "All muscles",
+                "equipment_label": "Filter by equipment",
+                "equipment_placeholder": "Equipment",
+                "all_equipment": "All equipment",
+                "category_label": "Filter by category",
+                "category_placeholder": "Category",
+                "all_categories": "All categories",
+                "favorites": "Favorites",
+                "fits_setup": "Fits my setup",
+                "more": "More filters",
+                "fewer": "Fewer filters",
+                "clear": "Clear",
+                "clear_label": "Clear exercise library filters"
+            },
+            "list": {
+                "heading": "Exercises",
+                "show_more": "Show more exercises",
+                "empty_title": "No exercises matched",
+                "empty_description": "Try a different word, or clear a filter.",
+                "no_favorites_title": "No favorites yet",
+                "no_favorites_description": "Tap the heart on an exercise to save it here."
+            },
+            "online": {
+                "title": "Also found online",
+                "subtitle": "These are not in the built-in library yet.",
+                "searching": "Searching online..."
+            },
+            "mine": {
+                "title": "My exercises",
+                "description": "Your own exercises stay on this device and work offline.",
+                "add": "Add custom exercise",
+                "close": "Close composer",
+                "empty": "You have not created any custom exercises yet.",
+                "no_match": "No custom exercises match the current filters yet.",
+                "name_label": "Exercise name",
+                "name_placeholder": "Kettlebell anti-rotation row",
+                "description_label": "Description",
+                "description_placeholder": "Short coaching note",
+                "muscle_label": "Primary muscle",
+                "muscle_placeholder": "Select a muscle",
+                "equipment_label": "Equipment",
+                "equipment_placeholder": "Select equipment",
+                "cues_label": "Cues",
+                "cues_placeholder": "Brace core, keep elbow tucked",
+                "local_note": "Custom exercises stay on this device and remain available even if the live catalog is unavailable.",
+                "default_cue": "Custom movement",
+                "save": "Save custom exercise"
+            },
+            "toast": {
+                "refreshed": "Exercise library refreshed from wger",
+                "refresh_failed": "Live refresh failed. Keeping the current local source.",
+                "name_required": "Custom exercise name is required",
+                "saved": "Custom exercise saved"
+            },
+            "status": {
+                "summary": "Data source",
+                "summary_refresh_unavailable": "Data source (refresh unavailable)",
+                "backup_title": "Backup boot sequence active",
+                "backup_description": "The exercise library booted from a local source and will only promote live data after validation succeeds.",
+                "live_title": "Live catalog available",
+                "live_description": "The library is using live verified content from the public wger endpoint.",
+                "source_title": "Catalog source",
+                "active_source": "Active source",
+                "stale": "Stale",
+                "yes": "Yes",
+                "no": "No",
+                "sync_status": "Sync status",
+                "last_synced": "Last synced",
+                "never": "Never",
+                "refresh": "Refresh catalog",
+                "error_title": "Live refresh unavailable",
+                "error_description": "The local exercise catalog remains available. Live wger content will be used after a refresh succeeds.",
+                "issue_title": "Catalog refresh issue"
+            },
+            "card": {
+                "open": "Open {{name}}",
+                "favorite_add": "Add to favorites",
+                "favorite_remove": "Remove from favorites",
+                "fallback_description": "Open this exercise to view verified movement details and source metadata.",
+                "open_details": "Open details",
+                "source_wger": "wger content",
+                "source_local": "local backup"
+            }
+        },
         "filters": {
             "title": "Filters",
             "category_placeholder": "Category",
@@ -881,6 +983,14 @@
         "tooltip_status": "Status:"
     },
     "profile": {
+        "exercise_data": {
+            "button": "Refresh exercise data",
+            "working": "Refreshing...",
+            "description": "If exercises look out of date or something seems off, download the list again. Your own exercises, favorites and workouts are not changed.",
+            "offline": "Connect to the internet to refresh the exercise list.",
+            "success": "Exercise data refreshed",
+            "failed": "Could not reach the exercise service. The built-in list is still available."
+        },
         "about_support": {
             "title": "About & Support",
             "about": "About FitWizard",

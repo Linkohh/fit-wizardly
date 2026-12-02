@@ -143,6 +143,15 @@ function extractCues(record: ExerciseLibraryRecord) {
     .slice(0, 4);
 }
 
+function extractLocalizedNames(record: ExerciseLibraryRecord): Exercise['localizedNames'] {
+  const names: NonNullable<Exercise['localizedNames']> = {};
+  for (const [locale, entry] of Object.entries(record.localizedContent ?? {})) {
+    const name = entry?.name?.trim();
+    if (name) names[locale as keyof typeof names] = name;
+  }
+  return Object.keys(names).length > 0 ? names : undefined;
+}
+
 export function adaptExerciseLibraryRecordToExercise(
   record: ExerciseLibraryRecord
 ): Exercise {
@@ -169,6 +178,7 @@ export function adaptExerciseLibraryRecordToExercise(
     subcategory: record.category.slug,
     source: record.source,
     sourceId: record.sourceId ? String(record.sourceId) : record.sourceUuid ?? undefined,
+    localizedNames: extractLocalizedNames(record),
   };
 }
 

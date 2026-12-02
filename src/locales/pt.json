@@ -21,6 +21,14 @@
         "clients": "Clientes"
     },
     "plan": {
+        "exercise_swap": {
+            "best_title": "Melhores alternativas",
+            "search_results": "Resultados da busca",
+            "browse_all": "Ver todas as alternativas",
+            "show_best_only": "Ver só as melhores",
+            "loading": "Carregando exercícios...",
+            "load_error": "Não foi possível carregar a lista de exercícios. Tente novamente em instantes."
+        },
         "title": "Seu Plano de Treino",
         "export": "Exportar PDF",
         "mrv_warning": "Aviso de volume: você pode estar acima do MRV esta semana.",
@@ -338,6 +346,14 @@
         "about": "Sobre o FitWizard"
     },
     "profile": {
+        "exercise_data": {
+            "button": "Atualizar dados de exercícios",
+            "working": "Atualizando...",
+            "description": "Se os exercícios parecerem desatualizados ou algo estiver estranho, baixe a lista de novo. Seus próprios exercícios, favoritos e treinos não mudam.",
+            "offline": "Conecte-se à internet para atualizar a lista de exercícios.",
+            "success": "Dados de exercícios atualizados",
+            "failed": "Não foi possível acessar o serviço de exercícios. A lista integrada continua disponível."
+        },
         "about_support": {
             "title": "Sobre e suporte",
             "about": "Sobre o FitWizard",
@@ -352,6 +368,104 @@
         "save": "Salvar",
         "cancel": "Cancelar",
         "confirm": "Confirmar"
+    },
+    "exercises": {
+        "library": {
+            "title": "Biblioteca de exercícios",
+            "subtitle": "Busque por nome, músculo ou equipamento. Seus favoritos e os exercícios que combinam com o seu equipamento aparecem primeiro.",
+            "showing": "Mostrando {{shown}} de {{total}} exercícios",
+            "search": {
+                "placeholder": "Busque exercícios ou músculos",
+                "label": "Buscar na biblioteca de exercícios"
+            },
+            "filters": {
+                "title": "Encontre exercícios",
+                "muscle_label": "Filtrar por músculo",
+                "muscle_placeholder": "Músculo",
+                "all_muscles": "Todos os músculos",
+                "equipment_label": "Filtrar por equipamento",
+                "equipment_placeholder": "Equipamentos",
+                "all_equipment": "Todos os equipamentos",
+                "category_label": "Filtrar por categoria",
+                "category_placeholder": "Categoria",
+                "all_categories": "Todas as categorias",
+                "favorites": "Favoritos",
+                "fits_setup": "Combina comigo",
+                "more": "Mais filtros",
+                "fewer": "Menos filtros",
+                "clear": "Limpar",
+                "clear_label": "Limpar filtros da biblioteca de exercícios"
+            },
+            "list": {
+                "heading": "Exercícios",
+                "show_more": "Mostrar mais exercícios",
+                "empty_title": "Nenhum exercício encontrado",
+                "empty_description": "Tente outra palavra ou remova um filtro.",
+                "no_favorites_title": "Ainda sem favoritos",
+                "no_favorites_description": "Toque no coração de um exercício para salvá-lo aqui."
+            },
+            "online": {
+                "title": "Também encontrado online",
+                "subtitle": "Estes ainda não estão na biblioteca integrada.",
+                "searching": "Buscando online..."
+            },
+            "mine": {
+                "title": "Meus exercícios",
+                "description": "Seus próprios exercícios ficam neste dispositivo e funcionam offline.",
+                "add": "Adicionar exercício personalizado",
+                "close": "Fechar editor",
+                "empty": "Você ainda não criou nenhum exercício personalizado.",
+                "no_match": "Nenhum exercício personalizado corresponde aos filtros atuais.",
+                "name_label": "Nome do exercício",
+                "name_placeholder": "Remada anti-rotação com kettlebell",
+                "description_label": "Descrição",
+                "description_placeholder": "Breve dica de execução",
+                "muscle_label": "Músculo principal",
+                "muscle_placeholder": "Selecione um músculo",
+                "equipment_label": "Equipamentos",
+                "equipment_placeholder": "Selecione o equipamento",
+                "cues_label": "Dicas",
+                "cues_placeholder": "Contraia o abdômen, mantenha o cotovelo junto ao corpo",
+                "local_note": "Exercícios personalizados ficam neste dispositivo e continuam disponíveis mesmo se o catálogo online estiver indisponível.",
+                "default_cue": "Movimento personalizado",
+                "save": "Salvar exercício personalizado"
+            },
+            "toast": {
+                "refreshed": "Biblioteca de exercícios atualizada pela wger",
+                "refresh_failed": "Falha na atualização online. Mantendo a fonte local atual.",
+                "name_required": "O nome do exercício personalizado é obrigatório",
+                "saved": "Exercício personalizado salvo"
+            },
+            "status": {
+                "summary": "Fonte de dados",
+                "summary_refresh_unavailable": "Fonte de dados (atualização indisponível)",
+                "backup_title": "Inicialização de backup ativa",
+                "backup_description": "A biblioteca de exercícios iniciou a partir de uma fonte local e só usará dados online depois que a validação for bem-sucedida.",
+                "live_title": "Catálogo online disponível",
+                "live_description": "A biblioteca está usando conteúdo online verificado do endpoint público da wger.",
+                "source_title": "Fonte do catálogo",
+                "active_source": "Fonte ativa",
+                "stale": "Desatualizado",
+                "yes": "Sim",
+                "no": "Não",
+                "sync_status": "Status da sincronização",
+                "last_synced": "Última sincronização",
+                "never": "Nunca",
+                "refresh": "Atualizar catálogo",
+                "error_title": "Atualização online indisponível",
+                "error_description": "O catálogo local de exercícios continua disponível. O conteúdo online da wger será usado quando uma atualização for bem-sucedida.",
+                "issue_title": "Problema na atualização do catálogo"
+            },
+            "card": {
+                "open": "Abrir {{name}}",
+                "favorite_add": "Adicionar aos favoritos",
+                "favorite_remove": "Remover dos favoritos",
+                "fallback_description": "Abra este exercício para ver os detalhes verificados do movimento e os metadados da fonte.",
+                "open_details": "Abrir detalhes",
+                "source_wger": "conteúdo da wger",
+                "source_local": "backup local"
+            }
+        }
     },
     "recovery": {
         "title": "Prontidão de Hoje",
