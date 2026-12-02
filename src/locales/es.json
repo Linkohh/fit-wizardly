@@ -502,7 +502,13 @@
                 "refresh": "Actualizar catálogo",
                 "error_title": "Actualización en línea no disponible",
                 "error_description": "El catálogo local de ejercicios sigue disponible. El contenido en línea de wger se usará cuando una actualización tenga éxito.",
-                "issue_title": "Problema al actualizar el catálogo"
+                "issue_title": "Problema al actualizar el catálogo",
+                "reason_http": "El servicio de ejercicios respondió con un error (HTTP {{code}}).",
+                "reason_timeout": "El servicio de ejercicios tardó demasiado en responder.",
+                "reason_network": "No se pudo conectar con el servicio de ejercicios. Revisa tu conexión.",
+                "reason_incomplete": "La lista de ejercicios llegó incompleta.",
+                "reason_invalid": "El servicio de ejercicios envió datos que no parecían correctos.",
+                "reason_unknown": "La actualización no se completó."
             },
             "card": {
                 "open": "Abrir {{name}}",

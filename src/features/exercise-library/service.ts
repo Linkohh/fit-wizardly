@@ -441,6 +441,15 @@ export async function loadExerciseLibrary(): Promise<ExerciseLibraryState> {
   return loadPromise;
 }
 
+let lastWarnedSyncFailure: string | null = null;
+
+/** The technical reason goes to the console (once per distinct message), not onto the page. */
+function warnOnceAboutSyncFailure(message: string) {
+  if (message === lastWarnedSyncFailure) return;
+  lastWarnedSyncFailure = message;
+  console.warn(`[exercise-library] live refresh failed: ${message}`);
+}
+
 export async function syncExerciseLibrary(options?: { force?: boolean }) {
   if (syncPromise) return syncPromise;
   if (!shouldAttemptSync(options?.force)) {
@@ -494,10 +503,12 @@ export async function syncExerciseLibrary(options?: { force?: boolean }) {
       return nextState;
     } catch (error) {
       recordSyncFailure();
+      const message = error instanceof Error ? error.message : 'Failed to sync exercise library';
+      warnOnceAboutSyncFailure(message);
       setState({
         ...currentState,
         syncStatus: isInCooldown() ? 'cooldown' : 'error',
-        error: error instanceof Error ? error.message : 'Failed to sync exercise library',
+        error: message,
       });
       return null;
     } finally {
@@ -536,6 +547,7 @@ export function resetExerciseLibraryServiceForTests() {
   currentState = EMPTY_STATE;
   loadPromise = null;
   syncPromise = null;
+  lastWarnedSyncFailure = null;
   listeners.clear();
   const storage = getStorage();
   storage?.removeItem(CACHE_KEY);

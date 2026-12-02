@@ -400,7 +400,13 @@
                 "refresh": "Katalog aktualisieren",
                 "error_title": "Live-Aktualisierung nicht verfügbar",
                 "error_description": "Der lokale Übungskatalog bleibt verfügbar. Live-Inhalte von wger werden genutzt, sobald eine Aktualisierung erfolgreich ist.",
-                "issue_title": "Problem bei der Katalogaktualisierung"
+                "issue_title": "Problem bei der Katalogaktualisierung",
+                "reason_http": "Der Übungsdienst hat mit einem Fehler geantwortet (HTTP {{code}}).",
+                "reason_timeout": "Der Übungsdienst hat zu lange für die Antwort gebraucht.",
+                "reason_network": "Der Übungsdienst ist nicht erreichbar. Prüfe deine Verbindung.",
+                "reason_incomplete": "Die Übungsliste ist unvollständig angekommen.",
+                "reason_invalid": "Der Übungsdienst hat Daten gesendet, die nicht stimmig aussahen.",
+                "reason_unknown": "Die Aktualisierung wurde nicht abgeschlossen."
             },
             "card": {
                 "open": "{{name}} öffnen",
