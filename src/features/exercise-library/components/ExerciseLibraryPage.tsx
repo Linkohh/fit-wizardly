@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
+import { useInteractionLifecycle } from '@/hooks/useExerciseInteraction';
 import { CloudOff, Database, RefreshCw, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCustomExerciseStore } from '@/stores/customExerciseStore';
@@ -200,7 +201,12 @@ export function ExerciseLibraryPage() {
   const [customCues, setCustomCues] = useState('');
   const [customDescription, setCustomDescription] = useState('');
   const { records, syncStatus, source, isStale, lastSyncedAt, error, refresh } = useExerciseLibrary();
-  const { selections } = useWizardStore();
+  const targetMuscles = useWizardStore((state) => state.selections.targetMuscles);
+  const wizardEquipment = useWizardStore((state) => state.selections.equipment);
+  // One flush timer / trending fetch for the whole screen, not one per card.
+  useInteractionLifecycle();
+  // The input stays instant; the list filter may lag a frame behind on slow devices.
+  const deferredFilters = useDeferredValue(filters);
   const customExercises = useCustomExerciseStore((state) => state.customExercises);
   const addCustomExercise = useCustomExerciseStore((state) => state.addCustomExercise);
 
@@ -227,7 +233,10 @@ export function ExerciseLibraryPage() {
     [records]
   );
 
-  const filteredRecords = useMemo(() => filterCatalog(records, filters), [records, filters]);
+  const filteredRecords = useMemo(
+    () => filterCatalog(records, deferredFilters),
+    [records, deferredFilters]
+  );
   const pagedRecords = useMemo(
     () => filteredRecords.slice(0, page * PAGE_SIZE),
     [filteredRecords, page]
@@ -235,10 +244,13 @@ export function ExerciseLibraryPage() {
   const hasMore = pagedRecords.length < filteredRecords.length;
   const hasLocalCatalog = records.length > 0;
 
-  const filteredCustomRecords = useMemo(() => filterCatalog(customRecords, filters), [customRecords, filters]);
+  const filteredCustomRecords = useMemo(
+    () => filterCatalog(customRecords, deferredFilters),
+    [customRecords, deferredFilters]
+  );
   const recommendedRecords = useMemo(
-    () => getRecommendedRecords(records, selections.targetMuscles, selections.equipment),
-    [records, selections.equipment, selections.targetMuscles]
+    () => getRecommendedRecords(records, targetMuscles, wizardEquipment),
+    [records, wizardEquipment, targetMuscles]
   );
   const relatedExercises = useMemo(
     () => (selectedExercise ? getRelatedExercises(selectedExercise, records) : []),

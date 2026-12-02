@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { useHaptics } from '@/hooks/useHaptics';
 import { usePreferencesStore } from '@/hooks/useUserPreferences';
-import { useExerciseInteraction } from '@/hooks/useExerciseInteraction';
+import { useInteractionStore } from '@/hooks/useExerciseInteraction';
 import { cn } from '@/lib/utils';
 import { resolveExerciseLibraryDisplayContent } from '../display';
 import type { ExerciseLibraryRecord } from '../types';
 import { ExerciseLibraryMedia } from './ExerciseLibraryMedia';
+
+const STAGGER_GROUP = 12;
 
 interface ExerciseLibraryCardProps {
   exercise: ExerciseLibraryRecord;
@@ -25,19 +27,20 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
   const { i18n } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
   const haptics = useHaptics();
-  const { isFavorite, toggleFavorite } = usePreferencesStore();
-  const { trackView } = useExerciseInteraction();
-  const favorite = isFavorite(exercise.id);
+  // Selectors, not the whole store: toggling one favorite re-renders only that card.
+  const favorite = usePreferencesStore((state) => state.favorites.includes(exercise.id));
+  const toggleFavorite = usePreferencesStore((state) => state.toggleFavorite);
   const displayContent = resolveExerciseLibraryDisplayContent(
     exercise,
     i18n.language
   );
 
   const handleSelect = useCallback(() => {
-    trackView(exercise.id);
+    // Read at click time: no per-card subscription, timer or listener.
+    useInteractionStore.getState().trackView(exercise.id);
     haptics.impact('light');
     onSelect(exercise);
-  }, [exercise, haptics, onSelect, trackView]);
+  }, [exercise, haptics, onSelect]);
 
   const handleFavoriteToggle = useCallback(
     async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -60,14 +63,14 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
   return (
     <motion.article
       data-click-feedback="on"
-      layout
       initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
       animate={{
         opacity: 1,
         y: 0,
         transition: {
           duration: prefersReducedMotion ? 0 : 0.28,
-          delay: prefersReducedMotion ? 0 : index * 0.02,
+          // Stagger within a page only; later pages must not wait seconds to appear.
+          delay: prefersReducedMotion ? 0 : (index % STAGGER_GROUP) * 0.02,
           ease: 'easeOut',
         },
       }}

@@ -4,6 +4,11 @@ import { createApiGuard } from './_lib/guard';
 /** Must match the dev proxy in vite.config.ts (wgerProxyPlugin). */
 const ALLOWED_HOSTS = new Set(['wger.de', 'www.wger.de']);
 
+/** Upstream budget; the client gives up at 12 s, so fail first and cleanly. */
+const UPSTREAM_TIMEOUT_MS = 8000;
+/** One day fresh, a week stale-while-revalidate. Exercise data changes rarely. */
+const CACHE_CONTROL = 'public, s-maxage=86400, stale-while-revalidate=604800';
+
 const guard = createApiGuard();
 
 function parseTargetUrl(value: unknown): URL | null {
@@ -39,20 +44,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     // redirect: 'error': the allowlist only checks the first hostname, so
     // following a 3xx would let the upstream point this fetch somewhere else.
-    const response = await fetch(target.toString(), {
-      redirect: 'error',
-      headers: { Accept: 'application/json' },
-    });
-
-    if (!response.ok) {
-      res.status(response.status).json({ error: `Wger API returned HTTP ${response.status}` });
-      return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+    let response: Response;
+    let data: unknown;
+    try {
+      response = await fetch(target.toString(), {
+        redirect: 'error',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        res.status(response.status).json({ error: `Wger API returned HTTP ${response.status}` });
+        return;
+      }
+      data = await response.json();
+    } finally {
+      clearTimeout(timeout);
     }
 
-    const data: unknown = await response.json();
+    // Public, user-independent catalog data: safe for the CDN to share. Errors
+    // above are never cached because this header is only set on success.
+    res.setHeader('Cache-Control', CACHE_CONTROL);
     res.status(200).json(data);
   } catch (err) {
+    const timedOut = err instanceof Error && err.name === 'AbortError';
     console.error('[proxy-wger] upstream request failed:', err);
-    res.status(502).json({ error: 'Upstream request failed' });
+    res.status(timedOut ? 504 : 502).json({ error: timedOut ? 'Upstream request timed out' : 'Upstream request failed' });
   }
 }

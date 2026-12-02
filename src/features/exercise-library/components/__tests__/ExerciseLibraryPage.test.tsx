@@ -73,12 +73,13 @@ vi.mock('../../useExerciseLibrary', () => ({
 }));
 
 vi.mock('@/stores/wizardStore', () => ({
-  useWizardStore: () => ({
-    selections: {
-      targetMuscles: [],
-      equipment: [],
-    },
-  }),
+  useWizardStore: (selector: (state: unknown) => unknown) =>
+    selector({
+      selections: {
+        targetMuscles: [],
+        equipment: [],
+      },
+    }),
 }));
 
 vi.mock('@/stores/customExerciseStore', () => ({
