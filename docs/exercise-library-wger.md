@@ -47,14 +47,14 @@ Last generated: 2026-03-15T17:08:46.073Z
 - Records without an image: 624
 
 ## Integration flow
-1. Boot from persisted last-known-good normalized cache when available
+1. Boot from the device catalog cache (IndexedDB `fitwizard-cache`, see `catalogCache.ts`) when it is valid
 2. Fall back to the bundled normalized wger snapshot when cache is unavailable
 3. Fall back to the adapted curated local dataset when snapshot is unavailable
 4. Start a background live sync only after the UI is already usable
 5. Promote live data only after pagination, normalization, and minimum-record validation succeed
 
 ## Boot sequence
-1. Persisted last-known-good normalized cache
+1. Device catalog cache in IndexedDB (versioned, validated per record; fresh for 7 days, then shown while it refreshes)
 2. Bundled normalized wger snapshot
 3. Adapted current curated local dataset
 4. Background live sync after UI is already usable
@@ -70,3 +70,11 @@ Last generated: 2026-03-15T17:08:46.073Z
 - exercise content licensing is separate and must be reviewed per record metadata
 - this integration retains `licenseInfo` on normalized records
 - using the public API from a separate app does not, by itself, require this app's codebase to be open sourced
+
+## Device catalog cache
+- Written after every successful live sync; read first on boot. A fresh entry (under 7 days) means no snapshot download and no live crawl.
+- An older entry is shown immediately and refreshed in the background.
+- Entries carry a schema version and the bundled snapshot version. Any mismatch, corruption, a timestamp in the future, or fewer than 200 valid records discards the entry and boot falls back to the snapshot.
+- Reads give up after 1.5 s so a hung IndexedDB cannot block the app. Nothing here ever throws.
+- `resetExerciseCatalogCache()` in `service.ts` clears it and rebuilds (for a future "Refresh exercise data" button).
+- localStorage still holds only small metadata (`last-known-good:v2`, failure cooldown).

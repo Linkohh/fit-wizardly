@@ -1,4 +1,10 @@
 import { loadLegacyExerciseLibraryRecords } from './legacy';
+import {
+  CATALOG_CACHE_SNAPSHOT_VERSION,
+  clearCatalogCache,
+  readCatalogCache,
+  writeCatalogCache,
+} from './catalogCache';
 import { normalizeWgerExercise, validateNormalizedRecords } from './normalize';
 import { apiUrl } from '@/lib/apiBase';
 import type {
@@ -20,7 +26,8 @@ const MAX_PAGE_COUNT = 30;
 const REQUEST_TIMEOUT_MS = 12000;
 const WGER_API_URL = 'https://wger.de/api/v2/exerciseinfo/';
 const WGER_ALLOWED_ORIGINS = new Set(['https://wger.de', 'https://www.wger.de']);
-const SNAPSHOT_ASSET_VERSION = 'v1';
+// One source of truth: bumping the snapshot version also invalidates device caches.
+const SNAPSHOT_ASSET_VERSION = CATALOG_CACHE_SNAPSHOT_VERSION;
 const SNAPSHOT_ASSET_PATH = `${import.meta.env.BASE_URL}exercise-data/wger-snapshot.${SNAPSHOT_ASSET_VERSION}.json`;
 
 interface PersistedExerciseLibraryCache {
@@ -330,7 +337,18 @@ export async function loadExerciseLibrary(): Promise<ExerciseLibraryState> {
   if (loadPromise) return loadPromise;
 
   loadPromise = Promise.resolve().then(async () => {
-    const bootState = resolveBootExerciseLibraryState();
+    const metadataState = resolveBootExerciseLibraryState();
+    // Device cache of the last live sync: skips the snapshot download, and the
+    // live crawl too while it is fresh. Null on any problem (never throws).
+    const cachedCatalog = await readCatalogCache();
+    const bootState = cachedCatalog
+      ? {
+          records: cachedCatalog.records,
+          source: 'live' as const,
+          isStale: cachedCatalog.isStale,
+          lastSyncedAt: cachedCatalog.lastSyncedAt,
+        }
+      : metadataState;
 
     setState({
       records: bootState.records,
@@ -436,6 +454,7 @@ export async function syncExerciseLibrary(options?: { force?: boolean }) {
       };
 
       persistLastKnownGood(nextState.records, 'live', nextState.lastSyncedAt);
+      void writeCatalogCache(nextState.records, nextState.lastSyncedAt);
       resetFailureMeta();
       setState(nextState);
       return nextState;
@@ -453,6 +472,18 @@ export async function syncExerciseLibrary(options?: { force?: boolean }) {
   })();
 
   return syncPromise;
+}
+
+/**
+ * Clears the device catalog cache and rebuilds it from the snapshot and a live
+ * sync. The support fix if the cache ever misbehaves ("Refresh exercise data").
+ */
+export async function resetExerciseCatalogCache() {
+  await clearCatalogCache();
+  loadPromise = null;
+  setState(EMPTY_STATE);
+  await loadExerciseLibrary();
+  return syncExerciseLibrary({ force: true });
 }
 
 export function getExerciseLibraryState() {
