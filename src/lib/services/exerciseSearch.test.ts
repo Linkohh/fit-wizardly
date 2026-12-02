@@ -110,20 +110,16 @@ describe('exercise search', () => {
         });
       }
 
-      if (url.includes('/exerciseinfo/?search=press')) {
+      if (url.includes('/api/exercises/search?q=press')) {
         return createJsonResponse({
-          count: 1,
-          next: null,
-          previous: null,
           results: [
             {
-              id: 77,
+              id: 'wger-77',
               name: 'Bench Press',
-              description: '<p>Press the bar from the chest.</p>',
-              muscles: [{ id: 4, name: 'Chest', name_en: 'Chest' }],
-              muscles_secondary: [],
-              equipment: [{ id: 1, name: 'Barbell' }],
-              translations: [],
+              targetMuscles: ['Chest'],
+              equipment: ['Barbell'],
+              description: 'Press the bar from the chest.',
+              source: 'wger',
             },
           ],
         });
@@ -157,13 +153,8 @@ describe('exercise search', () => {
         });
       }
 
-      if (url.includes('/exerciseinfo/?search=press')) {
-        return createJsonResponse({
-          count: 0,
-          next: null,
-          previous: null,
-          results: [],
-        });
+      if (url.includes('/api/exercises/search?q=press')) {
+        return createJsonResponse({ results: [] });
       }
 
       if (url.includes('/api/exercise-search-ninjas?name=press')) {

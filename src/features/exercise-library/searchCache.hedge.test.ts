@@ -12,14 +12,11 @@ const json = (body: unknown) =>
   Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
 
 const wgerHit = {
-  count: 1,
-  next: null,
-  previous: null,
   results: [
-    { id: 77, name: 'Bench Press', description: '', muscles: [], muscles_secondary: [], equipment: [], translations: [] },
+    { id: 'wger-77', name: 'Bench Press', targetMuscles: ['Chest'], equipment: ['Barbell'], source: 'wger' },
   ],
 };
-const wgerEmpty = { count: 0, next: null, previous: null, results: [] };
+const wgerEmpty = { results: [] };
 const ninjasHit = {
   results: [
     { id: 'api-ninjas:row', name: 'Cable Row', targetMuscles: ['back'], equipment: ['cable'], source: 'api-ninjas' },
@@ -27,7 +24,7 @@ const ninjasHit = {
 };
 
 const decoded = (input: unknown) => decodeURIComponent(String(input));
-const isWger = (input: unknown) => decoded(input).includes('/exerciseinfo/');
+const isWger = (input: unknown) => decoded(input).includes('/api/exercises/search');
 const isNinjas = (input: unknown) => decoded(input).includes('/api/exercise-search-ninjas');
 const wgerCalls = () => fetchMock.mock.calls.filter(([input]) => isWger(input));
 const ninjasCalls = () => fetchMock.mock.calls.filter(([input]) => isNinjas(input));

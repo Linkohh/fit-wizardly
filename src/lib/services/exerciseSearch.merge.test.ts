@@ -38,22 +38,17 @@ const json = (body: unknown) =>
 
 const wgerLive = (names: string[]) =>
   json({
-    count: names.length,
-    next: null,
-    previous: null,
     results: names.map((name, index) => ({
-      id: 900 + index,
+      id: `wger-${900 + index}`,
       name,
-      description: '',
-      muscles: [],
-      muscles_secondary: [],
+      targetMuscles: [],
       equipment: [],
-      translations: [],
+      source: 'wger',
     })),
   });
 
 const decoded = (input: unknown) => decodeURIComponent(String(input));
-const liveCalls = () => fetchMock.mock.calls.filter(([input]) => decoded(input).includes('/exerciseinfo/?search='));
+const liveCalls = () => fetchMock.mock.calls.filter(([input]) => decoded(input).includes('/api/exercises/search?q='));
 
 async function loadCatalog(records: ExerciseLibraryRecord[]) {
   fetchMock.mockImplementation((input) =>
@@ -95,7 +90,7 @@ describe('searchPrimary: catalog plus live results', () => {
   it('adds live results after a few catalog matches, without duplicating names', async () => {
     await loadCatalog([record(1, 'Leg Press'), record(2, 'Seated Leg Press')]);
     fetchMock.mockImplementation((input) =>
-      decoded(input).includes('/exerciseinfo/?search=leg%20press')
+      decoded(input).includes('/api/exercises/search?q=leg+press')
         ? wgerLive(['Leg Press', 'Single Leg Press Machine'])
         : Promise.reject(new Error('Unexpected request'))
     );

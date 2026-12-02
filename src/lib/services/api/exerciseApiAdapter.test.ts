@@ -24,25 +24,23 @@ describe('exercise API adapters use apiUrl()', () => {
     vi.mocked(isNativeApp).mockReturnValue(false);
   });
 
-  it('WgerAdapter goes through /api/proxy-wger on the web, not straight to wger (DEBT-055)', async () => {
+  it('WgerAdapter goes through /api/exercises/search on the web, not straight to wger (DEBT-055)', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ results: [] }));
 
     await new WgerAdapter().search('bench press');
 
     const [url] = fetchMock.mock.calls[0];
-    expect(url).toBe(
-      `/api/proxy-wger?url=${encodeURIComponent('https://wger.de/api/v2/exerciseinfo/?search=bench%20press')}`
-    );
+    expect(url).toBe('/api/exercises/search?q=bench+press&limit=20');
   });
 
-  it('WgerAdapter goes through the deployed proxy on native', async () => {
+  it('WgerAdapter goes through the deployed search route on native', async () => {
     vi.mocked(isNativeApp).mockReturnValue(true);
     vi.stubEnv('VITE_PUBLIC_APP_ORIGIN', 'https://fitwizard.app');
     fetchMock.mockResolvedValueOnce(jsonResponse({ results: [] }));
 
     await new WgerAdapter().search('row');
 
-    expect(String(fetchMock.mock.calls[0][0])).toMatch(/^https:\/\/fitwizard\.app\/api\/proxy-wger\?url=/);
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/^https:\/\/fitwizard\.app\/api\/exercises\/search\?q=row/);
   });
 
   it('ApiNinjasExerciseAdapter prefixes the deployed origin on native', async () => {

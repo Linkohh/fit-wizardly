@@ -18,6 +18,9 @@ function setCorsHeaders(res: ResponseLike) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
 }
 
+/** The same quote suits everyone, so the CDN may share it for an hour. */
+export const MOTIVATION_QUOTE_CACHE_CONTROL = 'public, s-maxage=3600, stale-while-revalidate=86400';
+
 export async function handleMotivationQuoteRequest(req: RequestLike, res: ResponseLike) {
   setCorsHeaders(res);
 
@@ -32,5 +35,9 @@ export async function handleMotivationQuoteRequest(req: RequestLike, res: Respon
   }
 
   const quote = await fetchApiNinjasMotivationQuote();
+  // Only a real quote is cached: a failed lookup (null) must be retried, not kept for an hour.
+  if (quote) {
+    res.setHeader('Cache-Control', MOTIVATION_QUOTE_CACHE_CONTROL);
+  }
   res.status(200).json({ quote });
 }

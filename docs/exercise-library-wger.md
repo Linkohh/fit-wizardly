@@ -110,3 +110,9 @@ Last generated: 2026-03-15T17:08:46.073Z
 - `rankSwapCandidates()` (`src/lib/swapCandidates.ts`) ranks replacement exercises. Without a search it considers exercises sharing a main muscle or movement pattern, closest first (shared muscles and pattern, then type, category, shared equipment, difficulty). With a search it matches any exercise by text first, then closeness. It ranks before applying the limit and lists duplicates by name once.
 - Equipment rule, the same as the generator and suggestions: every piece of equipment must be available, and bodyweight always is.
 - The modal shows the 6 best first, with "Browse all alternatives" (up to 40), a loading message while the catalog loads, and an error message only when no list could be loaded at all.
+
+## Live sync and API tier
+- The catalog sync fetches page 1, then the remaining pages three at a time by offset (the step comes from the `offset` in wger's own next link, else 100), and puts them back in order. A page that fails gets one retry; if it still fails the whole sync fails, so a partial catalog is never used. The first page is not retried.
+- When the result arrives, records whose content is unchanged keep their existing objects (the sync timestamp is ignored in the comparison), and if nothing changed the very same list is kept. The swap happens when the browser is idle (`requestIdleCallback`, with a 2 s timeout; immediate on Safari). Cards and memoized lists therefore do not re-render or jump after a background refresh.
+- Live search goes through `/api/exercises/search` (trimmed results, clean cache key). The sync still uses `/api/proxy-wger` because it needs the complete records. Both run the same code on Vercel and in the Vite dev server (`wgerEndpoints.ts`).
+- Not verified here: the sandbox cannot reach wger, so the search route's upstream call (`exerciseinfo/?search=<q>&limit=<n>`) is covered by tests with a fake wger, not by a live call. Check it once after deploying.
