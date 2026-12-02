@@ -17,6 +17,21 @@ function wgerProxyUrl(targetUrl: string) {
   return apiUrl(`/api/proxy-wger?url=${encodeURIComponent(targetUrl)}`);
 }
 
+/** The caller's abort signal combined with a timeout, whichever fires first. */
+function withTimeout(signal: AbortSignal | undefined, timeoutMs: number): AbortSignal {
+  const timeout = AbortSignal.timeout(timeoutMs);
+  if (!signal) return timeout;
+  if (typeof AbortSignal.any === 'function') return AbortSignal.any([signal, timeout]);
+
+  // Older browsers without AbortSignal.any.
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (signal.aborted || timeout.aborted) abort();
+  signal.addEventListener('abort', abort, { once: true });
+  timeout.addEventListener('abort', abort, { once: true });
+  return controller.signal;
+}
+
 function stripHtml(value: string) {
   return value.replace(/<[^>]*>/g, '').trim();
 }
@@ -32,7 +47,7 @@ function getBestTranslation(exercise: WgerExercise) {
 }
 
 export class WgerAdapter implements ExerciseApiAdapter {
-  async search(query: string): Promise<NormalizedExercise[]> {
+  async search(query: string, signal?: AbortSignal): Promise<NormalizedExercise[]> {
     const response = await fetch(
       wgerProxyUrl(`${WGER_BASE_URL}/exerciseinfo/?search=${encodeURIComponent(query)}`),
       {
@@ -40,7 +55,7 @@ export class WgerAdapter implements ExerciseApiAdapter {
         headers: {
           Accept: 'application/json',
         },
-        signal: AbortSignal.timeout(12000),
+        signal: withTimeout(signal, 12000),
       }
     );
 
@@ -94,31 +109,29 @@ function isApiNinjasExercise(value: unknown): value is NormalizedExercise {
 }
 
 export class ApiNinjasExerciseAdapter implements ExerciseApiAdapter {
-  async search(query: string): Promise<NormalizedExercise[]> {
+  async search(query: string, signal?: AbortSignal): Promise<NormalizedExercise[]> {
     const name = query.trim();
     if (!name) {
       return [];
     }
 
-    try {
-      const params = new URLSearchParams({ name });
-      const response = await fetch(apiUrl(`/api/exercise-search-ninjas?${params.toString()}`), {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-        },
-        signal: AbortSignal.timeout(6000),
-      });
+    // A network error, timeout or HTTP error rejects (so it is never mistaken for
+    // "no results"). A server with no API key answers 200 with an empty list.
+    const params = new URLSearchParams({ name });
+    const response = await fetch(apiUrl(`/api/exercise-search-ninjas?${params.toString()}`), {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+      signal: withTimeout(signal, 6000),
+    });
 
-      if (!response.ok) {
-        return [];
-      }
-
-      const payload = (await response.json()) as { results?: unknown };
-      return Array.isArray(payload.results) ? payload.results.filter(isApiNinjasExercise) : [];
-    } catch {
-      return [];
+    if (!response.ok) {
+      throw new Error(`API Ninjas search error: HTTP ${response.status}`);
     }
+
+    const payload = (await response.json()) as { results?: unknown };
+    return Array.isArray(payload.results) ? payload.results.filter(isApiNinjasExercise) : [];
   }
 
   getName(): 'api-ninjas' {

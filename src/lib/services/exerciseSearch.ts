@@ -4,6 +4,11 @@ import {
   loadExerciseLibrary,
 } from '@/features/exercise-library/service';
 import { cachedExerciseSearch } from '@/features/exercise-library/searchCache';
+import {
+  getRecordSearchIndex,
+  normalizeSearchText,
+  searchRecords,
+} from '@/features/exercise-library/recordSearch';
 import type { ExerciseLibraryRecord } from '@/features/exercise-library/types';
 
 interface SearchResult {
@@ -15,10 +20,16 @@ interface SearchResult {
 }
 
 const MAX_CATALOG_RESULTS = 20;
-
-function normalizeSearchTerm(value: string) {
-  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ');
-}
+/** With this many catalog hits the catalog alone answers; no live request is made. */
+const STRONG_CATALOG_HITS = 5;
+/** Live top-up needs a query long enough to be worth a network request. */
+const MIN_LIVE_TOPUP_QUERY_LENGTH = 3;
+/**
+ * When the catalog already has some hits, live results are only a bonus: wait this
+ * long for them, then show the catalog results. The request keeps running and is
+ * cached, so the next identical search has them instantly.
+ */
+const LIVE_TOPUP_BUDGET_MS = 1200;
 
 function catalogRecordToExercise(record: ExerciseLibraryRecord): NormalizedExercise {
   return {
@@ -32,27 +43,31 @@ function catalogRecordToExercise(record: ExerciseLibraryRecord): NormalizedExerc
 }
 
 function searchCatalog(query: string) {
-  const normalizedQuery = normalizeSearchTerm(query);
-  if (!normalizedQuery) return [];
+  return searchRecords(getRecordSearchIndex(getExerciseLibraryState().records), query, {
+    limit: MAX_CATALOG_RESULTS,
+  }).map(catalogRecordToExercise);
+}
 
-  return getExerciseLibraryState()
-    .records.filter((record) => {
-      const haystack = normalizeSearchTerm(
-        [
-          record.searchText,
-          record.name,
-          record.category.name,
-          ...record.primaryMuscles,
-          ...record.secondaryMuscles,
-          ...record.equipment,
-          ...record.aliases,
-        ].join(' ')
-      );
+function waitForLiveTopUp(query: string): Promise<NormalizedExercise[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const budget = new Promise<NormalizedExercise[]>((resolve) => {
+    timer = setTimeout(() => resolve([]), LIVE_TOPUP_BUDGET_MS);
+  });
 
-      return haystack.includes(normalizedQuery);
-    })
-    .slice(0, MAX_CATALOG_RESULTS)
-    .map(catalogRecordToExercise);
+  return Promise.race([cachedExerciseSearch(query), budget]).finally(() => clearTimeout(timer));
+}
+
+/** Catalog results first, then live results whose names are not already listed. */
+function mergeResults(catalog: NormalizedExercise[], live: NormalizedExercise[]) {
+  const seen = new Set(catalog.map((exercise) => normalizeSearchText(exercise.name)));
+  const extras = live.filter((exercise) => {
+    const key = normalizeSearchText(exercise.name);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  return catalog.concat(extras);
 }
 
 export async function searchPrimary(query: string): Promise<SearchResult> {
@@ -62,8 +77,13 @@ export async function searchPrimary(query: string): Promise<SearchResult> {
 
   const catalogResults = searchCatalog(query);
   if (catalogResults.length > 0) {
+    const canTopUp =
+      catalogResults.length < STRONG_CATALOG_HITS &&
+      query.trim().length >= MIN_LIVE_TOPUP_QUERY_LENGTH;
+    const liveExtras = canTopUp ? await waitForLiveTopUp(query) : [];
+
     return {
-      results: catalogResults,
+      results: mergeResults(catalogResults, liveExtras),
       hasEmptyResults: false,
       isFromFallback: false,
       source: 'catalog',

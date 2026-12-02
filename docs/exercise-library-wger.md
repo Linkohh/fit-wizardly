@@ -85,3 +85,10 @@ Last generated: 2026-03-15T17:08:46.073Z
 - `npm run sync:exercise-library` regenerates the snapshot and the version file. `npm run exercise-data:hash` re-hashes the files already on disk (use it after editing the legacy file by hand).
 - Because a changed file always gets a new name, the service worker serves them cache-first and `vercel.json` marks them `immutable`. A new snapshot also changes the device cache version, so old caches are discarded automatically.
 - `snapshotVersion.test.ts` fails if the names and the content on disk disagree.
+
+## Search
+- `recordSearch.ts` ranks catalog matches: exact name, name prefix, word start, exact or prefix alias, then per-word matches. Several words must all match. Accents are ignored, and localized names and aliases (en, es, de, pt) count. When fewer than 5 strict matches exist, a typo pass adds near matches below them.
+- The search index is built once per catalog (memoized on the `records` array), not per keystroke.
+- `searchPrimary` answers from the catalog first. With fewer than 5 catalog hits and a query of 3+ characters it also asks live providers, but waits at most 1.2 s for them, then shows the catalog results (the request keeps running and is cached). With 5 or more catalog hits there is no network call.
+- Live search (`searchCache.ts`): wger first. API Ninjas (a paid key) starts only if wger is empty, failed, or has not answered within 1.5 s; the first non-empty answer wins and the other request is aborted. Identical overlapping searches share one request. Results are cached for 10 minutes, a confirmed empty result for 45 s, and failures or timeouts are never cached.
+- `useExerciseSearch` ignores any search that is not the newest, so a slow old search cannot overwrite a newer one.

@@ -44,6 +44,10 @@ export interface WgerEquipment {
 }
 
 export interface ExerciseApiAdapter {
-  search(query: string): Promise<NormalizedExercise[]>;
+  /**
+   * Resolves with matches ([] when there are none) and REJECTS when the request
+   * itself fails, so callers can tell "nothing found" from "could not ask".
+   */
+  search(query: string, signal?: AbortSignal): Promise<NormalizedExercise[]>;
   getName(): 'wger' | 'api-ninjas';
 }
