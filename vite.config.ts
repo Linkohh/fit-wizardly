@@ -160,15 +160,20 @@ export default defineConfig(({ mode }) => {
         // analytics consent, so it is never precached on install. The first
         // entry is workbox's default, kept because setting globIgnores replaces it.
         globIgnores: ['**/node_modules/**/*', '**/vendor-posthog-*.js'],
-        // Exercise data (~3.7 MB) is fetched on demand and cached after the
-        // first online load, instead of being precached on install.
+        // Exercise data (~3.3 MB) is fetched on demand and cached after the
+        // first online load, instead of being precached on install. The files
+        // carry a content hash in their name (scripts/exercise-data-assets.mjs),
+        // so a cached copy is never out of date: cache-first, no revalidation.
+        // maxEntries keeps the two current files plus a little headroom, so
+        // copies of older versions are evicted.
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/exercise-data/'),
-            handler: 'StaleWhileRevalidate',
+            handler: 'CacheFirst',
             options: {
               cacheName: 'exercise-data',
               expiration: { maxEntries: 4 },
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],

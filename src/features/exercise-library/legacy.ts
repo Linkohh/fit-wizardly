@@ -1,9 +1,10 @@
 import type { Exercise } from '@/types/fitness';
 import type { ExerciseLibraryRecord } from './types';
 import { adaptLegacyExercise } from './normalize';
+import { LEGACY_EXERCISES_FILE } from './snapshotVersion';
 
-const EXERCISE_ASSET_VERSION = 'v1';
-const LEGACY_ASSET_PATH = `${import.meta.env.BASE_URL}exercise-data/legacy-exercises.${EXERCISE_ASSET_VERSION}.json`;
+// Content-hashed file name (see scripts/exercise-data-assets.mjs).
+const LEGACY_ASSET_PATH = `${import.meta.env.BASE_URL}exercise-data/${LEGACY_EXERCISES_FILE}`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

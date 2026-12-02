@@ -13,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "preview": "vite preview",
     "sync:exercise-library": "node scripts/sync-wger-snapshot.mjs",
+    "exercise-data:hash": "node scripts/exercise-data-assets.mjs",
     "bundle:report": "node scripts/bundle-report.mjs",
     "test": "vitest",
     "test:run": "vitest run",

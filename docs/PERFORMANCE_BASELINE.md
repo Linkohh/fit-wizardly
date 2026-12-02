@@ -57,3 +57,29 @@ CSS file.
 
 Exercise search: the same live search run twice made 2 requests before and 1
 after (counted in `searchCache.test.ts` with a mocked fetch, not in the browser).
+
+## Exercise library load: 2026-12-02
+
+Lab run of `/exercises` with `scripts/measure-exercise-library.mjs`: Chromium,
+390x844 viewport, 4x CPU throttle, wger proxy stubbed (885 records, 9 pages,
+150 ms per page). Compared on the same machine, two runs each. These are not
+real-device numbers; use them to compare builds, not as absolute figures.
+
+| Metric | Before (`dd550e3`) | After S1 + S2 | After S3 (hashed, compact) |
+|---|---|---|---|
+| Warm reload: snapshot downloads | 1 | **0** | **0** |
+| Warm reload: wger proxy calls | 9 | **0** | **0** |
+| Cold load: snapshot bytes | 2.25 MB | 2.25 MB | **1.86 MB** |
+| Legacy file bytes (when loaded) | 1.60 MB | 1.60 MB | **1.44 MB** |
+| Cold first card (ms) | 1396-1584 | 1474-1532 | 1413-1462 |
+| Warm first card (ms) | 1434-1562 | 1149-1207 | 1190-1219 |
+| Typing "bench press 12", avg per key (ms) | 46-51 | 42-52 | 46 |
+
+How to read it:
+- The big wins are structural: a warm reload no longer downloads the snapshot or
+  re-crawls wger. Real-world savings are larger than shown, because the stub
+  returns small records (about 650 KB for 9 pages) and answers in 150 ms.
+- Cold first card and typing time did not change in a way that is bigger than the
+  run-to-run spread. The fake records are small, so the filter cost this test
+  sees is low. Do not claim a typing speed-up from these numbers.
+- Compacting the JSON (no pretty-print) saves about 0.55 MB across both files.

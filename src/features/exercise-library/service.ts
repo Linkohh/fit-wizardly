@@ -1,11 +1,11 @@
 import { loadLegacyExerciseLibraryRecords } from './legacy';
 import {
-  CATALOG_CACHE_SNAPSHOT_VERSION,
   clearCatalogCache,
   readCatalogCache,
   writeCatalogCache,
 } from './catalogCache';
 import { normalizeWgerExercise, validateNormalizedRecords } from './normalize';
+import { WGER_SNAPSHOT_FILE } from './snapshotVersion';
 import { apiUrl } from '@/lib/apiBase';
 import type {
   ExerciseLibraryRecord,
@@ -26,9 +26,8 @@ const MAX_PAGE_COUNT = 30;
 const REQUEST_TIMEOUT_MS = 12000;
 const WGER_API_URL = 'https://wger.de/api/v2/exerciseinfo/';
 const WGER_ALLOWED_ORIGINS = new Set(['https://wger.de', 'https://www.wger.de']);
-// One source of truth: bumping the snapshot version also invalidates device caches.
-const SNAPSHOT_ASSET_VERSION = CATALOG_CACHE_SNAPSHOT_VERSION;
-const SNAPSHOT_ASSET_PATH = `${import.meta.env.BASE_URL}exercise-data/wger-snapshot.${SNAPSHOT_ASSET_VERSION}.json`;
+// Content-hashed file name: immutable, so HTTP and service-worker caches may keep it forever.
+const SNAPSHOT_ASSET_PATH = `${import.meta.env.BASE_URL}exercise-data/${WGER_SNAPSHOT_FILE}`;
 
 interface PersistedExerciseLibraryCache {
   version: number;

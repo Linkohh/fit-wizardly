@@ -78,3 +78,10 @@ Last generated: 2026-03-15T17:08:46.073Z
 - Reads give up after 1.5 s so a hung IndexedDB cannot block the app. Nothing here ever throws.
 - `resetExerciseCatalogCache()` in `service.ts` clears it and rebuilds (for a future "Refresh exercise data" button).
 - localStorage still holds only small metadata (`last-known-good:v2`, failure cooldown).
+
+## Content-hashed data files
+- `public/exercise-data/wger-snapshot.<hash>.json` and `legacy-exercises.<hash>.json` are named after a hash of their content and stored as compact JSON.
+- `src/features/exercise-library/snapshotVersion.ts` is generated and holds the current names. The service, the legacy loader and the device cache version all read it, so nothing hard-codes a file name.
+- `npm run sync:exercise-library` regenerates the snapshot and the version file. `npm run exercise-data:hash` re-hashes the files already on disk (use it after editing the legacy file by hand).
+- Because a changed file always gets a new name, the service worker serves them cache-first and `vercel.json` marks them `immutable`. A new snapshot also changes the device cache version, so old caches are discarded automatically.
+- `snapshotVersion.test.ts` fails if the names and the content on disk disagree.

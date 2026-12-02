@@ -7,6 +7,7 @@ import {
   resetExerciseRepositoryForTests,
 } from '@/lib/exerciseRepository';
 import type { Exercise, MuscleGroup } from '@/types/fitness';
+import { LEGACY_EXERCISES_FILE, WGER_SNAPSHOT_FILE } from '@/features/exercise-library/snapshotVersion';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -45,7 +46,7 @@ describe('exerciseRepository', () => {
         return Promise.reject(new Error('offline'));
       }
 
-      if (url.includes('legacy-exercises.v1.json')) {
+      if (url.includes(LEGACY_EXERCISES_FILE)) {
         return createJsonResponse([
           {
             id: 'legacy_push_up',
@@ -116,7 +117,7 @@ describe('exerciseRepository', () => {
     expect(firstLoad).toHaveLength(2);
     expect(secondLoad).toHaveLength(2);
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('/exercise-data/wger-snapshot.v1.json'),
+      expect.stringContaining(`/exercise-data/${WGER_SNAPSHOT_FILE}`),
       expect.objectContaining({ cache: 'force-cache' })
     );
     expect(getCachedExerciseDatabase()).toHaveLength(2);
@@ -155,16 +156,16 @@ describe('exerciseRepository production asset coverage', () => {
   });
 
   it('keeps core planner muscle coverage at least at the legacy baseline', async () => {
-    const legacyExercises = readExerciseAsset<Exercise[]>('legacy-exercises.v1.json');
-    const wgerSnapshot = readExerciseAsset<unknown>('wger-snapshot.v1.json');
+    const legacyExercises = readExerciseAsset<Exercise[]>(LEGACY_EXERCISES_FILE);
+    const wgerSnapshot = readExerciseAsset<unknown>(WGER_SNAPSHOT_FILE);
 
     const assetFetchMock = vi.fn<typeof fetch>((input) => {
       const url = String(input);
-      if (url.includes('legacy-exercises.v1.json')) {
+      if (url.includes(LEGACY_EXERCISES_FILE)) {
         return createJsonResponse(legacyExercises);
       }
 
-      if (url.includes('wger-snapshot.v1.json')) {
+      if (url.includes(WGER_SNAPSHOT_FILE)) {
         return createJsonResponse(wgerSnapshot);
       }
 

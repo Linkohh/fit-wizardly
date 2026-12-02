@@ -6,6 +6,7 @@ import {
 import { searchPrimary } from './exerciseSearch';
 import { apiCache } from '@/lib/offlineSupport';
 import type { ExerciseLibraryRecord } from '@/features/exercise-library/types';
+import { WGER_SNAPSHOT_FILE } from '@/features/exercise-library/snapshotVersion';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -64,7 +65,7 @@ describe('exercise search', () => {
     fetchMock.mockReset();
     fetchMock.mockImplementation((input) => {
       const url = decodeURIComponent(String(input));
-      if (url.includes('wger-snapshot.v1.json')) {
+      if (url.includes(WGER_SNAPSHOT_FILE)) {
         return createJsonResponse({
           generatedAt: '2026-03-15T17:08:40.000Z',
           records: [buildRecord()],
@@ -102,7 +103,7 @@ describe('exercise search', () => {
   it('uses live wger results before API Ninjas fallback', async () => {
     fetchMock.mockImplementation((input) => {
       const url = decodeURIComponent(String(input));
-      if (url.includes('wger-snapshot.v1.json')) {
+      if (url.includes(WGER_SNAPSHOT_FILE)) {
         return createJsonResponse({
           generatedAt: '2026-03-15T17:08:40.000Z',
           records: [],
@@ -149,7 +150,7 @@ describe('exercise search', () => {
   it('uses API Ninjas when local catalog and wger have no matches', async () => {
     fetchMock.mockImplementation((input) => {
       const url = decodeURIComponent(String(input));
-      if (url.includes('wger-snapshot.v1.json')) {
+      if (url.includes(WGER_SNAPSHOT_FILE)) {
         return createJsonResponse({
           generatedAt: '2026-03-15T17:08:40.000Z',
           records: [],
@@ -199,7 +200,7 @@ describe('exercise search', () => {
   it('returns the existing fallback warning when all live providers fail', async () => {
     fetchMock.mockImplementation((input) => {
       const url = decodeURIComponent(String(input));
-      if (url.includes('wger-snapshot.v1.json')) {
+      if (url.includes(WGER_SNAPSHOT_FILE)) {
         return createJsonResponse({
           generatedAt: '2026-03-15T17:08:40.000Z',
           records: [],

@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { EXERCISE_DATABASE } from '@/test/fixtures/exercises';
 import { generatePlanFromExercises, validateWizardInputs } from '@/lib/planGenerator';
 import type { Exercise, MuscleGroup, WizardSelections } from '@/types/fitness';
+import { LEGACY_EXERCISES_FILE } from '@/features/exercise-library/snapshotVersion';
 
 describe('planGenerator', () => {
     const validSelections: WizardSelections = {
@@ -156,7 +157,7 @@ describe('planGenerator', () => {
     describe('session budget is shared across the muscles trained that day', () => {
         // The real catalog, as the app ships it, so this checks the exercises users actually get.
         const catalog = JSON.parse(
-            readFileSync(resolve(__dirname, '../../../public/exercise-data/legacy-exercises.v1.json'), 'utf-8'),
+            readFileSync(resolve(__dirname, `../../../public/exercise-data/${LEGACY_EXERCISES_FILE}`), 'utf-8'),
         ) as Exercise[];
         const allEquipment = [...new Set(catalog.flatMap(exercise => exercise.equipment))];
         const targetSets: MuscleGroup[][] = [

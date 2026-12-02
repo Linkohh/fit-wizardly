@@ -1,4 +1,5 @@
 import { validateNormalizedRecords } from './normalize';
+import { WGER_SNAPSHOT_HASH } from './snapshotVersion';
 import type { ExerciseLibraryRecord } from './types';
 
 /**
@@ -23,8 +24,8 @@ import type { ExerciseLibraryRecord } from './types';
  */
 
 export const CATALOG_CACHE_SCHEMA_VERSION = 1;
-/** Bump together with the bundled snapshot file so a new snapshot invalidates old caches. */
-export const CATALOG_CACHE_SNAPSHOT_VERSION = 'v1';
+/** The bundled snapshot's content hash: a new snapshot invalidates old caches by itself. */
+export const CATALOG_CACHE_SNAPSHOT_VERSION: string = WGER_SNAPSHOT_HASH;
 /** Younger than this: serve from cache and skip the network. Older: serve, then refresh. */
 export const CATALOG_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
