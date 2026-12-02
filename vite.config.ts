@@ -8,10 +8,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import tailwindcss from "@tailwindcss/vite";
 import { handleMotivationQuoteRequest } from "./src/lib/motivation/motivationQuoteEndpoint";
 import { handleApiNinjasExerciseSearchRequest } from "./src/lib/services/api/apiNinjasExerciseEndpoint";
-import {
-  handleWgerExerciseSearchRequest,
-  handleWgerProxyRequest,
-} from "./src/lib/services/api/wgerEndpoints";
+import { handleWgerProxyRequest } from "./src/lib/services/api/wgerEndpoints";
 
 type DevRequest = { method?: string; query: Record<string, string> };
 type DevResponse = {
@@ -26,7 +23,6 @@ const DEV_API_ROUTES: Array<[string, (req: DevRequest, res: DevResponse) => Prom
   ['/api/exercise-search-ninjas', handleApiNinjasExerciseSearchRequest],
   ['/api/motivation-quote', handleMotivationQuoteRequest],
   ['/api/proxy-wger', handleWgerProxyRequest],
-  ['/api/exercises/search', handleWgerExerciseSearchRequest],
 ];
 
 const devApiPlugin = () => ({

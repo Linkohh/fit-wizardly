@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiNinjasExerciseAdapter, WgerAdapter } from './exerciseApiAdapter';
+import { ApiNinjasExerciseAdapter, getAdapters } from './exerciseApiAdapter';
 import { isNativeApp } from '@/lib/platform';
 
 vi.mock('@/lib/platform', () => ({
@@ -24,23 +24,16 @@ describe('exercise API adapters use apiUrl()', () => {
     vi.mocked(isNativeApp).mockReturnValue(false);
   });
 
-  it('WgerAdapter goes through /api/exercises/search on the web, not straight to wger (DEBT-055)', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse({ results: [] }));
-
-    await new WgerAdapter().search('bench press');
-
-    const [url] = fetchMock.mock.calls[0];
-    expect(url).toBe('/api/exercises/search?q=bench+press&limit=20');
+  it('there is no wger search adapter: wger cannot search by text, so only API Ninjas is offered', () => {
+    expect(Object.keys(getAdapters())).toEqual(['apiNinjas']);
   });
 
-  it('WgerAdapter goes through the deployed search route on native', async () => {
-    vi.mocked(isNativeApp).mockReturnValue(true);
-    vi.stubEnv('VITE_PUBLIC_APP_ORIGIN', 'https://fitwizard.app');
+  it('ApiNinjasExerciseAdapter goes through our own function on the web', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ results: [] }));
 
-    await new WgerAdapter().search('row');
+    await new ApiNinjasExerciseAdapter().search('bench press');
 
-    expect(String(fetchMock.mock.calls[0][0])).toMatch(/^https:\/\/fitwizard\.app\/api\/exercises\/search\?q=row/);
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/exercise-search-ninjas?name=bench+press');
   });
 
   it('ApiNinjasExerciseAdapter prefixes the deployed origin on native', async () => {
@@ -69,16 +62,32 @@ describe('exercise API adapters use apiUrl()', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('both adapters stop when the caller aborts', async () => {
+  it('ApiNinjasExerciseAdapter stops when the caller aborts', async () => {
     const controller = new AbortController();
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ results: [] })));
 
-    await new WgerAdapter().search('row', controller.signal);
     await new ApiNinjasExerciseAdapter().search('row', controller.signal);
-    const signals = fetchMock.mock.calls.map(([, init]) => init?.signal as AbortSignal);
+    const signal = fetchMock.mock.calls[0][1]?.signal as AbortSignal;
 
-    expect(signals.every((signal) => signal.aborted)).toBe(false);
+    expect(signal.aborted).toBe(false);
     controller.abort();
-    expect(signals.every((signal) => signal.aborted)).toBe(true);
+    expect(signal.aborted).toBe(true);
+  });
+
+  it('ApiNinjasExerciseAdapter drops malformed rows instead of passing them on', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        results: [
+          { id: 'api-ninjas:row', name: 'Cable Row', targetMuscles: ['back'], source: 'api-ninjas' },
+          { id: 5, name: 'No id string' },
+          null,
+          { id: 'x', name: 'Wrong source', targetMuscles: [], source: 'wger' },
+        ],
+      })
+    );
+
+    const results = await new ApiNinjasExerciseAdapter().search('row');
+
+    expect(results.map((item) => item.name)).toEqual(['Cable Row']);
   });
 });

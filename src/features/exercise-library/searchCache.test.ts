@@ -1,33 +1,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiCache } from '@/lib/offlineSupport';
-import { cachedExerciseSearch, normalizeExerciseSearchQuery } from './searchCache';
+import {
+  cachedExerciseSearch,
+  EXERCISE_SEARCH_EMPTY_TTL_MS,
+  normalizeExerciseSearchQuery,
+} from './searchCache';
 
 const fetchMock = vi.fn<typeof fetch>();
 
-function jsonResponse(body: unknown) {
-  return Promise.resolve(
-    new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
-  );
-}
+const json = (body: unknown, status = 200) =>
+  Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
 
-// The wger search route answers with results already trimmed to what the app shows.
-const wgerHit = {
+const ninjasHit = {
   results: [
-    { id: 'wger-77', name: 'Bench Press', targetMuscles: ['Chest'], equipment: ['Barbell'], source: 'wger' },
+    { id: 'api-ninjas:row', name: 'Cable Row', targetMuscles: ['back'], equipment: ['cable'], source: 'api-ninjas' },
   ],
 };
 
-// wger search goes through /api/exercises/search?q=<query>&limit=<n>.
-const requestedUrl = (input: unknown) => decodeURIComponent(String(input));
-const wgerCalls = () => fetchMock.mock.calls.filter(([input]) => requestedUrl(input).includes('/api/exercises/search'));
+const calls = () => fetchMock.mock.calls;
+const requestedUrl = (index = 0) => decodeURIComponent(String(calls()[index][0]));
 
 describe('cachedExerciseSearch', () => {
   beforeEach(() => {
     apiCache.clear();
     fetchMock.mockReset();
-    fetchMock.mockImplementation((input) =>
-      requestedUrl(input).includes('/api/exercises/search') ? jsonResponse(wgerHit) : jsonResponse({ results: [] })
-    );
+    fetchMock.mockImplementation(() => json(ninjasHit));
     vi.stubGlobal('fetch', fetchMock);
   });
 
@@ -36,29 +33,56 @@ describe('cachedExerciseSearch', () => {
     vi.unstubAllGlobals();
   });
 
-  it('fetches once for queries that differ only in case and spacing', async () => {
-    const first = await cachedExerciseSearch('Bench  Press');
-    const second = await cachedExerciseSearch('  bench press ');
+  it('asks only API Ninjas, through our own function', async () => {
+    const results = await cachedExerciseSearch('cable row');
 
-    expect(first).toEqual([expect.objectContaining({ id: 'wger-77', source: 'wger' })]);
+    expect(results).toEqual([expect.objectContaining({ id: 'api-ninjas:row', source: 'api-ninjas' })]);
+    expect(calls()).toHaveLength(1);
+    expect(requestedUrl()).toContain('/api/exercise-search-ninjas?name=cable+row');
+  });
+
+  it('fetches once for queries that differ only in case and spacing', async () => {
+    const first = await cachedExerciseSearch('Cable  Row');
+    const second = await cachedExerciseSearch('  cable row ');
+
     expect(second).toEqual(first);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(calls()).toHaveLength(1);
+  });
+
+  it('shares one request between identical searches that overlap', async () => {
+    const [first, second] = await Promise.all([cachedExerciseSearch('Cable'), cachedExerciseSearch('  cable ')]);
+
+    expect(first).toEqual(second);
+    expect(calls()).toHaveLength(1);
   });
 
   it('does not cache a failed fetch', async () => {
     fetchMock.mockImplementationOnce(() => Promise.reject(new Error('Load failed')));
 
-    expect(await cachedExerciseSearch('bench')).toEqual([]);
-    expect(await cachedExerciseSearch('bench')).toEqual([expect.objectContaining({ id: 'wger-77' })]);
-    expect(wgerCalls()).toHaveLength(2);
+    expect(await cachedExerciseSearch('row')).toEqual([]);
+    expect(await cachedExerciseSearch('row')).toEqual([expect.objectContaining({ id: 'api-ninjas:row' })]);
+    expect(calls()).toHaveLength(2);
   });
 
-  it('does not cache an error response', async () => {
-    fetchMock.mockImplementationOnce(() => Promise.resolve(new Response('nope', { status: 500 })));
+  it('does not cache an error response, such as a rate limit', async () => {
+    fetchMock.mockImplementationOnce(() => json({ error: 'limit' }, 429));
 
-    expect(await cachedExerciseSearch('bench')).toEqual([]);
-    await cachedExerciseSearch('bench');
-    expect(wgerCalls()).toHaveLength(2);
+    expect(await cachedExerciseSearch('row')).toEqual([]);
+    await cachedExerciseSearch('row');
+    expect(calls()).toHaveLength(2);
+  });
+
+  it('remembers a confirmed empty answer for 45 seconds, then asks again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    fetchMock.mockImplementation(() => json({ results: [] }));
+
+    expect(await cachedExerciseSearch('zzzz')).toEqual([]);
+    expect(await cachedExerciseSearch('zzzz')).toEqual([]);
+    expect(calls()).toHaveLength(1); // the second answer came from the empty-result memory
+
+    vi.setSystemTime(Date.now() + EXERCISE_SEARCH_EMPTY_TTL_MS + 1);
+    await cachedExerciseSearch('zzzz');
+    expect(calls()).toHaveLength(2);
   });
 
   it('returns nothing for an empty or whitespace query without fetching', async () => {
@@ -70,25 +94,34 @@ describe('cachedExerciseSearch', () => {
   it('truncates a very long query to 200 characters before fetching', async () => {
     await cachedExerciseSearch('a'.repeat(600));
 
-    const url = requestedUrl(fetchMock.mock.calls[0][0]);
-    expect(url).toContain(`q=${'a'.repeat(200)}&`);
+    const url = requestedUrl();
+    expect(url).toContain(`name=${'a'.repeat(200)}`);
     expect(url).not.toContain('a'.repeat(201));
   });
 
   it('handles special characters without throwing', async () => {
-    fetchMock.mockImplementation(() => jsonResponse({ results: [] }));
+    fetchMock.mockImplementation(() => json({ results: [] }));
 
     await expect(cachedExerciseSearch('50% & <b>"curl"</b> #1 ?x=1 💪')).resolves.toEqual([]);
-    expect(String(fetchMock.mock.calls[0][0])).not.toMatch(/[<>"# ]/);
+    expect(String(calls()[0][0])).not.toMatch(/[<>"# ]/);
   });
 
   it('fetches again after ten minutes', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    await cachedExerciseSearch('bench');
+    await cachedExerciseSearch('row');
     vi.setSystemTime(Date.now() + 10 * 60 * 1000 + 1);
-    await cachedExerciseSearch('bench');
+    await cachedExerciseSearch('row');
 
-    expect(wgerCalls()).toHaveLength(2);
+    expect(calls()).toHaveLength(2);
+  });
+
+  it('can be retried after a search that failed while another waited on it', async () => {
+    fetchMock.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+    const [first, second] = await Promise.all([cachedExerciseSearch('row'), cachedExerciseSearch('row')]);
+
+    expect(first).toEqual([]);
+    expect(second).toEqual([]);
+    expect(await cachedExerciseSearch('row')).toHaveLength(1);
   });
 });
 
