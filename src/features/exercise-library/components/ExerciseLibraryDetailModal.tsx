@@ -114,7 +114,7 @@ function DetailBody({
               <h2 className="max-w-3xl text-[clamp(1.8rem,3vw,2.8rem)] font-black leading-[1.02] text-white">
                 {displayContent.name}
               </h2>
-              <p className="mt-2 text-sm uppercase tracking-[0.18em] text-white/50">
+              <p className="mt-2 text-sm uppercase tracking-[0.18em] text-white/75">
                 {exercise.source === 'wger' ? 'Read-only exercise content' : 'Backup exercise content'}
               </p>
             </div>
@@ -177,19 +177,19 @@ function DetailBody({
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <p className="mb-2 text-xs uppercase tracking-[0.16em] text-white/40">Primary muscles</p>
+                  <p className="mb-2 text-xs uppercase tracking-[0.16em] text-white/70">Primary muscles</p>
                   <div className="flex flex-wrap gap-2">
                     {exercise.primaryMuscles.length > 0 ? exercise.primaryMuscles.map((item, index) => (
                       <Badge key={`${item}-${index}`} className="bg-primary/90 text-primary-foreground">
                         {item}
                       </Badge>
                     )) : (
-                      <span className="text-sm text-white/55">Not specified</span>
+                      <span className="text-sm text-white/70">Not specified</span>
                     )}
                   </div>
                 </div>
                 <div>
-                  <p className="mb-2 text-xs uppercase tracking-[0.16em] text-white/40">Secondary muscles</p>
+                  <p className="mb-2 text-xs uppercase tracking-[0.16em] text-white/70">Secondary muscles</p>
                   <div className="flex flex-wrap gap-2">
                     {exercise.secondaryMuscles.length > 0 ? exercise.secondaryMuscles.map((item, index) => (
                       <Badge
@@ -200,7 +200,7 @@ function DetailBody({
                         {item}
                       </Badge>
                     )) : (
-                      <span className="text-sm text-white/55">Not specified</span>
+                      <span className="text-sm text-white/70">Not specified</span>
                     )}
                   </div>
                 </div>
@@ -222,12 +222,12 @@ function DetailBody({
                       className="rounded-2xl border border-white/10 bg-black/25 p-4 text-left transition hover:border-primary/30 hover:bg-black/35"
                     >
                       <p className="font-semibold text-white">{relatedDisplay.name}</p>
-                      <p className="mt-1 text-sm text-white/55">{related.primaryMuscles[0] || related.category.name}</p>
+                      <p className="mt-1 text-sm text-white/70">{related.primaryMuscles[0] || related.category.name}</p>
                     </button>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-white/55">
+                <p className="text-sm text-white/70">
                   No related exercises are available from the active library source yet.
                 </p>
               )}
@@ -249,7 +249,7 @@ function DetailBody({
                     {item}
                   </Badge>
                 )) : (
-                  <span className="text-sm text-white/55">No equipment metadata</span>
+                  <span className="text-sm text-white/70">No equipment metadata</span>
                 )}
               </div>
             </section>
@@ -261,19 +261,19 @@ function DetailBody({
               </div>
               <div className="space-y-3 text-sm text-white/72">
                 <p>
-                  <span className="text-white/45">Source:</span> {exercise.source === 'wger' ? 'wger public API' : 'Local backup dataset'}
+                  <span className="text-white/70">Source:</span> {exercise.source === 'wger' ? 'wger public API' : 'Local backup dataset'}
                 </p>
                 <p>
-                  <span className="text-white/45">Last synced:</span> {formatTimestamp(exercise.lastSyncedAt)}
+                  <span className="text-white/70">Last synced:</span> {formatTimestamp(exercise.lastSyncedAt)}
                 </p>
                 {exercise.licenseInfo ? (
                   <>
                     <p>
-                      <span className="text-white/45">License:</span> {exercise.licenseInfo.shortName}
+                      <span className="text-white/70">License:</span> {exercise.licenseInfo.shortName}
                     </p>
                     {exercise.licenseInfo.author ? (
                       <p>
-                        <span className="text-white/45">Author:</span> {exercise.licenseInfo.author}
+                        <span className="text-white/70">Author:</span> {exercise.licenseInfo.author}
                       </p>
                     ) : null}
                     {exercise.licenseInfo.url ? (
@@ -289,7 +289,7 @@ function DetailBody({
                     ) : null}
                   </>
                 ) : (
-                  <p className="text-white/55">
+                  <p className="text-white/70">
                     License metadata is unavailable on this record. Review usage before publishing.
                   </p>
                 )}

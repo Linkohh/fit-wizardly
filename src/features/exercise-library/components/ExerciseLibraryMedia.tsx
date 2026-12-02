@@ -93,14 +93,14 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
             ? Activity
             : Layers3;
 
+    // Always on a dark backing: this label sits on top of photos and light placeholders,
+    // where tinted translucent fills measured as low as 1.2:1.
     const badgeClassName =
       resolvedMedia.variant === 'wger'
-        ? 'border-emerald-300/20 bg-emerald-500/12 text-emerald-100'
+        ? 'border-emerald-300/30 bg-black/70 text-emerald-100'
         : resolvedMedia.variant === 'override'
-          ? 'border-sky-300/20 bg-sky-500/12 text-sky-100'
-          : resolvedMedia.variant === 'anatomy'
-            ? 'border-primary/20 bg-primary/12 text-primary-foreground'
-            : 'border-white/15 bg-white/10 text-white/75';
+          ? 'border-sky-300/30 bg-black/70 text-sky-100'
+          : 'border-white/20 bg-black/70 text-white';
 
     const Icon = icon;
 
@@ -157,7 +157,7 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
         />
 
         {canToggleView ? (
-          <div className="absolute right-3 top-3 inline-flex rounded-full border border-white/10 bg-black/35 p-1 backdrop-blur-md">
+          <div className="absolute bottom-3 right-3 inline-flex rounded-full border border-white/10 bg-black/75 p-1 backdrop-blur-md">
             {anatomy.availableViews.map((view) => (
               <button
                 key={view}
@@ -167,7 +167,7 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
                   'rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.18em] transition',
                   anatomy.activeView === view
                     ? 'bg-white/12 text-white'
-                    : 'text-white/45 hover:text-white/75'
+                    : 'text-white/70 hover:text-white'
                 )}
                 aria-label={`Show ${view} muscle map`}
               >

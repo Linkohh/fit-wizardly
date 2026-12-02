@@ -112,7 +112,7 @@ function SourceDetails({
         <CardContent className="space-y-4 text-sm text-muted-foreground">
           <div className="flex items-center justify-between">
             <span>{t('exercises.library.status.active_source')}</span>
-            <span className="uppercase tracking-[0.18em] text-muted-foreground/60">{source}</span>
+            <span className="uppercase tracking-[0.18em] text-muted-foreground">{source}</span>
           </div>
           <div className="flex items-center justify-between">
             <span>{t('exercises.library.status.stale')}</span>
@@ -473,7 +473,9 @@ export function ExerciseLibraryPage() {
 
           <Button
             variant={showCustomComposer ? 'outline' : 'default'}
-            className="w-full sm:w-auto lg:min-w-[180px]"
+            // The dark theme's purple is 3.99:1 under white text (needs 4.5:1). Purple *text* on dark
+            // needs the lighter value, so the token stays; only this fill is darkened (about 4.9:1).
+            className="w-full sm:w-auto lg:min-w-[180px] dark:bg-[color-mix(in_srgb,hsl(var(--primary))_90%,black)] dark:hover:bg-[color-mix(in_srgb,hsl(var(--primary))_82%,black)]"
             onClick={() => setShowCustomComposer((value) => !value)}
           >
             {showCustomComposer ? t('exercises.library.mine.close') : t('exercises.library.mine.add')}
