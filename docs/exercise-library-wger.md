@@ -92,3 +92,13 @@ Last generated: 2026-03-15T17:08:46.073Z
 - `searchPrimary` answers from the catalog first. With fewer than 5 catalog hits and a query of 3+ characters it also asks live providers, but waits at most 1.2 s for them, then shows the catalog results (the request keeps running and is cached). With 5 or more catalog hits there is no network call.
 - Live search (`searchCache.ts`): wger first. API Ninjas (a paid key) starts only if wger is empty, failed, or has not answered within 1.5 s; the first non-empty answer wins and the other request is aborted. Identical overlapping searches share one request. Results are cached for 10 minutes, a confirmed empty result for 45 s, and failures or timeouts are never cached.
 - `useExerciseSearch` ignores any search that is not the newest, so a slow old search cannot overwrite a newer one.
+
+## Library page (`/exercises`)
+- One search box that works as you type (the list may lag one frame behind on slow phones) and keeps focus. It uses the ranked search above.
+- Up front: search, muscle, equipment, and two toggles, Favorites and Fits my setup. Category sits behind "More filters". Clear appears only while something is filtered.
+- "Fits my setup" appears only when the user chose muscles or gear other than the wizard's preset bodyweight in the wizard.
+- Order with no search: favorites, then exercises that fit the setup, then the rest. Favorites are ordered from a snapshot, so tapping a heart does not move the card. With a search: relevance first, and favorites or setup matches only break ties.
+- The first page is 12 cards, then "Show more exercises". `catalogView.ts` holds the ordering and filtering as pure functions.
+- With a text search that finds fewer than 5 library matches (and no other filter), results from the live providers appear in a quiet "Also found online" list after a 400 ms pause (`useLiveTopUp.ts`). They are not clickable because they have no library record.
+- Where the catalog came from (source, stale, last sync, refresh button) is a collapsed "Data source" footer.
+- All text is under `exercises.library.*` in the four locale files.

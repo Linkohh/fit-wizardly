@@ -1,8 +1,10 @@
-import { useDeferredValue, useMemo, useState } from 'react';
-import { useInteractionLifecycle } from '@/hooks/useExerciseInteraction';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { CloudOff, Database, RefreshCw, ShieldCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useInteractionLifecycle } from '@/hooks/useExerciseInteraction';
 import { useCustomExerciseStore } from '@/stores/customExerciseStore';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 import { useWizardStore } from '@/stores/wizardStore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,13 +30,13 @@ import type {
   ExerciseLibraryOption,
   ExerciseLibraryRecord,
 } from '../types';
+import { buildCatalogView, getSetupScores } from '../catalogView';
 import { adaptCustomExerciseRecord } from '../legacy';
 import { useExerciseLibrary } from '../useExerciseLibrary';
-import { normalizeFilterValue } from '../utils';
+import { useLiveTopUp } from '../useLiveTopUp';
 import { ExerciseLibraryCard } from './ExerciseLibraryCard';
 import { ExerciseLibraryDetailModal } from './ExerciseLibraryDetailModal';
 import { ExerciseLibraryFilters } from './ExerciseLibraryFilters';
-import { ExerciseSearch } from '@/components/exercise/ExerciseSearch';
 
 const INITIAL_FILTERS: ExerciseLibraryFilterState = {
   search: '',
@@ -43,18 +45,14 @@ const INITIAL_FILTERS: ExerciseLibraryFilterState = {
   equipment: 'all',
 };
 
-const PAGE_SIZE = 24;
+/** A short first page keeps the screen calm; more loads on request. */
+const PAGE_SIZE = 12;
 
 function buildOptions(values: string[]): ExerciseLibraryOption[] {
   return Array.from(new Set(values))
     .filter(Boolean)
     .sort((left, right) => left.localeCompare(right))
     .map((value) => ({ value, label: value }));
-}
-
-function matchesFilterValue(filterValue: string, candidate: string[]) {
-  if (filterValue === 'all') return true;
-  return candidate.some((item) => normalizeFilterValue(item) === normalizeFilterValue(filterValue));
 }
 
 function getRelatedExercises(current: ExerciseLibraryRecord, records: ExerciseLibraryRecord[]) {
@@ -74,58 +72,7 @@ function getRelatedExercises(current: ExerciseLibraryRecord, records: ExerciseLi
     .map((entry) => entry.record);
 }
 
-function getRecommendedRecords(
-  records: ExerciseLibraryRecord[],
-  targetMuscles: string[],
-  equipment: string[]
-) {
-  if (targetMuscles.length === 0 && equipment.length === 0) return [];
-
-  const normalizedMuscles = targetMuscles.map((item) => item.replace(/_/g, ' ').toLowerCase());
-  const normalizedEquipment = equipment.map((item) => item.replace(/_/g, ' ').toLowerCase());
-
-  return records
-    .map((record) => {
-      let score = 0;
-      normalizedMuscles.forEach((muscle) => {
-        if (record.searchText.includes(muscle)) score += 4;
-      });
-      normalizedEquipment.forEach((item) => {
-        if (record.searchText.includes(item)) score += 2;
-      });
-      return { record, score };
-    })
-    .filter((entry) => entry.score > 0)
-    .sort((left, right) => right.score - left.score)
-    .slice(0, 6)
-    .map((entry) => entry.record);
-}
-
-function filterCatalog(records: ExerciseLibraryRecord[], filters: ExerciseLibraryFilterState) {
-  const query = normalizeFilterValue(filters.search);
-
-  return records.filter((record) => {
-    if (filters.category !== 'all' && normalizeFilterValue(record.category.name) !== normalizeFilterValue(filters.category)) {
-      return false;
-    }
-
-    if (!matchesFilterValue(filters.muscle, record.primaryMuscles.concat(record.secondaryMuscles))) {
-      return false;
-    }
-
-    if (!matchesFilterValue(filters.equipment, record.equipment)) {
-      return false;
-    }
-
-    if (query && !record.searchText.includes(query)) {
-      return false;
-    }
-
-    return true;
-  });
-}
-
-function SourceStatus({
+function SourceDetails({
   source,
   isStale,
   syncStatus,
@@ -138,17 +85,18 @@ function SourceStatus({
   lastSyncedAt: string | null;
   onRefresh: () => void;
 }) {
+  const { t } = useTranslation();
   const isRefreshing = syncStatus === 'refreshing' || syncStatus === 'loading';
   const isOfflineSource = source === 'snapshot' || source === 'legacy' || source === 'cache';
 
   return (
     <div className="grid gap-4 md:grid-cols-[1.35fr_1fr]">
       <StateCard
-        title={isOfflineSource ? 'Backup boot sequence active' : 'Live catalog available'}
+        title={isOfflineSource ? t('exercises.library.status.backup_title') : t('exercises.library.status.live_title')}
         description={
           isOfflineSource
-            ? 'The exercise library booted from a local source and will only promote live data after validation succeeds.'
-            : 'The library is using live verified content from the public wger endpoint.'
+            ? t('exercises.library.status.backup_description')
+            : t('exercises.library.status.live_description')
         }
         icon={isOfflineSource ? CloudOff : Database}
         variant={isOfflineSource ? 'empty' : 'success'}
@@ -156,33 +104,28 @@ function SourceStatus({
 
       <Card className="border-border/50 bg-muted/50 dark:border-white/10 dark:bg-black/20">
         <CardHeader className="pb-4">
-          <CardTitle className="text-base">Catalog source</CardTitle>
+          <CardTitle className="text-base">{t('exercises.library.status.source_title')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm text-muted-foreground">
           <div className="flex items-center justify-between">
-            <span>Active source</span>
+            <span>{t('exercises.library.status.active_source')}</span>
             <span className="uppercase tracking-[0.18em] text-muted-foreground/60">{source}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Stale</span>
-            <span>{isStale ? 'Yes' : 'No'}</span>
+            <span>{t('exercises.library.status.stale')}</span>
+            <span>{isStale ? t('exercises.library.status.yes') : t('exercises.library.status.no')}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Sync status</span>
+            <span>{t('exercises.library.status.sync_status')}</span>
             <span>{syncStatus}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Last synced</span>
-            <span>{lastSyncedAt ? new Date(lastSyncedAt).toLocaleString() : 'Never'}</span>
+            <span>{t('exercises.library.status.last_synced')}</span>
+            <span>{lastSyncedAt ? new Date(lastSyncedAt).toLocaleString() : t('exercises.library.status.never')}</span>
           </div>
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={onRefresh}
-            disabled={isRefreshing}
-          >
+          <Button variant="outline" className="w-full" onClick={onRefresh} disabled={isRefreshing}>
             <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-            Refresh catalog
+            {t('exercises.library.status.refresh')}
           </Button>
         </CardContent>
       </Card>
@@ -191,7 +134,10 @@ function SourceStatus({
 }
 
 export function ExerciseLibraryPage() {
+  const { t } = useTranslation();
   const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [onlyFitsSetup, setOnlyFitsSetup] = useState(false);
   const [page, setPage] = useState(1);
   const [selectedExercise, setSelectedExercise] = useState<ExerciseLibraryRecord | null>(null);
   const [showCustomComposer, setShowCustomComposer] = useState(false);
@@ -203,12 +149,28 @@ export function ExerciseLibraryPage() {
   const { records, syncStatus, source, isStale, lastSyncedAt, error, refresh } = useExerciseLibrary();
   const targetMuscles = useWizardStore((state) => state.selections.targetMuscles);
   const wizardEquipment = useWizardStore((state) => state.selections.equipment);
-  // One flush timer / trending fetch for the whole screen, not one per card.
-  useInteractionLifecycle();
-  // The input stays instant; the list filter may lag a frame behind on slow devices.
-  const deferredFilters = useDeferredValue(filters);
   const customExercises = useCustomExerciseStore((state) => state.customExercises);
   const addCustomExercise = useCustomExerciseStore((state) => state.addCustomExercise);
+  const favorites = usePreferencesStore((state) => state.favorites);
+  // One flush timer / trending fetch for the whole screen, not one per card.
+  useInteractionLifecycle();
+  // The input stays instant; the list may lag a frame behind on slow devices.
+  const deferredFilters = useDeferredValue(filters);
+
+  // Favorites float to the top, but from a snapshot: tapping a heart must not make
+  // the card jump away. The snapshot refreshes when the list is re-filtered, and
+  // once when saved favorites finish loading from the device.
+  const [orderingFavorites, setOrderingFavorites] = useState<ReadonlySet<string>>(
+    () => new Set(favorites)
+  );
+  useEffect(
+    () =>
+      usePreferencesStore.persist?.onFinishHydration(() => {
+        setOrderingFavorites(new Set(usePreferencesStore.getState().favorites));
+      }),
+    []
+  );
+  const liveFavoriteIds = useMemo(() => new Set(favorites), [favorites]);
 
   const customRecords = useMemo(
     () => customExercises.map(adaptCustomExerciseRecord),
@@ -233,9 +195,27 @@ export function ExerciseLibraryPage() {
     [records]
   );
 
+  // The wizard starts with equipment preset to bodyweight, which nobody chose.
+  // Treat the setup as the user's own only once they picked muscles or other gear.
+  const hasChosenSetup =
+    targetMuscles.length > 0 || wizardEquipment.some((item) => item !== 'bodyweight');
+  const setupScores = useMemo(
+    () => (hasChosenSetup ? getSetupScores(records, targetMuscles, wizardEquipment) : new Map<string, number>()),
+    [records, hasChosenSetup, targetMuscles, wizardEquipment]
+  );
+  const canFilterBySetup = setupScores.size > 0;
+
   const filteredRecords = useMemo(
-    () => filterCatalog(records, deferredFilters),
-    [records, deferredFilters]
+    () =>
+      buildCatalogView(records, {
+        filters: deferredFilters,
+        favoriteIds: orderingFavorites,
+        liveFavoriteIds,
+        onlyFavorites,
+        setupScores,
+        onlyFitsSetup,
+      }),
+    [records, deferredFilters, orderingFavorites, liveFavoriteIds, onlyFavorites, setupScores, onlyFitsSetup]
   );
   const pagedRecords = useMemo(
     () => filteredRecords.slice(0, page * PAGE_SIZE),
@@ -245,36 +225,67 @@ export function ExerciseLibraryPage() {
   const hasLocalCatalog = records.length > 0;
 
   const filteredCustomRecords = useMemo(
-    () => filterCatalog(customRecords, deferredFilters),
+    () => buildCatalogView(customRecords, { filters: deferredFilters }),
     [customRecords, deferredFilters]
-  );
-  const recommendedRecords = useMemo(
-    () => getRecommendedRecords(records, targetMuscles, wizardEquipment),
-    [records, wizardEquipment, targetMuscles]
   );
   const relatedExercises = useMemo(
     () => (selectedExercise ? getRelatedExercises(selectedExercise, records) : []),
     [records, selectedExercise]
   );
 
+  const hasActiveFilters =
+    filters.search !== '' ||
+    filters.category !== 'all' ||
+    filters.muscle !== 'all' ||
+    filters.equipment !== 'all' ||
+    onlyFavorites ||
+    onlyFitsSetup;
+
+  // Online suggestions only make sense for a plain text search, not alongside other filters.
+  const onlineQuery =
+    deferredFilters.category === 'all' &&
+    deferredFilters.muscle === 'all' &&
+    deferredFilters.equipment === 'all' &&
+    !onlyFavorites &&
+    !onlyFitsSetup
+      ? deferredFilters.search
+      : '';
+  const localNames = useMemo(
+    () => filteredRecords.concat(filteredCustomRecords).map((record) => record.name),
+    [filteredRecords, filteredCustomRecords]
+  );
+  const online = useLiveTopUp(onlineQuery, localNames, filteredRecords.length);
+
+  const resetListPosition = () => {
+    setPage(1);
+    setOrderingFavorites(new Set(favorites));
+  };
+
   const handleFilterChange = (key: keyof ExerciseLibraryFilterState, value: string) => {
     setFilters((current) => ({ ...current, [key]: value }));
-    setPage(1);
+    resetListPosition();
+  };
+
+  const handleClearFilters = () => {
+    setFilters(INITIAL_FILTERS);
+    setOnlyFavorites(false);
+    setOnlyFitsSetup(false);
+    resetListPosition();
   };
 
   const handleRefresh = async () => {
     const nextState = await refresh(true);
     if (nextState?.source === 'live') {
-      toast.success('Exercise library refreshed from wger');
+      toast.success(t('exercises.library.toast.refreshed'));
     } else {
-      toast.warning('Live refresh failed. Keeping the current local source.');
+      toast.warning(t('exercises.library.toast.refresh_failed'));
     }
   };
 
   const handleCreateCustomExercise = () => {
     const trimmedName = customName.trim();
     if (!trimmedName) {
-      toast.error('Custom exercise name is required');
+      toast.error(t('exercises.library.toast.name_required'));
       return;
     }
 
@@ -287,7 +298,7 @@ export function ExerciseLibraryPage() {
       name: trimmedName,
       primaryMuscles: [customPrimaryMuscle],
       equipment: [customEquipment],
-      cues: cues.length > 0 ? cues : ['Custom movement'],
+      cues: cues.length > 0 ? cues : [t('exercises.library.mine.default_cue')],
       description: customDescription.trim() || undefined,
     });
 
@@ -299,86 +310,30 @@ export function ExerciseLibraryPage() {
     setCustomCues('');
     setCustomDescription('');
     setShowCustomComposer(false);
-    toast.success('Custom exercise saved');
+    toast.success(t('exercises.library.toast.saved'));
   };
 
+  const refreshUnavailable = Boolean(error) && hasLocalCatalog;
+  const noFavoritesYet = onlyFavorites && favorites.length === 0;
+
   return (
-    <div className="container-full space-y-8 py-8">
-      <section className="space-y-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary/80">
-              Exercise system
-            </p>
-            <div>
-              <h1 className="bg-gradient-to-r from-foreground via-foreground to-foreground/65 bg-clip-text text-4xl font-black tracking-tight text-transparent sm:text-5xl">
-                Premium exercise library
-              </h1>
-              <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground">
-                Image-first exercise browsing backed by a resilient local-first boot sequence. The library upgrades from backup sources to live wger content only after validation passes.
-              </p>
-            </div>
-          </div>
+    <div className="container-full space-y-6 py-8">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+          {t('exercises.library.title')}
+        </h1>
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+          {t('exercises.library.subtitle')}
+        </p>
+      </header>
 
-          <div className="rounded-[28px] border border-border/50 bg-muted/50 p-5 text-left backdrop-blur-xl dark:border-white/10 dark:bg-black/20 sm:text-right">
-            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground/60">Catalog visibility</p>
-            <p className="mt-2 text-3xl font-black text-foreground">{pagedRecords.length}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Showing {pagedRecords.length} of {filteredRecords.length} catalog exercises
-            </p>
-          </div>
-        </div>
-
-        <SourceStatus
-          source={source}
-          isStale={isStale}
-          syncStatus={syncStatus}
-          lastSyncedAt={lastSyncedAt}
-          onRefresh={handleRefresh}
+      {error && !hasLocalCatalog ? (
+        <StateCard
+          title={t('exercises.library.status.issue_title')}
+          description={error}
+          icon={ShieldCheck}
+          variant="error"
         />
-
-        {error && hasLocalCatalog ? (
-          <StateCard
-            title="Live refresh unavailable"
-            description="The local exercise catalog remains available. Live wger content will be used after a refresh succeeds."
-            icon={ShieldCheck}
-            variant="empty"
-          />
-        ) : error ? (
-          <StateCard
-            title="Catalog refresh issue"
-            description={error}
-            icon={ShieldCheck}
-            variant="error"
-          />
-        ) : null}
-      </section>
-
-      <section className="border-t border-border/30 pt-8">
-        <ExerciseSearch />
-      </section>
-
-      {recommendedRecords.length > 0 ? (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Aligned with your setup</h2>
-              <p className="text-sm text-muted-foreground">
-                Suggested from the current catalog using your selected muscles and equipment.
-              </p>
-            </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {recommendedRecords.map((exercise, index) => (
-              <ExerciseLibraryCard
-                key={`recommended-${exercise.id}`}
-                exercise={exercise}
-                onSelect={setSelectedExercise}
-                index={index}
-              />
-            ))}
-          </div>
-        </section>
       ) : null}
 
       <ExerciseLibraryFilters
@@ -387,20 +342,29 @@ export function ExerciseLibraryPage() {
         muscles={muscles}
         equipment={equipment}
         onChange={handleFilterChange}
-        onClear={() => {
-          setFilters(INITIAL_FILTERS);
-          setPage(1);
+        onClear={handleClearFilters}
+        onlyFavorites={onlyFavorites}
+        onToggleFavorites={() => {
+          setOnlyFavorites((value) => !value);
+          resetListPosition();
         }}
+        canFilterBySetup={canFilterBySetup}
+        onlyFitsSetup={onlyFitsSetup}
+        onToggleFitsSetup={() => {
+          setOnlyFitsSetup((value) => !value);
+          resetListPosition();
+        }}
+        hasActiveFilters={hasActiveFilters}
       />
 
-      <section className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-foreground">Verified catalog</h2>
-            <p className="text-sm text-muted-foreground">
-              Real exercise photos when available, muscle-map visuals when they are not, and branded fallback only as the last resort.
-            </p>
-          </div>
+      <section aria-labelledby="exercise-list-heading" className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="exercise-list-heading" className="sr-only">
+            {t('exercises.library.list.heading')}
+          </h2>
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {t('exercises.library.showing', { shown: pagedRecords.length, total: filteredRecords.length })}
+          </p>
         </div>
 
         {syncStatus === 'loading' && records.length === 0 ? (
@@ -419,32 +383,60 @@ export function ExerciseLibraryPage() {
             </div>
             {hasMore ? (
               <div className="flex justify-center pt-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setPage((value) => value + 1)}
-                >
-                  Load more exercises
+                <Button variant="outline" onClick={() => setPage((value) => value + 1)}>
+                  {t('exercises.library.list.show_more')}
                 </Button>
               </div>
             ) : null}
           </>
         ) : (
           <StateCard
-            title="No exercises matched"
-            description="Adjust your search or filters to see more of the library."
+            title={
+              noFavoritesYet
+                ? t('exercises.library.list.no_favorites_title')
+                : t('exercises.library.list.empty_title')
+            }
+            description={
+              noFavoritesYet
+                ? t('exercises.library.list.no_favorites_description')
+                : t('exercises.library.list.empty_description')
+            }
             icon={Database}
             variant="empty"
           />
         )}
       </section>
 
+      {online.results.length > 0 ? (
+        <section aria-labelledby="online-heading" className="space-y-3 rounded-[28px] border border-border/50 bg-muted/40 p-5">
+          <div>
+            <h2 id="online-heading" className="text-lg font-bold text-foreground">
+              {t('exercises.library.online.title')}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t('exercises.library.online.subtitle')}</p>
+          </div>
+          <ul className="divide-y divide-border/40">
+            {online.results.map((exercise) => (
+              <li key={exercise.id} className="py-3">
+                <p className="font-medium text-foreground">{exercise.name}</p>
+                <p className="text-sm text-muted-foreground">
+                  {[...exercise.targetMuscles.slice(0, 3), ...(exercise.equipment ?? []).slice(0, 2)].join(' · ')}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : online.isSearching ? (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {t('exercises.library.online.searching')}
+        </p>
+      ) : null}
+
       <section className="rounded-[28px] border border-border/50 bg-muted/50 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-black/20">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-foreground">My exercises</h2>
-            <p className="text-sm text-muted-foreground">
-              Your local exercises stay separate from the synced catalog and remain available offline.
-            </p>
+            <h2 className="text-2xl font-bold text-foreground">{t('exercises.library.mine.title')}</h2>
+            <p className="text-sm text-muted-foreground">{t('exercises.library.mine.description')}</p>
           </div>
 
           <Button
@@ -452,7 +444,7 @@ export function ExerciseLibraryPage() {
             className="w-full sm:w-auto lg:min-w-[180px]"
             onClick={() => setShowCustomComposer((value) => !value)}
           >
-            {showCustomComposer ? 'Close composer' : 'Add custom exercise'}
+            {showCustomComposer ? t('exercises.library.mine.close') : t('exercises.library.mine.add')}
           </Button>
         </div>
 
@@ -460,22 +452,22 @@ export function ExerciseLibraryPage() {
           <div className="mt-5 space-y-4">
             <div className="grid gap-4 xl:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="custom-name">Exercise name</Label>
+                <Label htmlFor="custom-name">{t('exercises.library.mine.name_label')}</Label>
                 <Input
                   id="custom-name"
                   value={customName}
                   onChange={(event) => setCustomName(event.target.value)}
-                  placeholder="Kettlebell anti-rotation row"
+                  placeholder={t('exercises.library.mine.name_placeholder')}
                   className="border-border/50 bg-muted/30 text-foreground dark:border-white/10 dark:bg-white/5"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="custom-description">Description</Label>
+                <Label htmlFor="custom-description">{t('exercises.library.mine.description_label')}</Label>
                 <Input
                   id="custom-description"
                   value={customDescription}
                   onChange={(event) => setCustomDescription(event.target.value)}
-                  placeholder="Short coaching note"
+                  placeholder={t('exercises.library.mine.description_placeholder')}
                   className="border-border/50 bg-muted/30 text-foreground dark:border-white/10 dark:bg-white/5"
                 />
               </div>
@@ -483,13 +475,13 @@ export function ExerciseLibraryPage() {
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               <div className="space-y-2">
-                <Label>Primary muscle</Label>
+                <Label>{t('exercises.library.mine.muscle_label')}</Label>
                 <Select
                   value={customPrimaryMuscle}
                   onValueChange={(value) => setCustomPrimaryMuscle(value as MuscleGroup)}
                 >
                   <SelectTrigger className="border-border/50 bg-muted/30 text-foreground dark:border-white/10 dark:bg-white/5">
-                    <SelectValue placeholder="Select a muscle" />
+                    <SelectValue placeholder={t('exercises.library.mine.muscle_placeholder')} />
                   </SelectTrigger>
                   <SelectContent>
                     {MUSCLE_DATA.map((muscle) => (
@@ -502,13 +494,13 @@ export function ExerciseLibraryPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Equipment</Label>
+                <Label>{t('exercises.library.mine.equipment_label')}</Label>
                 <Select
                   value={customEquipment}
                   onValueChange={(value) => setCustomEquipment(value as Equipment)}
                 >
                   <SelectTrigger className="border-border/50 bg-muted/30 text-foreground dark:border-white/10 dark:bg-white/5">
-                    <SelectValue placeholder="Select equipment" />
+                    <SelectValue placeholder={t('exercises.library.mine.equipment_placeholder')} />
                   </SelectTrigger>
                   <SelectContent>
                     {EQUIPMENT_OPTIONS.map((item) => (
@@ -521,26 +513,24 @@ export function ExerciseLibraryPage() {
               </div>
 
               <div className="space-y-2 md:col-span-2 xl:col-span-1">
-                <Label htmlFor="custom-cues">Cues</Label>
+                <Label htmlFor="custom-cues">{t('exercises.library.mine.cues_label')}</Label>
                 <Input
                   id="custom-cues"
                   value={customCues}
                   onChange={(event) => setCustomCues(event.target.value)}
-                  placeholder="Brace core, keep elbow tucked"
+                  placeholder={t('exercises.library.mine.cues_placeholder')}
                   className="border-border/50 bg-muted/30 text-foreground dark:border-white/10 dark:bg-white/5"
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground/50">
-                Custom exercises stay local to this device and remain available even if the live catalog is unavailable.
-              </p>
-            </div>
+            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground/50">
+              {t('exercises.library.mine.local_note')}
+            </p>
 
             <div className="flex justify-end">
               <Button className="min-w-[220px]" onClick={handleCreateCustomExercise}>
-                Save custom exercise
+                {t('exercises.library.mine.save')}
               </Button>
             </div>
           </div>
@@ -558,15 +548,37 @@ export function ExerciseLibraryPage() {
             ))}
           </div>
         ) : customRecords.length === 0 ? (
-          <p className="mt-6 text-sm text-muted-foreground">
-            You have not created any custom exercises yet.
-          </p>
+          <p className="mt-6 text-sm text-muted-foreground">{t('exercises.library.mine.empty')}</p>
         ) : (
-          <p className="mt-6 text-sm text-muted-foreground">
-            No custom exercises match the current filters yet.
-          </p>
+          <p className="mt-6 text-sm text-muted-foreground">{t('exercises.library.mine.no_match')}</p>
         )}
       </section>
+
+      {/* Technical detail about where the catalog came from: useful for support, noise for everyone else. */}
+      <details className="rounded-[28px] border border-border/40 bg-muted/30 p-4 text-sm" data-testid="catalog-source-details">
+        <summary className="cursor-pointer select-none text-muted-foreground">
+          {refreshUnavailable
+            ? t('exercises.library.status.summary_refresh_unavailable')
+            : t('exercises.library.status.summary')}
+        </summary>
+        <div className="mt-4 space-y-4">
+          {refreshUnavailable ? (
+            <StateCard
+              title={t('exercises.library.status.error_title')}
+              description={t('exercises.library.status.error_description')}
+              icon={ShieldCheck}
+              variant="empty"
+            />
+          ) : null}
+          <SourceDetails
+            source={source}
+            isStale={isStale}
+            syncStatus={syncStatus}
+            lastSyncedAt={lastSyncedAt}
+            onRefresh={handleRefresh}
+          />
+        </div>
+      </details>
 
       <ExerciseLibraryDetailModal
         exercise={selectedExercise}

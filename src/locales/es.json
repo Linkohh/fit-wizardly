@@ -412,6 +412,102 @@
         "disclaimer_short": "Aviso"
     },
     "exercises": {
+        "library": {
+            "title": "Biblioteca de ejercicios",
+            "subtitle": "Busca por nombre, músculo o equipamiento. Tus favoritos y los ejercicios que encajan con tu equipo aparecen primero.",
+            "showing": "Mostrando {{shown}} de {{total}} ejercicios",
+            "search": {
+                "placeholder": "Busca ejercicios o músculos",
+                "label": "Buscar en la biblioteca de ejercicios"
+            },
+            "filters": {
+                "title": "Encuentra ejercicios",
+                "muscle_label": "Filtrar por músculo",
+                "muscle_placeholder": "Músculo",
+                "all_muscles": "Todos los Músculos",
+                "equipment_label": "Filtrar por equipamiento",
+                "equipment_placeholder": "Equipamiento",
+                "all_equipment": "Todo el Equipo",
+                "category_label": "Filtrar por categoría",
+                "category_placeholder": "Categoría",
+                "all_categories": "Todas las Categorías",
+                "favorites": "Favoritos",
+                "fits_setup": "Encaja con mi equipo",
+                "more": "Más filtros",
+                "fewer": "Menos filtros",
+                "clear": "Limpiar",
+                "clear_label": "Limpiar filtros de la biblioteca de ejercicios"
+            },
+            "list": {
+                "heading": "Ejercicios",
+                "show_more": "Mostrar más ejercicios",
+                "empty_title": "Ningún ejercicio coincide",
+                "empty_description": "Prueba con otra palabra o quita algún filtro.",
+                "no_favorites_title": "Aún no tienes favoritos",
+                "no_favorites_description": "Toca el corazón de un ejercicio para guardarlo aquí."
+            },
+            "online": {
+                "title": "También encontrado en línea",
+                "subtitle": "Todavía no están en la biblioteca integrada.",
+                "searching": "Buscando en línea..."
+            },
+            "mine": {
+                "title": "Mis ejercicios",
+                "description": "Tus propios ejercicios se quedan en este dispositivo y funcionan sin conexión.",
+                "add": "Añadir ejercicio personalizado",
+                "close": "Cerrar editor",
+                "empty": "Aún no has creado ejercicios personalizados.",
+                "no_match": "Ningún ejercicio personalizado coincide con los filtros actuales.",
+                "name_label": "Nombre del ejercicio",
+                "name_placeholder": "Remo antirrotación con pesa rusa",
+                "description_label": "Descripción",
+                "description_placeholder": "Breve consejo de técnica",
+                "muscle_label": "Músculo principal",
+                "muscle_placeholder": "Selecciona un músculo",
+                "equipment_label": "Equipamiento",
+                "equipment_placeholder": "Selecciona equipamiento",
+                "cues_label": "Indicaciones",
+                "cues_placeholder": "Activa el core, mantén el codo pegado",
+                "local_note": "Los ejercicios personalizados se quedan en este dispositivo y siguen disponibles aunque el catálogo en línea no lo esté.",
+                "default_cue": "Movimiento personalizado",
+                "save": "Guardar ejercicio personalizado"
+            },
+            "toast": {
+                "refreshed": "Biblioteca de ejercicios actualizada desde wger",
+                "refresh_failed": "Falló la actualización en línea. Se mantiene la fuente local actual.",
+                "name_required": "El nombre del ejercicio personalizado es obligatorio",
+                "saved": "Ejercicio personalizado guardado"
+            },
+            "status": {
+                "summary": "Fuente de datos",
+                "summary_refresh_unavailable": "Fuente de datos (actualización no disponible)",
+                "backup_title": "Arranque de respaldo activo",
+                "backup_description": "La biblioteca de ejercicios arrancó desde una fuente local y solo usará datos en línea cuando se validen correctamente.",
+                "live_title": "Catálogo en línea disponible",
+                "live_description": "La biblioteca usa contenido en línea verificado del endpoint público de wger.",
+                "source_title": "Fuente del catálogo",
+                "active_source": "Fuente activa",
+                "stale": "Desactualizado",
+                "yes": "Sí",
+                "no": "No",
+                "sync_status": "Estado de sincronización",
+                "last_synced": "Última sincronización",
+                "never": "Nunca",
+                "refresh": "Actualizar catálogo",
+                "error_title": "Actualización en línea no disponible",
+                "error_description": "El catálogo local de ejercicios sigue disponible. El contenido en línea de wger se usará cuando una actualización tenga éxito.",
+                "issue_title": "Problema al actualizar el catálogo"
+            },
+            "card": {
+                "open": "Abrir {{name}}",
+                "favorite_add": "Añadir a favoritos",
+                "favorite_remove": "Quitar de favoritos",
+                "fallback_description": "Abre este ejercicio para ver los detalles verificados del movimiento y los metadatos de la fuente.",
+                "open_details": "Abrir detalles",
+                "source_wger": "contenido de wger",
+                "source_local": "respaldo local"
+            }
+        },
         "filters": {
             "title": "Filtros",
             "category_placeholder": "Categoría",

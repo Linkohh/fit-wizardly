@@ -1,10 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 import { ExerciseLibraryPage } from '../ExerciseLibraryPage';
 import type { ExerciseLibraryRecord } from '../../types';
 
 const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
+  liveSearch: vi.fn(),
+  wizardSelections: { targetMuscles: [] as string[], equipment: [] as string[] },
   addCustomExercise: vi.fn(),
   libraryState: {
     records: [] as ExerciseLibraryRecord[],
@@ -16,12 +19,10 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    i18n: {
-      language: 'en',
-    },
-  }),
+vi.mock('react-i18next', async () => (await import('@/test/englishI18n')).reactI18nextMock);
+
+vi.mock('../../searchCache', () => ({
+  cachedExerciseSearch: mocks.liveSearch,
 }));
 
 function buildExercise(overrides: Partial<ExerciseLibraryRecord> = {}): ExerciseLibraryRecord {
@@ -74,12 +75,7 @@ vi.mock('../../useExerciseLibrary', () => ({
 
 vi.mock('@/stores/wizardStore', () => ({
   useWizardStore: (selector: (state: unknown) => unknown) =>
-    selector({
-      selections: {
-        targetMuscles: [],
-        equipment: [],
-      },
-    }),
+    selector({ selections: mocks.wizardSelections }),
 }));
 
 vi.mock('@/stores/customExerciseStore', () => ({
@@ -112,17 +108,6 @@ vi.mock('../ExerciseLibraryCard', () => ({
   }) => <div>{exercise.name}</div>,
 }));
 
-vi.mock('@/hooks/useExerciseSearch', () => ({
-  useExerciseSearch: () => ({
-    data: [],
-    isLoading: false,
-    error: null,
-    hasEmptyResults: false,
-    searchPrimary: vi.fn(),
-    reset: vi.fn(),
-  }),
-}));
-
 vi.mock('../ExerciseLibraryDetailModal', () => ({
   ExerciseLibraryDetailModal: () => null,
 }));
@@ -137,13 +122,25 @@ describe('ExerciseLibraryPage', () => {
     mocks.libraryState.error = null;
     mocks.refresh.mockReset();
     mocks.addCustomExercise.mockReset();
+    mocks.wizardSelections = { targetMuscles: [], equipment: [] };
+    mocks.liveSearch.mockReset();
+    mocks.liveSearch.mockResolvedValue([]);
+    usePreferencesStore.setState({ favorites: [] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('renders backup-state messaging and keeps custom exercises separate from catalog counts', () => {
     render(<ExerciseLibraryPage />);
 
-    expect(screen.getByText('Backup boot sequence active')).toBeInTheDocument();
-    expect(screen.getByText('Showing 1 of 1 catalog exercises')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Exercise library' })).toBeInTheDocument();
+    // Technical source details exist but live in a collapsed footer.
+    const details = screen.getByTestId('catalog-source-details');
+    expect(details).not.toHaveAttribute('open');
+    expect(within(details).getByText('Backup boot sequence active')).toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 1 exercises')).toBeInTheDocument();
     expect(screen.getByText('Bench Press')).toBeInTheDocument();
     expect(screen.getByText('My exercises')).toBeInTheDocument();
     expect(screen.getByText('Custom Row')).toBeInTheDocument();
@@ -153,7 +150,7 @@ describe('ExerciseLibraryPage', () => {
     render(<ExerciseLibraryPage />);
 
     fireEvent.change(
-      screen.getByPlaceholderText(/Search exercises, muscles, or equipment/i),
+      screen.getByPlaceholderText(/Search exercises or muscles/i),
       {
         target: {
           value: 'row',
@@ -161,7 +158,7 @@ describe('ExerciseLibraryPage', () => {
       }
     );
 
-    expect(screen.getByText('Showing 0 of 0 catalog exercises')).toBeInTheDocument();
+    expect(screen.getByText('Showing 0 of 0 exercises')).toBeInTheDocument();
     expect(screen.getByText('No exercises matched')).toBeInTheDocument();
     expect(screen.getByText('Custom Row')).toBeInTheDocument();
   });
@@ -170,7 +167,7 @@ describe('ExerciseLibraryPage', () => {
     render(<ExerciseLibraryPage />);
 
     fireEvent.change(
-      screen.getByPlaceholderText(/Search exercises, muscles, or equipment/i),
+      screen.getByPlaceholderText(/Search exercises or muscles/i),
       {
         target: {
           value: 'chair steps',
@@ -178,7 +175,7 @@ describe('ExerciseLibraryPage', () => {
       }
     );
 
-    expect(screen.getByText('Showing 1 of 1 catalog exercises')).toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 1 exercises')).toBeInTheDocument();
     expect(screen.getByText('Bench Press')).toBeInTheDocument();
   });
 
@@ -191,5 +188,173 @@ describe('ExerciseLibraryPage', () => {
     expect(screen.queryByText('Catalog refresh issue')).not.toBeInTheDocument();
     expect(screen.getByText('Live refresh unavailable')).toBeInTheDocument();
     expect(screen.getByText(/local exercise catalog remains available/i)).toBeInTheDocument();
+  });
+
+  function manyRecords(count: number) {
+    return Array.from({ length: count }, (_, index) =>
+      buildExercise({
+        id: `wger:${index + 1}`,
+        sourceId: index + 1,
+        name: `Exercise ${String(index + 1).padStart(2, '0')}`,
+        searchText: `exercise ${index + 1} strength chest barbell`,
+      })
+    );
+  }
+
+  const shownNames = () =>
+    screen
+      .getAllByText(/^Exercise \d\d$/)
+      .map((element) => element.textContent);
+
+  it('has a single search box, with category tucked behind "More filters"', () => {
+    render(<ExerciseLibraryPage />);
+
+    expect(screen.getAllByRole('textbox', { name: /search exercise library/i })).toHaveLength(1);
+    expect(screen.queryByRole('combobox', { name: /filter by category/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'More filters' }));
+
+    expect(screen.getByRole('combobox', { name: /filter by category/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fewer filters' })).toBeInTheDocument();
+  });
+
+  it('starts with a short first page and adds more on request', () => {
+    mocks.libraryState.records = manyRecords(30);
+    render(<ExerciseLibraryPage />);
+
+    expect(screen.getByText('Showing 12 of 30 exercises')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Show more exercises' }));
+    expect(screen.getByText('Showing 24 of 30 exercises')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Show more exercises' }));
+    expect(screen.getByText('Showing 30 of 30 exercises')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show more exercises' })).not.toBeInTheDocument();
+  });
+
+  it('puts favorites first, and the Favorites chip shows only favorites', () => {
+    mocks.libraryState.records = manyRecords(20);
+    usePreferencesStore.setState({ favorites: ['wger:15'] });
+    render(<ExerciseLibraryPage />);
+
+    expect(shownNames()[0]).toBe('Exercise 15');
+    expect(shownNames()[1]).toBe('Exercise 01');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Favorites' }));
+    expect(screen.getByRole('button', { name: 'Favorites' })).toHaveAttribute('aria-pressed', 'true');
+    expect(shownNames()).toEqual(['Exercise 15']);
+    expect(screen.getByText('Showing 1 of 1 exercises')).toBeInTheDocument();
+  });
+
+  it('explains an empty favorites list instead of a generic "no matches"', () => {
+    render(<ExerciseLibraryPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Favorites' }));
+
+    expect(screen.getByText('No favorites yet')).toBeInTheDocument();
+    expect(screen.getByText(/tap the heart/i)).toBeInTheDocument();
+  });
+
+  it('shows Clear only while a filter is active, and clear resets everything', () => {
+    render(<ExerciseLibraryPage />);
+    expect(screen.queryByRole('button', { name: /clear exercise library filters/i })).not.toBeInTheDocument();
+
+    const search = screen.getByRole('textbox', { name: /search exercise library/i });
+    fireEvent.change(search, { target: { value: 'bench' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Favorites' }));
+    fireEvent.click(screen.getByRole('button', { name: /clear exercise library filters/i }));
+
+    expect(search).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Favorites' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: /clear exercise library filters/i })).not.toBeInTheDocument();
+  });
+
+  it('keeps focus in the search box while typing', () => {
+    render(<ExerciseLibraryPage />);
+    const search = screen.getByRole('textbox', { name: /search exercise library/i });
+
+    search.focus();
+    fireEvent.change(search, { target: { value: 'ben' } });
+    fireEvent.change(search, { target: { value: 'benc' } });
+
+    expect(search).toHaveFocus();
+  });
+
+  it('adds quiet online suggestions after a pause, without duplicating library names', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    mocks.liveSearch.mockResolvedValue([
+      { id: 'wger-1', name: 'Cable Row', targetMuscles: ['Back'], equipment: ['Cable'], source: 'wger' },
+      { id: 'wger-2', name: 'Custom Row', targetMuscles: ['Back'], equipment: [], source: 'wger' },
+    ]);
+    render(<ExerciseLibraryPage />);
+
+    fireEvent.change(screen.getByRole('textbox', { name: /search exercise library/i }), {
+      target: { value: 'row' },
+    });
+    expect(mocks.liveSearch).not.toHaveBeenCalled(); // still typing: no request yet
+    expect(screen.queryByText('Also found online')).not.toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(450);
+    });
+
+    expect(mocks.liveSearch).toHaveBeenCalledWith('row');
+    const online = screen.getByRole('region', { name: 'Also found online' });
+    expect(within(online).getByText('Cable Row')).toBeInTheDocument();
+    // "Custom Row" is already in the user's own exercises, so it is not repeated here.
+    expect(within(online).queryByText('Custom Row')).not.toBeInTheDocument();
+  });
+
+  it('does not go online when the library already has plenty of matches', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    mocks.libraryState.records = manyRecords(8);
+    render(<ExerciseLibraryPage />);
+
+    fireEvent.change(screen.getByRole('textbox', { name: /search exercise library/i }), {
+      target: { value: 'exercise' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+
+    expect(mocks.liveSearch).not.toHaveBeenCalled();
+  });
+
+  it('does not go online alongside other filters', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    render(<ExerciseLibraryPage />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Favorites' }));
+    fireEvent.change(screen.getByRole('textbox', { name: /search exercise library/i }), {
+      target: { value: 'zzzz' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+
+    expect(mocks.liveSearch).not.toHaveBeenCalled();
+  });
+
+  it('offers "Fits my setup" only once the user chose muscles or gear in the wizard', () => {
+    // Fresh wizard: equipment is preset to bodyweight, which nobody picked.
+    mocks.wizardSelections = { targetMuscles: [], equipment: ['bodyweight'] };
+    const { unmount } = render(<ExerciseLibraryPage />);
+    expect(screen.queryByRole('button', { name: 'Fits my setup' })).not.toBeInTheDocument();
+    unmount();
+
+    mocks.wizardSelections = { targetMuscles: ['chest'], equipment: ['bodyweight'] };
+    render(<ExerciseLibraryPage />);
+    expect(screen.getByRole('button', { name: 'Fits my setup' })).toBeInTheDocument();
+  });
+
+  it('the "Fits my setup" chip narrows the list and floats matching exercises up front', () => {
+    mocks.libraryState.records = [
+      buildExercise({ id: 'wger:1', name: 'Exercise 01', searchText: 'exercise 01 back cable' }),
+      buildExercise({ id: 'wger:2', name: 'Exercise 02', searchText: 'exercise 02 chest barbell' }),
+    ];
+    mocks.wizardSelections = { targetMuscles: ['chest'], equipment: [] };
+    render(<ExerciseLibraryPage />);
+
+    expect(shownNames()).toEqual(['Exercise 02', 'Exercise 01']); // setup match first
+    fireEvent.click(screen.getByRole('button', { name: 'Fits my setup' }));
+    expect(shownNames()).toEqual(['Exercise 02']);
   });
 });

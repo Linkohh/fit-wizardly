@@ -1,4 +1,6 @@
-import { Filter, Search, SlidersHorizontal, X } from 'lucide-react';
+import { useState } from 'react';
+import { Heart, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -8,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import type {
   ExerciseLibraryFilterState,
   ExerciseLibraryOption,
@@ -20,8 +23,48 @@ interface ExerciseLibraryFiltersProps {
   equipment: ExerciseLibraryOption[];
   onChange: (key: keyof ExerciseLibraryFilterState, value: string) => void;
   onClear: () => void;
+  onlyFavorites?: boolean;
+  onToggleFavorites?: () => void;
+  /** Hide the "fits my setup" toggle when there is no setup to fit. */
+  canFilterBySetup?: boolean;
+  onlyFitsSetup?: boolean;
+  onToggleFitsSetup?: () => void;
+  hasActiveFilters?: boolean;
 }
 
+function ToggleChip({
+  pressed,
+  onClick,
+  icon: Icon,
+  children,
+}: {
+  pressed: boolean;
+  onClick?: () => void;
+  icon: typeof Heart;
+  children: string;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        'h-11 gap-2 rounded-full px-4',
+        pressed && 'border-primary bg-primary/10 text-foreground'
+      )}
+    >
+      <Icon className={cn('h-4 w-4', pressed && 'fill-current text-primary')} />
+      {children}
+    </Button>
+  );
+}
+
+/**
+ * One search box, the two filters people reach for most (muscle, equipment) and
+ * two quick toggles. Category sits behind "More filters" so the first screen is
+ * not a wall of controls.
+ */
 export function ExerciseLibraryFilters({
   filters,
   categories,
@@ -29,55 +72,45 @@ export function ExerciseLibraryFilters({
   equipment,
   onChange,
   onClear,
+  onlyFavorites = false,
+  onToggleFavorites,
+  canFilterBySetup = false,
+  onlyFitsSetup = false,
+  onToggleFitsSetup,
+  hasActiveFilters = false,
 }: ExerciseLibraryFiltersProps) {
+  const { t } = useTranslation();
+  const [showMore, setShowMore] = useState(filters.category !== 'all');
+  const moreOpen = showMore || filters.category !== 'all';
+
   return (
-    <section className="rounded-[28px] border border-border/50 bg-muted/50 p-5 backdrop-blur-xl dark:border-white/10 dark:bg-black/20">
-      <div className="mb-4 flex items-center gap-2 text-muted-foreground">
-        <Filter className="h-4 w-4 text-primary" />
-        <p className="text-xs font-semibold uppercase tracking-[0.18em]">Filter the library</p>
-      </div>
+    <section
+      aria-label={t('exercises.library.filters.title')}
+      className="space-y-3 rounded-[28px] border border-border/50 bg-muted/50 p-4 backdrop-blur-xl dark:border-white/10 dark:bg-black/20 sm:p-5"
+    >
+      <label className="relative block">
+        <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Input
+          value={filters.search}
+          onChange={(event) => onChange('search', event.target.value)}
+          placeholder={t('exercises.library.search.placeholder')}
+          aria-label={t('exercises.library.search.label')}
+          className="h-12 pl-10 text-base"
+          autoComplete="off"
+          enterKeyHint="search"
+        />
+      </label>
 
       <div
         data-testid="exercise-library-filters-grid"
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))_auto]"
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(2,minmax(0,1fr))_auto_auto_auto]"
       >
-        <label className="relative block sm:col-span-2 xl:col-span-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
-          <Input
-            value={filters.search}
-            onChange={(event) => onChange('search', event.target.value)}
-            placeholder="Search exercises, muscles, or equipment"
-            aria-label="Search exercise library"
-            className="h-11 pl-10"
-          />
-        </label>
-
-        <Select value={filters.category} onValueChange={(value) => onChange('category', value)}>
-          <SelectTrigger
-            aria-label="Filter by category"
-            className="h-11"
-          >
-            <SelectValue placeholder="Category" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
-            {categories.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
         <Select value={filters.muscle} onValueChange={(value) => onChange('muscle', value)}>
-          <SelectTrigger
-            aria-label="Filter by muscle"
-            className="h-11"
-          >
-            <SelectValue placeholder="Primary muscle" />
+          <SelectTrigger aria-label={t('exercises.library.filters.muscle_label')} className="h-11">
+            <SelectValue placeholder={t('exercises.library.filters.muscle_placeholder')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All muscles</SelectItem>
+            <SelectItem value="all">{t('exercises.library.filters.all_muscles')}</SelectItem>
             {muscles.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
@@ -87,14 +120,11 @@ export function ExerciseLibraryFilters({
         </Select>
 
         <Select value={filters.equipment} onValueChange={(value) => onChange('equipment', value)}>
-          <SelectTrigger
-            aria-label="Filter by equipment"
-            className="h-11"
-          >
-            <SelectValue placeholder="Equipment" />
+          <SelectTrigger aria-label={t('exercises.library.filters.equipment_label')} className="h-11">
+            <SelectValue placeholder={t('exercises.library.filters.equipment_placeholder')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All equipment</SelectItem>
+            <SelectItem value="all">{t('exercises.library.filters.all_equipment')}</SelectItem>
             {equipment.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
@@ -103,21 +133,57 @@ export function ExerciseLibraryFilters({
           </SelectContent>
         </Select>
 
-        <Button
-          variant="outline"
-          className="h-11 sm:col-span-2 xl:col-span-1"
-          onClick={onClear}
-          aria-label="Clear exercise library filters"
-        >
-          <X className="mr-2 h-4 w-4" />
-          Clear
-        </Button>
+        <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3 lg:flex-nowrap">
+          <ToggleChip pressed={onlyFavorites} onClick={onToggleFavorites} icon={Heart}>
+            {t('exercises.library.filters.favorites')}
+          </ToggleChip>
+          {canFilterBySetup ? (
+            <ToggleChip pressed={onlyFitsSetup} onClick={onToggleFitsSetup} icon={Sparkles}>
+              {t('exercises.library.filters.fits_setup')}
+            </ToggleChip>
+          ) : null}
+          <Button
+            type="button"
+            variant="ghost"
+            aria-expanded={moreOpen}
+            onClick={() => setShowMore((value) => !value)}
+            className="h-11 gap-2 px-3 text-muted-foreground"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            {moreOpen ? t('exercises.library.filters.fewer') : t('exercises.library.filters.more')}
+          </Button>
+          {hasActiveFilters ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-11 gap-2 px-3"
+              onClick={onClear}
+              aria-label={t('exercises.library.filters.clear_label')}
+            >
+              <X className="h-4 w-4" />
+              {t('exercises.library.filters.clear')}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground/60">
-        <SlidersHorizontal className="h-3.5 w-3.5" />
-        Live filters are generated only from verified fields in the active library source.
-      </div>
+      {moreOpen ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Select value={filters.category} onValueChange={(value) => onChange('category', value)}>
+            <SelectTrigger aria-label={t('exercises.library.filters.category_label')} className="h-11">
+              <SelectValue placeholder={t('exercises.library.filters.category_placeholder')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('exercises.library.filters.all_categories')}</SelectItem>
+              {categories.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
     </section>
   );
 }
