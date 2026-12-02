@@ -1,4 +1,4 @@
-import { fetchApiNinjasMotivationQuote } from './apiNinjasMotivation';
+import { fetchApiNinjasMotivationQuote } from './apiNinjasMotivation.js';
 import type { MotivationQuoteApiResponse } from './motivationQuoteTypes';
 
 type RequestLike = {

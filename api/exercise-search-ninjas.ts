@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { handleApiNinjasExerciseSearchRequest } from '../src/lib/services/api/apiNinjasExerciseEndpoint';
-import { createApiGuard, withGuardedCors } from './_lib/guard';
+import { handleApiNinjasExerciseSearchRequest } from '../src/lib/services/api/apiNinjasExerciseEndpoint.js';
+import { createApiGuard, withGuardedCors } from './_lib/guard.js';
 
 const guard = createApiGuard();
 

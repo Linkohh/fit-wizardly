@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { handleWgerExerciseSearchRequest } from '../../src/lib/services/api/wgerEndpoints';
-import { createApiGuard } from '../_lib/guard';
+import { handleWgerExerciseSearchRequest } from '../../src/lib/services/api/wgerEndpoints.js';
+import { createApiGuard } from '../_lib/guard.js';
 
 const guard = createApiGuard();
 

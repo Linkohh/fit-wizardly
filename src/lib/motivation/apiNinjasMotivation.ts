@@ -1,4 +1,4 @@
-import { isRelevantMotivationQuote } from './motivationQuoteRelevance';
+import { isRelevantMotivationQuote } from './motivationQuoteRelevance.js';
 import type { RemoteMotivationQuote } from './motivationQuoteTypes';
 
 const API_NINJAS_RANDOM_QUOTES_URL = 'https://api.api-ninjas.com/v2/randomquotes';

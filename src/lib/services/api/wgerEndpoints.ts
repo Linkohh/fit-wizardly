@@ -1,4 +1,4 @@
-import { normalizeWgerSearchResult } from './wgerNormalize';
+import { normalizeWgerSearchResult } from './wgerNormalize.js';
 import type { NormalizedExercise, WgerExerciseResponse } from './types';
 
 /**
