@@ -23,6 +23,12 @@ export function englishT(key: string, options?: Record<string, unknown>): string
   );
 }
 
+/** <Trans> in tests: the translated text with {{values}} filled in and <1>tags</1> removed. */
+function Trans({ i18nKey, values }: { i18nKey: string; values?: Record<string, unknown> }) {
+  return englishT(i18nKey, values).replace(/<\/?\d+>/g, '');
+}
+
 export const reactI18nextMock = {
   useTranslation: () => ({ t: englishT, i18n: { language: 'en' } }),
+  Trans,
 };

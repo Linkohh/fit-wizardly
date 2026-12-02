@@ -356,6 +356,12 @@
             "description": "Reemplazar <1>{{name}}</1> con una alternativa",
             "search_placeholder": "Buscar ejercicios...",
             "no_matches": "No se encontraron ejercicios",
+            "best_title": "Mejores alternativas",
+            "search_results": "Resultados de la búsqueda",
+            "browse_all": "Ver todas las alternativas",
+            "show_best_only": "Ver solo las mejores",
+            "loading": "Cargando ejercicios...",
+            "load_error": "No se pudo cargar la lista de ejercicios. Inténtalo de nuevo en un momento.",
             "swap_button": "Cambiar Ejercicio"
         }
     },

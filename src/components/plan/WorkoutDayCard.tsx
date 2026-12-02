@@ -10,6 +10,7 @@ import { ExerciseQuickStats } from '@/components/plan/ExerciseQuickStats';
 import type { Plan, ExercisePrescription, Constraint } from '@/types/fitness';
 import { MUSCLE_DATA } from '@/types/fitness';
 import { useTranslation } from 'react-i18next';
+import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 
 const getMuscleGroupColor = (muscle?: string): string => {
   const colors: Record<string, string> = {
@@ -34,7 +35,7 @@ interface WorkoutDayCardProps {
 const getMuscleLabel = (id: string) => MUSCLE_DATA.find(m => m.id === id)?.name || id;
 
 export function WorkoutDayCard({ day, planId, onSwap }: WorkoutDayCardProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
 
     const primaryMuscle = day.focusTags?.[0];
@@ -153,7 +154,7 @@ export function WorkoutDayCard({ day, planId, onSwap }: WorkoutDayCardProps) {
                                                         <div className="flex items-start gap-2">
                                                             <div className="flex-1">
                                                                 <div className="flex items-center gap-2">
-                                                                    <p className="font-medium">{ex.exercise.name}</p>
+                                                                    <p className="font-medium">{getExerciseDisplayName(ex.exercise, i18n.language)}</p>
 
                                                                     {/* Contraindication warning badge */}
                                                                     {hasContraindications && (

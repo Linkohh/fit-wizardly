@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { syncExerciseLibrary } from '@/features/exercise-library/service';
 import {
   getCachedExerciseDatabase,
   loadExerciseDatabase,
@@ -146,6 +147,60 @@ describe('exerciseRepository', () => {
     const persisted = window.localStorage.getItem('fitwizard:exercise-catalog:v1');
     expect(persisted).toBeNull();
   });
+
+  it('fills a wger exercise\'s missing safety and level data from its curated twin, without inventing any', async () => {
+    const baseImplementation = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation((input, init) => {
+      if (String(input).includes(LEGACY_EXERCISES_FILE)) {
+        return createJsonResponse([
+          {
+            id: 'legacy_push_up',
+            name: 'Push-Up',
+            primaryMuscles: ['chest'],
+            secondaryMuscles: ['triceps'],
+            equipment: ['bodyweight'],
+            patterns: ['horizontal_push'],
+            contraindications: ['shoulder_injury'],
+            cues: ['Brace'],
+            steps: ['Hands under shoulders', 'Lower with control'],
+            category: 'strength',
+            difficulty: 'Beginner',
+          },
+        ]);
+      }
+      return baseImplementation(input, init);
+    });
+
+    const exercises = await loadExerciseDatabase();
+    const pushUps = exercises.filter((exercise) => exercise.name === 'Push-Up');
+
+    expect(pushUps).toHaveLength(1);
+    expect(pushUps[0]).toMatchObject({
+      id: 'wger:100', // still the wger record
+      source: 'wger',
+      description: 'Brace hard.', // its own text is kept
+      contraindications: ['shoulder_injury'],
+      difficulty: 'Beginner',
+      steps: ['Hands under shoulders', 'Lower with control'],
+    });
+  });
+
+  it('leaves exercises without a curated twin exactly as adapted', async () => {
+    const exercises = await loadExerciseDatabase();
+    const legacyOnly = exercises.find((exercise) => exercise.name === 'Dumbbell Row');
+
+    expect(legacyOnly).toMatchObject({ source: 'legacy', difficulty: 'Intermediate', contraindications: [] });
+  });
+
+  it('does not rebuild the planner catalog when only the library status changes', async () => {
+    await loadExerciseDatabase();
+    const before = getCachedExerciseDatabase();
+
+    // wger is offline in this fixture, so a forced sync fails: status and error change, records do not.
+    await syncExerciseLibrary({ force: true });
+
+    expect(getCachedExerciseDatabase()).toBe(before);
+  });
 });
 
 describe('exerciseRepository production asset coverage', () => {
@@ -198,4 +253,5 @@ describe('exerciseRepository production asset coverage', () => {
       mergedExercises.some((exercise) => exercise.primaryMuscles.includes('upper_back'))
     ).toBe(true);
   });
+
 });

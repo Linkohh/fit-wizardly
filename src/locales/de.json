@@ -21,6 +21,14 @@
         "clients": "Kunden"
     },
     "plan": {
+        "exercise_swap": {
+            "best_title": "Beste Alternativen",
+            "search_results": "Suchergebnisse",
+            "browse_all": "Alle Alternativen anzeigen",
+            "show_best_only": "Nur die besten zeigen",
+            "loading": "Übungen werden geladen...",
+            "load_error": "Die Übungsliste konnte nicht geladen werden. Bitte versuche es gleich noch einmal."
+        },
         "title": "Dein Trainingsplan",
         "export": "PDF exportieren",
         "mrv_warning": "Volumenwarnung: Sie liegen diese Woche möglicherweise über dem MRV.",

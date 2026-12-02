@@ -36,6 +36,8 @@ let currentState = hydrateState(
 );
 let loadPromise: Promise<ExerciseCatalogIndex> | null = null;
 let legacyExercisesCache: Exercise[] | null = null;
+/** What the current planner catalog was built from, so unchanged inputs are not rebuilt. */
+let lastAdaptedInputs: { records: unknown; legacy: unknown } | null = null;
 let unsubscribeLibrary: (() => void) | null = null;
 const listeners = new Set<() => void>();
 
@@ -94,11 +96,46 @@ function withLegacySource(exercises: Exercise[]) {
   }));
 }
 
+function buildNameKey(exercise: Exercise) {
+  return normalizeSignaturePart(exercise.name);
+}
+
+/**
+ * The wger records carry no difficulty or safety data, but the curated list does
+ * for the exercises both lists contain. Where the same exercise (by name) is in
+ * both, keep the wger record and fill its gaps from the curated one. Nothing is
+ * invented: contraindications are only ever added, never guessed.
+ */
+function enrichFromCuratedTwin(exercise: Exercise, twin: Exercise): Exercise {
+  const hasOwnDifficulty = exercise.difficulty && exercise.difficulty !== 'All Levels';
+
+  return {
+    ...exercise,
+    contraindications: Array.from(
+      new Set([...exercise.contraindications, ...(twin.contraindications ?? [])])
+    ),
+    difficulty: hasOwnDifficulty ? exercise.difficulty : twin.difficulty ?? exercise.difficulty,
+    stabilityLevel: exercise.stabilityLevel ?? twin.stabilityLevel,
+    steps: exercise.steps?.length ? exercise.steps : twin.steps,
+    variations: exercise.variations?.length ? exercise.variations : twin.variations,
+    metabolic: exercise.metabolic ?? twin.metabolic,
+  };
+}
+
 function mergePlannerExercises(
   primaryExercises: Exercise[],
   legacyExercises: Exercise[]
 ) {
-  const merged = [...primaryExercises];
+  const curatedByName = new Map<string, Exercise>();
+  legacyExercises.forEach((exercise) => {
+    const key = buildNameKey(exercise);
+    if (!curatedByName.has(key)) curatedByName.set(key, exercise);
+  });
+
+  const merged = primaryExercises.map((exercise) => {
+    const twin = curatedByName.get(buildNameKey(exercise));
+    return twin ? enrichFromCuratedTwin(exercise, twin) : exercise;
+  });
   const signatures = new Set(primaryExercises.map(buildExerciseSignature));
 
   withLegacySource(legacyExercises).forEach((exercise) => {
@@ -130,6 +167,24 @@ async function loadLegacyPlannerExercises() {
 
 function syncFromExerciseLibraryState() {
   const libraryState = getExerciseLibraryState();
+  const isLoading = libraryState.syncStatus === 'loading';
+
+  // The library also emits for status changes (refreshing, ready, error). When the
+  // records themselves are the same, re-adapting about 900 exercises and rebuilding
+  // the index would be wasted work and would reset memoized lists downstream.
+  if (
+    lastAdaptedInputs &&
+    lastAdaptedInputs.records === libraryState.records &&
+    lastAdaptedInputs.legacy === legacyExercisesCache &&
+    currentState.exercises.length > 0
+  ) {
+    if (currentState.error !== libraryState.error || currentState.isLoading !== isLoading) {
+      setState({ ...currentState, error: libraryState.error, isLoading });
+    }
+    return;
+  }
+
+  lastAdaptedInputs = { records: libraryState.records, legacy: legacyExercisesCache };
   const exercises = mergePlannerExercises(
     adaptExerciseLibraryRecordsToExercises(libraryState.records),
     legacyExercisesCache ?? []
@@ -178,6 +233,7 @@ export async function loadExerciseCatalog(): Promise<ExerciseCatalogIndex> {
     loadLegacyPlannerExercises(),
   ])
     .then(([libraryState, legacyExercises]) => {
+      lastAdaptedInputs = { records: libraryState.records, legacy: legacyExercises };
       const exercises = mergePlannerExercises(
         adaptExerciseLibraryRecordsToExercises(libraryState.records),
         legacyExercises
@@ -272,6 +328,7 @@ export function resetExerciseRepositoryForTests() {
   currentState = EMPTY_STATE;
   loadPromise = null;
   legacyExercisesCache = null;
+  lastAdaptedInputs = null;
   unsubscribeLibrary?.();
   unsubscribeLibrary = null;
   listeners.clear();

@@ -21,6 +21,14 @@
         "clients": "Clientes"
     },
     "plan": {
+        "exercise_swap": {
+            "best_title": "Melhores alternativas",
+            "search_results": "Resultados da busca",
+            "browse_all": "Ver todas as alternativas",
+            "show_best_only": "Ver só as melhores",
+            "loading": "Carregando exercícios...",
+            "load_error": "Não foi possível carregar a lista de exercícios. Tente novamente em instantes."
+        },
         "title": "Seu Plano de Treino",
         "export": "Exportar PDF",
         "mrv_warning": "Aviso de volume: você pode estar acima do MRV esta semana.",

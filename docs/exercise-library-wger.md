@@ -102,3 +102,11 @@ Last generated: 2026-03-15T17:08:46.073Z
 - With a text search that finds fewer than 5 library matches (and no other filter), results from the live providers appear in a quiet "Also found online" list after a 400 ms pause (`useLiveTopUp.ts`). They are not clickable because they have no library record.
 - Where the catalog came from (source, stale, last sync, refresh button) is a collapsed "Data source" footer.
 - All text is under `exercises.library.*` in the four locale files.
+
+## Planner catalog and the swap modal
+- `exerciseRepository.ts` adapts library records into planner exercises. It rebuilds only when the records (or the curated list) change, not for status-only library updates such as refreshing or an error.
+- A wger exercise that also exists in the curated list (same name) keeps its wger data and gains the curated difficulty, steps, variations and contraindications where it had none. Contraindications are only ever added from curated data, never guessed. Only about 75 exercises have a twin today, so most wger exercises still have no contraindication data.
+- `exerciseAdapter.ts` keeps translated names in `localizedNames`. `getExerciseDisplayName()` (`src/lib/exerciseDisplay.ts`) picks the user's language with English as the fallback; the swap modal, plan day cards and the workout logger use it.
+- `rankSwapCandidates()` (`src/lib/swapCandidates.ts`) ranks replacement exercises. Without a search it considers exercises sharing a main muscle or movement pattern, closest first (shared muscles and pattern, then type, category, shared equipment, difficulty). With a search it matches any exercise by text first, then closeness. It ranks before applying the limit and lists duplicates by name once.
+- Equipment rule, the same as the generator and suggestions: every piece of equipment must be available, and bodyweight always is.
+- The modal shows the 6 best first, with "Browse all alternatives" (up to 40), a loading message while the catalog loads, and an error message only when no list could be loaded at all.

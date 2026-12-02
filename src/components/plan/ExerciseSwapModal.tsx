@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +7,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Exercise, ExercisePrescription } from '@/types/fitness';
 import { Search, ArrowRight, Check } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
+import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { useExerciseDatabase } from '@/lib/exerciseRepository';
+import { rankSwapCandidates } from '@/lib/swapCandidates';
 import { useCustomExerciseStore } from '@/stores/customExerciseStore';
 
 interface ExerciseSwapModalProps {
@@ -19,6 +21,10 @@ interface ExerciseSwapModalProps {
 }
 
 const VARIATION_ID_OVERRIDES: Record<string, string> = {};
+/** Best alternatives shown first. */
+const BEST_LIMIT = 6;
+/** Most alternatives "Browse all" and search will list. */
+const BROWSE_LIMIT = 40;
 
 export function ExerciseSwapModal({
     isOpen,
@@ -27,11 +33,14 @@ export function ExerciseSwapModal({
     onSwap,
     allowedEquipment,
 }: ExerciseSwapModalProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [search, setSearch] = useState('');
+    const [showAll, setShowAll] = useState(false);
     const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
-    const { exercises: loadedExercises } = useExerciseDatabase();
-    const { customExercises } = useCustomExerciseStore();
+    const { exercises: loadedExercises, isLoading, error } = useExerciseDatabase();
+    const customExercises = useCustomExerciseStore((state) => state.customExercises);
+    // Typing stays instant; the ranked list may trail a frame on slow phones.
+    const deferredSearch = useDeferredValue(search);
     const exerciseDatabase = useMemo(
         () => [...customExercises, ...loadedExercises],
         [customExercises, loadedExercises]
@@ -90,52 +99,40 @@ export function ExerciseSwapModal({
         [variationGroups]
     );
 
-    // Filter exercises by same movement pattern and available equipment
-    const filteredExercises = useMemo(() => {
-        const currentPatterns = currentExercise.exercise.patterns;
-        const currentPrimaryMuscles = currentExercise.exercise.primaryMuscles;
+    // Rank first, then cut: the best matches are never dropped by the limit.
+    const rankedExercises = useMemo(
+        () =>
+            rankSwapCandidates(exerciseDatabase, currentExercise.exercise, {
+                allowedEquipment,
+                search: deferredSearch,
+                limit: BROWSE_LIMIT,
+            }),
+        [exerciseDatabase, currentExercise.exercise, allowedEquipment, deferredSearch]
+    );
+    const isSearching = deferredSearch.trim() !== '';
+    const canBrowseAll = !isSearching && rankedExercises.length > BEST_LIMIT;
+    const visibleExercises =
+        isSearching || showAll ? rankedExercises : rankedExercises.slice(0, BEST_LIMIT);
 
-        return exerciseDatabase.filter((ex) => {
-            // Exclude current exercise
-            if (ex.id === currentExercise.exercise.id) return false;
+    const isCatalogLoading = isLoading && exerciseDatabase.length === 0;
+    const hasLoadError = Boolean(error) && exerciseDatabase.length === 0;
 
-            // Filter by equipment if specified
-            if (allowedEquipment && allowedEquipment.length > 0) {
-                const hasAllowedEquipment = ex.equipment.some((eq) =>
-                    allowedEquipment.includes(eq)
-                );
-                if (!hasAllowedEquipment) return false;
-            }
-
-            // Prioritize same pattern or same primary muscles
-            const samePattern = ex.patterns.some((p) => currentPatterns.includes(p));
-            const sameMuscle = ex.primaryMuscles.some((m) => currentPrimaryMuscles.includes(m));
-            if (!samePattern && !sameMuscle) return false;
-
-            // Search filter
-            if (search) {
-                const searchLower = search.toLowerCase();
-                return (
-                    ex.name.toLowerCase().includes(searchLower) ||
-                    ex.primaryMuscles.some((m) => m.toLowerCase().includes(searchLower))
-                );
-            }
-
-            return true;
-        }).slice(0, 20); // Limit results for performance
-    }, [currentExercise, allowedEquipment, search, exerciseDatabase]);
+    const resetAndClose = () => {
+        setSearch('');
+        setShowAll(false);
+        setSelectedExercise(null);
+        onClose();
+    };
 
     const handleConfirm = () => {
         if (selectedExercise) {
             onSwap(selectedExercise);
-            setSelectedExercise(null);
-            setSearch('');
-            onClose();
+            resetAndClose();
         }
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+        <Dialog open={isOpen} onOpenChange={(open) => !open && resetAndClose()}>
             <DialogContent className="max-w-lg">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
@@ -209,47 +206,75 @@ export function ExerciseSwapModal({
                                     </div>
                                 );
                             })}
-                            {filteredExercises.length === 0 && variationResultCount === 0 ? (
+                            {isCatalogLoading ? (
+                                <p className="text-center text-muted-foreground py-8" role="status">
+                                    {t('plan.exercise_swap.loading')}
+                                </p>
+                            ) : hasLoadError ? (
+                                <p className="text-center text-destructive py-8" role="alert">
+                                    {t('plan.exercise_swap.load_error')}
+                                </p>
+                            ) : visibleExercises.length === 0 && variationResultCount === 0 ? (
                                 <p className="text-center text-muted-foreground py-8">
                                     {t('plan.exercise_swap.no_matches')}
                                 </p>
                             ) : (
-                                filteredExercises.map((ex) => (
-                                    <button
-                                        key={ex.id}
-                                        onClick={() => setSelectedExercise(ex)}
-                                        className={`w-full p-3 rounded-lg border text-left transition-all ${selectedExercise?.id === ex.id
-                                            ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                                            : 'border-border hover:border-primary/50 hover:bg-muted/30'
-                                            }`}
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <div>
-                                                <p className="font-medium">{ex.name}</p>
-                                                <p className="text-sm text-muted-foreground">
-                                                    {ex.primaryMuscles.map((m) => m.replace(/_/g, ' ')).join(', ')}
-                                                </p>
+                                <>
+                                    {visibleExercises.length > 0 && (
+                                        <p className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                                            {isSearching
+                                                ? t('plan.exercise_swap.search_results')
+                                                : t('plan.exercise_swap.best_title')}
+                                        </p>
+                                    )}
+                                    {visibleExercises.map((ex) => (
+                                        <button
+                                            key={ex.id}
+                                            onClick={() => setSelectedExercise(ex)}
+                                            className={`w-full p-3 rounded-lg border text-left transition-all ${selectedExercise?.id === ex.id
+                                                ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                                                : 'border-border hover:border-primary/50 hover:bg-muted/30'
+                                                }`}
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <div>
+                                                    <p className="font-medium">{getExerciseDisplayName(ex, i18n.language)}</p>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        {ex.primaryMuscles.map((m) => m.replace(/_/g, ' ')).join(', ')}
+                                                    </p>
+                                                </div>
+                                                {selectedExercise?.id === ex.id && (
+                                                    <Check className="h-5 w-5 text-primary" />
+                                                )}
                                             </div>
-                                            {selectedExercise?.id === ex.id && (
-                                                <Check className="h-5 w-5 text-primary" />
-                                            )}
-                                        </div>
-                                        <div className="flex gap-1 mt-2 flex-wrap">
-                                            {ex.equipment.slice(0, 3).map((eq) => (
-                                                <Badge key={eq} variant="outline" className="text-xs">
-                                                    {eq.replace(/_/g, ' ')}
-                                                </Badge>
-                                            ))}
-                                        </div>
-                                    </button>
-                                ))
+                                            <div className="flex gap-1 mt-2 flex-wrap">
+                                                {ex.equipment.slice(0, 3).map((eq) => (
+                                                    <Badge key={eq} variant="outline" className="text-xs">
+                                                        {eq.replace(/_/g, ' ')}
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        </button>
+                                    ))}
+                                    {(canBrowseAll || showAll) && !isSearching && (
+                                        <Button
+                                            variant="ghost"
+                                            className="w-full"
+                                            onClick={() => setShowAll((value) => !value)}
+                                        >
+                                            {showAll
+                                                ? t('plan.exercise_swap.show_best_only')
+                                                : t('plan.exercise_swap.browse_all')}
+                                        </Button>
+                                    )}
+                                </>
                             )}
                         </div>
                     </ScrollArea>
                 </div>
 
                 <DialogFooter>
-                    <Button variant="outline" onClick={onClose}>
+                    <Button variant="outline" onClick={resetAndClose}>
                         {t('common.cancel')}
                     </Button>
                     <Button

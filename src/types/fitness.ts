@@ -173,6 +173,8 @@ export interface Exercise {
   subcategory?: string;
   source?: 'wger' | 'legacy' | 'custom';
   sourceId?: string;
+  /** Translated names where the source has them. `name` stays the English fallback. */
+  localizedNames?: Partial<Record<'en' | 'es' | 'de' | 'pt', string>>;
 }
 
 export interface ExercisePrescription {

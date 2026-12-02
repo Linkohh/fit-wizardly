@@ -71,4 +71,24 @@ describe('adaptExerciseLibraryRecordToExercise', () => {
     expect(exercise.equipment).toEqual(['pullup_bar']);
     expect(exercise.patterns).toContain('vertical_pull');
   });
+
+  it('carries translated names into the planner exercise, keeping English as the fallback name', () => {
+    const exercise = adaptExerciseLibraryRecordToExercise(
+      buildRecord({
+        name: 'Push Up',
+        localizedContent: {
+          es: { name: 'Flexiones', description: '', aliases: [] },
+          de: { name: '  Liegestütze ', description: '', aliases: [] },
+          pt: { name: '   ', description: '', aliases: [] },
+        },
+      })
+    );
+
+    expect(exercise.name).toBe('Push Up');
+    expect(exercise.localizedNames).toEqual({ es: 'Flexiones', de: 'Liegestütze' });
+  });
+
+  it('leaves localizedNames out when there are no translations', () => {
+    expect(adaptExerciseLibraryRecordToExercise(buildRecord()).localizedNames).toBeUndefined();
+  });
 });
