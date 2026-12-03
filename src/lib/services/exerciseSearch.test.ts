@@ -100,7 +100,7 @@ describe('exercise search', () => {
     ]);
   });
 
-  it('uses live wger results before API Ninjas fallback', async () => {
+  it('uses API Ninjas, and never wger, when the local catalog has no match', async () => {
     fetchMock.mockImplementation((input) => {
       const url = decodeURIComponent(String(input));
       if (url.includes(WGER_SNAPSHOT_FILE)) {
@@ -110,51 +110,8 @@ describe('exercise search', () => {
         });
       }
 
-      if (url.includes('/api/exercises/search?q=press')) {
-        return createJsonResponse({
-          results: [
-            {
-              id: 'wger-77',
-              name: 'Bench Press',
-              targetMuscles: ['Chest'],
-              equipment: ['Barbell'],
-              description: 'Press the bar from the chest.',
-              source: 'wger',
-            },
-          ],
-        });
-      }
-
-      if (url.includes('/api/exercise-search-ninjas')) {
-        throw new Error('API Ninjas should not be called when wger has matches');
-      }
-
-      return Promise.reject(new Error('Unexpected request'));
-    });
-
-    const result = await searchPrimary('press');
-
-    expect(result.source).toBe('wger');
-    expect(result.results).toEqual([
-      expect.objectContaining({
-        name: 'Bench Press',
-        source: 'wger',
-      }),
-    ]);
-  });
-
-  it('uses API Ninjas when local catalog and wger have no matches', async () => {
-    fetchMock.mockImplementation((input) => {
-      const url = decodeURIComponent(String(input));
-      if (url.includes(WGER_SNAPSHOT_FILE)) {
-        return createJsonResponse({
-          generatedAt: '2026-03-15T17:08:40.000Z',
-          records: [],
-        });
-      }
-
-      if (url.includes('/api/exercises/search?q=press')) {
-        return createJsonResponse({ results: [] });
+      if (url.includes('proxy-wger') || url.includes('wger.de')) {
+        throw new Error('wger cannot search by text; it must not be asked');
       }
 
       if (url.includes('/api/exercise-search-ninjas?name=press')) {

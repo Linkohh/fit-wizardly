@@ -1,4 +1,4 @@
-import { fetchApiNinjasExercises } from './apiNinjasExercises';
+import { fetchApiNinjasExercises } from './apiNinjasExercises.js';
 import type { NormalizedExercise } from './types';
 
 type QueryValue = string | string[] | undefined;

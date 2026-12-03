@@ -89,8 +89,8 @@ Last generated: 2026-03-15T17:08:46.073Z
 ## Search
 - `recordSearch.ts` ranks catalog matches: exact name, name prefix, word start, exact or prefix alias, then per-word matches. Several words must all match. Accents are ignored, and localized names and aliases (en, es, de, pt) count. When fewer than 5 strict matches exist, a typo pass adds near matches below them.
 - The search index is built once per catalog (memoized on the `records` array), not per keystroke.
-- `searchPrimary` answers from the catalog first. With fewer than 5 catalog hits and a query of 3+ characters it also asks live providers, but waits at most 1.2 s for them, then shows the catalog results (the request keeps running and is cached). With 5 or more catalog hits there is no network call.
-- Live search (`searchCache.ts`): wger first. API Ninjas (a paid key) starts only if wger is empty, failed, or has not answered within 1.5 s; the first non-empty answer wins and the other request is aborted. Identical overlapping searches share one request. Results are cached for 10 minutes, a confirmed empty result for 45 s, and failures or timeouts are never cached.
+- `searchPrimary` answers from the catalog first. With fewer than 5 catalog hits and a query of 3+ characters it also asks the live source (API Ninjas), but waits at most 1.2 s for it, then shows the catalog results (the request keeps running and is cached). With 5 or more catalog hits there is no network call.
+- Live search (`searchCache.ts`) asks API Ninjas only (a paid key, needs `API_NINJAS_API_KEY` on the server; with no key it simply returns nothing). wger is not asked: it cannot search by text, and its whole catalog is already searched locally. Identical overlapping searches share one request. Results are cached for 10 minutes, a confirmed empty result for 45 s, and failures or timeouts are never cached.
 - `useExerciseSearch` ignores any search that is not the newest, so a slow old search cannot overwrite a newer one.
 
 ## Library page (`/exercises`)
@@ -99,7 +99,7 @@ Last generated: 2026-03-15T17:08:46.073Z
 - "Fits my setup" appears only when the user chose muscles or gear other than the wizard's preset bodyweight in the wizard.
 - Order with no search: favorites, then exercises that fit the setup, then the rest. Favorites are ordered from a snapshot, so tapping a heart does not move the card. With a search: relevance first, and favorites or setup matches only break ties.
 - The first page is 12 cards, then "Show more exercises". `catalogView.ts` holds the ordering and filtering as pure functions.
-- With a text search that finds fewer than 5 library matches (and no other filter), results from the live providers appear in a quiet "Also found online" list after a 400 ms pause (`useLiveTopUp.ts`). They are not clickable because they have no library record.
+- With a text search that finds fewer than 5 library matches (and no other filter), results from the live source appear in a quiet "Also found online" list after a 400 ms pause (`useLiveTopUp.ts`). They are not clickable because they have no library record.
 - Where the catalog came from (source, stale, last sync, refresh button) is a collapsed "Data source" footer.
 - All text is under `exercises.library.*` in the four locale files.
 
@@ -114,8 +114,8 @@ Last generated: 2026-03-15T17:08:46.073Z
 ## Live sync and API tier
 - The catalog sync fetches page 1, then the remaining pages three at a time by offset (the step comes from the `offset` in wger's own next link, else 100), and puts them back in order. A page that fails gets one retry; if it still fails the whole sync fails, so a partial catalog is never used. The first page is not retried.
 - When the result arrives, records whose content is unchanged keep their existing objects (the sync timestamp is ignored in the comparison), and if nothing changed the very same list is kept. The swap happens when the browser is idle (`requestIdleCallback`, with a 2 s timeout; immediate on Safari). Cards and memoized lists therefore do not re-render or jump after a background refresh.
-- Live search goes through `/api/exercises/search` (trimmed results, clean cache key). The sync still uses `/api/proxy-wger` because it needs the complete records. Both run the same code on Vercel and in the Vite dev server (`wgerEndpoints.ts`).
-- Not verified here: the sandbox cannot reach wger, so the search route's upstream call (`exerciseinfo/?search=<q>&limit=<n>`) is covered by tests with a fake wger, not by a live call. Check it once after deploying.
+- The catalog sync uses `/api/proxy-wger`, which runs the same code on Vercel and in the Vite dev server (`wgerEndpoints.ts`). Live search no longer touches wger: its list endpoints ignore text-search parameters (verified against the live API: `search`, `name__search` and `name__icontains` all return the unfiltered catalog, and `exercise/search/` is 404), so a query like `calf` and a query like `zzzzqqqq` returned the same first exercises.
+- A full catalog page (`exerciseinfo?limit=100`) measured about 1.07 MB on a real Vercel deployment, well under the 4.5 MB function response limit.
 
 ## Settings, images and what was left out
 - **Refresh exercise data** (Profile, in the Details card): clears the saved exercise list and downloads it again (`resetExerciseCatalogCache()`). It does not touch the user's own exercises, favorites or workouts. It is disabled offline, because clearing the saved list with no way to refill it would leave only the built-in copy. Strings are under `profile.exercise_data.*`.

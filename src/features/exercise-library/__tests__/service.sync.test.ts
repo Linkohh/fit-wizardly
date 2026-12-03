@@ -250,4 +250,20 @@ describe('live catalog sync: applying the result', () => {
     expect(getExerciseLibraryState().records).toHaveLength(220);
     expect(getExerciseLibraryState().source).toBe('live');
   });
+
+  it('logs the technical reason to the console once per distinct failure, not onto the page', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    fetchMock.mockRejectedValue(new Error('Load failed'));
+
+    await syncExerciseLibrary({ force: true });
+    await syncExerciseLibrary({ force: true });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Load failed'));
+
+    fetchMock.mockRejectedValue(new Error('Failed to fetch'));
+    await syncExerciseLibrary({ force: true });
+    expect(warn).toHaveBeenCalledTimes(2);
+
+    warn.mockRestore();
+  });
 });

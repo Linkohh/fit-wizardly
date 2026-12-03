@@ -401,4 +401,47 @@ describe('ExerciseLibraryPage', () => {
 
     expect(indexSpy).not.toHaveBeenCalled();
   });
+
+  it('tells the user why a refresh failed, in plain words, in the footer', () => {
+    mocks.libraryState.error = 'HTTP 500';
+    mocks.libraryState.syncStatus = 'error';
+    render(<ExerciseLibraryPage />);
+
+    const details = screen.getByTestId('catalog-source-details');
+    expect(within(details).getByText(/answered with an error \(HTTP 500\)/i)).toBeInTheDocument();
+    expect(within(details).getByText(/local exercise catalog remains available/i)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['Failed to fetch', /could not reach the exercise service/i],
+    ['signal is aborted without reason', /took too long to answer/i],
+    ['wger pagination completed with fewer records than expected', /came back incomplete/i],
+    ['Live exercise catalog did not pass validation', /did not look right/i],
+    ['something nobody planned for', /refresh did not finish/i],
+  ])('explains "%s" without showing the technical text', (message, reason) => {
+    mocks.libraryState.error = message;
+    mocks.libraryState.syncStatus = 'error';
+    render(<ExerciseLibraryPage />);
+
+    expect(screen.getByText(reason)).toBeInTheDocument();
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+  });
+
+  it('with no catalog at all, shows the plain reason (not the raw error) on the page itself', () => {
+    mocks.libraryState.records = [];
+    mocks.libraryState.error = 'Failed to fetch';
+    mocks.libraryState.syncStatus = 'error';
+    render(<ExerciseLibraryPage />);
+
+    expect(screen.getByText('Catalog refresh issue')).toBeInTheDocument();
+    expect(screen.getAllByText(/could not reach the exercise service/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Failed to fetch')).not.toBeInTheDocument();
+  });
+
+  it('shows no failure line when nothing failed', () => {
+    render(<ExerciseLibraryPage />);
+
+    expect(screen.queryByText(/answered with an error/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Live refresh unavailable')).not.toBeInTheDocument();
+  });
 });

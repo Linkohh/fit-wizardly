@@ -557,7 +557,13 @@
                 "refresh": "Refresh catalog",
                 "error_title": "Live refresh unavailable",
                 "error_description": "The local exercise catalog remains available. Live wger content will be used after a refresh succeeds.",
-                "issue_title": "Catalog refresh issue"
+                "issue_title": "Catalog refresh issue",
+                "reason_http": "The exercise service answered with an error (HTTP {{code}}).",
+                "reason_timeout": "The exercise service took too long to answer.",
+                "reason_network": "Could not reach the exercise service. Check your connection.",
+                "reason_incomplete": "The exercise list came back incomplete.",
+                "reason_invalid": "The exercise service sent data that did not look right.",
+                "reason_unknown": "The refresh did not finish."
             },
             "card": {
                 "open": "Open {{name}}",

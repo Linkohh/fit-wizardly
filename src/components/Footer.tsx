@@ -37,7 +37,7 @@ export function Footer() {
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
 
             <div className="container w-full flex flex-col-reverse md:flex-row items-center justify-between gap-2 md:gap-4 px-4">
-                <p className="flex items-center gap-1 whitespace-nowrap text-[11px] md:text-xs text-muted-foreground/60">
+                <p className="flex items-center gap-1 whitespace-nowrap text-[11px] md:text-xs text-muted-foreground">
                     <span>{t('footer.copyright_short', { year })}</span>
                     <span aria-hidden="true">·</span>
                     <span>{t('footer.made_with_before')}</span>
@@ -52,7 +52,7 @@ export function Footer() {
                     <span>{t('footer.made_with_after')}</span>
                 </p>
 
-                <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground/80">
+                <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
                     {FOOTER_LINKS.map(({ to, labelKey }) => (
                         <Link
                             key={to}

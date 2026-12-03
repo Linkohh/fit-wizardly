@@ -34,6 +34,7 @@ import { buildCatalogView, getSetupScores } from '../catalogView';
 import { getRecordSearchIndex } from '../recordSearch';
 import { adaptCustomExerciseRecord } from '../legacy';
 import { useExerciseLibrary } from '../useExerciseLibrary';
+import { describeSyncError } from '../syncErrorReason';
 import { useLiveTopUp } from '../useLiveTopUp';
 import { usePreconnect } from '../usePreconnect';
 import { ExerciseLibraryCard } from './ExerciseLibraryCard';
@@ -111,7 +112,7 @@ function SourceDetails({
         <CardContent className="space-y-4 text-sm text-muted-foreground">
           <div className="flex items-center justify-between">
             <span>{t('exercises.library.status.active_source')}</span>
-            <span className="uppercase tracking-[0.18em] text-muted-foreground/60">{source}</span>
+            <span className="uppercase tracking-[0.18em] text-muted-foreground">{source}</span>
           </div>
           <div className="flex items-center justify-between">
             <span>{t('exercises.library.status.stale')}</span>
@@ -340,6 +341,11 @@ export function ExerciseLibraryPage() {
   };
 
   const refreshUnavailable = Boolean(error) && hasLocalCatalog;
+  // A plain sentence for why the last refresh failed. The raw message stays in the console.
+  const failure = describeSyncError(error);
+  const failureText = failure
+    ? t(`exercises.library.status.reason_${failure.key}`, { code: failure.key === 'http' ? failure.code : undefined })
+    : null;
   const noFavoritesYet = onlyFavorites && favorites.length === 0;
 
   return (
@@ -356,7 +362,7 @@ export function ExerciseLibraryPage() {
       {error && !hasLocalCatalog ? (
         <StateCard
           title={t('exercises.library.status.issue_title')}
-          description={error}
+          description={failureText ?? t('exercises.library.status.reason_unknown')}
           icon={ShieldCheck}
           variant="error"
         />
@@ -467,7 +473,9 @@ export function ExerciseLibraryPage() {
 
           <Button
             variant={showCustomComposer ? 'outline' : 'default'}
-            className="w-full sm:w-auto lg:min-w-[180px]"
+            // The dark theme's purple is 3.99:1 under white text (needs 4.5:1). Purple *text* on dark
+            // needs the lighter value, so the token stays; only this fill is darkened (about 4.9:1).
+            className="w-full sm:w-auto lg:min-w-[180px] dark:bg-[color-mix(in_srgb,hsl(var(--primary))_90%,black)] dark:hover:bg-[color-mix(in_srgb,hsl(var(--primary))_82%,black)]"
             onClick={() => setShowCustomComposer((value) => !value)}
           >
             {showCustomComposer ? t('exercises.library.mine.close') : t('exercises.library.mine.add')}
@@ -591,7 +599,7 @@ export function ExerciseLibraryPage() {
           {refreshUnavailable ? (
             <StateCard
               title={t('exercises.library.status.error_title')}
-              description={t('exercises.library.status.error_description')}
+              description={`${failureText ?? ''} ${t('exercises.library.status.error_description')}`.trim()}
               icon={ShieldCheck}
               variant="empty"
             />

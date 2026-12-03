@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { handleMotivationQuoteRequest } from '../src/lib/motivation/motivationQuoteEndpoint';
-import { createApiGuard, withGuardedCors } from './_lib/guard';
+import { handleMotivationQuoteRequest } from '../src/lib/motivation/motivationQuoteEndpoint.js';
+import { createApiGuard, withGuardedCors } from './_lib/guard.js';
 
 const guard = createApiGuard();
 

@@ -91,7 +91,7 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
           <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
             <Badge
               variant="outline"
-              className="rounded-full border-border/40 bg-background/70 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-foreground/80 backdrop-blur-md dark:border-white/15 dark:bg-black/40 dark:text-white/80"
+              className="rounded-full border-border/40 bg-background/90 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-foreground backdrop-blur-md dark:border-white/20 dark:bg-black/70 dark:text-white"
             >
               {exercise.category.name}
             </Badge>
@@ -100,7 +100,7 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
               type="button"
               onClick={handleFavoriteToggle}
               className={cn(
-                'inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/40 bg-background/60 text-muted-foreground backdrop-blur-md transition dark:border-white/15 dark:bg-black/35 dark:text-white/70',
+                'inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/40 bg-background/90 text-muted-foreground backdrop-blur-md transition dark:border-white/20 dark:bg-black/70 dark:text-white/80',
                 favorite && 'border-rose-300/35 text-rose-300'
               )}
               aria-label={favorite ? t('exercises.library.card.favorite_remove') : t('exercises.library.card.favorite_add')}
@@ -111,7 +111,7 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
 
           <div className="absolute inset-x-4 bottom-4 flex flex-wrap gap-2">
             {exercise.primaryMuscles[0] ? (
-              <Badge className="rounded-full border border-primary/25 bg-primary/15 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-primary-foreground">
+              <Badge className="rounded-full border border-white/20 bg-black/70 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white">
                 {exercise.primaryMuscles[0]}
               </Badge>
             ) : null}
@@ -144,7 +144,7 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
             ) : null}
           </div>
 
-          <div className="mt-auto flex items-center justify-between border-t border-border/30 pt-4 text-[11px] uppercase tracking-[0.18em] text-muted-foreground/60 dark:border-white/10 dark:text-white/45">
+          <div className="mt-auto flex items-center justify-between border-t border-border/30 pt-4 text-[11px] uppercase tracking-[0.18em] text-muted-foreground dark:border-white/10">
             <span>{exercise.source === 'wger' ? t('exercises.library.card.source_wger') : t('exercises.library.card.source_local')}</span>
             <span>{t('exercises.library.card.open_details')}</span>
           </div>

@@ -1,8 +1,8 @@
 import { apiUrl } from '@/lib/apiBase';
 import type { ExerciseApiAdapter, NormalizedExercise } from './types';
 
-/** How many matches live search asks wger for. */
-const WGER_SEARCH_LIMIT = 20;
+// There is no wger adapter: wger cannot search by text (see src/lib/services/api/wgerEndpoints.ts).
+// Live "also found online" results come from API Ninjas only; wger's catalog is searched locally.
 
 /** The caller's abort signal combined with a timeout, whichever fires first. */
 function withTimeout(signal: AbortSignal | undefined, timeoutMs: number): AbortSignal {
@@ -17,46 +17,6 @@ function withTimeout(signal: AbortSignal | undefined, timeoutMs: number): AbortS
   signal.addEventListener('abort', abort, { once: true });
   timeout.addEventListener('abort', abort, { once: true });
   return controller.signal;
-}
-
-function isNormalizedExercise(value: unknown): value is NormalizedExercise {
-  if (typeof value !== 'object' || value === null) return false;
-  const exercise = value as Partial<NormalizedExercise>;
-  return (
-    typeof exercise.id === 'string' &&
-    typeof exercise.name === 'string' &&
-    Array.isArray(exercise.targetMuscles)
-  );
-}
-
-/**
- * Live wger search goes through our own /api/exercises/search function, which asks
- * wger and sends back only the few fields we show (the raw wger records carry every
- * translation, image and license entry). On the web and in the native app alike
- * (apiUrl adds the deployed origin on native): one path, no dependence on wger's CORS.
- */
-export class WgerAdapter implements ExerciseApiAdapter {
-  async search(query: string, signal?: AbortSignal): Promise<NormalizedExercise[]> {
-    const params = new URLSearchParams({ q: query, limit: String(WGER_SEARCH_LIMIT) });
-    const response = await fetch(apiUrl(`/api/exercises/search?${params.toString()}`), {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
-      signal: withTimeout(signal, 12000),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Exercise search error: HTTP ${response.status}`);
-    }
-
-    const payload = (await response.json()) as { results?: unknown };
-    return Array.isArray(payload.results) ? payload.results.filter(isNormalizedExercise) : [];
-  }
-
-  getName(): 'wger' {
-    return 'wger';
-  }
 }
 
 function isApiNinjasExercise(value: unknown): value is NormalizedExercise {
@@ -104,9 +64,8 @@ export class ApiNinjasExerciseAdapter implements ExerciseApiAdapter {
   }
 }
 
-export function getAdapters(): Record<'wger' | 'apiNinjas', ExerciseApiAdapter> {
+export function getAdapters(): { apiNinjas: ExerciseApiAdapter } {
   return {
-    wger: new WgerAdapter(),
     apiNinjas: new ApiNinjasExerciseAdapter(),
   };
 }

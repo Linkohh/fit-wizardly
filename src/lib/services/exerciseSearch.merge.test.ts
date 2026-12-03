@@ -36,19 +36,19 @@ function record(id: number, name: string): ExerciseLibraryRecord {
 const json = (body: unknown) =>
   Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }));
 
-const wgerLive = (names: string[]) =>
+const ninjasLive = (names: string[]) =>
   json({
     results: names.map((name, index) => ({
-      id: `wger-${900 + index}`,
+      id: `api-ninjas:${900 + index}`,
       name,
       targetMuscles: [],
       equipment: [],
-      source: 'wger',
+      source: 'api-ninjas',
     })),
   });
 
 const decoded = (input: unknown) => decodeURIComponent(String(input));
-const liveCalls = () => fetchMock.mock.calls.filter(([input]) => decoded(input).includes('/api/exercises/search?q='));
+const liveCalls = () => fetchMock.mock.calls.filter(([input]) => decoded(input).includes('/api/exercise-search-ninjas'));
 
 async function loadCatalog(records: ExerciseLibraryRecord[]) {
   fetchMock.mockImplementation((input) =>
@@ -90,8 +90,8 @@ describe('searchPrimary: catalog plus live results', () => {
   it('adds live results after a few catalog matches, without duplicating names', async () => {
     await loadCatalog([record(1, 'Leg Press'), record(2, 'Seated Leg Press')]);
     fetchMock.mockImplementation((input) =>
-      decoded(input).includes('/api/exercises/search?q=leg+press')
-        ? wgerLive(['Leg Press', 'Single Leg Press Machine'])
+      decoded(input).includes('/api/exercise-search-ninjas?name=leg+press')
+        ? ninjasLive(['Leg Press', 'Single Leg Press Machine'])
         : Promise.reject(new Error('Unexpected request'))
     );
 
@@ -103,7 +103,7 @@ describe('searchPrimary: catalog plus live results', () => {
       'Seated Leg Press',
       'Single Leg Press Machine', // live extra; "Leg Press" was already listed
     ]);
-    expect(result.results[2].source).toBe('wger');
+    expect(result.results[2].source).toBe('api-ninjas');
   });
 
   it('shows catalog results when live top-up fails, with no warning', async () => {
