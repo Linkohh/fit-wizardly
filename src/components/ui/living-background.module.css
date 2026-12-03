@@ -416,3 +416,9 @@
     animation: none;
   }
 }
+
+/* Freeze everything while the menu slides (Header sets data-menu-open on <html>). */
+:global(html[data-menu-open]) .root,
+:global(html[data-menu-open]) .root * {
+  animation-play-state: paused !important;
+}

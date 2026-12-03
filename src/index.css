@@ -357,6 +357,8 @@
 
 /* Custom Webkit Scrollbar */
 :root {
+  /* Keeps the page from shifting when a dialog or the menu locks scrolling. */
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: hsl(292 86% 66% / 0.16) transparent;
 }
@@ -982,6 +984,7 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 
 @layer base {
   :root {
+    color-scheme: light;
     /* Cosmic Theme - Light Mode (Clean/Bright) */
     --background: 260 30% 98%;
     --foreground: 270 50% 10%;
@@ -1029,12 +1032,13 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
     --theme-transition-duration: 50ms;
     --theme-transition-ease: ease;
     /* Theme crossfade on tap (src/lib/themeFade.ts): the pre-May-2026 feel. */
-    --theme-fade-duration: 920ms;
+    --theme-fade-duration: 350ms;
     --theme-fade-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   }
 
   .dark {
+    color-scheme: dark;
     /* Cosmic Theme - Dark Mode (Deep/Vibrant) */
     --background: 270 50% 8%;
     /* Deep Purple Black */
@@ -1091,111 +1095,6 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    z-index: 2147483646;
-  }
-
-  html[data-theme-transition] body,
-  html[data-theme-transition] #root,
-  html[data-theme-transition] .theme-transition-shell,
-  html[data-theme-transition] .theme-transition-shell *,
-  html[data-theme-transition] .theme-transition-shell::before,
-  html[data-theme-transition] .theme-transition-shell::after,
-  html[data-theme-transition] .aetheric-drawer,
-  html[data-theme-transition] .aetheric-drawer *,
-  html[data-theme-transition] .aetheric-drawer::before,
-  html[data-theme-transition] .aetheric-drawer::after {
-    transition-property: background-color, color, border-color, box-shadow, opacity, fill, stroke, filter !important;
-    transition-duration: var(--theme-transition-duration) !important;
-    transition-timing-function: var(--theme-transition-ease) !important;
-  }
-
-  html[data-theme-transition] .theme-transition-shell,
-  html[data-theme-transition] .aetheric-drawer {
-    will-change: background-color, color, border-color, box-shadow, opacity, filter;
-  }
-
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer,
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer *,
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer::before,
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer::after,
-  html[data-theme-transition-context='drawer-open'] .backdrop-premium {
-    transition-property: background-color, background-image, color, border-color, box-shadow, fill, stroke !important;
-  }
-
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer,
-  html[data-theme-transition-context='drawer-open'] .backdrop-premium {
-    will-change: background-color, background-image, color, border-color, box-shadow;
-  }
-
-  html[data-theme-transition='to-dark']:not([data-theme-transition-context='drawer-open']) .theme-transition-shell,
-  html[data-theme-transition='to-dark']:not([data-theme-transition-context='drawer-open']) .aetheric-drawer {
-    animation: theme-shell-to-dark var(--theme-transition-duration) var(--theme-transition-ease) both;
-  }
-
-  html[data-theme-transition='to-light']:not([data-theme-transition-context='drawer-open']) .theme-transition-shell,
-  html[data-theme-transition='to-light']:not([data-theme-transition-context='drawer-open']) .aetheric-drawer {
-    animation: theme-shell-to-light var(--theme-transition-duration) var(--theme-transition-ease) both;
-  }
-
-  html[data-theme-transition='to-dark'] body::before,
-  html[data-theme-transition='to-light'] body::before {
-    animation-duration: var(--theme-transition-duration);
-    animation-timing-function: var(--theme-transition-ease);
-    animation-fill-mode: both;
-  }
-
-  html[data-theme-transition]::view-transition-group(root) {
-    animation-duration: var(--theme-transition-duration);
-    animation-timing-function: var(--theme-transition-ease);
-  }
-
-  html[data-theme-transition]::view-transition-old(root),
-  html[data-theme-transition]::view-transition-new(root) {
-    animation-duration: var(--theme-transition-duration);
-    animation-timing-function: var(--theme-transition-ease);
-    mix-blend-mode: normal;
-  }
-
-  html[data-theme-transition]::view-transition-old(root) {
-    animation-name: theme-view-old-fade;
-  }
-
-  html[data-theme-transition]::view-transition-new(root) {
-    animation-name: theme-view-new-fade;
-  }
-
-  html[data-theme-transition='to-dark'] body::before {
-    background:
-      radial-gradient(circle at 50% 14%, rgba(160, 116, 255, 0.22), transparent 48%),
-      linear-gradient(180deg, rgba(34, 20, 61, 0.18), rgba(9, 8, 28, 0.22));
-    animation-name: theme-dusk-wash;
-  }
-
-  html[data-theme-transition='to-light'] body::before {
-    background:
-      radial-gradient(circle at 50% 14%, rgba(255, 255, 255, 0.34), transparent 44%),
-      linear-gradient(180deg, rgba(255, 204, 242, 0.16), rgba(255, 255, 255, 0.08));
-    animation-name: theme-dawn-wash;
-  }
-
-  html[data-theme-transition-context='drawer-open'][data-theme-transition='to-dark'] body::before {
-    background:
-      radial-gradient(circle at 50% 14%, rgba(160, 116, 255, 0.16), transparent 48%),
-      linear-gradient(180deg, rgba(34, 20, 61, 0.12), rgba(9, 8, 28, 0.16));
-  }
-
-  html[data-theme-transition-context='drawer-open'][data-theme-transition='to-light'] body::before {
-    background:
-      radial-gradient(circle at 50% 14%, rgba(255, 255, 255, 0.24), transparent 44%),
-      linear-gradient(180deg, rgba(255, 204, 242, 0.1), rgba(255, 255, 255, 0.05));
-  }
-
   /*
    * Theme crossfade for Light / System / Dark taps (src/lib/themeFade.ts).
    * Restores the 920 ms fade removed in May 2026 (commit 32a89e8). The theme
@@ -1216,7 +1115,13 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   html[data-theme-fade]::view-transition-new(root) {
     animation-duration: var(--theme-fade-duration);
     animation-timing-function: var(--theme-fade-ease);
-    mix-blend-mode: normal;
+  }
+
+  /* No element runs its own colour transition while the theme changes (themeFade.ts). */
+  html[data-theme-switching] *,
+  html[data-theme-switching] *::before,
+  html[data-theme-switching] *::after {
+    transition: none !important;
   }
 
   /* Accessibility: Focus styles */
@@ -1387,86 +1292,6 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   100% {
     transform: translateY(100vh) rotate(720deg);
     opacity: 0;
-  }
-}
-
-@keyframes theme-dusk-wash {
-  0% {
-    opacity: 0;
-  }
-
-  34% {
-    opacity: 0.24;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes theme-dawn-wash {
-  0% {
-    opacity: 0;
-  }
-
-  34% {
-    opacity: 0.22;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes theme-shell-to-dark {
-  0% {
-    filter: brightness(1.03) saturate(1.04);
-  }
-
-  42% {
-    filter: brightness(0.985) saturate(1.02);
-  }
-
-  100% {
-    filter: brightness(1) saturate(1);
-  }
-}
-
-@keyframes theme-shell-to-light {
-  0% {
-    filter: brightness(0.975) saturate(0.98);
-  }
-
-  42% {
-    filter: brightness(1.025) saturate(1.02);
-  }
-
-  100% {
-    filter: brightness(1) saturate(1);
-  }
-}
-
-@keyframes theme-view-old-fade {
-  0% {
-    opacity: 1;
-    filter: brightness(1) saturate(1);
-  }
-
-  100% {
-    opacity: 0;
-    filter: brightness(0.97) saturate(0.95);
-  }
-}
-
-@keyframes theme-view-new-fade {
-  0% {
-    opacity: 0;
-    filter: brightness(1.06) saturate(1.05);
-  }
-
-  100% {
-    opacity: 1;
-    filter: brightness(1) saturate(1);
   }
 }
 
@@ -1730,6 +1555,9 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 }
 
 .aetheric-drawer.sheet-glass {
+  /* Near-opaque panel: the blur is invisible but costs frames while it slides. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   background:
     radial-gradient(circle at 16% 14%, rgba(255, 131, 211, 0.18), transparent 20%),
     radial-gradient(circle at 82% 18%, rgba(143, 245, 255, 0.12), transparent 18%),
@@ -1779,6 +1607,12 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   -webkit-backdrop-filter: blur(8px);
 }
 
+/* The menu's backdrop fades opacity only: blurring a moving scene every frame is what stutters. */
+.backdrop-premium.mobile-drawer-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .dark .backdrop-premium {
   background: linear-gradient(90deg,
       hsl(270 50% 5% / 0.3) 0%,
@@ -1792,7 +1626,10 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 }
 
 .mobile-drawer-motion[data-state='open'] {
-  animation: fitwizard-mobile-drawer-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  /* Resting position is "no transform", and the animation only fills backwards, so
+     once it ends the inline transform from a swipe (sheet.tsx) can move the panel. */
+  transform: none;
+  animation: fitwizard-mobile-drawer-in 320ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
 }
 
 .mobile-drawer-motion[data-state='closed'] {
@@ -1801,7 +1638,7 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 }
 
 .mobile-drawer-motion[data-gesture-dragging='true'] {
-  animation: none;
+  /* No animation:none here: removing it later would replay the slide-in on a bounce-back. */
   cursor: grabbing;
 }
 
@@ -1822,24 +1659,16 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 
 @keyframes fitwizard-mobile-drawer-in {
   from {
-    opacity: 0.88;
     transform: translate3d(100%, 0, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes fitwizard-mobile-drawer-out {
   from {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 
   to {
-    opacity: 0.78;
     transform: translate3d(100%, 0, 0);
   }
 }

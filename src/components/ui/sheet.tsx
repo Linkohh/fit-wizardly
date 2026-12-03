@@ -346,6 +346,7 @@ const SheetContent = React.forwardRef<
           ...getTransformStyle(),
           ...getOpacityStyle(),
         }}
+        data-gesture-dragging={isDragging || dragOffset > 0 ? "true" : undefined}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

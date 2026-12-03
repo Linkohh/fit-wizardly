@@ -29,6 +29,19 @@ import { flushSync } from 'react-dom';
 
 export const THEME_FADE_ATTRIBUTE = 'data-theme-fade';
 
+/**
+ * Set while a theme change is applied so no element runs its own colour
+ * transition underneath the crossfade (see the matching rule in index.css).
+ */
+export const THEME_SWITCHING_ATTRIBUTE = 'data-theme-switching';
+
+/** Turns element transitions back on after the theme change has painted. */
+function endSwitching(root: HTMLElement): void {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => root.removeAttribute(THEME_SWITCHING_ATTRIBUTE));
+  });
+}
+
 type ResolvedTheme = 'light' | 'dark';
 
 interface ViewTransitionLike {
@@ -154,17 +167,23 @@ export function changeThemeWithFade(nextTheme: ResolvedTheme, applyChange: () =>
   if (!canFade) {
     // Also ends any earlier fade's attribute: that fade's own clear() no longer matches.
     root.removeAttribute(THEME_FADE_ATTRIBUTE);
+    root.setAttribute(THEME_SWITCHING_ATTRIBUTE, '');
     applyChange();
+    endSwitching(root);
     return;
   }
 
   root.setAttribute(THEME_FADE_ATTRIBUTE, nextTheme === 'dark' ? 'to-dark' : 'to-light');
+  root.setAttribute(THEME_SWITCHING_ATTRIBUTE, '');
 
   let transition: ViewTransitionLike | null = null;
   const clear = () => {
     if (activeTransition === transition) activeTransition = null;
     // A newer tap may have started its own fade; only the latest one clears.
-    if (selectionId === latestSelection) root.removeAttribute(THEME_FADE_ATTRIBUTE);
+    if (selectionId === latestSelection) {
+      root.removeAttribute(THEME_FADE_ATTRIBUTE);
+      endSwitching(root);
+    }
   };
 
   guardTapsDuringFade();
