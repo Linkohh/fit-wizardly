@@ -1032,7 +1032,7 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
     --theme-transition-duration: 50ms;
     --theme-transition-ease: ease;
     /* Theme crossfade on tap (src/lib/themeFade.ts): the pre-May-2026 feel. */
-    --theme-fade-duration: 350ms;
+    --theme-fade-duration: 920ms;
     --theme-fade-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   }
@@ -1115,6 +1115,7 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   html[data-theme-fade]::view-transition-new(root) {
     animation-duration: var(--theme-fade-duration);
     animation-timing-function: var(--theme-fade-ease);
+    mix-blend-mode: normal;
   }
 
   /* No element runs its own colour transition while the theme changes (themeFade.ts). */
