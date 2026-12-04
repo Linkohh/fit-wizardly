@@ -141,14 +141,6 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', resolvedTheme === 'dark');
-    document.documentElement.removeAttribute('data-theme-transition');
-    document.documentElement.removeAttribute('data-theme-transition-context');
-    document
-      .querySelector<HTMLElement>('[data-testid="app-shell"]')
-      ?.removeAttribute('data-theme-transition');
-    document
-      .querySelector<HTMLElement>('[data-testid="app-shell"]')
-      ?.removeAttribute('data-theme-transition-context');
   }, [resolvedTheme]);
 
   useEffect(() => {

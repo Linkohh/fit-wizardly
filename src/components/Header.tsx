@@ -434,6 +434,14 @@ export function Header() {
 
   useEffect(() => () => clearDragSelectTimer(), [clearDragSelectTimer]);
 
+  // Lets CSS pause the living background while the menu is open (see living-background.module.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (mobileOpen) root.setAttribute('data-menu-open', '');
+    else root.removeAttribute('data-menu-open');
+    return () => root.removeAttribute('data-menu-open');
+  }, [mobileOpen]);
+
   useEffect(() => {
     if (!mobileOpen) {
       resetDragSelection();
@@ -690,7 +698,7 @@ export function Header() {
                 <MotionButton
                   variant="ghost"
                   size="icon"
-                  className="touch-target xl:hidden"
+                  className="touch-target xl:hidden transition-colors active:scale-100"
                   data-click-feedback-event="navigation"
                   aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
                   aria-expanded={mobileOpen}
@@ -725,7 +733,7 @@ export function Header() {
                 data-testid="mobile-drawer-profile"
                 className="aetheric-drawer__profile shrink-0"
                 initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
-                animate={mobileOpen ? { opacity: 1, y: 0 } : { opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : -8 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.08, duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
               >
                 <div className="aetheric-drawer__profile-layout flex items-start gap-3.5">
@@ -771,7 +779,7 @@ export function Header() {
                   onTouchEnd={handleMobileNavTouchEnd}
                   onTouchCancel={handleMobileNavPointerCancel}
                   initial="hidden"
-                  animate={mobileOpen ? 'visible' : 'hidden'}
+                  animate="visible"
                   variants={shouldReduceMotion ? reducedMotionMobileNavVariants : mobileNavVariants}
                 >
                   <div className="space-y-1.5 pb-3">
@@ -796,7 +804,7 @@ export function Header() {
                 data-testid="mobile-drawer-footer"
                 className="aetheric-drawer__footer sticky bottom-0 mt-auto shrink-0"
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={mobileOpen ? { opacity: 1, y: 0 } : { opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 8 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.12, duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
               >
                 <div className="aetheric-drawer__utility-card" data-testid="mobile-drawer-utility-card">
