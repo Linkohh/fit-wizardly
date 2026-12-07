@@ -152,6 +152,23 @@ function currentTheme(): ResolvedTheme {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
+/** TEMPORARY: instant theme change under a plain overlay (old background colour) that fades out. */
+function overlayFade(applyChange: () => void): void {
+  const root = document.documentElement;
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `position:fixed;inset:0;z-index:2147483647;pointer-events:none;opacity:1;background:${getComputedStyle(document.body).backgroundColor};transition:opacity 350ms ease-out`;
+  document.body.appendChild(overlay);
+  root.setAttribute(THEME_SWITCHING_ATTRIBUTE, '');
+  applyChange();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      overlay.style.opacity = '0';
+      root.removeAttribute(THEME_SWITCHING_ATTRIBUTE);
+    });
+  });
+  window.setTimeout(() => overlay.remove(), 600);
+}
+
 /**
  * Runs `applyChange` (which must update the theme store) with a crossfade when
  * the visible theme goes from one to the other. Never throws; falls back to an
@@ -161,8 +178,17 @@ export function changeThemeWithFade(nextTheme: ResolvedTheme, applyChange: () =>
   const doc = document as DocumentWithViewTransitions;
   const root = document.documentElement;
   const selectionId = ++latestSelection;
+  // TEMPORARY test switch (?themefx=none|overlay) to find which fade is flicker-free on real phones.
+  const effect = new URLSearchParams(window.location.search).get('themefx');
+  if (effect === 'overlay' && !prefersReducedMotion() && nextTheme !== currentTheme()) {
+    overlayFade(applyChange);
+    return;
+  }
   const canFade =
-    typeof doc.startViewTransition === 'function' && !prefersReducedMotion() && nextTheme !== currentTheme();
+    effect !== 'none' &&
+    typeof doc.startViewTransition === 'function' &&
+    !prefersReducedMotion() &&
+    nextTheme !== currentTheme();
 
   if (!canFade) {
     // Also ends any earlier fade's attribute: that fade's own clear() no longer matches.
