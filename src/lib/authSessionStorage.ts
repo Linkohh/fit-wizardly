@@ -24,12 +24,6 @@ export interface AuthSessionStorage {
   removeItem(key: string): Promise<void>;
 }
 
-type PreferencesPlugin = {
-  get(options: { key: string }): Promise<{ value: string | null }>;
-  set(options: { key: string; value: string }): Promise<void>;
-  remove(options: { key: string }): Promise<void>;
-};
-
 /**
  * The key Supabase uses by default: `sb-<project ref>-auth-token`. We pass it
  * explicitly so the migration below and the client always agree on it.
@@ -54,19 +48,9 @@ function getWindowStorage(kind: 'localStorage' | 'sessionStorage'): Storage | nu
   }
 }
 
-let preferencesPromise: Promise<PreferencesPlugin> | null = null;
-
-function loadPreferences(): Promise<PreferencesPlugin> {
-  if (!preferencesPromise) {
-    preferencesPromise = import('@capacitor/preferences').then(
-      (module): PreferencesPlugin => module.Preferences,
-    );
-    // Let a later call try again if the first load fails.
-    preferencesPromise.catch(() => {
-      preferencesPromise = null;
-    });
-  }
-  return preferencesPromise;
+function loadPreferences() {
+  // Resolve the module. Resolving Capacitor's proxy would invoke its synthetic then() method.
+  return import('@capacitor/preferences');
 }
 
 function createNativeStorage(): TargetStorage {
@@ -75,14 +59,17 @@ function createNativeStorage(): TargetStorage {
       return (await this.getItem(key)) !== null;
     },
     async getItem(key) {
-      const { value } = await (await loadPreferences()).get({ key });
+      const { Preferences } = await loadPreferences();
+      const { value } = await Preferences.get({ key });
       return value ?? null;
     },
     async setItem(key, value) {
-      await (await loadPreferences()).set({ key, value });
+      const { Preferences } = await loadPreferences();
+      await Preferences.set({ key, value });
     },
     async removeItem(key) {
-      await (await loadPreferences()).remove({ key });
+      const { Preferences } = await loadPreferences();
+      await Preferences.remove({ key });
     },
   };
 }

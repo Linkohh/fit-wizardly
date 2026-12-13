@@ -8,6 +8,10 @@ const mocks = vi.hoisted(() => {
     nativeApp: false,
     preferences,
     Preferences: {
+      // Capacitor proxies synthesize a function for every property, even "then".
+      then: vi.fn(() => {
+        throw new Error('Preferences.then() is not implemented on Android');
+      }),
       get: vi.fn(async ({ key }: { key: string }) => ({ value: preferences.get(key) ?? null })),
       set: vi.fn(async ({ key, value }: { key: string; value: string }) => {
         preferences.set(key, value);
@@ -88,6 +92,13 @@ describe('createAuthSessionStorage on the web', () => {
 });
 
 describe('createAuthSessionStorage on native', () => {
+  it('reads the session without treating the plugin proxy as a promise', async () => {
+    mocks.nativeApp = true;
+    mocks.preferences.set(KEY, 'saved-session');
+    await expect(createAuthSessionStorage(KEY).getItem(KEY)).resolves.toBe('saved-session');
+    expect(mocks.Preferences.then).not.toHaveBeenCalled();
+  });
+
   it('uses @capacitor/preferences instead of WebView storage', async () => {
     mocks.nativeApp = true;
     const storage = createAuthSessionStorage(KEY);
