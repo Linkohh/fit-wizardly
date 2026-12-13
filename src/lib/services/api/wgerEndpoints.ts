@@ -1,8 +1,7 @@
 /**
  * Request handler for the wger catalog proxy. The same code serves Vercel
  * (api/proxy-wger.ts) and the Vite dev server, so development behaves like production
- * (timeout, cache headers, error bodies). Origin checks and rate limits live in
- * api/_lib/guard.ts and wrap this on Vercel.
+ * (timeout, cache headers, error bodies). Both apply api/_lib/guard.ts first.
  *
  * Note: there is deliberately no wger *search* endpoint here. wger's list endpoints
  * ignore text-search parameters (`search`, `name__search`, `name__icontains` all return the
@@ -10,6 +9,8 @@
  * answers 404. The app downloads the whole catalog through this proxy and searches it
  * locally instead (see src/features/exercise-library/recordSearch.ts).
  */
+
+import { isWgerCatalogUrl, WGER_MAX_PAGES, WGER_PAGE_SIZE } from './wgerCatalog.js';
 
 type QueryValue = string | string[] | undefined;
 
@@ -24,7 +25,7 @@ export interface WgerResponseLike {
   json: (body: unknown) => void;
 }
 
-const ALLOWED_HOSTS = new Set(['wger.de', 'www.wger.de']);
+const MAX_OFFSET = (WGER_MAX_PAGES - 1) * WGER_PAGE_SIZE;
 /** Upstream budget. The client gives up at 12 s, so fail first and cleanly. */
 export const WGER_UPSTREAM_TIMEOUT_MS = 8000;
 /** Catalog data changes rarely: one day fresh, a week stale-while-revalidate. */
@@ -39,9 +40,18 @@ class UpstreamStatusError extends Error {
   }
 }
 
-function firstValue(value: QueryValue): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return typeof raw === 'string' ? raw : undefined;
+/** Rebuild the upstream URL so only validated pagination fields reach wger. */
+function buildCatalogPage(url: URL): URL | null {
+  const page = new URL(url.pathname, url.origin);
+  for (const [name, value] of url.searchParams) {
+    if (name !== 'limit' && name !== 'offset') return null;
+    if (page.searchParams.has(name) || !/^(0|[1-9]\d*)$/.test(value)) return null;
+    const number = Number(value);
+    if (name === 'limit' && (number < 1 || number > WGER_PAGE_SIZE)) return null;
+    if (name === 'offset' && number > MAX_OFFSET) return null;
+    page.searchParams.set(name, value);
+  }
+  return page;
 }
 
 /** GET a wger URL as JSON with a timeout. Never follows redirects (see the allowlist note below). */
@@ -49,7 +59,7 @@ async function fetchWgerJson(url: string): Promise<unknown> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), WGER_UPSTREAM_TIMEOUT_MS);
   try {
-    // redirect: 'error': the allowlist only checks the first hostname, so
+    // redirect: 'error': the allowlist only checks the first URL, so
     // following a 3xx would let the upstream point this fetch somewhere else.
     const response = await fetch(url, {
       redirect: 'error',
@@ -67,11 +77,11 @@ function isTimeout(error: unknown) {
   return error instanceof Error && error.name === 'AbortError';
 }
 
-/** Generic pass-through for the catalog sync: `?url=<full wger URL>`. */
+/** Retain the existing mobile app contract: `?url=<full wger exerciseinfo URL>`. */
 export async function handleWgerProxyRequest(req: WgerRequestLike, res: WgerResponseLike) {
-  const rawUrl = firstValue(req.query?.url);
-  if (!rawUrl) {
-    res.status(400).json({ error: 'Missing url parameter' });
+  const rawUrl = req.query?.url;
+  if (typeof rawUrl !== 'string' || !rawUrl) {
+    res.status(400).json({ error: 'Expected one url parameter' });
     return;
   }
 
@@ -83,13 +93,19 @@ export async function handleWgerProxyRequest(req: WgerRequestLike, res: WgerResp
     return;
   }
 
-  if (target.protocol !== 'https:' || !ALLOWED_HOSTS.has(target.hostname)) {
-    res.status(403).json({ error: 'Forbidden: Host not allowed' });
+  if (!isWgerCatalogUrl(target)) {
+    res.status(403).json({ error: 'Only the public wger exercise catalog is allowed' });
+    return;
+  }
+
+  const page = buildCatalogPage(target);
+  if (!page) {
+    res.status(400).json({ error: 'Invalid catalog pagination' });
     return;
   }
 
   try {
-    const data = await fetchWgerJson(target.toString());
+    const data = await fetchWgerJson(page.toString());
     // Public, user-independent data: safe for the CDN to share. Errors never get this header.
     res.setHeader('Cache-Control', WGER_PROXY_CACHE_CONTROL);
     res.status(200).json(data);
@@ -98,8 +114,8 @@ export async function handleWgerProxyRequest(req: WgerRequestLike, res: WgerResp
       res.status(error.status).json({ error: error.message });
       return;
     }
-    console.error('[proxy-wger] upstream request failed:', error);
     const timedOut = isTimeout(error);
+    console.error('[proxy-wger]', timedOut ? 'Upstream timeout' : 'Upstream request failed');
     res.status(timedOut ? 504 : 502).json({
       error: timedOut ? 'Upstream request timed out' : 'Upstream request failed',
     });

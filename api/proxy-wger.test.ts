@@ -41,6 +41,10 @@ describe('/api/proxy-wger', () => {
     ['another host', 'https://evil.example/api/v2/'],
     ['plain http', 'http://wger.de/api/v2/exerciseinfo/'],
     ['a look-alike host', 'https://wger.de.evil.example/'],
+    ['a different endpoint', 'https://wger.de/api/v2/user/'],
+    ['a nonstandard port', 'https://wger.de:8443/api/v2/exerciseinfo/'],
+    ['embedded credentials', 'https://username@wger.de/api/v2/exerciseinfo/'],
+    ['a fragment', 'https://wger.de/api/v2/exerciseinfo/#fragment'],
   ])('refuses %s with a 403 and never fetches', async (_label, url) => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
@@ -51,12 +55,45 @@ describe('/api/proxy-wger', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('allows the last catalog page on the alternate public origin', async () => {
+    const url = 'https://www.wger.de/api/v2/exerciseinfo/?limit=100&offset=2900';
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ results: [] }) });
+    vi.stubGlobal('fetch', fetchMock);
+    await call({ url });
+    expect(fetchMock).toHaveBeenCalledWith(url, expect.objectContaining({ redirect: 'error' }));
+    expect(response.statusCode).toBe(200);
+  });
+
+  it.each([
+    'search=bench',
+    'limit=0',
+    'limit=101',
+    'limit=2&limit=3',
+    'offset=2901',
+    'offset=-1',
+    'offset=1.5',
+    'offset=1e3',
+    'offset=',
+    'offset=0&offset=10',
+  ])('rejects invalid catalog parameters %s before fetching', async (query) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await call({ url: `https://wger.de/api/v2/exerciseinfo/?${query}` });
+    expect(response.statusCode).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('returns 400 for a missing or malformed url', async () => {
     await call({});
     expect(response.statusCode).toBe(400);
 
     response = createTestResponse();
     await call({ url: 'not a url' });
+    expect(response.statusCode).toBe(400);
+
+    response = createTestResponse();
+    const url = 'https://wger.de/api/v2/exerciseinfo/';
+    await call({ url: [url, url] });
     expect(response.statusCode).toBe(400);
   });
 
@@ -68,6 +105,7 @@ describe('/api/proxy-wger', () => {
 
     expect(response.statusCode).toBe(502);
     expect(response.body).toEqual({ error: 'Upstream request failed' });
+    expect(vi.mocked(console.error).mock.calls.flat().join(' ')).not.toContain('secret');
   });
 
   it('lets the CDN cache successful responses, and never errors', async () => {
