@@ -8,6 +8,12 @@ import { normalizeWgerExercise, validateNormalizedRecords } from './normalize';
 import { WGER_SNAPSHOT_FILE } from './snapshotVersion';
 import { mapWithConcurrency, reuseUnchangedRecords, whenIdle } from './syncHelpers';
 import { apiUrl } from '@/lib/apiBase';
+import {
+  isWgerCatalogUrl,
+  WGER_API_URL,
+  WGER_MAX_PAGES,
+  WGER_PAGE_SIZE,
+} from '@/lib/services/api/wgerCatalog';
 import type {
   ExerciseLibraryRecord,
   ExerciseLibrarySnapshotPayload,
@@ -22,14 +28,10 @@ const FAILURE_META_KEY = 'fitwizard:exercise-library:failure-meta:v1';
 const CACHE_VERSION = 2;
 const COOLDOWN_MS = 60 * 60 * 1000;
 const MINIMUM_RECORD_COUNT = 200;
-const DEFAULT_PAGE_SIZE = 100;
-const MAX_PAGE_COUNT = 30;
 /** Pages fetched at the same time after the first. Kind to wger and to our function limits. */
 const PAGE_CONCURRENCY = 3;
 const PAGE_RETRY_DELAY_MS = 500;
 const REQUEST_TIMEOUT_MS = 12000;
-const WGER_API_URL = 'https://wger.de/api/v2/exerciseinfo/';
-const WGER_ALLOWED_ORIGINS = new Set(['https://wger.de', 'https://www.wger.de']);
 // Content-hashed file name: immutable, so HTTP and service-worker caches may keep it forever.
 const SNAPSHOT_ASSET_PATH = `${import.meta.env.BASE_URL}exercise-data/${WGER_SNAPSHOT_FILE}`;
 
@@ -174,7 +176,7 @@ function normalizeNextPageUrl(nextUrl: string | null, currentUrl: string) {
     throw new Error('Invalid wger pagination URL');
   }
 
-  if (parsed.protocol !== 'https:' || !WGER_ALLOWED_ORIGINS.has(parsed.origin)) {
+  if (!isWgerCatalogUrl(parsed)) {
     throw new Error(`Rejected wger pagination URL from untrusted origin: ${parsed.origin}`);
   }
 
@@ -227,24 +229,32 @@ async function fetchSnapshotPayload() {
 
 async function loadSnapshotRecords() {
   const snapshot = await fetchSnapshotPayload();
-  const records = Array.isArray(snapshot.records) ? snapshot.records : [];
-  const safeRecords = validateNormalizedRecords(records, 1) ? records : [];
+  if (!validateNormalizedRecords(snapshot.records, 1)) {
+    throw new Error('Exercise snapshot did not pass validation');
+  }
 
   return {
-    records: safeRecords,
+    records: snapshot.records,
     source: 'snapshot' as const,
     isStale: true,
     lastSyncedAt: snapshot.generatedAt ?? null,
   };
 }
 
-async function loadLegacyRecords() {
-  return {
-    records: await loadLegacyExerciseLibraryRecords(),
-    source: 'legacy' as const,
-    isStale: true,
-    lastSyncedAt: null,
-  };
+async function loadBundledCatalog(previous: ExerciseLibraryState): Promise<ExerciseLibraryState> {
+  try {
+    return { ...(await loadSnapshotRecords()), syncStatus: 'ready', error: null };
+  } catch (snapshotError) {
+    const reason = snapshotError instanceof Error ? snapshotError.message : 'Snapshot unavailable';
+    try {
+      const records = await loadLegacyExerciseLibraryRecords();
+      if (!records.length) throw new Error('Legacy catalog is empty');
+      return { ...EMPTY_STATE, records, source: 'legacy', syncStatus: 'ready', error: reason };
+    } catch (legacyError) {
+      const detail = legacyError instanceof Error ? legacyError.message : 'Legacy catalog unavailable';
+      return { ...previous, syncStatus: 'error', error: `${reason}. ${detail}` };
+    }
+  }
 }
 
 export function resolveBootExerciseLibraryState() {
@@ -297,8 +307,19 @@ async function fetchWithTimeout(url: string) {
 }
 
 function assertPageShape(page: unknown): WgerExerciseInfoPage {
-  if (!isRecord(page) || !Array.isArray(page.results) || typeof page.count !== 'number') {
+  if (
+    !isRecord(page) ||
+    !Array.isArray(page.results) ||
+    typeof page.count !== 'number' ||
+    !Number.isSafeInteger(page.count) ||
+    page.count < 0 ||
+    page.results.length > page.count ||
+    (page.next !== null && typeof page.next !== 'string')
+  ) {
     throw new Error('Unexpected wger response shape');
+  }
+  if (page.count > WGER_MAX_PAGES * WGER_PAGE_SIZE) {
+    throw new Error('wger pagination did not complete before the page limit');
   }
   return page as unknown as WgerExerciseInfoPage;
 }
@@ -313,43 +334,40 @@ async function fetchPageWithRetry(url: string) {
   }
 }
 
-/**
- * The whole wger catalog. The first page tells us the total, then the remaining
- * pages are fetched a few at a time (instead of one after another) and put back in
- * order. Any page that still fails after one retry fails the sync, so a partial
- * catalog is never used.
- */
-export async function fetchAllWgerExercises() {
-  const firstUrl = `${WGER_API_URL}?limit=${DEFAULT_PAGE_SIZE}`;
-  const firstPage = assertPageShape(await fetchWithTimeout(firstUrl));
-
-  // Pages are requested by offset below, but a pagination link pointing anywhere
-  // other than wger still means the response cannot be trusted.
+function getPageOffsets(firstPage: WgerExerciseInfoPage, firstUrl: string) {
   const nextUrl = normalizeNextPageUrl(firstPage.next, firstUrl);
+  if (!nextUrl) return [];
 
-  const expectedCount = firstPage.count;
-  // No next link means wger says this was the last page; if records are missing the
-  // check below rejects it. Otherwise step by the offset wger put in its own next
-  // link (it may cap the page size below what was asked), else by the size we asked for.
-  const offsets: number[] = [];
-  if (nextUrl) {
-    const nextOffset = Number(new URL(nextUrl).searchParams.get('offset'));
-    const step = Number.isInteger(nextOffset) && nextOffset > 0 ? nextOffset : DEFAULT_PAGE_SIZE;
-    for (let offset = step; offset < expectedCount; offset += step) offsets.push(offset);
-  }
-
-  if (offsets.length + 1 > MAX_PAGE_COUNT) {
+  // wger may cap the requested page size. Check its effective page count before allocation.
+  const offset = Number(new URL(nextUrl).searchParams.get('offset'));
+  const step = Number.isSafeInteger(offset) && offset > 0 ? offset : WGER_PAGE_SIZE;
+  const pageCount = Math.ceil(firstPage.count / step);
+  if (pageCount > WGER_MAX_PAGES) {
     throw new Error('wger pagination did not complete before the page limit');
   }
+  return Array.from({ length: pageCount - 1 }, (_, index) => (index + 1) * step);
+}
 
+/** Fetch bounded batches in order. Never replace a good catalog with a partial or shifting one. */
+export async function fetchAllWgerExercises() {
+  const firstUrl = `${WGER_API_URL}?limit=${WGER_PAGE_SIZE}`;
+  const firstPage = assertPageShape(await fetchWithTimeout(firstUrl));
+  const offsets = getPageOffsets(firstPage, firstUrl);
   const otherPages = await mapWithConcurrency(offsets, PAGE_CONCURRENCY, (offset) =>
-    fetchPageWithRetry(`${WGER_API_URL}?limit=${DEFAULT_PAGE_SIZE}&offset=${offset}`)
+    fetchPageWithRetry(`${WGER_API_URL}?limit=${WGER_PAGE_SIZE}&offset=${offset}`)
   );
 
-  const results: WgerExerciseInfoRecord[] = [firstPage, ...otherPages].flatMap((page) => page.results);
-
-  if (results.length < expectedCount) {
+  const results = [firstPage, ...otherPages].flatMap((page) => page.results);
+  if (results.length < firstPage.count) {
     throw new Error('wger pagination completed with fewer records than expected');
+  }
+  const changedCount = otherPages.some((page) => page.count !== firstPage.count);
+  if (results.length !== firstPage.count || changedCount) {
+    throw new Error('wger catalog count changed during pagination');
+  }
+  const ids = results.map((record) => record?.id);
+  if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0) || new Set(ids).size !== ids.length) {
+    throw new Error('wger catalog contains invalid or duplicate exercise IDs');
   }
 
   return results;
@@ -360,70 +378,35 @@ function normalizeLivePayload(records: WgerExerciseInfoRecord[]) {
   return records.map((record) => normalizeWgerExercise(record, syncedAt));
 }
 
+async function loadLocalCatalog(): Promise<ExerciseLibraryState> {
+  const cached = await readCatalogCache();
+  if (cached) {
+    return {
+      records: cached.records,
+      source: 'live',
+      isStale: cached.isStale,
+      lastSyncedAt: cached.lastSyncedAt,
+      syncStatus: 'ready',
+      error: null,
+    };
+  }
+
+  // Keep a working in-memory catalog visible while the bundled assets are loading.
+  if (!currentState.records.length) {
+    setState({ ...EMPTY_STATE, ...resolveBootExerciseLibraryState() });
+  }
+  const bundled = await loadBundledCatalog(currentState);
+  if (bundled.syncStatus === 'ready') {
+    persistLastKnownGood(bundled.records, bundled.source, bundled.lastSyncedAt);
+  }
+  return bundled;
+}
+
 export async function loadExerciseLibrary(): Promise<ExerciseLibraryState> {
   if (loadPromise) return loadPromise;
 
-  loadPromise = Promise.resolve().then(async () => {
-    const metadataState = resolveBootExerciseLibraryState();
-    // Device cache of the last live sync: skips the snapshot download, and the
-    // live crawl too while it is fresh. Null on any problem (never throws).
-    const cachedCatalog = await readCatalogCache();
-    const bootState = cachedCatalog
-      ? {
-          records: cachedCatalog.records,
-          source: 'live' as const,
-          isStale: cachedCatalog.isStale,
-          lastSyncedAt: cachedCatalog.lastSyncedAt,
-        }
-      : metadataState;
-
-    setState({
-      records: bootState.records,
-      source: bootState.source,
-      isStale: bootState.isStale,
-      lastSyncedAt: bootState.lastSyncedAt,
-      syncStatus: bootState.records.length > 0 ? 'ready' : 'loading',
-      error: null,
-    });
-
-    let resolvedState: ExerciseLibraryState = currentState;
-
-    if (bootState.records.length === 0) {
-      try {
-        const snapshotState = await loadSnapshotRecords();
-        resolvedState = {
-          records: snapshotState.records,
-          source: snapshotState.source,
-          isStale: snapshotState.isStale,
-          lastSyncedAt: snapshotState.lastSyncedAt,
-          syncStatus: 'ready',
-          error: null,
-        };
-      } catch (snapshotError) {
-        const legacyState = await loadLegacyRecords();
-        resolvedState = {
-          records: legacyState.records,
-          source: legacyState.source,
-          isStale: legacyState.isStale,
-          lastSyncedAt: legacyState.lastSyncedAt,
-          syncStatus: 'ready',
-          error:
-            snapshotError instanceof Error
-              ? snapshotError.message
-              : 'Failed to load snapshot asset',
-        };
-      }
-
-      setState(resolvedState);
-
-      if (resolvedState.records.length > 0) {
-        persistLastKnownGood(
-          resolvedState.records,
-          resolvedState.source,
-          resolvedState.lastSyncedAt
-        );
-      }
-    }
+  loadPromise = loadLocalCatalog().then((resolvedState) => {
+    setState(resolvedState);
 
     if (shouldAttemptSync()) {
       globalThis.setTimeout(() => {

@@ -171,10 +171,36 @@ describe('live catalog sync: fetching', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('refuses a catalog that would need more pages than the safety limit', async () => {
-    serveWger({ total: 100 * 40 });
+  it.each([
+    { total: 100 * 40 },
+    { total: Number.MAX_SAFE_INTEGER },
+    { total: 500, cap: 10 },
+  ])('refuses excessive pagination before fetching extra pages for %j', async (options) => {
+    const server = serveWger(options);
 
     await expect(fetchAllWgerExercises()).rejects.toThrow(/page limit/i);
+    expect(server.requests).toEqual([0]);
+  });
+
+  it.each([-1, 1.5, Number.MAX_SAFE_INTEGER + 1])('rejects invalid record count %i', async (total) => {
+    const server = serveWger({ total });
+
+    await expect(fetchAllWgerExercises()).rejects.toThrow(/response shape/i);
+    expect(server.requests).toEqual([0]);
+  });
+
+  it.each([
+    { count: 3, id: 2, expected: /count changed/i },
+    { count: 2, id: 1, expected: /duplicate/i },
+    { count: 2, id: -1, expected: /invalid/i },
+  ])('rejects inconsistent pages with count $count and ID $id', async ({ count, id, expected }) => {
+    const first = { count: 2, next: '?offset=1', results: [wgerRecord(1)] };
+    const second = { count, next: null, results: [wgerRecord(id)] };
+    fetchMock
+      .mockResolvedValueOnce(new Response(JSON.stringify(first)))
+      .mockResolvedValueOnce(new Response(JSON.stringify(second)));
+
+    await expect(fetchAllWgerExercises()).rejects.toThrow(expected);
   });
 
   it('rejects a catalog that comes back short', async () => {

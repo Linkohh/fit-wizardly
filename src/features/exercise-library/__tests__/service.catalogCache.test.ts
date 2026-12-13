@@ -150,6 +150,54 @@ describe('exercise library boot from the device catalog cache', () => {
     vi.unstubAllGlobals();
   });
 
+  it.each([{ records: [] }, { records: [{ id: 'broken' }] }])(
+    'falls back to bundled curated exercises for a damaged snapshot %j',
+    async (snapshot) => {
+      setNavigatorOnline(false);
+      setCatalogCacheBackendForTests(memoryBackend().backend);
+      const curated = { ...buildRecord(1, 'Curated exercise'), category: 'strength' };
+      fetchMock
+        .mockImplementationOnce(() => json(snapshot))
+        .mockImplementationOnce(() => json([curated]));
+
+      const state = await loadExerciseLibrary();
+
+      expect(state).toMatchObject({ source: 'legacy', syncStatus: 'ready' });
+      expect(state.records.map((record) => record.name)).toEqual(['Curated exercise']);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    }
+  );
+
+  it('reports both offline assets failing and retries the next load', async () => {
+    setNavigatorOnline(false);
+    setCatalogCacheBackendForTests(memoryBackend().backend);
+    fetchMock
+      .mockRejectedValueOnce(new Error('Snapshot unavailable'))
+      .mockRejectedValueOnce(new Error('Legacy unavailable'));
+
+    const failed = await loadExerciseLibrary();
+    expect(failed).toMatchObject({ syncStatus: 'error', records: [] });
+    expect(failed.error).toMatch(/snapshot unavailable.*legacy unavailable/i);
+
+    const retry = await loadExerciseLibrary();
+    expect(retry).toMatchObject({ source: 'snapshot', syncStatus: 'ready', error: null });
+    expect(retry.records).toHaveLength(snapshotPayload.records.length);
+  });
+
+  it('retains the last working catalog if both bundled assets are empty', async () => {
+    setNavigatorOnline(false);
+    setCatalogCacheBackendForTests(memoryBackend().backend);
+    const previous = await loadExerciseLibrary();
+    fetchMock
+      .mockImplementationOnce(() => json({ records: [] }))
+      .mockImplementationOnce(() => json([]));
+
+    const state = await loadExerciseLibrary();
+
+    expect(state.syncStatus).toBe('error');
+    expect(state.records).toBe(previous.records);
+  });
+
   it('serves a fresh cache with no network at all', async () => {
     setCatalogCacheBackendForTests(memoryBackend(cacheEntry(60_000)).backend);
 
