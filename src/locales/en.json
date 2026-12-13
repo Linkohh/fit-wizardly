@@ -1,4 +1,10 @@
 {
+    "android_update": {
+        "title": "FitWizard update available",
+        "description": "Preview build {{build}} is ready. Download the APK, then open it to install the update.",
+        "later": "Later",
+        "update": "Update now"
+    },
     "analytics": {
         "header": {
             "title": "Analytics Command Center",

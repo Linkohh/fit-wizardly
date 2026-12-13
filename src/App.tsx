@@ -25,7 +25,7 @@ import { ConsentModal } from "@/components/legal/ConsentModal";
 import { InstallCoachHost } from "@/components/install/InstallCoachHost";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { cn } from "@/lib/utils";
-import { isNativeApp } from "@/lib/platform";
+import { getNativePlatform, isNativeApp } from "@/lib/platform";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { useAnalyticsConsent } from "@/lib/analytics/useAnalyticsConsent";
 import { maskVercelAnalyticsEvent } from "@/lib/analytics/vercelAnalytics";
@@ -35,6 +35,7 @@ import { NavigationDirectionProvider } from "@/contexts/navigation-direction-con
 import { isFeatureEnabled } from "@/lib/featureFlags";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
+const AndroidUpdatePrompt = lazy(() => import("./components/install/AndroidUpdatePrompt"));
 const Index = lazy(() => import("./pages/Index"));
 const WizardPage = lazy(() => import("./pages/Wizard"));
 const PlanPage = lazy(() => import("./pages/Plan"));
@@ -436,6 +437,11 @@ const App = () => {
                 <EdgeSwipeBack />
                 <ConsentModal />
                 <InstallCoachHost />
+                {import.meta.env.VITE_ANDROID_PREVIEW_UPDATES === 'true' && getNativePlatform() === 'android' && (
+                  <Suspense fallback={null}>
+                    <AndroidUpdatePrompt />
+                  </Suspense>
+                )}
                 <div id="main-content" className="flex-1 overflow-x-hidden">
                   <AnimatedRoutes />
                 </div>

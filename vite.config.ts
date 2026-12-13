@@ -70,6 +70,8 @@ export default defineConfig(({ mode }) => {
       brotliSize: true,
     }),
     VitePWA({
+      // Android previews replace the whole bundle on install. A web cache can outlive the APK.
+      disable: env.VITE_ANDROID_PREVIEW_UPDATES === 'true',
       registerType: 'autoUpdate',
       includeAssets: [
         'app-icon.png',

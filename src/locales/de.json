@@ -1,4 +1,10 @@
 {
+    "android_update": {
+        "title": "FitWizard-Update verfügbar",
+        "description": "Die Testversion {{build}} ist bereit. Lade die APK herunter und öffne sie, um das Update zu installieren.",
+        "later": "Später",
+        "update": "Jetzt aktualisieren"
+    },
     "analytics": {
         "header": {
             "title": "Analyse-Zentrale",
