@@ -4,6 +4,10 @@ apply plugin: 'com.android.application'
 // Copy keystore.properties.example and fill it in locally or in CI. Without the
 // file, release builds are produced unsigned.
 def keystorePropertiesFile = rootProject.file('keystore.properties')
+def previewCode = providers.environmentVariable('ANDROID_PREVIEW_VERSION_CODE').orNull
+if (previewCode != null && keystorePropertiesFile.exists()) {
+    throw new GradleException('Preview signing runs separately. Remove android/keystore.properties from the build workspace.')
+}
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { stream -> keystoreProperties.load(stream) }
@@ -43,6 +47,22 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+// Preview APKs use the release variant so debug tooling stays disabled.
+if (previewCode != null) {
+    def maxAndroidVersionCode = 2_100_000_000
+    def baseVersionCode = android.defaultConfig.versionCode
+    if (!(previewCode ==~ /[1-9][0-9]{0,9}/) ||
+        previewCode.toLong() <= baseVersionCode || previewCode.toLong() > maxAndroidVersionCode) {
+        throw new GradleException("ANDROID_PREVIEW_VERSION_CODE must be an integer above ${baseVersionCode} and at most ${maxAndroidVersionCode}.")
+    }
+
+    androidComponents {
+        onVariants(selector().withBuildType('release')) { variant ->
+            variant.outputs.each { output -> output.versionCode.set(previewCode.toInteger()) }
         }
     }
 }

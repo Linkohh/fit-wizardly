@@ -8,6 +8,13 @@ on:
   pull_request:
 
 jobs:
+  android-preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/preview_b' && github.repository == 'Linkohh/fit-wizardly'
+    needs: [test, edge-functions, audit, e2e]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/android-preview.yml
+
   test:
     runs-on: ubuntu-latest
 

@@ -27,6 +27,9 @@
     "ios:open": "npx cap open ios",
     "ios:sync": "npx cap sync ios",
     "android:sync": "npx cap sync android",
+    "android:apk": "node scripts/build-android-apk.mjs debug",
+    "android:preview": "node scripts/build-android-apk.mjs preview",
+    "android:release": "node scripts/build-android-apk.mjs release",
     "android:open": "npx cap open android",
     "android:run": "npx cap run android"
   },
