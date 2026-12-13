@@ -13,11 +13,37 @@ Everything else (plans, workout logs, nutrition, measurements and so on) is read
 
 ---
 
+## Workout browsing and keys
+
+Start with `npm run dev` and open `/exercises`. Leave `API_NINJAS_API_KEY` blank for the default setup.
+
+| Task | Data path | Vendor credential |
+|---|---|---|
+| Browse, filter and search | `ExerciseLibraryPage` searches device data and custom exercises. [The catalog service](../src/features/exercise-library/service.ts) checks IndexedDB, then the [bundled snapshot and curated library](../src/features/exercise-library/bundledCatalog.ts). | None |
+| Refresh the catalog | [`wgerCatalogClient.ts`](../src/features/exercise-library/wgerCatalogClient.ts) → `/api/proxy-wger` → [public wger exercise pages](https://github.com/wger-project/docs/blob/master/docs/api/api.rst). The server forwards pagination only. Images load directly from wger. | None |
+| Generate a workout | The wizard uses the local planner and `exerciseRepository.ts`. Signed-in plan storage uses Supabase separately. | No exercise API key |
+| Show extra suggestions | `useLiveTopUp` → `searchCache` → `/api/exercise-search-ninjas` → [API Ninjas Exercises](https://api-ninjas.com/api/exercises). Only the search text goes to the vendor from this UI. | Optional server key |
+| Get a quote | `/api/motivation-quote` asks API Ninjas for a category. Bundled quotes work offline. | Same optional key |
+
+### Enable or rotate the optional key
+
+1. Check [API Ninjas usage rights](https://api-ninjas.com/pricing). The app caches search results in memory and stores a daily quote. The Free and Developer tiers exclude caching. Free also excludes commercial use. Leave the key unset unless your agreement covers the intended use and storage.
+2. Set `API_NINJAS_API_KEY` in ignored `.env.local` for development, or in the appropriate Vercel environment for a deployment. Give reviewers their own development credentials through a secret manager. Keep keys out of client code, `VITE_*`, URLs, screenshots and Git.
+3. Restart Vite or redeploy the affected environment. [The server client](../src/lib/services/api/apiNinjas.server.ts) reads the key and sends it in `X-Api-Key` to two fixed HTTPS endpoints. It refuses redirects. The browser and native app never send a vendor key.
+4. Verify with `GET /api/exercise-search-ninjas?name=bench+press` on the app origin. Check the response table below. When rotating, check both search and quotes before revoking the old credential. Remove the key and restart or redeploy to disable both.
+
+### Verify or update the catalog
+
+- Search for a common exercise with five or more matches. No online suggestion request should appear. With no other filters, a query of at least three characters and fewer than five matches including custom exercises can trigger a request after 400 ms. Suggestions never enter the generated plan.
+- A successful live catalog is fresh for seven days on the device. Stale data remains usable during refresh. A failed refresh keeps the current list. Use **Data source** on the library page to check status or retry.
+- Refresh the offline bundle before releases with `npm run sync:exercise-library`. Review changed IDs, author and license metadata, the generated filename, and the [snapshot report](exercise-library-wger.md). The sync checks page totals, IDs and the report template before publishing. A snapshot version change also invalidates the device cache.
+- Run `npm run test:run -- api/ scripts/ src/features/exercise-library src/lib/services src/lib/motivation`. These tests use fixtures and require no real credentials.
+
 ## Calling the Vercel functions
 
 - **Web:** call the path as-is (`/api/...`); it resolves against the page origin.
 - **Native (Capacitor):** wrap the path in `apiUrl()` from `src/lib/apiBase.ts` (contract #6). It prefixes `VITE_PUBLIC_APP_ORIGIN`, because the WebView origin has no `/api`.
-- **Local dev:** `npm run dev` serves the same paths from the Vite dev server (`vite.config.ts`, `devApiPlugin`), running the very same handlers as production (`src/lib/.../*Endpoint*.ts`, `wgerEndpoints.ts`), so timeouts, cache headers and error bodies match. The guard (origin check, rate limit) is not applied in dev. No separate server is needed.
+- **Local dev:** `npm run dev` serves the same paths from the Vite dev server (`vite.config.ts`, `devApiPlugin`), running the very same handlers as production (`src/lib/.../*Endpoint*.ts`, `wgerEndpoints.ts`), so timeouts, cache headers and error bodies match. The [Vite adapter](../scripts/devApi.ts) applies the shared guard per route, using the local socket address for rate limits. Use localhost or an IP address for the development host.
 
 ## Shared guard (`api/_lib/guard.ts`)
 
@@ -35,14 +61,17 @@ Guard errors use `{ "error": string, "code": string }`. Handler errors use `{ "e
 
 ### `GET /api/exercise-search-ninjas`
 
-Searches API Ninjas for exercises. Needs `API_NINJAS_API_KEY` (server-only; never prefix with `VITE_`).
+Supply `name` and optionally `type`, `muscle`, `difficulty` and `equipments`. Each field may appear once and contain up to 200 characters. For example, request `GET /api/exercise-search-ninjas?name=row&muscle=middle_back` on the app origin. Responses are private and marked `no-store`.
 
-| Query | Required | Notes |
+| Status and body | Meaning | Client behavior |
 |---|---|---|
-| `name` | Yes | Search text. Missing: `400 { "error": "Missing name parameter" }` |
-| `type`, `muscle`, `difficulty`, `equipments` | No | Passed through as filters |
+| `200 { "results": [...] }` | Up to five normalized exercises | Reuse matches for ten minutes in memory |
+| `200 { "results": [] }` | Vendor confirmed zero matches | Remember only this query for 45 seconds |
+| `200 { "enabled": false, "results": [] }` | Server has no key | Pause all online suggestions in this app session for ten minutes, or reload to recheck |
+| `400` | Missing or blank name, repeated or oversized field | Correct the input |
+| `502` or `504` | Provider or response error, or five-second timeout | Keep local results and allow a retry without caching a miss |
 
-`200 { "results": NormalizedExercise[] }`. Source: `src/lib/services/api/apiNinjasExerciseEndpoint.ts`.
+Identical searches in progress share one request. Guard errors above also leave the local catalog available. See [search handler](../src/lib/services/api/apiNinjasExerciseEndpoint.ts) and [search policy](../src/lib/services/api/exerciseSearchPolicy.ts).
 
 ### `GET /api/motivation-quote`
 
@@ -50,13 +79,13 @@ Returns one motivation quote from API Ninjas. `200 { "quote": RemoteMotivationQu
 
 ### `GET /api/proxy-wger?url=<https://wger.de/...>`
 
-Fetches a wger.de API URL on the client's behalf.
+Accepts a single encoded HTTPS URL for `/api/v2/exerciseinfo/` on `wger.de` or `www.wger.de`. Only `limit` (1–100) and `offset` (0–2900) are accepted as optional pagination fields. To fetch the first page, request `GET /api/proxy-wger?url=https%3A%2F%2Fwger.de%2Fapi%2Fv2%2Fexerciseinfo%2F%3Flimit%3D100`.
 
 | Status | When |
 |---|---|
 | `200` | The upstream JSON, unchanged |
-| `400` | `url` missing or not a valid URL |
-| `403` | Not `https:`, or the host isn't `wger.de` / `www.wger.de` |
+| `400` | Missing, repeated or malformed URL, or invalid pagination |
+| `403` | Disallowed origin, path, credentials or fragment |
 | upstream status | wger answered with an error: `{ "error": "Wger API returned HTTP <status>" }` |
 | `502` | The upstream request failed (redirects are refused). Generic body, no details |
 | `504` | wger did not answer within 8 seconds |

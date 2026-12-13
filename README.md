@@ -107,7 +107,9 @@ Put real values in `.env.local` for local work and in Vercel project settings fo
 | `VITE_FEATURE_COACH` | Client | `true` to show the coach portal. Default off |
 | `VITE_TRAINER_ACCESS_USERNAME`, `VITE_TRAINER_ACCESS_PASSCODE` | Client | Present in `.env.example`; not read by current code |
 | `ALLOWED_ORIGINS` | Vercel functions (server only) | Comma-separated CORS allowlist for `api/` (native and deployment origins are always allowed) |
-| `API_NINJAS_API_KEY` | Vercel functions (server only) | Key for exercise search and quotes. **Never prefix with `VITE_`** |
+| `API_NINJAS_API_KEY` | Vite and Vercel servers only | Optional online suggestions and quotes. Requires caching rights. **Never prefix with `VITE_`** |
+
+**Workout browsing works without a vendor key.** The app searches the device catalog and generates plans locally. See the [workout API guide](docs/API_REFERENCE.md#workout-browsing-and-keys) for data sources, key setup, request examples and failure handling.
 
 Anything starting with `VITE_` is bundled into the app and visible to users. Only put public values there.
 

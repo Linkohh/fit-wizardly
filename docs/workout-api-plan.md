@@ -1,26 +1,26 @@
-# Plan
+# Workout API plan
 
-Keep exercise browsing usable without a vendor account. Search the device catalog first, refresh it safely from public wger data, and reserve API Ninjas for optional extra matches. The wizard assembles plans locally from catalog and curated exercises.
+Keep exercise browsing and plan generation usable without vendor credentials. Search the device catalog first, refresh it from wger, and reserve API Ninjas for optional suggestions.
 
 ## Scope
 
-- In scope are the exercise library, supporting API routes, shared server credentials, offline catalog refresh and teammate instructions.
-- Out of scope are changing the training algorithm, importing third-party programs, purchasing subscriptions, changing deployed secrets or merging into `preview_b`.
+- Cover the library, server credentials, catalog refresh, request handling and teammate setup.
+- Leave the training algorithm, third-party plan imports, billing, deployment settings and `preview_b` unchanged.
 
 ## Action items
 
-- [ ] Trace the browser, native, server and snapshot paths on `preview_b` at `03c27d6`. Check vendor permissions and confirm where keys are needed.
-- [ ] Document the default keyless path, optional setup, request examples, failure behavior and verification in the API reference.
-- [ ] Share the server-only key reader, block redirects on authenticated calls and apply the same API protections during local development.
-- [ ] Limit search inputs. Distinguish missing credentials, valid empty results and temporary failures so only confirmed misses enter the negative cache. Avoid repeated lookups on keyless installations.
-- [ ] Restrict wger to bounded public exercise pages. Reject incomplete or duplicate downloads and keep the last good catalog usable. Recover from damaged offline assets.
-- [ ] Make snapshot refresh preserve team documentation, validate data before writes and cap outbound work.
-- [ ] Test keyless and mocked keyed paths, bad inputs, timeouts, cache behavior, failed refreshes and local plan generation. Run lint, types, tests and production build. Inspect built assets for accidental key exposure.
-- [ ] Keep the branch separate for review. Roll back by reverting the branch changes. No database migration or new service is required.
+- [x] Trace browser, native and server calls from `origin/preview_b` at `03c27d6`. Review vendor terms.
+- [x] Document setup, rotation and troubleshooting in the [API reference](API_REFERENCE.md#workout-browsing-and-keys).
+- [x] Share server credentials, refuse authenticated redirects and guard local development routes.
+- [x] Limit search inputs. Separate disabled providers, confirmed misses and failures.
+- [x] Restrict wger requests to public exercise pages. Reject partial or duplicate downloads.
+- [x] Preserve the guide on snapshot refresh. Fall back to the curated catalog when the snapshot fails.
+- [x] Test with no key and simulated vendor responses. Check types, lint, plan generation and production assets for leaked credentials.
+- [x] Keep changes on a review branch. Revert commits to roll back. No database migration is needed.
 
-## Open questions
+## Open question
 
-- The deployed API Ninjas subscription is unknown. Confirm rights for production use and caching before enabling it. Browsing and generating plans need no API Ninjas key.
+- The deployed API Ninjas subscription is unknown. Confirm production and caching rights before enabling it.
 
 ## Review findings before implementation
 
@@ -30,3 +30,15 @@ Keep exercise browsing usable without a vendor account. Search the device catalo
 | Correctness | `apiNinjasExercises.ts` converts every failure to an empty result. `searchCache.ts` then remembers the miss for 45 seconds. | Keep confirmed misses separate from outages. |
 | Performance | The existing seven-day device cache, local index, debounce and request coalescing already reduce calls. Missing keys still trigger requests for each distinct query. | Retain those optimizations and pause online suggestions when disabled. |
 | Maintenance | The key reader is duplicated. The snapshot script regenerates the whole guide, losing handwritten sections. | Centralize key access and update only generated metadata. |
+
+## Vendor decision
+
+Reviewed December 13, 2026. The wizard combines catalog exercises into plans.
+
+| Source | Decision |
+|---|---|
+| [wger](https://github.com/wger-project/docs/blob/master/docs/api/api.rst) | Keep public, keyless exercise reads. Preserve per-record author and license information. [Content licenses](https://github.com/wger-project/docs/blob/master/docs/index.rst) require review before redistribution. |
+| [API Ninjas](https://api-ninjas.com/pricing) | Keep optional. Only enable with terms that permit the intended use and caching. The Free and Developer tiers exclude storage. |
+| [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) | A possible offline exercise source. Review provenance, images and overlap before importing. Exercise data only. |
+| [Boostcamp](https://www.boostcamp.app/features/program-library) | Free program browsing for people looking for ready-made plans. No verified redistribution or import rights, so keep it external. |
+| [MuscleWiki](https://api.musclewiki.com/faq) | Skip. The free playground does not provide app access. |
