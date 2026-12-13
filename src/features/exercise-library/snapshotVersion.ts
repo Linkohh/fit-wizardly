@@ -3,7 +3,7 @@
 // File names carry a content hash, so caches can keep them forever and a
 // changed file can never be served stale.
 
-export const WGER_SNAPSHOT_FILE = 'wger-snapshot.0970b5d7.json';
-export const WGER_SNAPSHOT_HASH = '0970b5d7';
+export const WGER_SNAPSHOT_FILE = 'wger-snapshot.3b62c20f.json';
+export const WGER_SNAPSHOT_HASH = '3b62c20f';
 export const LEGACY_EXERCISES_FILE = 'legacy-exercises.193f916c.json';
 export const LEGACY_EXERCISES_HASH = '193f916c';

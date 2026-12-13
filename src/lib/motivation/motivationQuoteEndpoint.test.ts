@@ -52,7 +52,7 @@ describe('motivation quote endpoint handler', () => {
     await handleMotivationQuoteRequest({ method: 'GET' }, res);
 
     expect(res.statusCode).toBe(200);
-    expect(res.headers['Access-Control-Allow-Origin']).toBe('*');
+    expect(res.headers['Access-Control-Allow-Origin']).toBeUndefined();
     expect(res.headers['Access-Control-Allow-Credentials']).toBeUndefined();
     expect(res.body).toEqual({ quote: null });
   });

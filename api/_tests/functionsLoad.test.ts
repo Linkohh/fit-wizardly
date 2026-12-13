@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { afterAll, describe, expect, it } from 'vitest';
-import { crawlRuntimeImports, listApiFunctions } from '../src/test/apiFunctions';
+import { crawlRuntimeImports, listApiFunctions } from '../../src/test/apiFunctions';
 
 /**
  * Loads each function the way production does. Vercel compiles every .ts file to .js and

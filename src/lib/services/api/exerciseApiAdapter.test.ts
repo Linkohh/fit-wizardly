@@ -88,6 +88,6 @@ describe('exercise API adapters use apiUrl()', () => {
 
     const results = await new ApiNinjasExerciseAdapter().search('row');
 
-    expect(results.map((item) => item.name)).toEqual(['Cable Row']);
+    expect(results?.map((item) => item.name)).toEqual(['Cable Row']);
   });
 });

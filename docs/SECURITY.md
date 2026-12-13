@@ -104,13 +104,13 @@ Circles is behind `VITE_FEATURE_CIRCLES` and off in v1. Its policies are still e
 |---|---|---|
 | `api/exercise-search-ninjas.ts` | Exercise search through API Ninjas | `API_NINJAS_API_KEY` (server only) |
 | `api/motivation-quote.ts` | Quote of the day | `API_NINJAS_API_KEY` |
-| `api/proxy-wger.ts` | Proxy to the public wger API (host allowlist) | none |
+| `api/proxy-wger.ts` | Public wger exercise pages only, with bounded pagination | none |
 
 All three use `api/_lib/guard.ts`:
 - **CORS allowlist:** `ALLOWED_ORIGINS`, plus the deployment's own URLs, `capacitor://localhost` and `https://localhost`. Other origins get `403`; requests with no `Origin` header are allowed.
 - **Rate limit:** per IP, in memory. This is best-effort: each function instance has its own table.
 
-None of them touch user data or Supabase.
+None of the three functions connects to Supabase. Catalog requests contain pagination only. When the optional search provider is enabled, it receives exercise search text through the server. Treat free text as potentially sensitive. Keep request URLs out of logs and use the [server key guide](API_REFERENCE.md#workout-browsing-and-keys) for setup and rotation. Authenticated vendor requests reject redirects.
 
 There is no other server. The dev-only Express API (`server/`) was removed on Lane F Day 5 (decision D1, roadmap 1.7); plans are written straight to Supabase under RLS.
 
@@ -158,7 +158,7 @@ Signing in is the consent for cloud storage of the signed-in user's data. Guests
 
 - **On the device:** training, nutrition, measurements, readiness, achievements and custom exercises are in IndexedDB `fitwizard` on the web, or app-private files on native (ADR 11). Preferences and consent flags are in localStorage. The auth session is in sessionStorage on the web.
 - **In Supabase (signed in only):** the tables in the RLS table above, the account email in `auth.users`, and the profile.
-- **Third parties:** Supabase (auth and database), Vercel (hosting and functions), API Ninjas (through `api/`, no user data), wger (through `api/proxy-wger`), Open Food Facts (with consent). Crash reporting arrives with Lane C.
+- **Third parties:** Supabase (auth and database), Vercel (hosting and functions), API Ninjas (optional exercise search text and quote category through `api/`), wger (catalog through `api/proxy-wger`, direct image requests), Open Food Facts (with consent). Crash reporting arrives with Lane C.
 - **Export:** Profile → Export data (`src/lib/dataExport.ts`). Version 3, covering every store, is Lane F Day 4.
 
 ---

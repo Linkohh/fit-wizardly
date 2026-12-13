@@ -87,6 +87,7 @@ describe('API Ninjas motivation quote server helper', () => {
         /^https:\/\/api\.api-ninjas\.com\/v2\/randomquotes\?categories=(inspirational|success|courage|leadership|wisdom)$/
       ),
       expect.objectContaining({
+        redirect: 'error',
         headers: expect.objectContaining({ 'X-Api-Key': 'server-key' }),
       })
     );

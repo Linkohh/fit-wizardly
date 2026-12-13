@@ -142,7 +142,7 @@ describe('withGuardedCors', () => {
     const wrapped = withGuardedCors(res);
     wrapped.setHeader('Access-Control-Allow-Origin', '*');
     wrapped.setHeader('Cache-Control', 'no-store');
-    wrapped.status(200).json({ ok: true } as never);
+    wrapped.status(200).json({ ok: true });
 
     expect(res.headers.get('access-control-allow-origin')).toBe('https://fitwizard.app');
     expect(res.headers.get('cache-control')).toBe('no-store');

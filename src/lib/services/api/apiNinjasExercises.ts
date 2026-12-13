@@ -1,10 +1,8 @@
-import type { NormalizedExercise } from './types';
+import { fetchApiNinjasJson, type ApiNinjasOptions } from './apiNinjas.server.js';
+import type { NormalizedExercise } from './types.js';
 
-const API_NINJAS_EXERCISES_URL = 'https://api.api-ninjas.com/v1/exercises';
 const DEFAULT_TIMEOUT_MS = 5000;
 const MAX_RESULTS = 5;
-
-type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
 export type ApiNinjasExerciseSearchParams = {
   name: string;
@@ -16,27 +14,12 @@ export type ApiNinjasExerciseSearchParams = {
 
 type ApiNinjasExerciseRecord = {
   name?: unknown;
-  type?: unknown;
   muscle?: unknown;
   difficulty?: unknown;
   equipments?: unknown;
   instructions?: unknown;
   safety_info?: unknown;
 };
-
-type FetchApiNinjasExercisesOptions = ApiNinjasExerciseSearchParams & {
-  apiKey?: string;
-  fetcher?: Fetcher;
-  timeoutMs?: number;
-};
-
-function getServerApiNinjasKey() {
-  const runtime = globalThis as typeof globalThis & {
-    process?: { env?: Record<string, string | undefined> };
-  };
-
-  return runtime.process?.env?.API_NINJAS_API_KEY;
-}
 
 function normalizeString(value: unknown) {
   return typeof value === 'string' ? value.trim() : '';
@@ -60,7 +43,10 @@ function slugify(value: string) {
 }
 
 function normalizeExerciseName(value: string) {
-  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
 }
 
 function normalizeDifficulty(value: unknown): NormalizedExercise['difficulty'] | undefined {
@@ -107,7 +93,6 @@ export function normalizeApiNinjasExercises(payload: unknown): NormalizedExercis
     seenNames.add(dedupeKey);
 
     const muscle = normalizeString(exercise.muscle);
-    const type = normalizeString(exercise.type);
     const instructions = normalizeString(exercise.instructions);
     const safetyInfo = normalizeString(exercise.safety_info);
     const description = buildDescription(instructions, safetyInfo);
@@ -138,47 +123,36 @@ function appendParam(params: URLSearchParams, key: string, value: string | undef
   }
 }
 
-function buildApiNinjasExercisesUrl(options: ApiNinjasExerciseSearchParams) {
+function buildExerciseParams(options: ApiNinjasExerciseSearchParams) {
   const params = new URLSearchParams();
   appendParam(params, 'name', options.name);
   appendParam(params, 'type', options.type);
   appendParam(params, 'muscle', options.muscle);
   appendParam(params, 'difficulty', options.difficulty);
   appendParam(params, 'equipments', options.equipments);
-  return `${API_NINJAS_EXERCISES_URL}?${params.toString()}`;
+  return params;
 }
 
+/** Null means online search is disabled. Only a verified empty array is a miss. */
 export async function fetchApiNinjasExercises({
-  apiKey = getServerApiNinjasKey(),
-  fetcher = fetch,
+  apiKey,
+  fetcher,
   timeoutMs = DEFAULT_TIMEOUT_MS,
   ...params
-}: FetchApiNinjasExercisesOptions): Promise<NormalizedExercise[]> {
-  if (!apiKey || !params.name.trim()) {
-    return [];
+}: ApiNinjasExerciseSearchParams & ApiNinjasOptions): Promise<NormalizedExercise[] | null> {
+  if (!params.name.trim()) return [];
+
+  const payload = await fetchApiNinjasJson({
+    endpoint: 'v1/exercises',
+    params: buildExerciseParams(params),
+    apiKey,
+    fetcher,
+    timeoutMs,
+  });
+  if (payload === undefined) return null;
+  const results = normalizeApiNinjasExercises(payload);
+  if (!Array.isArray(payload) || (payload.length > 0 && results.length === 0)) {
+    throw new Error('Invalid exercise search response');
   }
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const response = await fetcher(buildApiNinjasExercisesUrl(params), {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        'X-Api-Key': apiKey,
-      },
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      return [];
-    }
-
-    return normalizeApiNinjasExercises(await response.json());
-  } catch {
-    return [];
-  } finally {
-    clearTimeout(timeoutId);
-  }
+  return results;
 }

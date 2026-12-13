@@ -27,7 +27,7 @@ describe('useLiveTopUp', () => {
 
   it('waits for a pause in typing, then searches once for the final query', async () => {
     searchMock.mockResolvedValue(found('Cable Row'));
-    const { result, rerender } = renderHook(({ query }) => useLiveTopUp(query, [], 0), {
+    const { result, rerender } = renderHook(({ query }) => useLiveTopUp(query, []), {
       initialProps: { query: 'cab' },
     });
 
@@ -52,7 +52,12 @@ describe('useLiveTopUp', () => {
     ['an empty query', '', 0],
     ['a library that already has enough matches', 'row', 5],
   ])('does not search for %s', async (_label, query, localHits) => {
-    const { result } = renderHook(() => useLiveTopUp(query, [], localHits));
+    const { result } = renderHook(() =>
+      useLiveTopUp(
+        query,
+        Array.from({ length: localHits }, (_, index) => `Row ${index}`)
+      )
+    );
 
     await settle();
 
@@ -63,7 +68,7 @@ describe('useLiveTopUp', () => {
 
   it('leaves out names the library already shows, ignoring case and accents', async () => {
     searchMock.mockResolvedValue(found('Cable Row', 'Sentadilla Búlgara'));
-    const { result } = renderHook(() => useLiveTopUp('cable', ['cable ROW', 'Sentadilla Bulgara'], 0));
+    const { result } = renderHook(() => useLiveTopUp('cable', ['cable ROW', 'Sentadilla Bulgara']));
 
     await settle();
 
@@ -74,7 +79,7 @@ describe('useLiveTopUp', () => {
     let answerFirst: (value: NormalizedExercise[]) => void = () => undefined;
     searchMock.mockImplementationOnce(() => new Promise((resolve) => (answerFirst = resolve)));
     searchMock.mockResolvedValueOnce(found('New Result'));
-    const { result, rerender } = renderHook(({ query }) => useLiveTopUp(query, [], 0), {
+    const { result, rerender } = renderHook(({ query }) => useLiveTopUp(query, []), {
       initialProps: { query: 'old query' },
     });
 
@@ -90,7 +95,7 @@ describe('useLiveTopUp', () => {
 
   it('shows nothing once the query goes back below the minimum', async () => {
     searchMock.mockResolvedValue(found('Cable Row'));
-    const { result, rerender } = renderHook(({ query }) => useLiveTopUp(query, [], 0), {
+    const { result, rerender } = renderHook(({ query }) => useLiveTopUp(query, []), {
       initialProps: { query: 'cable' },
     });
     await settle();

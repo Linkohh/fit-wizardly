@@ -19,6 +19,10 @@ function withTimeout(signal: AbortSignal | undefined, timeoutMs: number): AbortS
   return controller.signal;
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
 function isApiNinjasExercise(value: unknown): value is NormalizedExercise {
   if (typeof value !== 'object' || value === null) {
     return false;
@@ -27,21 +31,24 @@ function isApiNinjasExercise(value: unknown): value is NormalizedExercise {
   const exercise = value as Partial<NormalizedExercise>;
   return (
     typeof exercise.id === 'string' &&
+    exercise.id.startsWith('api-ninjas:') &&
     typeof exercise.name === 'string' &&
-    Array.isArray(exercise.targetMuscles) &&
+    exercise.name.trim().length > 0 &&
+    isStringArray(exercise.targetMuscles) &&
+    (exercise.equipment === undefined || isStringArray(exercise.equipment)) &&
+    (exercise.description === undefined || typeof exercise.description === 'string') &&
+    (exercise.safetyInfo === undefined || typeof exercise.safetyInfo === 'string') &&
     exercise.source === 'api-ninjas'
   );
 }
 
 export class ApiNinjasExerciseAdapter implements ExerciseApiAdapter {
-  async search(query: string, signal?: AbortSignal): Promise<NormalizedExercise[]> {
+  async search(query: string, signal?: AbortSignal): Promise<NormalizedExercise[] | null> {
     const name = query.trim();
     if (!name) {
       return [];
     }
 
-    // A network error, timeout or HTTP error rejects (so it is never mistaken for
-    // "no results"). A server with no API key answers 200 with an empty list.
     const params = new URLSearchParams({ name });
     const response = await fetch(apiUrl(`/api/exercise-search-ninjas?${params.toString()}`), {
       method: 'GET',
@@ -55,8 +62,13 @@ export class ApiNinjasExerciseAdapter implements ExerciseApiAdapter {
       throw new Error(`API Ninjas search error: HTTP ${response.status}`);
     }
 
-    const payload = (await response.json()) as { results?: unknown };
-    return Array.isArray(payload.results) ? payload.results.filter(isApiNinjasExercise) : [];
+    const payload = (await response.json()) as { enabled?: unknown; results?: unknown } | null;
+    if (!Array.isArray(payload?.results)) throw new Error('Invalid exercise search response');
+    if (payload.enabled === false) return null;
+
+    const results = payload.results.filter(isApiNinjasExercise);
+    if (payload.results.length > 0 && !results.length) throw new Error('Invalid exercise records');
+    return results;
   }
 
   getName(): 'api-ninjas' {

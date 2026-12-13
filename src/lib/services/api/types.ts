@@ -45,9 +45,9 @@ export interface WgerEquipment {
 
 export interface ExerciseApiAdapter {
   /**
-   * Resolves with matches ([] when there are none) and REJECTS when the request
-   * itself fails, so callers can tell "nothing found" from "could not ask".
+   * Null means the provider is disabled. An empty list is a confirmed miss.
+   * Failed requests reject so they can be retried.
    */
-  search(query: string, signal?: AbortSignal): Promise<NormalizedExercise[]>;
+  search(query: string, signal?: AbortSignal): Promise<NormalizedExercise[] | null>;
   getName(): 'wger' | 'api-ninjas';
 }

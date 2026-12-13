@@ -6,39 +6,15 @@ import { readFileSync } from "fs";
 import { visualizer } from "rollup-plugin-visualizer";
 import { VitePWA } from "vite-plugin-pwa";
 import tailwindcss from "@tailwindcss/vite";
-import { handleMotivationQuoteRequest } from "./src/lib/motivation/motivationQuoteEndpoint";
-import { handleApiNinjasExerciseSearchRequest } from "./src/lib/services/api/apiNinjasExerciseEndpoint";
-import { handleWgerProxyRequest } from "./src/lib/services/api/wgerEndpoints";
+import { createDevApiRouter } from "./scripts/devApi";
 
-type DevRequest = { method?: string; query: Record<string, string> };
-type DevResponse = {
-  setHeader: (key: string, value: string) => void;
-  status: (code: number) => DevResponse;
-  json: (body: unknown) => void;
-  end: () => void;
-};
-
-/** The same handlers Vercel runs (see api/*.ts), so dev behaves like production. */
-const DEV_API_ROUTES: Array<[string, (req: DevRequest, res: DevResponse) => Promise<void>]> = [
-  ['/api/exercise-search-ninjas', handleApiNinjasExerciseSearchRequest],
-  ['/api/motivation-quote', handleMotivationQuoteRequest],
-  ['/api/proxy-wger', handleWgerProxyRequest],
-];
-
-const devApiPlugin = () => ({
+const devApiPlugin = (env: Record<string, string>) => ({
   name: 'dev-api-plugin',
   configureServer(server: ViteDevServer) {
+    const route = createDevApiRouter(env, server.config.server.https ? 'https' : 'http');
     server.middlewares.use(async (req, res, next) => {
-      const route = req.url ? DEV_API_ROUTES.find(([prefix]) => req.url!.startsWith(prefix)) : undefined;
-      if (!route) {
-        next();
-        return;
-      }
-
-      const url = new URL(req.url!, `http://${req.headers.host || 'localhost'}`);
-      await route[1](
-        { method: req.method, query: Object.fromEntries(url.searchParams.entries()) },
-        {
+      try {
+        const handled = await route(req, {
           setHeader: (key, value) => res.setHeader(key, value),
           status(code) {
             res.statusCode = code;
@@ -51,8 +27,11 @@ const devApiPlugin = () => ({
           end() {
             res.end();
           },
-        }
-      );
+        });
+        if (!handled) next();
+      } catch (error) {
+        next(error);
+      }
     });
   }
 });
@@ -82,7 +61,7 @@ export default defineConfig(({ mode }) => {
       port: Number(process.env.PORT) || 8080,
     },
     plugins: [
-      devApiPlugin(),
+      devApiPlugin({ ALLOWED_ORIGINS: env.ALLOWED_ORIGINS }),
     tailwindcss(),
     react(),
     visualizer({
@@ -107,7 +86,7 @@ export default defineConfig(({ mode }) => {
         // analytics consent, so it is never precached on install. The first
         // entry is workbox's default, kept because setting globIgnores replaces it.
         globIgnores: ['**/node_modules/**/*', '**/vendor-posthog-*.js'],
-        // Exercise data (~3.3 MB) is fetched on demand and cached after the
+        // Exercise data is fetched on demand and cached after the
         // first online load, instead of being precached on install. The files
         // carry a content hash in their name (scripts/exercise-data-assets.mjs),
         // so a cached copy is never out of date: cache-first, no revalidation.

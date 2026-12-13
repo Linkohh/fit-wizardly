@@ -1,38 +1,22 @@
-import { loadLegacyExerciseLibraryRecords } from './legacy';
-import {
-  clearCatalogCache,
-  readCatalogCache,
-  writeCatalogCache,
-} from './catalogCache';
+import { loadBundledCatalog } from './bundledCatalog';
+import { clearCatalogCache, readCatalogCache, writeCatalogCache } from './catalogCache';
 import { normalizeWgerExercise, validateNormalizedRecords } from './normalize';
-import { WGER_SNAPSHOT_FILE } from './snapshotVersion';
-import { mapWithConcurrency, reuseUnchangedRecords, whenIdle } from './syncHelpers';
-import { apiUrl } from '@/lib/apiBase';
+import { reuseUnchangedRecords, whenIdle } from './syncHelpers';
+import { fetchAllWgerExercises } from './wgerCatalogClient';
 import type {
   ExerciseLibraryRecord,
-  ExerciseLibrarySnapshotPayload,
   ExerciseLibrarySource,
   ExerciseLibraryState,
-  WgerExerciseInfoPage,
   WgerExerciseInfoRecord,
 } from './types';
+
+export { fetchAllWgerExercises };
 
 const CACHE_KEY = 'fitwizard:exercise-library:last-known-good:v2';
 const FAILURE_META_KEY = 'fitwizard:exercise-library:failure-meta:v1';
 const CACHE_VERSION = 2;
 const COOLDOWN_MS = 60 * 60 * 1000;
 const MINIMUM_RECORD_COUNT = 200;
-const DEFAULT_PAGE_SIZE = 100;
-const MAX_PAGE_COUNT = 30;
-/** Pages fetched at the same time after the first. Kind to wger and to our function limits. */
-const PAGE_CONCURRENCY = 3;
-const PAGE_RETRY_DELAY_MS = 500;
-const REQUEST_TIMEOUT_MS = 12000;
-const WGER_API_URL = 'https://wger.de/api/v2/exerciseinfo/';
-const WGER_ALLOWED_ORIGINS = new Set(['https://wger.de', 'https://www.wger.de']);
-// Content-hashed file name: immutable, so HTTP and service-worker caches may keep it forever.
-const SNAPSHOT_ASSET_PATH = `${import.meta.env.BASE_URL}exercise-data/${WGER_SNAPSHOT_FILE}`;
-
 interface PersistedExerciseLibraryCache {
   version: number;
   storedAt: string;
@@ -60,10 +44,6 @@ let currentState: ExerciseLibraryState = EMPTY_STATE;
 let loadPromise: Promise<ExerciseLibraryState> | null = null;
 let syncPromise: Promise<ExerciseLibraryState | null> | null = null;
 const listeners = new Set<() => void>();
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function getStorage() {
   if (typeof window === 'undefined') return null;
@@ -148,9 +128,7 @@ function recordSyncFailure() {
   writeFailureMeta({
     count,
     lastFailureAt: now.toISOString(),
-    cooldownUntil: shouldCooldown
-      ? new Date(now.getTime() + COOLDOWN_MS).toISOString()
-      : null,
+    cooldownUntil: shouldCooldown ? new Date(now.getTime() + COOLDOWN_MS).toISOString() : null,
   });
 }
 
@@ -162,32 +140,9 @@ function isInCooldown() {
   return cooldownUntil > Date.now();
 }
 
-function normalizeNextPageUrl(nextUrl: string | null, currentUrl: string) {
-  if (!nextUrl) {
-    return '';
-  }
-
-  let parsed: URL;
-  try {
-    parsed = new URL(nextUrl, currentUrl);
-  } catch {
-    throw new Error('Invalid wger pagination URL');
-  }
-
-  if (parsed.protocol !== 'https:' || !WGER_ALLOWED_ORIGINS.has(parsed.origin)) {
-    throw new Error(`Rejected wger pagination URL from untrusted origin: ${parsed.origin}`);
-  }
-
-  return parsed.toString();
-}
-
 function readPersistedCacheMetadata() {
   const parsed = parseJson<PersistedExerciseLibraryCache>(CACHE_KEY);
-  if (
-    !parsed ||
-    parsed.version !== CACHE_VERSION ||
-    typeof parsed.recordCount !== 'number'
-  ) {
+  if (!parsed || parsed.version !== CACHE_VERSION || typeof parsed.recordCount !== 'number') {
     return null;
   }
 
@@ -208,43 +163,6 @@ function persistLastKnownGood(
   };
 
   writeJson(CACHE_KEY, payload);
-}
-
-async function fetchSnapshotPayload() {
-  const response = await fetch(SNAPSHOT_ASSET_PATH, {
-    cache: 'force-cache',
-    headers: {
-      Accept: 'application/json',
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to load exercise snapshot: HTTP ${response.status}`);
-  }
-
-  return (await response.json()) as ExerciseLibrarySnapshotPayload;
-}
-
-async function loadSnapshotRecords() {
-  const snapshot = await fetchSnapshotPayload();
-  const records = Array.isArray(snapshot.records) ? snapshot.records : [];
-  const safeRecords = validateNormalizedRecords(records, 1) ? records : [];
-
-  return {
-    records: safeRecords,
-    source: 'snapshot' as const,
-    isStale: true,
-    lastSyncedAt: snapshot.generatedAt ?? null,
-  };
-}
-
-async function loadLegacyRecords() {
-  return {
-    records: await loadLegacyExerciseLibraryRecords(),
-    source: 'legacy' as const,
-    isStale: true,
-    lastSyncedAt: null,
-  };
 }
 
 export function resolveBootExerciseLibraryState() {
@@ -270,160 +188,40 @@ function shouldAttemptSync(force = false) {
   return true;
 }
 
-async function fetchWithTimeout(url: string) {
-  const controller = new AbortController();
-  const timeoutId = globalThis.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-  // Web and native both go through our proxy (DEBT-054). On native, apiUrl()
-  // points it at the deployed origin, since native has no /api of its own.
-  const fetchUrl = apiUrl(`/api/proxy-wger?url=${encodeURIComponent(url)}`);
-
-  try {
-    const response = await fetch(fetchUrl, {
-      signal: controller.signal,
-      headers: {
-        Accept: 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    return (await response.json()) as WgerExerciseInfoPage;
-  } finally {
-    globalThis.clearTimeout(timeoutId);
-  }
-}
-
-function assertPageShape(page: unknown): WgerExerciseInfoPage {
-  if (!isRecord(page) || !Array.isArray(page.results) || typeof page.count !== 'number') {
-    throw new Error('Unexpected wger response shape');
-  }
-  return page as unknown as WgerExerciseInfoPage;
-}
-
-/** One retry for a page that failed: a single network blip should not sink the whole sync. */
-async function fetchPageWithRetry(url: string) {
-  try {
-    return assertPageShape(await fetchWithTimeout(url));
-  } catch {
-    await new Promise((resolve) => globalThis.setTimeout(resolve, PAGE_RETRY_DELAY_MS));
-    return assertPageShape(await fetchWithTimeout(url));
-  }
-}
-
-/**
- * The whole wger catalog. The first page tells us the total, then the remaining
- * pages are fetched a few at a time (instead of one after another) and put back in
- * order. Any page that still fails after one retry fails the sync, so a partial
- * catalog is never used.
- */
-export async function fetchAllWgerExercises() {
-  const firstUrl = `${WGER_API_URL}?limit=${DEFAULT_PAGE_SIZE}`;
-  const firstPage = assertPageShape(await fetchWithTimeout(firstUrl));
-
-  // Pages are requested by offset below, but a pagination link pointing anywhere
-  // other than wger still means the response cannot be trusted.
-  const nextUrl = normalizeNextPageUrl(firstPage.next, firstUrl);
-
-  const expectedCount = firstPage.count;
-  // No next link means wger says this was the last page; if records are missing the
-  // check below rejects it. Otherwise step by the offset wger put in its own next
-  // link (it may cap the page size below what was asked), else by the size we asked for.
-  const offsets: number[] = [];
-  if (nextUrl) {
-    const nextOffset = Number(new URL(nextUrl).searchParams.get('offset'));
-    const step = Number.isInteger(nextOffset) && nextOffset > 0 ? nextOffset : DEFAULT_PAGE_SIZE;
-    for (let offset = step; offset < expectedCount; offset += step) offsets.push(offset);
-  }
-
-  if (offsets.length + 1 > MAX_PAGE_COUNT) {
-    throw new Error('wger pagination did not complete before the page limit');
-  }
-
-  const otherPages = await mapWithConcurrency(offsets, PAGE_CONCURRENCY, (offset) =>
-    fetchPageWithRetry(`${WGER_API_URL}?limit=${DEFAULT_PAGE_SIZE}&offset=${offset}`)
-  );
-
-  const results: WgerExerciseInfoRecord[] = [firstPage, ...otherPages].flatMap((page) => page.results);
-
-  if (results.length < expectedCount) {
-    throw new Error('wger pagination completed with fewer records than expected');
-  }
-
-  return results;
-}
-
 function normalizeLivePayload(records: WgerExerciseInfoRecord[]) {
   const syncedAt = new Date().toISOString();
   return records.map((record) => normalizeWgerExercise(record, syncedAt));
 }
 
+async function loadLocalCatalog(): Promise<ExerciseLibraryState> {
+  const cached = await readCatalogCache();
+  if (cached) {
+    return {
+      records: cached.records,
+      source: 'live',
+      isStale: cached.isStale,
+      lastSyncedAt: cached.lastSyncedAt,
+      syncStatus: 'ready',
+      error: null,
+    };
+  }
+
+  // Keep a working in-memory catalog visible while the bundled assets are loading.
+  if (!currentState.records.length) {
+    setState({ ...EMPTY_STATE, ...resolveBootExerciseLibraryState() });
+  }
+  const bundled = await loadBundledCatalog(currentState);
+  if (bundled.syncStatus === 'ready') {
+    persistLastKnownGood(bundled.records, bundled.source, bundled.lastSyncedAt);
+  }
+  return bundled;
+}
+
 export async function loadExerciseLibrary(): Promise<ExerciseLibraryState> {
   if (loadPromise) return loadPromise;
 
-  loadPromise = Promise.resolve().then(async () => {
-    const metadataState = resolveBootExerciseLibraryState();
-    // Device cache of the last live sync: skips the snapshot download, and the
-    // live crawl too while it is fresh. Null on any problem (never throws).
-    const cachedCatalog = await readCatalogCache();
-    const bootState = cachedCatalog
-      ? {
-          records: cachedCatalog.records,
-          source: 'live' as const,
-          isStale: cachedCatalog.isStale,
-          lastSyncedAt: cachedCatalog.lastSyncedAt,
-        }
-      : metadataState;
-
-    setState({
-      records: bootState.records,
-      source: bootState.source,
-      isStale: bootState.isStale,
-      lastSyncedAt: bootState.lastSyncedAt,
-      syncStatus: bootState.records.length > 0 ? 'ready' : 'loading',
-      error: null,
-    });
-
-    let resolvedState: ExerciseLibraryState = currentState;
-
-    if (bootState.records.length === 0) {
-      try {
-        const snapshotState = await loadSnapshotRecords();
-        resolvedState = {
-          records: snapshotState.records,
-          source: snapshotState.source,
-          isStale: snapshotState.isStale,
-          lastSyncedAt: snapshotState.lastSyncedAt,
-          syncStatus: 'ready',
-          error: null,
-        };
-      } catch (snapshotError) {
-        const legacyState = await loadLegacyRecords();
-        resolvedState = {
-          records: legacyState.records,
-          source: legacyState.source,
-          isStale: legacyState.isStale,
-          lastSyncedAt: legacyState.lastSyncedAt,
-          syncStatus: 'ready',
-          error:
-            snapshotError instanceof Error
-              ? snapshotError.message
-              : 'Failed to load snapshot asset',
-        };
-      }
-
-      setState(resolvedState);
-
-      if (resolvedState.records.length > 0) {
-        persistLastKnownGood(
-          resolvedState.records,
-          resolvedState.source,
-          resolvedState.lastSyncedAt
-        );
-      }
-    }
+  loadPromise = loadLocalCatalog().then((resolvedState) => {
+    setState(resolvedState);
 
     if (shouldAttemptSync()) {
       globalThis.setTimeout(() => {
@@ -450,6 +248,37 @@ function warnOnceAboutSyncFailure(message: string) {
   console.warn(`[exercise-library] live refresh failed: ${message}`);
 }
 
+async function downloadCatalog(): Promise<ExerciseLibraryState> {
+  const results = await fetchAllWgerExercises();
+  const normalizedRecords = normalizeLivePayload(results);
+
+  if (!validateNormalizedRecords(normalizedRecords, MINIMUM_RECORD_COUNT)) {
+    throw new Error('Live exercise catalog did not pass validation');
+  }
+
+  const syncedAt = normalizedRecords[0]?.lastSyncedAt ?? new Date().toISOString();
+  // Unchanged exercises keep their existing objects, so nothing on screen
+  // re-renders or jumps because a background refresh landed.
+  const records = reuseUnchangedRecords(
+    currentState.records,
+    normalizedRecords
+  ) as ExerciseLibraryRecord[];
+
+  const nextState: ExerciseLibraryState = {
+    records,
+    source: 'live',
+    isStale: false,
+    lastSyncedAt: syncedAt,
+    syncStatus: 'ready',
+    error: null,
+  };
+
+  persistLastKnownGood(nextState.records, 'live', nextState.lastSyncedAt);
+  void writeCatalogCache(nextState.records, nextState.lastSyncedAt);
+  resetFailureMeta();
+  return nextState;
+}
+
 export async function syncExerciseLibrary(options?: { force?: boolean }) {
   if (syncPromise) return syncPromise;
   if (!shouldAttemptSync(options?.force)) {
@@ -473,30 +302,7 @@ export async function syncExerciseLibrary(options?: { force?: boolean }) {
 
   syncPromise = (async () => {
     try {
-      const results = await fetchAllWgerExercises();
-      const normalizedRecords = normalizeLivePayload(results);
-
-      if (!validateNormalizedRecords(normalizedRecords, MINIMUM_RECORD_COUNT)) {
-        throw new Error('Live exercise catalog did not pass validation');
-      }
-
-      const syncedAt = normalizedRecords[0]?.lastSyncedAt ?? new Date().toISOString();
-      // Unchanged exercises keep their existing objects, so nothing on screen
-      // re-renders or jumps because a background refresh landed.
-      const records = reuseUnchangedRecords(currentState.records, normalizedRecords) as ExerciseLibraryRecord[];
-
-      const nextState: ExerciseLibraryState = {
-        records,
-        source: 'live',
-        isStale: false,
-        lastSyncedAt: syncedAt,
-        syncStatus: 'ready',
-        error: null,
-      };
-
-      persistLastKnownGood(nextState.records, 'live', nextState.lastSyncedAt);
-      void writeCatalogCache(nextState.records, nextState.lastSyncedAt);
-      resetFailureMeta();
+      const nextState = await downloadCatalog();
       // Swap it in when the browser is idle, not in the middle of a scroll or a keystroke.
       await whenIdle();
       setState(nextState);

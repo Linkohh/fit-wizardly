@@ -61,7 +61,7 @@ describe('API Ninjas exercise fetch helper', () => {
       name: 'press',
     });
 
-    expect(results).toEqual([]);
+    expect(results).toBeNull();
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -93,12 +93,13 @@ describe('API Ninjas exercise fetch helper', () => {
     expect(fetcher).toHaveBeenCalledWith(
       'https://api.api-ninjas.com/v1/exercises?name=bench+press&type=strength&muscle=chest&difficulty=beginner&equipments=dumbbell%2Cflat+bench',
       expect.objectContaining({
+        redirect: 'error',
         headers: expect.objectContaining({ 'X-Api-Key': 'server-key' }),
       })
     );
   });
 
-  it('returns an empty list for upstream failures or invalid payloads', async () => {
+  it('rejects upstream failures and invalid payloads rather than counting them as misses', async () => {
     const failedFetch = vi
       .fn<typeof fetch>()
       .mockResolvedValue(new Response(JSON.stringify({ error: 'rate limited' }), { status: 429 }));
@@ -106,9 +107,9 @@ describe('API Ninjas exercise fetch helper', () => {
 
     await expect(
       fetchApiNinjasExercises({ apiKey: 'server-key', fetcher: failedFetch, name: 'press' })
-    ).resolves.toEqual([]);
+    ).rejects.toThrow();
     await expect(
       fetchApiNinjasExercises({ apiKey: 'server-key', fetcher: invalidFetch, name: 'press' })
-    ).resolves.toEqual([]);
+    ).rejects.toThrow();
   });
 });

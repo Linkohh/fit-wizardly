@@ -148,9 +148,13 @@ async function measuredProblems(page: Page, selectors: string[]): Promise<string
         target.style.setProperty('color', 'transparent', 'important');
         target.style.setProperty('text-shadow', 'none', 'important');
       });
+      const clip = await element.boundingBox();
+      if (!clip) throw new Error(`Missing contrast sample for ${style.text}`);
       let picture: Buffer;
       try {
-        picture = await element.screenshot({ animations: 'disabled' });
+        // WebKit can return transparent tiles in clipped screenshots after scrolling.
+        // Capture the painted viewport and select the text rectangle in the sampler.
+        picture = await page.screenshot({ scale: 'css', animations: 'disabled' });
       } finally {
         await element.evaluate((node) => {
           const target = node as HTMLElement;
@@ -162,15 +166,15 @@ async function measuredProblems(page: Page, selectors: string[]): Promise<string
       }
 
       const worst = await sampler.evaluate(
-        async ({ base64, color }) => {
+        async ({ base64, color, clip }) => {
           const image = new Image();
           image.src = `data:image/png;base64,${base64}`;
           await image.decode();
           const canvas = document.createElement('canvas');
-          canvas.width = image.width;
-          canvas.height = image.height;
+          canvas.width = Math.ceil(clip.width);
+          canvas.height = Math.ceil(clip.height);
           const context = canvas.getContext('2d', { willReadFrequently: true })!;
-          context.drawImage(image, 0, 0);
+          context.drawImage(image, -Math.round(clip.x), -Math.round(clip.y));
 
           // Let the browser parse any CSS color (rgb, rgba, oklab, color(srgb ...)).
           const swatch = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
@@ -197,6 +201,7 @@ async function measuredProblems(page: Page, selectors: string[]): Promise<string
           let min = Infinity;
           let worstPixel = [0, 0, 0];
           for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i + 3] === 0) throw new Error('Incomplete contrast screenshot');
             const br = pixels[i];
             const bg = pixels[i + 1];
             const bb = pixels[i + 2];
@@ -215,7 +220,7 @@ async function measuredProblems(page: Page, selectors: string[]): Promise<string
           }
           return { min, worstPixel };
         },
-        { base64: picture.toString('base64'), color: style.color }
+        { base64: picture.toString('base64'), color: style.color, clip }
       );
 
       const isLarge = style.fontSize >= 24 || (style.fontSize >= 18.66 && style.fontWeight >= 700);
@@ -267,13 +272,17 @@ async function contrastProblems(page: Page, scope?: string): Promise<string[]> {
 
 for (const colorScheme of ['dark', 'light'] as const) {
   test.describe(`exercise library contrast (${colorScheme})`, () => {
+    // An audit samples multiple rendered backgrounds on a full page of cards.
+    test.describe.configure({ timeout: 75_000 });
     test.use({
       viewport: { width: 390, height: 844 },
       colorScheme,
       // No entrance animations: axe must read settled colors, not half-faded ones.
-      reducedMotion: 'reduce',
+      contextOptions: { reducedMotion: 'reduce' },
       hasTouch: true,
-      isMobile: true,
+      // Keep the same viewport and touch input on Firefox, which lacks mobile emulation.
+      isMobile: async ({ browserName }, setMobile) => setMobile(browserName !== 'firefox'),
+      serviceWorkers: 'block',
     });
 
     test('the catalog list', async ({ page }) => {

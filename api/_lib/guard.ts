@@ -11,22 +11,21 @@
  * Files under api/_lib are not deployed as functions (leading underscore).
  */
 
-type HeaderValue = string | string[] | undefined;
+type RequestValue = string | string[] | undefined;
 
 export interface GuardRequest {
   method?: string;
-  headers?: Record<string, HeaderValue>;
+  headers?: Record<string, RequestValue>;
+  query?: Record<string, RequestValue>;
   socket?: { remoteAddress?: string | null };
 }
 
 export interface GuardResponse {
   setHeader: (key: string, value: string) => unknown;
   status: (code: number) => GuardResponse;
-  json: (body: never) => unknown;
+  json: (body: unknown) => unknown;
   end: () => unknown;
 }
-
-type JsonResponse = GuardResponse & { json: (body: { error: string; code: string }) => unknown };
 
 /** Always allowed: the Capacitor WebView origins (iOS, then Android). */
 export const NATIVE_APP_ORIGINS = ['capacitor://localhost', 'https://localhost'] as const;
@@ -39,7 +38,7 @@ function normalizeOrigin(origin: string): string {
   return origin.trim().replace(/\/+$/, '').toLowerCase();
 }
 
-function firstHeader(value: HeaderValue): string | undefined {
+function firstHeader(value: RequestValue): string | undefined {
   const raw = Array.isArray(value) ? value[0] : value;
   return typeof raw === 'string' && raw.trim() !== '' ? raw.trim() : undefined;
 }
@@ -130,8 +129,7 @@ export function createRateLimiter({
 }
 
 function sendError(res: GuardResponse, status: number, error: string, code: string) {
-  (res as JsonResponse).status(status);
-  (res as JsonResponse).json({ error, code });
+  res.status(status).json({ error, code });
 }
 
 export interface ApiGuardOptions {

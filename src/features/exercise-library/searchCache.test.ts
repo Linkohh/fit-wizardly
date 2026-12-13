@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiCache } from '@/lib/offlineSupport';
 import {
   cachedExerciseSearch,
+  EXERCISE_SEARCH_DISABLED_TTL_MS,
   EXERCISE_SEARCH_EMPTY_TTL_MS,
   normalizeExerciseSearchQuery,
 } from './searchCache';
@@ -63,6 +64,29 @@ describe('cachedExerciseSearch', () => {
     expect(await cachedExerciseSearch('row')).toEqual([expect.objectContaining({ id: 'api-ninjas:row' })]);
     expect(calls()).toHaveLength(2);
   });
+
+  it('pauses all queries on a keyless deployment, then checks again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    fetchMock.mockImplementationOnce(() => json({ enabled: false, results: [] }));
+
+    expect(await cachedExerciseSearch('press')).toEqual([]);
+    expect(await cachedExerciseSearch('row')).toEqual([]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(Date.now() + EXERCISE_SEARCH_DISABLED_TTL_MS + 1);
+    expect(await cachedExerciseSearch('row')).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([{}, { results: null }, { results: [{ name: 'bad' }] }])(
+    'does not remember malformed responses as a miss for %j',
+    async (body) => {
+      fetchMock.mockImplementationOnce(() => json(body));
+      expect(await cachedExerciseSearch('row')).toEqual([]);
+      expect(await cachedExerciseSearch('row')).toHaveLength(1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    }
+  );
 
   it('does not cache an error response, such as a rate limit', async () => {
     fetchMock.mockImplementationOnce(() => json({ error: 'limit' }, 429));
