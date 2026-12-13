@@ -25,6 +25,8 @@ describe('Footer', () => {
     expect(text.match(/©/g)).toHaveLength(1);
     expect(text.match(/FitWizard/g)).toHaveLength(1);
     expect(screen.getByText(`© ${new Date().getFullYear()} FitWizard`)).toBeInTheDocument();
+    expect(screen.getByText('Made with')).toBeInTheDocument();
+    expect(screen.getByText('for lifters')).toBeInTheDocument();
   });
 
   it('uses a heartbeat on the heart instead of the old opacity pulse', () => {

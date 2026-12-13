@@ -45,7 +45,7 @@ const mocks = vi.hoisted(() => ({
     hasConsented: false,
   },
   platformState: {
-    nativeApp: false,
+    platform: 'web' as 'web' | 'android' | 'ios',
   },
 }));
 
@@ -187,8 +187,8 @@ vi.mock('@/hooks/useGlobalClickFeedback', () => ({
 
 vi.mock('@/lib/platform', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/platform')>()),
-  isNativeApp: () => mocks.platformState.nativeApp,
-  getNativePlatform: () => (mocks.platformState.nativeApp ? 'ios' : 'web'),
+  isNativeApp: () => mocks.platformState.platform !== 'web',
+  getNativePlatform: () => mocks.platformState.platform,
 }));
 
 vi.mock('./components/TrainerGuard', () => ({
@@ -357,6 +357,7 @@ function renderAt(pathname: string) {
 describe('App home-route regression', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.platformState.platform = 'web';
 
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
@@ -377,7 +378,27 @@ describe('App home-route regression', () => {
     renderAt('/');
 
     expect(await screen.findByText('Home Hero', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText('Footer')).toBeInTheDocument();
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
+  });
+
+  it('keeps the iOS home route free of the web footer', async () => {
+    mocks.platformState.platform = 'ios';
+    renderAt('/');
+
+    expect(await screen.findByText('Home Hero')).toBeInTheDocument();
+    expect(screen.queryByText('Footer')).not.toBeInTheDocument();
+  });
+
+  it('shows the shared footer on Android home after leaving onboarding', async () => {
+    mocks.platformState.platform = 'android';
+    renderAt('/onboarding');
+
+    const skip = await screen.findByRole('button', { name: 'Skip for now' });
+    expect(screen.queryByText('Footer')).not.toBeInTheDocument();
+    fireEvent.click(skip);
+    expect(await screen.findByText('Home Hero')).toBeInTheDocument();
+    expect(screen.getByText('Footer')).toBeInTheDocument();
   });
 
   it('reaches the home route from onboarding skip without hitting the global error boundary', async () => {
