@@ -7,42 +7,9 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/preview_b' && github.repository == 'Linkohh/fit-wizardly'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
-      - run: npm ci
-      - name: Build unsigned Android preview
-        env:
-          ANDROID_PREVIEW_VERSION_CODE: ${{ github.run_number }}
-          VITE_PUBLIC_APP_ORIGIN: https://fitswizardbeta.vercel.app
-          VITE_SUPABASE_URL: ${{ vars.ANDROID_PREVIEW_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.ANDROID_PREVIEW_SUPABASE_ANON_KEY }}
-        run: npm run android:preview
-      - uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-preview
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
-          if-no-files-found: error
-          retention-days: 1
-          overwrite: true
-
   # No checkout or project build scripts on the runner holding the signing key.
   sign:
-    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/preview_b' && github.repository == 'Linkohh/fit-wizardly'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: android-preview-b
@@ -65,17 +32,23 @@ jobs:
       - name: Sign and verify the dedicated preview certificate
         shell: bash
         env:
-          KEYSTORE: ${{ secrets.PREVIEW_KEYSTORE_BASE64 }}
+          KEYSTORE: ${{ secrets.PREVIEW_KEYSTORE_HEX }}
           KEY_PASSWORD: ${{ secrets.PREVIEW_KEYSTORE_PASSWORD }}
         run: |
           umask 077
           key="$RUNNER_TEMP/preview.p12"
           trap 'rm -f "$key"' EXIT
-          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          printf '%s' "$KEYSTORE" | xxd -r -p > "$key"
           unset KEYSTORE
+          # Detect damaged or truncated transport before passing it to the Java keystore reader.
+          echo "3d1b6d6a65208723495f559aa6c6d5e520409e4c15f9910822c90f63de914b3a  $key" | sha256sum -c --status || {
+            echo "::error::The encrypted preview keystore does not match the configured signing file."
+            exit 1
+          }
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           apk=FitWizard-preview_b.apk
-          "$signer" sign --ks "$key" --ks-pass env:KEY_PASSWORD --out "$apk" aligned.apk
+          "$signer" sign --ks "$key" --ks-type PKCS12 --ks-key-alias fitwizardpreview \
+            --ks-pass env:KEY_PASSWORD --out "$apk" aligned.apk
           unset KEY_PASSWORD
           "$signer" verify --print-certs "$apk" > certificate.txt
           grep -Fx 'Signer #1 certificate SHA-256 digest: c04416c88f1e114e45332313f1f79dba5d6a96f6a25f15414f9a2c0a68b96d7c' certificate.txt

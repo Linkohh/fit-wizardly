@@ -159,7 +159,7 @@ After you respond to the consent screen, the Android preview checks GitHub on la
 
 Only pushes to `preview_b` can publish. After lint, type checks, tests, audit and Chromium checks pass, [CI](.github/workflows/ci.yml) calls the [preview workflow](.github/workflows/android-preview.yml). The CI run number becomes the Android version code. The permanent prerelease keeps its original tag, so use the source commit in its description to identify the current APK.
 
-The build needs repository variables `ANDROID_PREVIEW_SUPABASE_URL` and `ANDROID_PREVIEW_SUPABASE_ANON_KEY` for the public beta client. The `android-preview-b` environment allows only the `preview_b` branch. It holds `PREVIEW_KEYSTORE_BASE64` and `PREVIEW_KEYSTORE_PASSWORD`. Keep the preview certificate consistent across updates. The signing job verifies its fingerprint before publication.
+The build needs repository variables `ANDROID_PREVIEW_SUPABASE_URL` and `ANDROID_PREVIEW_SUPABASE_ANON_KEY` for the public beta client. The `android-preview-b` environment allows only the `preview_b` branch. It holds `PREVIEW_KEYSTORE_HEX` and `PREVIEW_KEYSTORE_PASSWORD`. Keep the preview certificate consistent across updates. The signing job checks both the encrypted PKCS12 file checksum and the certificate fingerprint.
 
 To roll back, revert the broken change on `preview_b` and publish a new build with a higher run number. For a transient failure, rerun the failed jobs at the current branch head.
 

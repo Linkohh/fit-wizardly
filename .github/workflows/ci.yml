@@ -8,9 +8,44 @@ on:
   pull_request:
 
 jobs:
+  android-preview-build:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/preview_b' && github.repository == 'Linkohh/fit-wizardly'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: Build unsigned Android preview
+        env:
+          ANDROID_PREVIEW_VERSION_CODE: ${{ github.run_number }}
+          VITE_PUBLIC_APP_ORIGIN: https://fitswizardbeta.vercel.app
+          VITE_SUPABASE_URL: ${{ vars.ANDROID_PREVIEW_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.ANDROID_PREVIEW_SUPABASE_ANON_KEY }}
+        run: npm run android:preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-preview
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
   android-preview:
     if: github.event_name == 'push' && github.ref == 'refs/heads/preview_b' && github.repository == 'Linkohh/fit-wizardly'
-    needs: [test, edge-functions, audit, e2e]
+    needs: [test, edge-functions, audit, e2e, android-preview-build]
     permissions:
       contents: write
     uses: ./.github/workflows/android-preview.yml
