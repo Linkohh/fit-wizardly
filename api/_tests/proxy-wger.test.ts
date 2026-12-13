@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import handler from './proxy-wger';
-import { createTestResponse, uniqueIp, type TestResponse } from './_lib/testResponse';
+import handler from '../proxy-wger';
+import { createTestResponse, uniqueIp, type TestResponse } from '../_lib/testResponse';
 
 let response: TestResponse;
 let ip: string;
 
-function call(query: Record<string, unknown>, headers: Record<string, string> = {}, method = 'GET') {
-  return handler({ method, query, headers: { 'x-real-ip': ip, ...headers } } as never, response as never);
+function call(query: Record<string, string | string[]>, headers: Record<string, string> = {}, method = 'GET') {
+  return handler({ method, query, headers: { 'x-real-ip': ip, ...headers } }, response);
 }
 
 describe('/api/proxy-wger', () => {

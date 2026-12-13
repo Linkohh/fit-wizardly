@@ -41,6 +41,8 @@ Start with `npm run dev` and open `/exercises`. Leave `API_NINJAS_API_KEY` blank
 
 ## Calling the Vercel functions
 
+Keep public handlers in `api/*.ts`, shared helpers in `api/_lib/` and tests in `api/_tests/`. [Vercel excludes underscore-prefixed directories from routing](https://vercel.com/docs/functions/configuring-functions/advanced-configuration). Use `.js` extensions for relative imports throughout the Node dependency tree. Run `npm run typecheck` before pushing. CI checks the browser app and [Node functions](../api/tsconfig.json) separately because [Vercel's Node runtime](https://vercel.com/docs/functions/runtimes/node-js) does not support TypeScript project references.
+
 - **Web:** call the path as-is (`/api/...`); it resolves against the page origin.
 - **Native (Capacitor):** wrap the path in `apiUrl()` from `src/lib/apiBase.ts` (contract #6). It prefixes `VITE_PUBLIC_APP_ORIGIN`, because the WebView origin has no `/api`.
 - **Local dev:** `npm run dev` serves the same paths from the Vite dev server (`vite.config.ts`, `devApiPlugin`), running the very same handlers as production (`src/lib/.../*Endpoint*.ts`, `wgerEndpoints.ts`), so timeouts, cache headers and error bodies match. The [Vite adapter](../scripts/devApi.ts) applies the shared guard per route, using the local socket address for rate limits. Use localhost or an IP address for the development host.

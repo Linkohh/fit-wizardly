@@ -1,6 +1,6 @@
 # Workout API update · December 13, 2026
 
-Target `preview_b` from `LO/refine-workout-api`, based on `03c27d6`. Keep the source branch after merging. The pull request records GitHub checks and the merge commit.
+Target `preview_b` from `LO/refine-workout-api`, based on `03c27d6`. [PR #109](https://github.com/Linkohh/fit-wizardly/pull/109) records checks, merge and branch retention.
 
 The [plan](workout-api-plan.md) compares providers. The [API guide](API_REFERENCE.md#workout-browsing-and-keys) covers credentials, requests and troubleshooting.
 
@@ -17,6 +17,10 @@ The [plan](workout-api-plan.md) compares providers. The [API guide](API_REFERENC
 ## Dependency gate
 
 The original lockfile failed `npm audit --audit-level=high` with one critical and two high findings. Commit `408d364` updates `cross-spawn` 7.0.6 → 7.1.2, `ws` 8.21.0 → 8.23.2 and Capacitor CLI 8.6.3 → 8.7.1 so it accepts `tar` 8.1.8. It also restores 26 optional esbuild platform entries for npm 11. No manifest changes or audit exclusions. The repeat audit found zero high or critical, 18 moderate and four low.
+
+## Deployment
+
+Vercel reported TypeScript errors despite green CI. Isolate the three Node routes, reuse local request types, fix import extensions and move tests under `api/_tests/`. CI now checks the [function configuration](../api/tsconfig.json).
 
 ## Local verification
 

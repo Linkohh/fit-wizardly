@@ -1,6 +1,6 @@
 import { fetchApiNinjasExercises } from './apiNinjasExercises.js';
 import { MAX_EXERCISE_SEARCH_QUERY_LENGTH } from './exerciseSearchPolicy.js';
-import type { NormalizedExercise } from './types';
+import type { NormalizedExercise } from './types.js';
 
 type QueryValue = string | string[] | undefined;
 

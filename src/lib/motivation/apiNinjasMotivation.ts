@@ -1,6 +1,6 @@
 import { fetchApiNinjasJson, type ApiNinjasOptions } from '../services/api/apiNinjas.server.js';
 import { isRelevantMotivationQuote } from './motivationQuoteRelevance.js';
-import type { RemoteMotivationQuote } from './motivationQuoteTypes';
+import type { RemoteMotivationQuote } from './motivationQuoteTypes.js';
 
 const DEFAULT_TIMEOUT_MS = 3500;
 const MAX_QUOTE_LENGTH = 500;

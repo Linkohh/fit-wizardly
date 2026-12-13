@@ -125,7 +125,7 @@ Create a Supabase project, then apply the SQL files in `supabase/migrations/` **
 |---|---|---|
 | Develop | `npm run dev` | Vite dev server on port 8080 |
 | Quality | `npm run lint` | ESLint |
-| | `npm run typecheck` | TypeScript, no emit |
+| | `npm run typecheck` | Check the browser app and Vercel Node functions separately, without emitting files |
 | | `npm run test` / `npm run test:run` | Vitest in watch mode / once |
 | | `npm run test:db` | Database policy tests against a local Postgres (`supabase/tests/run.sh`) |
 | | `npm run test:playwright` (`:headed`) | Playwright smoke tests (builds and previews on port 5173) |

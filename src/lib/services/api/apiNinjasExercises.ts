@@ -1,5 +1,5 @@
 import { fetchApiNinjasJson, type ApiNinjasOptions } from './apiNinjas.server.js';
-import type { NormalizedExercise } from './types';
+import type { NormalizedExercise } from './types.js';
 
 const DEFAULT_TIMEOUT_MS = 5000;
 const MAX_RESULTS = 5;

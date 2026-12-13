@@ -3,10 +3,10 @@ import path from 'node:path';
 
 /**
  * Helpers for the tests that guard the Vercel functions in api/ against failures that only
- * happen once deployed (see api/functionsImports.test.ts and api/functionsLoad.test.ts).
+ * happen once deployed (see api/_tests/functionsImports.test.ts and functionsLoad.test.ts).
  */
 
-/** Every Vercel function in api/: each .ts file outside api/_* that is not a test. */
+/** Include misplaced tests because Vercel can treat them as public routes. */
 export function listApiFunctions(root: string): string[] {
   const found: string[] = [];
 
@@ -15,7 +15,7 @@ export function listApiFunctions(root: string): string[] {
       if (entry.name.startsWith('_')) continue; // api/_lib is shared code, not a route
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (entry.name.endsWith('.ts') && !/\.test\.ts$/.test(entry.name)) found.push(full);
+      else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')) found.push(full);
     }
   };
 

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { crawlRuntimeImports, listApiFunctions } from '../src/test/apiFunctions';
+import { crawlRuntimeImports, listApiFunctions } from '../../src/test/apiFunctions';
 
 /**
  * Why this exists: package.json says "type": "module", so Vercel runs the functions as

@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import handler from './exercise-search-ninjas';
-import { createTestResponse, uniqueIp } from './_lib/testResponse';
+import handler from '../exercise-search-ninjas';
+import { createTestResponse, uniqueIp } from '../_lib/testResponse';
 
 const mocks = vi.hoisted(() => ({
   handleApiNinjasExerciseSearchRequest: vi.fn(),
 }));
 
-vi.mock('../src/lib/services/api/apiNinjasExerciseEndpoint', () => ({
+vi.mock('../../src/lib/services/api/apiNinjasExerciseEndpoint', () => ({
   handleApiNinjasExerciseSearchRequest: mocks.handleApiNinjasExerciseSearchRequest,
 }));
 
@@ -19,7 +19,7 @@ describe('/api/exercise-search-ninjas Vercel function', () => {
     const req = { method: 'GET', query: { name: 'press' }, headers: { 'x-real-ip': uniqueIp() } };
     const res = createTestResponse();
 
-    await handler(req as never, res as never);
+    await handler(req, res);
 
     expect(mocks.handleApiNinjasExerciseSearchRequest).toHaveBeenCalledWith(req, expect.anything());
   });
@@ -28,8 +28,8 @@ describe('/api/exercise-search-ninjas Vercel function', () => {
     const res = createTestResponse();
 
     await handler(
-      { method: 'GET', query: { name: 'press' }, headers: { origin: 'https://evil.example', 'x-real-ip': uniqueIp() } } as never,
-      res as never
+      { method: 'GET', query: { name: 'press' }, headers: { origin: 'https://evil.example', 'x-real-ip': uniqueIp() } },
+      res
     );
 
     expect(res.statusCode).toBe(403);
@@ -40,8 +40,8 @@ describe('/api/exercise-search-ninjas Vercel function', () => {
     const res = createTestResponse();
 
     await handler(
-      { method: 'OPTIONS', headers: { origin: 'capacitor://localhost', 'x-real-ip': uniqueIp() } } as never,
-      res as never
+      { method: 'OPTIONS', headers: { origin: 'capacitor://localhost', 'x-real-ip': uniqueIp() } },
+      res
     );
 
     expect(res.statusCode).toBe(204);
