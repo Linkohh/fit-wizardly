@@ -22,6 +22,10 @@ Keep exercise browsing and plan generation usable without vendor credentials. Se
 
 - The deployed API Ninjas subscription is unknown. Confirm production and caching rights before enabling it.
 
+## Catalog change
+
+The December refresh adds 208 exercise IDs and retires 107. Favorites for retired IDs may disappear from the list. No saved IDs were rewritten.
+
 ## Review findings before implementation
 
 | Area | Finding | Decision |
