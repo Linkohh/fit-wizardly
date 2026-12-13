@@ -1,7 +1,7 @@
+import { fetchApiNinjasJson, type ApiNinjasOptions } from '../services/api/apiNinjas.server.js';
 import { isRelevantMotivationQuote } from './motivationQuoteRelevance.js';
 import type { RemoteMotivationQuote } from './motivationQuoteTypes';
 
-const API_NINJAS_RANDOM_QUOTES_URL = 'https://api.api-ninjas.com/v2/randomquotes';
 const DEFAULT_TIMEOUT_MS = 3500;
 const MAX_QUOTE_LENGTH = 500;
 
@@ -13,34 +13,15 @@ export const API_NINJAS_MOTIVATION_CATEGORIES = [
   'wisdom',
 ] as const;
 
-type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
-
 type ApiNinjasQuoteRecord = {
   quote?: unknown;
   author?: unknown;
   categories?: unknown;
 };
 
-type FetchApiNinjasMotivationQuoteOptions = {
-  apiKey?: string;
-  fetcher?: Fetcher;
-  now?: Date;
-  timeoutMs?: number;
-};
-
-function getServerApiNinjasKey() {
-  const runtime = globalThis as typeof globalThis & {
-    process?: { env?: Record<string, string | undefined> };
-  };
-
-  return runtime.process?.env?.API_NINJAS_API_KEY;
-}
-
 export function selectApiNinjasMotivationCategory(now = new Date()) {
   const dayBucket = Math.floor(now.getTime() / 86_400_000);
-  return API_NINJAS_MOTIVATION_CATEGORIES[
-    dayBucket % API_NINJAS_MOTIVATION_CATEGORIES.length
-  ];
+  return API_NINJAS_MOTIVATION_CATEGORIES[dayBucket % API_NINJAS_MOTIVATION_CATEGORIES.length];
 }
 
 function normalizeOptionalString(value: unknown) {
@@ -52,7 +33,10 @@ function normalizeCategories(value: unknown) {
     return [];
   }
 
-  return value.filter((category): category is string => typeof category === 'string' && Boolean(category.trim()))
+  return value
+    .filter(
+      (category): category is string => typeof category === 'string' && Boolean(category.trim())
+    )
     .map((category) => category.trim());
 }
 
@@ -83,39 +67,23 @@ export function parseApiNinjasMotivationQuote(payload: unknown): RemoteMotivatio
 }
 
 export async function fetchApiNinjasMotivationQuote({
-  apiKey = getServerApiNinjasKey(),
-  fetcher = fetch,
+  apiKey,
+  fetcher,
   now = new Date(),
   timeoutMs = DEFAULT_TIMEOUT_MS,
-}: FetchApiNinjasMotivationQuoteOptions = {}): Promise<RemoteMotivationQuote | null> {
-  if (!apiKey) {
-    return null;
-  }
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+}: ApiNinjasOptions & { now?: Date } = {}): Promise<RemoteMotivationQuote | null> {
   const category = selectApiNinjasMotivationCategory(now);
-  const url = `${API_NINJAS_RANDOM_QUOTES_URL}?categories=${encodeURIComponent(category)}`;
-
   try {
-    const response = await fetcher(url, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        'X-Api-Key': apiKey,
-      },
-      signal: controller.signal,
+    const payload = await fetchApiNinjasJson({
+      endpoint: 'v2/randomquotes',
+      params: new URLSearchParams({ categories: category }),
+      apiKey,
+      fetcher,
+      timeoutMs,
     });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const payload = await response.json();
     return parseApiNinjasMotivationQuote(payload);
   } catch {
+    // The quote client displays its bundled daily quote on provider failure.
     return null;
-  } finally {
-    clearTimeout(timeoutId);
   }
 }

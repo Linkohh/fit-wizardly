@@ -332,6 +332,26 @@ describe('ExerciseLibraryPage', () => {
     expect(mocks.liveSearch).not.toHaveBeenCalled();
   });
 
+  it('counts custom exercises toward the five local matches', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    mocks.libraryState.records = manyRecords(4).map((record, index) => ({
+      ...record,
+      name: `Row ${index}`,
+      searchText: `row ${index}`,
+    }));
+    render(<ExerciseLibraryPage />);
+
+    fireEvent.change(screen.getByRole('textbox', { name: /search exercise library/i }), {
+      target: { value: 'row' },
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+
+    expect(screen.getByText('Custom Row')).toBeInTheDocument();
+    expect(mocks.liveSearch).not.toHaveBeenCalled();
+  });
+
   it('does not go online alongside other filters', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     render(<ExerciseLibraryPage />);

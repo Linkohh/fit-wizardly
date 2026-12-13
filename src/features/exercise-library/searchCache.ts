@@ -1,11 +1,14 @@
 import { apiCache } from '@/lib/offlineSupport';
 import { getAdapters } from '@/lib/services/api/exerciseApiAdapter';
+import { MAX_EXERCISE_SEARCH_QUERY_LENGTH } from '@/lib/services/api/exerciseSearchPolicy';
 import type { NormalizedExercise } from '@/lib/services/api/types';
 
 export const EXERCISE_SEARCH_CACHE_TTL_MS = 10 * 60 * 1000;
 /** A confirmed "nothing found" is remembered briefly, so retyping does not hit the network again. */
 export const EXERCISE_SEARCH_EMPTY_TTL_MS = 45 * 1000;
-export const MAX_EXERCISE_SEARCH_QUERY_LENGTH = 200;
+export const EXERCISE_SEARCH_DISABLED_TTL_MS = 10 * 60 * 1000;
+
+const DISABLED_KEY = 'exercise-search-disabled';
 
 const CACHE_KEY_PREFIX = 'exercise-search:';
 const EMPTY_KEY_PREFIX = 'exercise-search-empty:';
@@ -39,6 +42,7 @@ function readCache(key: string): NormalizedExercise[] | undefined {
  * - A confirmed empty result is kept for 45 seconds.
  * - A failed request, timeout or error response is never cached, so the next search tries
  *   the network again.
+ * - A disabled provider pauses all lookups on this device for 10 minutes.
  * - Identical searches that are already running share one request.
  * An empty query returns [] without touching the network. This never rejects.
  */
@@ -54,7 +58,7 @@ export async function cachedExerciseSearch(query: string): Promise<NormalizedExe
     return cached;
   }
 
-  if (apiCache.get(`${EMPTY_KEY_PREFIX}${normalizedQuery}`)) {
+  if (apiCache.get(DISABLED_KEY) || apiCache.get(`${EMPTY_KEY_PREFIX}${normalizedQuery}`)) {
     return [];
   }
 
@@ -66,6 +70,10 @@ export async function cachedExerciseSearch(query: string): Promise<NormalizedExe
   const request = ADAPTERS.apiNinjas
     .search(normalizedQuery)
     .then((results) => {
+      if (results === null) {
+        apiCache.set(DISABLED_KEY, true, EXERCISE_SEARCH_DISABLED_TTL_MS);
+        return [];
+      }
       if (results.length > 0) {
         apiCache.set(cacheKey, results, EXERCISE_SEARCH_CACHE_TTL_MS);
       } else {

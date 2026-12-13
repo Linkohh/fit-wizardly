@@ -100,6 +100,16 @@ describe('exercise search', () => {
     ]);
   });
 
+  it('keeps short searches local even without catalog matches', async () => {
+    await loadExerciseLibrary();
+    fetchMock.mockClear();
+
+    const result = await searchPrimary('zz');
+    expect(result.hasEmptyResults).toBe(true);
+    expect(result.warning).toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('uses API Ninjas, and never wger, when the local catalog has no match', async () => {
     fetchMock.mockImplementation((input) => {
       const url = decodeURIComponent(String(input));

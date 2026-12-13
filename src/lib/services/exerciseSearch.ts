@@ -1,3 +1,4 @@
+import { shouldSearchOnline } from './api/exerciseSearchPolicy';
 import type { NormalizedExercise } from './api/types';
 import {
   getExerciseLibraryState,
@@ -20,10 +21,6 @@ interface SearchResult {
 }
 
 const MAX_CATALOG_RESULTS = 20;
-/** With this many catalog hits the catalog alone answers; no live request is made. */
-const STRONG_CATALOG_HITS = 5;
-/** Live top-up needs a query long enough to be worth a network request. */
-const MIN_LIVE_TOPUP_QUERY_LENGTH = 3;
 /**
  * When the catalog already has some hits, live results are only a bonus: wait this
  * long for them, then show the catalog results. The request keeps running and is
@@ -76,15 +73,13 @@ export async function searchPrimary(query: string): Promise<SearchResult> {
   }
 
   const catalogResults = searchCatalog(query);
-  if (catalogResults.length > 0) {
-    const canTopUp =
-      catalogResults.length < STRONG_CATALOG_HITS &&
-      query.trim().length >= MIN_LIVE_TOPUP_QUERY_LENGTH;
+  const canTopUp = shouldSearchOnline(query, catalogResults.length);
+  if (catalogResults.length > 0 || !canTopUp) {
     const liveExtras = canTopUp ? await waitForLiveTopUp(query) : [];
 
     return {
       results: mergeResults(catalogResults, liveExtras),
-      hasEmptyResults: false,
+      hasEmptyResults: catalogResults.length === 0,
       isFromFallback: false,
       source: 'catalog',
     };

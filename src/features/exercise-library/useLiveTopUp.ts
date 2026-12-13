@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { shouldSearchOnline } from '@/lib/services/api/exerciseSearchPolicy';
 import type { NormalizedExercise } from '@/lib/services/api/types';
 import { normalizeSearchText } from './recordSearch';
 import { cachedExerciseSearch } from './searchCache';
 
 /** Wait for a pause in typing before asking the network. */
 export const LIVE_TOP_UP_DEBOUNCE_MS = 400;
-export const LIVE_TOP_UP_MIN_QUERY_LENGTH = 3;
-/** With this many local matches the built-in library is enough; no network request. */
-export const LIVE_TOP_UP_LOCAL_HITS = 5;
-
 interface LiveTopUpState {
   query: string;
   results: NormalizedExercise[];
@@ -22,10 +19,9 @@ interface LiveTopUpState {
  * list, and ignores answers for queries the user has already moved on from.
  * Names the library already shows are left out.
  */
-export function useLiveTopUp(query: string, localNames: readonly string[], localHitCount: number) {
+export function useLiveTopUp(query: string, localNames: readonly string[]) {
   const trimmed = query.trim();
-  const enabled =
-    trimmed.length >= LIVE_TOP_UP_MIN_QUERY_LENGTH && localHitCount < LIVE_TOP_UP_LOCAL_HITS;
+  const enabled = shouldSearchOnline(trimmed, localNames.length);
   const [state, setState] = useState<LiveTopUpState>({ query: '', results: [] });
 
   useEffect(() => {

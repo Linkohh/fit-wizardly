@@ -281,7 +281,7 @@ export function ExerciseLibraryPage() {
     () => filteredRecords.concat(filteredCustomRecords).map((record) => record.name),
     [filteredRecords, filteredCustomRecords]
   );
-  const online = useLiveTopUp(onlineQuery, localNames, filteredRecords.length);
+  const online = useLiveTopUp(onlineQuery, localNames);
 
   const resetListPosition = () => {
     setPage(1);
