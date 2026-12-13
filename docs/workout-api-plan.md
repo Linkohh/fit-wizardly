@@ -5,7 +5,7 @@ Keep exercise browsing and plan generation usable without vendor credentials. Se
 ## Scope
 
 - Cover the library, server credentials, catalog refresh, request handling and teammate setup.
-- Leave the training algorithm, third-party plan imports, billing, deployment settings and `preview_b` unchanged.
+- Leave the training algorithm, third-party plan imports, billing and deployment settings unchanged.
 
 ## Action items
 
@@ -16,7 +16,7 @@ Keep exercise browsing and plan generation usable without vendor credentials. Se
 - [x] Restrict wger requests to public exercise pages. Reject partial or duplicate downloads.
 - [x] Preserve the guide on snapshot refresh. Fall back to the curated catalog when the snapshot fails.
 - [x] Test with no key and simulated vendor responses. Check types, lint, plan generation and production assets for leaked credentials.
-- [x] Keep changes on a review branch. Revert commits to roll back. No database migration is needed.
+- [x] Review separately before promotion. See the [merge audit and rollback steps](workout-api-audit.md).
 
 ## Open question
 
