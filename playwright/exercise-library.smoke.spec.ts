@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const ONBOARDING_STORAGE_KEY = 'fitwizard-onboarding';
 const CONSENT_STORAGE_KEY = 'fitwizard_consent_v1';
 const ANALYTICS_CONSENT_STORAGE_KEY = 'fitwizard_analytics_consent';
-const WGER_API_PATTERN = '**/api/v2/exerciseinfo/**';
+const WGER_API_PATTERN = '**/api/proxy-wger**';
 const TRENDING_EXERCISE_PATTERN = '**/rest/v1/rpc/get_trending_exercises';
 
 async function seedOnboarding(page: Page) {
@@ -39,8 +39,9 @@ async function openExercises(page: Page) {
   await seedOnboarding(page);
   await page.goto('/exercises');
   await expect(page.getByRole('heading', { level: 1, name: /^exercise library$/i })).toBeVisible();
+  await expect(catalogCards(page).first()).toBeVisible();
   // Where the catalog came from is a quiet footer: collapsed until opened.
-  await page.getByText(/^data source/i).click();
+  await page.getByTestId('catalog-source-details').locator('summary').click();
   await expect(page.getByText(/backup boot sequence active/i)).toBeVisible();
 }
 
@@ -71,6 +72,7 @@ async function closeExerciseDetails(page: Page) {
 }
 
 test.describe('exercise library smoke', () => {
+  test.use({ serviceWorkers: 'block' });
   test.describe('desktop', () => {
     test.use({ viewport: { width: 1440, height: 960 } });
 
@@ -106,11 +108,10 @@ test.describe('exercise library smoke', () => {
   });
 
   test.describe('mobile', () => {
-    test.skip(({ browserName }) => browserName === 'firefox', 'Firefox does not support mobile contexts');
     test.use({
       viewport: { width: 390, height: 844 },
       hasTouch: true,
-      isMobile: true,
+      isMobile: async ({ browserName }, setMobile) => setMobile(browserName !== 'firefox'),
     });
 
     test('uses the phone detail drawer and preserves local-first fallback behavior', async ({ page }) => {

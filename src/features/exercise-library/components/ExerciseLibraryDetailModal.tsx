@@ -95,26 +95,26 @@ function DetailBody({
           </Button>
         ) : null}
 
-        <div className="absolute inset-x-4 bottom-4 flex flex-col gap-4 sm:inset-x-6 sm:bottom-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="pointer-events-none absolute inset-x-4 bottom-4 flex flex-col gap-4 sm:inset-x-6 sm:bottom-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-3 pr-12 sm:pr-0">
             <div className="flex flex-wrap gap-2">
-              <Badge className="rounded-full border border-primary/20 bg-primary/20 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-primary-foreground">
+              <Badge className="rounded-full border border-white/20 bg-black/70 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white">
                 {exercise.category.name}
               </Badge>
               {exercise.primaryMuscles[0] ? (
                 <Badge
                   variant="outline"
-                  className="rounded-full border-white/15 bg-black/35 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white/75"
+                  className="rounded-full border-white/15 bg-black/70 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white"
                 >
                   {exercise.primaryMuscles[0]}
                 </Badge>
               ) : null}
             </div>
-            <div>
+            <div className="w-fit rounded-2xl bg-black/70 px-3 py-2">
               <h2 className="max-w-3xl text-[clamp(1.8rem,3vw,2.8rem)] font-black leading-[1.02] text-white">
                 {displayContent.name}
               </h2>
-              <p className="mt-2 text-sm uppercase tracking-[0.18em] text-white/75">
+              <p className="mt-2 text-sm uppercase tracking-[0.18em] text-white/90">
                 {exercise.source === 'wger' ? 'Read-only exercise content' : 'Backup exercise content'}
               </p>
             </div>
@@ -124,7 +124,7 @@ function DetailBody({
             variant="ghost"
             size="icon"
             onClick={handleFavoriteToggle}
-            className="h-12 w-12 shrink-0 rounded-full border border-white/15 bg-black/35 text-white/70 hover:bg-black/50 hover:text-rose-300"
+            className="pointer-events-auto h-12 w-12 shrink-0 rounded-full border border-white/15 bg-black/70 text-white hover:bg-black/80 hover:text-rose-300"
             aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
           >
             <Heart className={cn('h-5 w-5', favorite && 'fill-rose-400 text-rose-400')} />
