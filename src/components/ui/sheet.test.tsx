@@ -52,7 +52,6 @@ describe('SheetContent', () => {
   });
 
   it('closes a right-side gesture drawer when swiped past the threshold', () => {
-    vi.useFakeTimers();
     const onGestureClose = vi.fn();
     render(
       <Sheet open onOpenChange={vi.fn()}>
@@ -74,11 +73,49 @@ describe('SheetContent', () => {
     fireEvent.pointerMove(drawer, { pointerId: 1, clientX: 220, clientY: 124 });
     fireEvent.pointerUp(drawer, { pointerId: 1, clientX: 220, clientY: 124 });
 
-    // The close callback fires after the 220ms glide-out animation
-    vi.runAllTimers();
-    vi.useRealTimers();
-
     expect(onGestureClose).toHaveBeenCalledTimes(1);
+    expect(drawer.style.transform).toBe('');
+  });
+
+  it.each(['pointerCancel', 'lostPointerCapture', 'resize', 'reverse'])(
+    'clears the swipe without closing on %s',
+    (reason) => {
+      const onGestureClose = vi.fn();
+      render(
+        <Sheet open onOpenChange={vi.fn()}>
+          <SheetContent enableGestures gestureMode="full-panel" onGestureClose={onGestureClose}>
+            Drawer content
+          </SheetContent>
+        </Sheet>,
+      );
+      const drawer = screen.getByRole('dialog');
+      const start = { pointerId: 2, clientX: 40, clientY: 100 };
+      fireEvent.pointerDown(drawer, start);
+      fireEvent.pointerMove(drawer, { ...start, clientX: 260 });
+      expect(drawer.style.transform).not.toBe('');
+      if (reason === 'pointerCancel') fireEvent.pointerCancel(drawer, start);
+      if (reason === 'lostPointerCapture') fireEvent.lostPointerCapture(drawer, start);
+      if (reason === 'resize') fireEvent.resize(window);
+      if (reason === 'reverse') fireEvent.pointerMove(drawer, start);
+      expect(drawer.style.transform).toBe('');
+      fireEvent.pointerUp(drawer, start);
+      expect(onGestureClose).not.toHaveBeenCalled();
+    },
+  );
+
+  it('uses the newly opened panel width to calculate the threshold', () => {
+    const onGestureClose = vi.fn();
+    render(
+      <Sheet open>
+        <SheetContent enableGestures gestureMode="full-panel" onGestureClose={onGestureClose} />
+      </Sheet>,
+    );
+    const drawer = screen.getByRole('dialog');
+    vi.spyOn(drawer, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 720));
+    fireEvent.pointerDown(drawer, { pointerId: 1, clientX: 10, clientY: 100 });
+    fireEvent.pointerMove(drawer, { pointerId: 1, clientX: 95, clientY: 100 });
+    fireEvent.pointerUp(drawer, { pointerId: 1, clientX: 95, clientY: 100 });
+    expect(onGestureClose).toHaveBeenCalledOnce();
   });
 
   it('keeps the drawer open for short or vertical gestures', () => {

@@ -6,38 +6,14 @@ import { X, ChevronRight } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useSheetSwipe, type SheetGestureMode } from "./useSheetSwipe";
 
 const Sheet = SheetPrimitive.Root;
-
 const SheetTrigger = SheetPrimitive.Trigger;
-
 const SheetClose = SheetPrimitive.Close;
-
 const SheetPortal = SheetPrimitive.Portal;
 
 type SheetMotionPreset = "default" | "mobileDrawer";
-type SheetGestureMode = "none" | "right-edge" | "full-panel";
-
-const INTERACTIVE_GESTURE_SELECTOR = [
-  "a",
-  "button",
-  "input",
-  "select",
-  "textarea",
-  "label",
-  "[role='button']",
-  "[role='link']",
-  "[role='switch']",
-  "[data-sheet-gesture-ignore='true']",
-].join(",");
-
-const isInteractiveGestureTarget = (target: EventTarget | null, container: HTMLElement) => {
-  if (!(target instanceof Element) || target === container) {
-    return false;
-  }
-
-  return Boolean(target.closest(INTERACTIVE_GESTURE_SELECTOR));
-};
 
 // Enhanced overlay with animated blur
 const SheetOverlay = React.forwardRef<
@@ -156,201 +132,26 @@ const SheetContent = React.forwardRef<
   gestureMode = "right-edge",
   ...props
 }, ref) => {
-  const contentRef = React.useRef<HTMLDivElement | null>(null);
-  const [dragOffset, setDragOffset] = React.useState(0);
-  const [isDragging, setIsDragging] = React.useState(false);
-  const [sheetWidth, setSheetWidth] = React.useState(320);
-  const startXRef = React.useRef(0);
-  const startYRef = React.useRef(0);
-  const isValidSwipeStartRef = React.useRef(false);
-
-  const setRefs = React.useCallback((node: HTMLDivElement | null) => {
-    contentRef.current = node;
-
-    if (typeof ref === "function") {
-      ref(node);
-      return;
-    }
-
-    if (ref) {
-      ref.current = node;
-    }
-  }, [ref]);
-
-  React.useEffect(() => {
-    const node = contentRef.current;
-
-    if (!node) {
-      return undefined;
-    }
-
-    const updateWidth = () => {
-      const nextWidth = node.getBoundingClientRect().width;
-      if (nextWidth > 0) {
-        setSheetWidth(nextWidth);
-      }
-    };
-
-    updateWidth();
-
-    if (typeof ResizeObserver === "undefined") {
-      return undefined;
-    }
-
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(node);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  const snapThreshold = sheetWidth * 0.35;
-
-  // Handle touch/pointer events for swipe-to-close
-  const handlePointerDown = React.useCallback((e: React.PointerEvent) => {
-    const node = contentRef.current;
-    if (
-      !node ||
-      !enableGestures ||
-      gestureMode === "none" ||
-      side !== "right" ||
-      isInteractiveGestureTarget(e.target, node)
-    ) {
-      return;
-    }
-
-    const rect = node.getBoundingClientRect();
-    // Validate edge start if in right-edge mode (within 45px of the left edge)
-    if (gestureMode === "right-edge") {
-      const leftEdgeDistance = e.clientX - rect.left;
-      if (leftEdgeDistance > 45) {
-        return;
-      }
-    }
-
-    isValidSwipeStartRef.current = true;
-    startXRef.current = e.clientX;
-    startYRef.current = e.clientY;
-    
-    // Capture pointer
-    if (typeof node.setPointerCapture === "function") {
-      node.setPointerCapture(e.pointerId);
-    }
-  }, [enableGestures, gestureMode, side]);
-
-  const handlePointerMove = React.useCallback((e: React.PointerEvent) => {
-    if (!enableGestures || !isValidSwipeStartRef.current) return;
-
-    const deltaX = e.clientX - startXRef.current;
-    const deltaY = e.clientY - startYRef.current;
-
-    // Check if we meet threshold to start dragging
-    if (!isDragging) {
-      const absX = Math.abs(deltaX);
-      const absY = Math.abs(deltaY);
-
-      // Horizontal bias verification (ignore vertical scrolls)
-      if (!(absX > 10 && absX > absY * 1.6) || side !== "right" || deltaX <= 0) {
-        return;
-      }
-
-      // Fall through so this move's distance counts toward the drag —
-      // a fast flick can coalesce into a single pointermove event.
-      setIsDragging(true);
-    }
-
-    // Direct drag tracking
-    if (side === "right" && deltaX > 0) {
-      setDragOffset(Math.min(deltaX, sheetWidth));
-    }
-  }, [isDragging, enableGestures, side, sheetWidth]);
-
-  const handlePointerUp = React.useCallback((e: React.PointerEvent) => {
-    const node = contentRef.current;
-    if (!isValidSwipeStartRef.current || !node) return;
-
-    isValidSwipeStartRef.current = false;
-
-    if (typeof node.hasPointerCapture !== "function" || node.hasPointerCapture(e.pointerId)) {
-      node.releasePointerCapture?.(e.pointerId);
-    }
-
-    if (isDragging) {
-      setIsDragging(false);
-
-      const shouldClose = Math.abs(dragOffset) > snapThreshold;
-
-      if (shouldClose && onGestureClose) {
-        // Smoothly glide the sheet all the way out, then trigger callback
-        setDragOffset(sheetWidth);
-        setTimeout(() => {
-          onGestureClose();
-        }, 220);
-      } else {
-        // Bounce back using CSS spring curve
-        setDragOffset(0);
-      }
-    }
-  }, [isDragging, dragOffset, snapThreshold, onGestureClose, sheetWidth]);
-
-  // Calculate transform based on drag
-  const getTransformStyle = (): React.CSSProperties => {
-    if (!enableGestures || dragOffset === 0) return {};
-
-    let transition = "none";
-    if (!isDragging) {
-      const isClosing = Math.abs(dragOffset) >= sheetWidth;
-      // Spring elastic snapback curve
-      transition = isClosing
-        ? "transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease-out"
-        : "transform 0.42s cubic-bezier(0.25, 1.4, 0.5, 1), opacity 0.3s ease-out";
-    }
-
-    return {
-      transform: `translateX(${dragOffset}px)`,
-      transition,
-    };
-  };
-
-  // Calculate opacity based on drag
-  const getOpacityStyle = (): React.CSSProperties => {
-    if (!enableGestures || dragOffset === 0) return {};
-
-    const opacity = 1 - (Math.abs(dragOffset) / sheetWidth) * 0.4;
-    let transition = "none";
-    if (!isDragging) {
-      const isClosing = Math.abs(dragOffset) >= sheetWidth;
-      transition = isClosing
-        ? "opacity 0.22s ease-out"
-        : "opacity 0.3s ease-out";
-    }
-
-    return {
-      opacity,
-      transition,
-    };
-  };
+  const { dragOffset, handlers, reset, style } = useSheetSwipe(
+    enableGestures && side === "right" ? gestureMode : "none",
+    onGestureClose,
+  );
+  const isDragging = dragOffset > 0;
 
   return (
     <SheetPortal>
       <SheetOverlay enableBlur={enableBlur} motionPreset={motionPreset} />
       <SheetPrimitive.Content
-        ref={setRefs}
+        ref={ref}
+        onCloseAutoFocus={reset}
         className={cn(
           sheetVariants({ side, motionPreset }),
           glassEffect && "sheet-glass sheet-inner-glow",
           className
         )}
-        style={{
-          ...getTransformStyle(),
-          ...getOpacityStyle(),
-        }}
-        data-gesture-dragging={isDragging || dragOffset > 0 ? "true" : undefined}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        style={style}
+        data-gesture-dragging={isDragging ? "true" : undefined}
+        {...handlers}
         {...props}
       >
         <SheetPrimitive.Title className="sr-only">{title}</SheetPrimitive.Title>

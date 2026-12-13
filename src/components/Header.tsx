@@ -74,6 +74,7 @@ const reducedMotionMobileNavItemVariants = {
 const MotionButton = motion.create(Button);
 const MOBILE_DRAWER_DRAG_SELECT_DELAY_MS = 280;
 const MOBILE_DRAWER_SUPPRESS_CLICK_MS = 350;
+const DESKTOP_NAV_QUERY = '(min-width: 80rem)'; // Matches xl:hidden on the menu trigger.
 
 const mobileDrawerCloseButtonClassName = [
   'aetheric-drawer__close-button',
@@ -433,6 +434,17 @@ export function Header() {
   }, [activeNavPath]);
 
   useEffect(() => () => clearDragSelectTimer(), [clearDragSelectTimer]);
+
+  useEffect(() => {
+    if (!mobileOpen || !window.matchMedia) return;
+    const desktop = window.matchMedia(DESKTOP_NAV_QUERY);
+    const dismissAtDesktopWidth = () => {
+      if (desktop.matches) setMobileOpen(false);
+    };
+    dismissAtDesktopWidth();
+    desktop.addEventListener('change', dismissAtDesktopWidth);
+    return () => desktop.removeEventListener('change', dismissAtDesktopWidth);
+  }, [mobileOpen]);
 
   // Lets CSS pause the living background while the menu is open (see living-background.module.css).
   useEffect(() => {
