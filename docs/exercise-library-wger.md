@@ -1,6 +1,6 @@
 # wger Exercise Library Integration Report
 
-Last generated: 2026-03-15T17:08:46.073Z
+Last generated: 2026-12-13T17:22:57.265Z
 
 ## Endpoint verification
 - Public endpoint used at runtime: `GET /api/v2/exerciseinfo/`
@@ -42,9 +42,9 @@ Last generated: 2026-03-15T17:08:46.073Z
 - `lastSyncedAt`
 
 ## Snapshot summary
-- Normalized record count: 885
-- Records with at least one image: 261
-- Records without an image: 624
+- Normalized record count: 986
+- Records with at least one image: 290
+- Records without an image: 696
 
 ## Integration flow
 1. Boot from the device catalog cache (IndexedDB `fitwizard-cache`, see `catalogCache.ts`) when it is valid
