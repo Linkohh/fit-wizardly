@@ -2,7 +2,7 @@
 
 Target `preview_b` from `LO/refine-workout-api`, based on `03c27d6`. [PR #109](https://github.com/Linkohh/fit-wizardly/pull/109) records checks, merge and branch retention.
 
-The [plan](workout-api-plan.md) compares providers. The [API guide](API_REFERENCE.md#workout-browsing-and-keys) covers credentials, requests and troubleshooting.
+[Provider comparison](workout-api-plan.md) · [API and credentials guide](API_REFERENCE.md#workout-browsing-and-keys)
 
 ## Findings and changes
 
@@ -20,14 +20,15 @@ The original lockfile failed `npm audit --audit-level=high` with one critical an
 
 ## Deployment
 
-Vercel reported TypeScript errors despite green CI. Isolate the three Node routes, reuse local request types, fix import extensions and move tests under `api/_tests/`. CI now checks the [function configuration](../api/tsconfig.json).
+Vercel reported TypeScript errors despite green CI. Isolate three Node routes, reuse local request types, fix import extensions and move tests under `api/_tests/`. CI checks the [function configuration](../api/tsconfig.json). Type errors cleared at `a822e1c`.
 
 ## Local verification
 
 - Node 22 and npm 10 clean install passed. The isolated npm 11 install also passed with scripts disabled.
 - All 1,637 Vitest tests passed. App, server and browser test types passed. Lint reported four existing warnings and zero errors.
 - Production build passed. None of the 174 files contained the test key marker, server key name or vendor API hostname.
-- The live wger refresh succeeded. API Ninjas used fixtures. Confirm caching rights before enabling credentials. The original 45 browser checks passed. All 27 selected post-update checks passed across Chromium, Firefox and WebKit using emulated views.
+- Live wger refresh passed. API Ninjas used fixtures. Confirm caching rights before enabling credentials. All 45 initial and 27 follow-up checks passed across Chromium, Firefox and WebKit.
+- WebKit reproduced a stale onboarding assertion on `03c27d6`. Check the designed 7.4px phone gap with unchanged 2px tolerance. No layout change.
 
 ## Rollback
 
