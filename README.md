@@ -155,6 +155,8 @@ Install the first preview manually. If you installed the original debug APK, pro
 
 After you respond to the consent screen, the Android preview checks GitHub on launch and on returning to the app, at most once every 15 minutes while running. **Later** dismisses that build until the next app session. **Update now** opens the download. Open the APK and confirm installation in Android.
 
+To check immediately, go to **Settings & Profile → About & Support → Check for Updates**. This works even if you chose **Later**. If a newer build is available, tap **Update now** below the result.
+
 ### Preview publishing
 
 Only pushes to `preview_b` can publish. [CI](.github/workflows/ci.yml) builds and signs the preview on separate runners. Publication waits for lint, type checks, tests, audit and Chromium checks to pass. The CI run number becomes the Android version code. The permanent prerelease keeps its original tag, so use the source commit in its description to identify the current APK.

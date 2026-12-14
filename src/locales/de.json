@@ -1,5 +1,9 @@
 {
     "android_update": {
+        "check": "Nach Updates suchen",
+        "checking": "Suche nach Updates…",
+        "current": "FitWizard ist auf dem neuesten Stand.",
+        "failed": "Die Suche nach Updates ist fehlgeschlagen. Prüfe deine Verbindung und versuche es in ein paar Minuten erneut.",
         "title": "FitWizard-Update verfügbar",
         "description": "Die Testversion {{build}} ist bereit. Lade die APK herunter und öffne sie, um das Update zu installieren.",
         "later": "Später",

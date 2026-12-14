@@ -30,9 +30,10 @@ export function parsePreviewBuild(data: unknown): number | null {
   return Number.isSafeInteger(build) ? build : null;
 }
 
-async function checkForUpdate(signal: AbortSignal, onUpdate: (build: number) => void) {
+async function findNewerBuild(signal: AbortSignal): Promise<number | null> {
   const installed = Number((await App.getInfo()).build);
-  if (signal.aborted || !Number.isSafeInteger(installed) || installed < 1) return;
+  if (signal.aborted) throw new Error('Update check cancelled');
+  if (!Number.isSafeInteger(installed) || installed < 1) throw new Error('Invalid installed build');
   const response = await fetch(RELEASE_API, {
     signal,
     cache: 'no-store',
@@ -42,27 +43,42 @@ async function checkForUpdate(signal: AbortSignal, onUpdate: (build: number) => 
   });
   if (!response.ok) throw new Error(`Release check returned HTTP ${response.status}`);
   const available = parsePreviewBuild(await response.json());
-  if (!signal.aborted && available !== null && available > installed) onUpdate(available);
+  if (available === null) throw new Error('No valid Android preview release');
+  return available > installed ? available : null;
+}
+
+export function startPreviewCheck() {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const cancel = () => controller.abort();
+  // Bound the native version lookup too. Only fetch accepts an AbortSignal.
+  const cancelled = new Promise<never>((_, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('Update check aborted')), { once: true });
+  });
+  const timer = setTimeout(cancel, TIMEOUT_MS);
+  const result = Promise.race([findNewerBuild(signal), cancelled]).finally(() => clearTimeout(timer));
+  return { result, cancel };
 }
 
 export function watchAndroidPreview(onUpdate: (build: number) => void) {
   let lastCheck: number | undefined;
-  let request: AbortController | undefined;
+  let request: ReturnType<typeof startPreviewCheck> | undefined;
   let disposed = false;
 
   function check() {
     const now = Date.now();
     if (disposed || (lastCheck !== undefined && now - lastCheck < CHECK_INTERVAL_MS)) return;
     lastCheck = now;
-    request?.abort();
-    const controller = new AbortController();
-    request = controller;
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-    void checkForUpdate(controller.signal, onUpdate)
+    request?.cancel();
+    const current = startPreviewCheck();
+    request = current;
+    void current.result
+      .then((build) => {
+        if (!disposed && current === request && build !== null) onUpdate(build);
+      })
       .catch(() => {
         if (!disposed) devLog('Android update check unavailable. Will retry on resume.');
-      })
-      .finally(() => clearTimeout(timer));
+      });
   }
 
   check();
@@ -72,7 +88,7 @@ export function watchAndroidPreview(onUpdate: (build: number) => void) {
   void listener.catch(() => devLog('Could not listen for Android app resumes.'));
   return () => {
     disposed = true;
-    request?.abort();
+    request?.cancel();
     void listener
       .then((handle) => handle.remove())
       .catch(() => devLog('Unable to remove Android update listener.'));

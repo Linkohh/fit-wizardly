@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
 import { CONSENT_RESOLVED_EVENT, CONSENT_STORAGE_KEY } from '@/lib/consent';
 import { useAuthStore } from '@/stores/authStore';
+import { AndroidUpdateCheck } from './AndroidUpdateCheck';
 import AndroidUpdatePrompt from './AndroidUpdatePrompt';
 import { parsePreviewBuild } from './androidPreview';
 
@@ -56,9 +57,82 @@ describe('Android preview update checks', () => {
 
   afterEach(() => {
     localStorage.removeItem(CONSENT_STORAGE_KEY);
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     vi.clearAllMocks();
+  });
+
+  it('checks immediately after Later and offers the trusted download inline', async () => {
+    renderPrompt('/profile');
+    fireEvent.click(await screen.findByRole('button', { name: 'Later' }));
+    request.mockResolvedValueOnce(Response.json(release));
+    render(<AndroidUpdateCheck />);
+    fireEvent.click(screen.getByRole('button', { name: 'Check for Updates' }));
+    expect(await screen.findByRole('link', { name: 'Update now' })).toHaveAttribute(
+      'href',
+      'https://github.com/Linkohh/fit-wizardly/releases/download/android-preview-b/FitWizard-preview_b.apk',
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Preview build 13');
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('reports a current build and prevents repeated taps during a check', async () => {
+    native.getInfo.mockResolvedValueOnce({ build: '13' });
+    render(<AndroidUpdateCheck />);
+    const button = screen.getByRole('button', { name: 'Check for Updates' });
+    fireEvent.click(button);
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(await screen.findByText('FitWizard is up to date.')).toBeVisible();
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(button).toBeEnabled();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('allows retry after a failed check and distinguishes an incomplete release from current', async () => {
+    request.mockRejectedValueOnce(new TypeError('Offline'))
+      .mockResolvedValueOnce(Response.json({ ...release, assets: [] }));
+    render(<AndroidUpdateCheck />);
+    const button = screen.getByRole('button', { name: 'Check for Updates' });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      fireEvent.click(button);
+      expect(await screen.findByText(/Couldn’t check for updates/)).toBeVisible();
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(button).toBeEnabled();
+    }
+    fireEvent.click(button);
+    expect(await screen.findByRole('link', { name: 'Update now' })).toBeVisible();
+  });
+
+  it('releases the button if the native version lookup never completes', async () => {
+    vi.useFakeTimers();
+    native.getInfo.mockImplementationOnce(() => new Promise(() => {}));
+    render(<AndroidUpdateCheck />);
+    const button = screen.getByRole('button', { name: 'Check for Updates' });
+    fireEvent.click(button);
+    await act(async () => vi.advanceTimersByTimeAsync(10_000));
+    expect(button).toBeEnabled();
+    expect(screen.getByRole('status')).toHaveTextContent(/Couldn’t check for updates/);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('waits for consent and cancels a pending manual check on unmount', async () => {
+    localStorage.removeItem(CONSENT_STORAGE_KEY);
+    request.mockImplementationOnce(() => new Promise(() => {}));
+    const view = render(<AndroidUpdateCheck />);
+    expect(screen.queryByRole('button')).toBeNull();
+    act(() => {
+      localStorage.setItem(CONSENT_STORAGE_KEY, 'true');
+      window.dispatchEvent(new Event(CONSENT_RESOLVED_EVENT));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Check for Updates' }));
+    });
+    const signal = request.mock.calls[0]?.[1]?.signal;
+    view.unmount();
+    expect(signal?.aborted).toBe(true);
   });
 
   it('links to the fixed download URL only when a new build is available', async () => {

@@ -4,9 +4,11 @@ import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, ChevronRight, Info, LifeBuoy, Scale } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { AndroidUpdateCheck } from '@/components/install/AndroidUpdateCheck';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useMotionPreferences } from '@/hooks/use-motion-preferences';
 import { APP_VERSION } from '@/lib/appInfo';
+import { getNativePlatform } from '@/lib/platform';
 import { ABOUT_PRESS_SPRING } from './aboutMotion';
 import { WhatsNewPanel } from './WhatsNewPanel';
 
@@ -81,6 +83,9 @@ export function AboutSupportCard() {
             <ChevronRight className="h-3.5 w-3.5 text-primary transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
         </button>
+        {import.meta.env.VITE_ANDROID_PREVIEW_UPDATES === 'true' && getNativePlatform() === 'android' && (
+          <AndroidUpdateCheck />
+        )}
       </CardContent>
 
       <WhatsNewPanel open={isWhatsNewOpen} onOpenChange={setIsWhatsNewOpen} />

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import { CONSENT_STORAGE_KEY } from '@/lib/consent';
+import * as platform from '@/lib/platform';
 import { Profile } from './Profile';
 
 const mocks = vi.hoisted(() => ({
@@ -205,7 +207,22 @@ describe('Profile motion tilt controls', () => {
 
 describe('Profile about & support group', () => {
   afterEach(() => {
+    localStorage.removeItem(CONSENT_STORAGE_KEY);
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ['android', 'true', true],
+    ['android', 'false', false],
+    ['web', 'true', false],
+    ['ios', 'true', false],
+  ] as const)('gates update checks on %s with previews set to %s', (target, flag, visible) => {
+    localStorage.setItem(CONSENT_STORAGE_KEY, 'true');
+    vi.stubEnv('VITE_ANDROID_PREVIEW_UPDATES', flag);
+    vi.spyOn(platform, 'getNativePlatform').mockReturnValue(target);
+    render(<Profile />, { wrapper: MemoryRouter });
+    expect(Boolean(screen.queryByRole('button', { name: 'android_update.check' }))).toBe(visible);
   });
 
   it('identifies the installed Android preview without changing the changelog version', () => {
