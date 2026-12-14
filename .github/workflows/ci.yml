@@ -43,12 +43,85 @@ jobs:
           retention-days: 1
           overwrite: true
 
-  android-preview:
+  # No checkout or project build scripts on the runner holding the signing key.
+  android-preview-sign:
+    needs: [android-preview-build, test, edge-functions, audit]
     if: github.event_name == 'push' && github.ref == 'refs/heads/preview_b' && github.repository == 'Linkohh/fit-wizardly'
-    needs: [test, edge-functions, audit, e2e, android-preview-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: android-preview-b
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-preview
+      - name: Validate package and align
+        shell: bash
+        run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging app-release-unsigned.apk > manifest.txt
+          grep -F "package: name='com.fitwizardly.app' versionCode='$GITHUB_RUN_NUMBER'" manifest.txt
+          if grep -q '^application-debuggable' manifest.txt; then
+            echo "::error::A debug build cannot be published to the preview channel."
+            exit 1
+          fi
+          "$tools/zipalign" -P 16 4 app-release-unsigned.apk aligned.apk
+      - name: Sign and verify the dedicated preview certificate
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.PREVIEW_KEYSTORE_HEX }}
+          KEY_PASSWORD: ${{ secrets.PREVIEW_KEYSTORE_PASSWORD }}
+        run: |
+          : "${KEYSTORE:?Missing preview keystore in the android-preview-b environment}"
+          : "${KEY_PASSWORD:?Missing preview password in the android-preview-b environment}"
+          umask 077
+          key="$RUNNER_TEMP/preview.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | xxd -r -p > "$key"
+          unset KEYSTORE
+          # Detect damaged or truncated transport before passing it to the Java keystore reader.
+          echo "3d1b6d6a65208723495f559aa6c6d5e520409e4c15f9910822c90f63de914b3a  $key" | sha256sum -c --status || {
+            echo "::error::The encrypted preview keystore does not match the configured signing file."
+            exit 1
+          }
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          apk=FitWizard-preview_b.apk
+          "$signer" sign --ks "$key" --ks-type PKCS12 --ks-key-alias fitwizardpreview \
+            --ks-pass env:KEY_PASSWORD --out "$apk" aligned.apk
+          unset KEY_PASSWORD
+          "$signer" verify --print-certs "$apk" > certificate.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: c04416c88f1e114e45332313f1f79dba5d6a96f6a25f15414f9a2c0a68b96d7c' certificate.txt
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-preview
+          path: FitWizard-preview_b.apk
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  android-preview-publish:
+    needs: [android-preview-sign, e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: publish-android-preview-b
+      cancel-in-progress: false
     permissions:
       contents: write
-    uses: ./.github/workflows/android-preview.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-preview
+      - name: Publish the permanent APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-android-preview.sh
 
   test:
     runs-on: ubuntu-latest
