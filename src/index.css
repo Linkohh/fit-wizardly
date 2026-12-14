@@ -1648,6 +1648,15 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   cursor: grabbing;
 }
 
+/* A WebView resize can interrupt the slide while the menu is offscreen.
+   Keep the Android panel in place unless a swipe is actively moving it. */
+.mobile-drawer-motion[data-platform='android'] {
+  animation: none;
+  transform: none;
+  will-change: auto;
+  backface-visibility: visible;
+}
+
 .mobile-drawer-backdrop {
   animation-duration: 180ms;
   animation-fill-mode: both;
@@ -2769,11 +2778,11 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
     animation: none !important;
   }
 
-  .mobile-drawer-motion[data-state='open'] {
+  .mobile-drawer-motion[data-state='open']:not([data-platform='android']) {
     animation: fitwizard-mobile-drawer-reduced-in 80ms ease-out both !important;
   }
 
-  .mobile-drawer-motion[data-state='closed'] {
+  .mobile-drawer-motion[data-state='closed']:not([data-platform='android']) {
     animation: fitwizard-mobile-drawer-reduced-out 80ms ease-out both !important;
   }
 

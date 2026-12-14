@@ -36,6 +36,7 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('@/lib/platform', () => ({
   isNativeApp: () => mocks.isNative,
+  getNativePlatform: () => mocks.isNative ? 'android' : 'web',
 }));
 
 vi.mock('@/stores/installCoachStore', () => ({
@@ -403,6 +404,16 @@ describe('Header mobile menu layout', () => {
 
     const footer = screen.getByTestId('mobile-drawer-footer');
     expect(within(footer).queryByTestId('mobile-drawer-quick-links')).not.toBeInTheDocument();
+  });
+
+  it('shows Android menu content immediately without waiting for an entrance animation', () => {
+    mocks.isNative = true;
+    renderHeader('/');
+    fireEvent.click(screen.getByRole('button', { name: /open menu/i }));
+
+    expect(screen.getByTestId('mobile-drawer-profile')).toBeVisible();
+    expect(screen.getByTestId('mobile-drawer-nav')).toBeVisible();
+    expect(screen.getByTestId('mobile-drawer-footer')).toBeVisible();
   });
 
   it('shows the About · Help · Legal quick links in the native app drawer', () => {

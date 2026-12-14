@@ -16,7 +16,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { ThemeModePill } from '@/components/theme/ThemeModePill';
 import { AnimatedMenuIcon } from '@/components/ui/animated-menu-icon';
 import { DrawerQuickLinks } from '@/components/header/DrawerQuickLinks';
-import { isNativeApp } from '@/lib/platform';
+import { getNativePlatform, isNativeApp } from '@/lib/platform';
 import { isFeatureEnabled } from '@/lib/featureFlags';
 import {
   DropdownMenu,
@@ -113,6 +113,8 @@ export function Header() {
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
   const setMode = useThemeStore((state) => state.setMode);
   const { shouldReduceMotion } = useMotionPreferences();
+  const platform = getNativePlatform();
+  const showDrawerImmediately = platform === 'android' || shouldReduceMotion;
   const motionTiltEnabled = usePreferencesStore((state) => state.settings.motionTilt !== false);
   const installCoachPlatform = useInstallCoachStore((state) => state.platform);
   const installCoachInstalled = useInstallCoachStore((state) => state.installed);
@@ -730,6 +732,7 @@ export function Header() {
                 className="aetheric-drawer aetheric-drawer--scooped w-[20rem] max-w-[92vw] h-[100svh] supports-[height:100dvh]:h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden overflow-x-hidden p-0 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]"
                 data-theme-mode={mode}
                 data-resolved-theme={resolvedTheme}
+                data-platform={platform}
                 glassEffect
                 enableGestures
                 gestureMode="full-panel"
@@ -744,7 +747,7 @@ export function Header() {
               <motion.section
                 data-testid="mobile-drawer-profile"
                 className="aetheric-drawer__profile shrink-0"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: -8 }}
+                initial={showDrawerImmediately ? false : { opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.08, duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
               >
@@ -790,7 +793,7 @@ export function Header() {
                   onTouchMove={handleMobileNavTouchMove}
                   onTouchEnd={handleMobileNavTouchEnd}
                   onTouchCancel={handleMobileNavPointerCancel}
-                  initial="hidden"
+                  initial={showDrawerImmediately ? false : 'hidden'}
                   animate="visible"
                   variants={shouldReduceMotion ? reducedMotionMobileNavVariants : mobileNavVariants}
                 >
@@ -815,7 +818,7 @@ export function Header() {
               <motion.div
                 data-testid="mobile-drawer-footer"
                 className="aetheric-drawer__footer sticky bottom-0 mt-auto shrink-0"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                initial={showDrawerImmediately ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.12, duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
               >
