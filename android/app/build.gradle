@@ -62,7 +62,10 @@ if (previewCode != null) {
 
     androidComponents {
         onVariants(selector().withBuildType('release')) { variant ->
-            variant.outputs.each { output -> output.versionCode.set(previewCode.toInteger()) }
+            variant.outputs.each { output ->
+                output.versionCode.set(previewCode.toInteger())
+                output.versionName.set("${android.defaultConfig.versionName}-preview.${previewCode}".toString())
+            }
         }
     }
 }

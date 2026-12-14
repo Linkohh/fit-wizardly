@@ -25,6 +25,8 @@ const SUPPORT_ROWS: SupportRow[] = [
 /** Settings-style group of low-prominence links (About, Guide, Legal) plus the app version. */
 export function AboutSupportCard() {
   const { t } = useTranslation();
+  const previewBuild = import.meta.env.VITE_ANDROID_PREVIEW_BUILD;
+  const displayVersion = previewBuild ? `${APP_VERSION}-preview.${previewBuild}` : APP_VERSION;
   const { shouldReduceMotion } = useMotionPreferences();
   const cardRef = useRef<HTMLDivElement>(null);
   const hasEnteredView = useInView(cardRef, { once: true, amount: 0.6 });
@@ -74,7 +76,7 @@ export function AboutSupportCard() {
         >
           <span>{t('profile.about_support.version')}</span>
           <span className="flex items-center gap-1.5">
-            <span className="tabular-nums" data-testid="profile-app-version">{APP_VERSION}</span>
+            <span className="tabular-nums" data-testid="profile-app-version">{displayVersion}</span>
             <span className="font-semibold text-primary">{t('about.whats_new.pill')}</span>
             <ChevronRight className="h-3.5 w-3.5 text-primary transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
           </span>

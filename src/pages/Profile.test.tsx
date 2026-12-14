@@ -204,6 +204,16 @@ describe('Profile motion tilt controls', () => {
 });
 
 describe('Profile about & support group', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('identifies the installed Android preview without changing the changelog version', () => {
+    vi.stubEnv('VITE_ANDROID_PREVIEW_BUILD', '290');
+    render(<Profile />, { wrapper: MemoryRouter });
+    expect(screen.getByTestId('profile-app-version')).toHaveTextContent('0.0.0-test-preview.290');
+  });
+
   it('links to About, Guide and Legal and shows the build version', () => {
     render(<Profile />, { wrapper: MemoryRouter });
 

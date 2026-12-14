@@ -45,6 +45,7 @@ function buildApk(variant, env) {
     throw new Error('Set ANDROID_PREVIEW_VERSION_CODE to the preview CI run number.');
   }
   process.env.VITE_ANDROID_PREVIEW_UPDATES = String(isPreview);
+  process.env.VITE_ANDROID_PREVIEW_BUILD = isPreview ? process.env.ANDROID_PREVIEW_VERSION_CODE : '';
   for (const script of ['build', 'android:sync']) {
     execFileSync(process.execPath, [process.env.npm_execpath, 'run', script], { stdio: 'inherit' });
   }
