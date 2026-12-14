@@ -43,6 +43,10 @@ vi.mock('@/lib/storage/appStorage', () => ({
 
 vi.mock('@capacitor/local-notifications', () => ({
   LocalNotifications: {
+    // The native proxy supplies a method for every property, including "then".
+    then: () => {
+      throw new Error('LocalNotifications.then() is not implemented on Android');
+    },
     schedule: mocks.schedule,
     cancel: mocks.cancel,
     checkPermissions: mocks.checkPermissions,

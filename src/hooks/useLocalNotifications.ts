@@ -87,15 +87,14 @@ export function resetLocalNotificationsForTests(): void {
   reminderQueue = createLatestWinsQueue('Workout reminders');
 }
 
-async function nativePlugin(): Promise<NotificationsModule['LocalNotifications'] | null> {
-  if (!isNativeApp()) return null;
-  const module = await loadPlugin();
-  return module?.LocalNotifications ?? null;
+// Only resolve the module through a promise. Capacitor treats plugin.then as a native method.
+function nativeModule() {
+  return isNativeApp() ? loadPlugin() : null;
 }
 
 /** Whether notifications may be shown, without prompting. False on the web. */
 export async function hasNotificationPermission(): Promise<boolean> {
-  const plugin = await nativePlugin();
+  const plugin = (await nativeModule())?.LocalNotifications;
   if (!plugin) return false;
   try {
     const status = await plugin.checkPermissions();
@@ -108,7 +107,7 @@ export async function hasNotificationPermission(): Promise<boolean> {
 
 /** Shows the system prompt if the OS still allows it. False on the web. */
 export async function requestNotificationPermission(): Promise<boolean> {
-  const plugin = await nativePlugin();
+  const plugin = (await nativeModule())?.LocalNotifications;
   if (!plugin) return false;
   try {
     const current = await plugin.checkPermissions();
@@ -160,7 +159,7 @@ async function askOnce(): Promise<boolean> {
 }
 
 async function cancelIds(ids: number[]): Promise<void> {
-  const plugin = await nativePlugin();
+  const plugin = (await nativeModule())?.LocalNotifications;
   if (!plugin) return;
   try {
     await plugin.cancel({ notifications: ids.map((id) => ({ id })) });
@@ -172,7 +171,7 @@ async function cancelIds(ids: number[]): Promise<void> {
 export function scheduleRestEnd(at: Date, body: string): Promise<void> {
   if (!isNativeApp()) return Promise.resolve();
   return restQueue(async (isLatest) => {
-    const plugin = await nativePlugin();
+    const plugin = (await nativeModule())?.LocalNotifications;
     if (!plugin) return;
     // Same id replaces any earlier rest notification (an adjusted timer).
     await cancelIds([REST_END_NOTIFICATION_ID]);
@@ -222,7 +221,7 @@ export function scheduleWorkoutReminders(
 ): Promise<void> {
   if (!isNativeApp()) return Promise.resolve();
   return reminderQueue(async (isLatest) => {
-    const plugin = await nativePlugin();
+    const plugin = (await nativeModule())?.LocalNotifications;
     if (!plugin) return;
 
     await cancelIds(ALL_REMINDER_IDS);
