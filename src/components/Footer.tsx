@@ -32,7 +32,7 @@ export function Footer() {
     const year = new Date().getFullYear();
 
     return (
-        <footer className="w-full py-6 mt-auto safe-area-bottom relative">
+        <footer role="contentinfo" className="w-full py-6 mt-auto safe-area-bottom relative">
             {/* Hairline top border */}
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
 

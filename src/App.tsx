@@ -338,10 +338,8 @@ const App = () => {
   useScrollActivity();
   useAndroidBackButton();
   useStatusBarTheme();
-  const { pathname } = useLocation();
   const nativeApp = isNativeApp();
   const isAndroid = nativeApp && getNativePlatform() === 'android';
-  const showFooter = !nativeApp || (isAndroid && pathname === '/');
   usePageViews();
   // Usage statistics consent (fitwizard_analytics_consent) covers PostHog and Vercel Web Analytics.
   const hasAnalyticsConsent = useAnalyticsConsent();
@@ -448,7 +446,7 @@ const App = () => {
                 <div id="main-content" className="flex-1 overflow-x-hidden">
                   <AnimatedRoutes />
                 </div>
-                {showFooter && <Footer />}
+                {!nativeApp && <Footer />}
               </div>
               {/* Web only (DEBT-127): Vercel Analytics has no place inside the native apps. */}
               {!nativeApp && hasAnalyticsConsent && <VercelAnalytics beforeSend={maskVercelAnalyticsEvent} />}

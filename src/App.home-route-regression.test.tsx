@@ -378,7 +378,7 @@ describe('App home-route regression', () => {
     renderAt('/');
 
     expect(await screen.findByText('Home Hero', {}, { timeout: 5000 })).toBeInTheDocument();
-    expect(screen.getByText('Footer')).toBeInTheDocument();
+    expect(screen.getAllByText('Footer')).toHaveLength(1);
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
   });
 
@@ -398,7 +398,10 @@ describe('App home-route regression', () => {
     expect(screen.queryByText('Footer')).not.toBeInTheDocument();
     fireEvent.click(skip);
     expect(await screen.findByText('Home Hero')).toBeInTheDocument();
-    expect(screen.getByText('Footer')).toBeInTheDocument();
+    const footer = screen.getByText('Footer');
+    const callToAction = screen.getByText('features.no_credit_card');
+    expect(screen.getByRole('main')).toContainElement(footer);
+    expect(callToAction.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('reaches the home route from onboarding skip without hitting the global error boundary', async () => {

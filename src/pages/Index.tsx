@@ -7,11 +7,12 @@ import { useTrainerStore } from '@/stores/trainerStore';
 import { isFeatureEnabled } from '@/lib/featureFlags';
 import { Suspense, lazy, useEffect, useRef, useMemo, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { Footer } from '@/components/Footer';
 import { FeatureCard, type FeatureCardFeature } from '@/components/landing/FeatureCard';
 import type { Feature } from '@/components/landing/FeatureDetailModal';
 import { useTranslation, Trans } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { isNativeApp } from '@/lib/platform';
+import { getNativePlatform, isNativeApp } from '@/lib/platform';
 
 const PeriodizationTimeline = lazy(() =>
   import('@/components/analytics/PeriodizationTimeline').then((module) => ({
@@ -405,6 +406,9 @@ export default function Index() {
             </motion.div>
           </div>
         </motion.section>
+
+        {/* Keep the footer inside the same scrolling content as the Android home CTA. */}
+        {getNativePlatform() === 'android' && <Footer />}
       </div>
     </main>
   );
