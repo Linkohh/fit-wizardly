@@ -5,6 +5,7 @@
  * based on RIR (Reps in Reserve) performance, stagnation detection, and NASM principles.
  */
 
+import { format } from 'date-fns';
 import type {
     WorkoutLog,
     ExerciseLog,
@@ -598,8 +599,8 @@ export function suggestSplitAdjustment(
         weekStart.setDate(weekStart.getDate() + mondayOffset);
         weekStart.setHours(0, 0, 0, 0);
 
-        const weekKey = weekStart.toISOString().split('T')[0];
-        const dayKey = completed.toISOString().split('T')[0];
+        const weekKey = format(weekStart, 'yyyy-MM-dd');
+        const dayKey = format(completed, 'yyyy-MM-dd');
         const existing = weekToDays.get(weekKey) ?? new Set<string>();
         existing.add(dayKey);
         weekToDays.set(weekKey, existing);
