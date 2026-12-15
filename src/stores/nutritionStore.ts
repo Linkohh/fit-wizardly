@@ -10,6 +10,7 @@ import {
     NUTRITION_STORE_VERSION,
     pickPersistedNutritionState,
     sanitizeNutritionPersistedState,
+    todayKey,
     type PersistedNutritionState,
 } from '@/stores/nutritionStore.persistence';
 
@@ -59,7 +60,7 @@ export const useNutritionStore = create<NutritionState>()(
             profile: null,
             targets: null,
             history: {},
-            selectedDate: new Date().toISOString().split('T')[0],
+            selectedDate: todayKey(),
             customFoods: [],
             favorites: [],
             savedMeals: [],
@@ -103,7 +104,7 @@ export const useNutritionStore = create<NutritionState>()(
 
             setProfile: (profile, targets) => set((state) => {
                 // Update targets for the current day immediately if it exists, or it will be used for new days
-                const today = new Date().toISOString().split('T')[0];
+                const today = todayKey();
                 const currentHistory = { ...state.history };
 
                 // Update today's log targets if it exists

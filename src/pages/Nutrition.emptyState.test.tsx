@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -28,7 +29,7 @@ describe('Nutrition page empty state', () => {
             },
             targets: { calories: 2500, protein: 150, carbs: 300, fats: 70 },
             history: {},
-            selectedDate: new Date().toISOString().split('T')[0],
+            selectedDate: format(new Date(), 'yyyy-MM-dd'),
             customFoods: [],
             favorites: [],
             savedMeals: [],
@@ -64,7 +65,7 @@ describe('Nutrition page empty state', () => {
     });
 
     it('hides the empty state once a meal is logged', () => {
-        const today = new Date().toISOString().split('T')[0];
+        const today = format(new Date(), 'yyyy-MM-dd');
         useNutritionStore.setState({
             history: {
                 [today]: {
