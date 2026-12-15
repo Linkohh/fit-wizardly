@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import type {
   DailyNutritionLog,
   MacroTargets,
@@ -28,8 +29,9 @@ export interface PersistedNutritionState {
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
-function today(): string {
-  return new Date().toISOString().split('T')[0];
+/** Today's history key: the user's calendar day, not the UTC one. */
+export function todayKey(): string {
+  return format(new Date(), 'yyyy-MM-dd');
 }
 
 export function sanitizeTargets(value: unknown): MacroTargets | null {
@@ -126,7 +128,7 @@ export function sanitizeNutritionPersistedState(state: unknown): PersistedNutrit
     targets: sanitizeTargets(source.targets),
     history,
     selectedDate:
-      typeof source.selectedDate === 'string' && DAY_KEY.test(source.selectedDate) ? source.selectedDate : today(),
+      typeof source.selectedDate === 'string' && DAY_KEY.test(source.selectedDate) ? source.selectedDate : todayKey(),
     customFoods: sanitizeList(source.customFoods, (meal) => sanitizeMeal(meal)),
     favorites: sanitizeList(source.favorites, (meal) => sanitizeMeal(meal)),
     savedMeals: sanitizeList(source.savedMeals, sanitizeMealTemplate),
