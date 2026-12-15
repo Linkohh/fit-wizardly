@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import type { CircleChallenge } from '@/types/supabase';
 import type { CircleStoreDeps } from './types';
 
@@ -39,8 +40,8 @@ export function createChallengeActions({ set, get, supabase, isSupabaseConfigure
                     title,
                     description,
                     challenge_type: challengeType,
-                    start_date: startDate.toISOString().split('T')[0],
-                    end_date: endDate.toISOString().split('T')[0],
+                    start_date: format(startDate, 'yyyy-MM-dd'),
+                    end_date: format(endDate, 'yyyy-MM-dd'),
                     created_by: user.id,
                 });
 

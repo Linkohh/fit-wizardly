@@ -7,8 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { format } from 'date-fns';
-import { localDateKey } from '@/lib/dateKey';
+import { format, parseISO } from 'date-fns';
 import { Plus, Trash2, Ruler } from 'lucide-react';
 
 export function BodyTracker() {
@@ -16,7 +15,7 @@ export function BodyTracker() {
     const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
 
     // Form State
-    const [date, setDate] = useState(() => localDateKey());
+    const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'));
     const [weight, setWeight] = useState('');
     const [bodyFat, setBodyFat] = useState('');
     const [chest, setChest] = useState('');
@@ -179,7 +178,7 @@ export function BodyTracker() {
                             {measurements.map((entry) => (
                                 <div key={entry.id} className="flex items-center justify-between p-4 rounded-xl glass-card border border-border/50">
                                     <div>
-                                        <div className="font-semibold">{format(new Date(entry.date), 'MMMM d, yyyy')}</div>
+                                        <div className="font-semibold">{format(parseISO(entry.date), 'MMMM d, yyyy')}</div>
                                         <div className="text-sm text-muted-foreground flex gap-3 mt-1">
                                             {entry.weight && <span>{entry.weight} lbs</span>}
                                             {entry.bodyFat && <span>{entry.bodyFat}% BF</span>}
