@@ -1,19 +1,27 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bell } from 'lucide-react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { isNativeApp } from '@/lib/platform';
+import { onAppResume } from '@/lib/appResume';
 import { usePlanStore } from '@/stores/planStore';
 import {
   createLatestWinsQueue,
   ensureNotificationPermissionOnce,
+  hasNotificationPermission,
+  requestNotificationPermission,
   useLocalNotifications,
 } from '@/hooks/useLocalNotifications';
-import { useReminderSettings, type ReminderSettings } from '@/hooks/useReminderSettings';
+import {
+  selectPlanDaysPerWeek,
+  useReminderSettings,
+  type ReminderSettings,
+} from '@/hooks/useReminderSettings';
 
 /** Monday first, as most of our launch locales expect. 0 = Sunday … 6 = Saturday. */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -51,9 +59,7 @@ export function WorkoutRemindersCard() {
 /** The settings themselves. Exported for tests. */
 export function WorkoutRemindersSettings() {
   const { t, i18n } = useTranslation();
-  const daysPerWeek = usePlanStore(
-    (state) => state.currentPlan?.selections.daysPerWeek ?? state.currentPlan?.workoutDays.length ?? null,
-  );
+  const daysPerWeek = usePlanStore(selectPlanDaysPerWeek);
   const { settings, update, persist } = useReminderSettings(daysPerWeek);
   const { scheduleWorkoutReminders, cancelWorkoutReminders } = useLocalNotifications();
   const [isBusy, setIsBusy] = useState(false);
@@ -61,6 +67,22 @@ export function WorkoutRemindersSettings() {
   // One change at a time, latest wins: a day or time edit that is still
   // saving or scheduling can't land after a later "off" (PR #89 review).
   const applyQueue = useRef(createLatestWinsQueue('Reminder settings')).current;
+  // Permission can be withdrawn in the phone's settings while the switch stays on.
+  const [isBlocked, setIsBlocked] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const check = () =>
+      void hasNotificationPermission().then((granted) => {
+        if (!cancelled) setIsBlocked(!granted);
+      });
+    check();
+    const stop = onAppResume(check);
+    return () => {
+      cancelled = true;
+      stop();
+    };
+  }, []);
 
   if (!settings) return null;
 
@@ -76,6 +98,23 @@ export function WorkoutRemindersSettings() {
     });
   };
 
+  const showPermissionDenied = () =>
+    toast.error(
+      t(
+        'notifications.permission_denied',
+        "Notifications are off for FitWizard. Turn them on in your phone's Settings.",
+      ),
+    );
+
+  const handleAllow = async () => {
+    if (!(await requestNotificationPermission())) {
+      showPermissionDenied();
+      return;
+    }
+    setIsBlocked(false);
+    await apply(settings);
+  };
+
   const handleToggle = async (enabled: boolean) => {
     if (!enabled) {
       await apply({ ...settings, enabled: false });
@@ -85,14 +124,10 @@ export function WorkoutRemindersSettings() {
     try {
       const granted = await ensureNotificationPermissionOnce();
       if (!granted) {
-        toast.error(
-          t(
-            'notifications.permission_denied',
-            "Notifications are off for FitWizard. Turn them on in your phone's Settings.",
-          ),
-        );
+        showPermissionDenied();
         return;
       }
+      setIsBlocked(false);
       await apply({ ...settings, enabled: true });
     } finally {
       setIsBusy(false);
@@ -103,7 +138,7 @@ export function WorkoutRemindersSettings() {
     const days = settings.days.includes(weekday)
       ? settings.days.filter((day) => day !== weekday)
       : [...settings.days, weekday].sort((a, b) => a - b);
-    void apply({ ...settings, days });
+    void apply({ ...settings, days, followsPlan: false });
   };
 
   const handleTimeChange = (value: string) => {
@@ -142,6 +177,20 @@ export function WorkoutRemindersSettings() {
 
         {settings.enabled && (
           <>
+            {isBlocked && (
+              <div role="alert" className="space-y-3 rounded-md border border-destructive/50 p-3">
+                <p className="text-sm">
+                  {t(
+                    'notifications.reminders_blocked',
+                    "Your phone is blocking FitWizard's notifications, so these reminders won't show.",
+                  )}
+                </p>
+                <Button type="button" variant="outline" className="min-h-11" onClick={() => void handleAllow()}>
+                  {t('notifications.reminders_allow', 'Allow notifications')}
+                </Button>
+              </div>
+            )}
+
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">{t('notifications.reminders_days', 'Days')}</legend>
               <div className="flex flex-wrap gap-2">

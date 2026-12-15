@@ -17,6 +17,8 @@ const reminderSettingsSchema = z.object({
   days: z.array(z.number().int().min(0).max(6)).max(7),
   hour: z.number().int().min(0).max(23),
   minute: z.number().int().min(0).max(59),
+  /** False once the person picks their own days; see `followsPlan`. */
+  followsPlan: z.boolean().optional(),
 });
 
 export type ReminderSettings = z.infer<typeof reminderSettingsSchema>;
@@ -39,6 +41,22 @@ const DEFAULT_DAYS_BY_COUNT: Record<number, number[]> = {
 export function defaultReminderDays(daysPerWeek: number | null | undefined): number[] {
   const count = Number.isFinite(daysPerWeek) ? Math.round(daysPerWeek as number) : 3;
   return DEFAULT_DAYS_BY_COUNT[Math.min(7, Math.max(1, count))];
+}
+
+/**
+ * Whether the days should move with the plan. Settings saved before this was
+ * recorded count as following only if they are still one of the default sets.
+ */
+export function followsPlan(settings: ReminderSettings): boolean {
+  if (settings.followsPlan !== undefined) return settings.followsPlan;
+  return settings.days.length > 0 && defaultReminderDays(settings.days.length).join() === settings.days.join();
+}
+
+/** The plan's training days per week, or null when there is no plan. */
+export function selectPlanDaysPerWeek(state: {
+  currentPlan: { selections: { daysPerWeek?: number }; workoutDays: unknown[] } | null;
+}): number | null {
+  return state.currentPlan?.selections.daysPerWeek ?? state.currentPlan?.workoutDays.length ?? null;
 }
 
 export function defaultReminderSettings(daysPerWeek?: number | null): ReminderSettings {

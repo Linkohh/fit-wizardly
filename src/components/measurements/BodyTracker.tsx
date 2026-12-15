@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { format } from 'date-fns';
+import { localDateKey } from '@/lib/dateKey';
 import { Plus, Trash2, Ruler } from 'lucide-react';
 
 export function BodyTracker() {
@@ -15,7 +16,7 @@ export function BodyTracker() {
     const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
 
     // Form State
-    const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+    const [date, setDate] = useState(() => localDateKey());
     const [weight, setWeight] = useState('');
     const [bodyFat, setBodyFat] = useState('');
     const [chest, setChest] = useState('');

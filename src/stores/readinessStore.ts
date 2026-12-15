@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { localDateKey } from '@/lib/dateKey';
 import { filterReadinessLogsByRange, type ReadinessDayRange } from '@/lib/readinessRange';
 import type { ReadinessEntry, ReadinessRating } from '@/types/readiness';
 import { useAchievementStore } from '@/stores/achievementStore';
@@ -59,7 +60,7 @@ function countConsecutiveDays(logs: ReadinessEntry[]): number {
     let count = 0;
     const cursor = new Date();
     while (true) {
-        const dateStr = cursor.toISOString().split('T')[0];
+        const dateStr = localDateKey(cursor);
         if (!dates.has(dateStr)) break;
         count++;
         cursor.setDate(cursor.getDate() - 1);
@@ -73,17 +74,17 @@ export const useReadinessStore = create<ReadinessState>()(
             logs: [],
 
             hasLoggedToday: () => {
-                const today = new Date().toISOString().split('T')[0];
+                const today = localDateKey();
                 return get().logs.some((log) => log.date === today);
             },
 
             getTodayLog: () => {
-                const today = new Date().toISOString().split('T')[0];
+                const today = localDateKey();
                 return get().logs.find((log) => log.date === today);
             },
 
             logReadiness: (metrics) => {
-                const today = new Date().toISOString().split('T')[0];
+                const today = localDateKey();
 
                 // High is better for sleep/energy; inverse for soreness/stress.
                 const sleepScore = metrics.sleepQuality;

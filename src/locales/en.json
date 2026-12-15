@@ -725,6 +725,8 @@
         "reminders_days": "Days",
         "reminders_no_days": "Pick at least one day to get reminders.",
         "reminders_time": "Time",
+        "reminders_blocked": "Your phone is blocking FitWizard's notifications, so these reminders won't show.",
+        "reminders_allow": "Allow notifications",
         "permission_denied": "Notifications are off for FitWizard. Turn them on in your phone's Settings."
     },
     "emptyStates": {

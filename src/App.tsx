@@ -10,6 +10,7 @@ import { Header } from "@/components/Header";
 import { EdgeSwipeBack } from "@/components/navigation/EdgeSwipeBack";
 import { useAndroidBackButton } from "@/hooks/useAndroidBackButton";
 import { useStatusBarTheme } from "@/hooks/useStatusBarTheme";
+import { useReminderSync } from "@/hooks/useReminderSync";
 import { useThemeStore } from "@/stores/themeStore";
 import { PageTransition } from "@/components/ui/page-transition";
 import { ErrorBoundary, type ErrorFallbackProps } from "@/components/ErrorBoundary";
@@ -338,6 +339,7 @@ const App = () => {
   useScrollActivity();
   useAndroidBackButton();
   useStatusBarTheme();
+  useReminderSync();
   const nativeApp = isNativeApp();
   const isAndroid = nativeApp && getNativePlatform() === 'android';
   usePageViews();

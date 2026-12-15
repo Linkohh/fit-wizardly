@@ -6,6 +6,8 @@ const mocks = vi.hoisted(() => ({
   native: true,
   storage: new Map<string, string>(),
   ensurePermission: vi.fn(async () => true),
+  hasPermission: vi.fn(async () => true),
+  requestPermission: vi.fn(async () => true),
   scheduleWorkoutReminders: vi.fn(async () => undefined),
   cancelWorkoutReminders: vi.fn(async () => undefined),
   toastError: vi.fn(),
@@ -47,6 +49,8 @@ vi.mock('@/hooks/useLocalNotifications', async (importOriginal) => {
   return {
     createLatestWinsQueue: actual.createLatestWinsQueue,
     ensureNotificationPermissionOnce: mocks.ensurePermission,
+    hasNotificationPermission: mocks.hasPermission,
+    requestNotificationPermission: mocks.requestPermission,
     useLocalNotifications: () => api,
   };
 });
@@ -62,6 +66,10 @@ describe('WorkoutRemindersCard', () => {
     mocks.storage.clear();
     mocks.ensurePermission.mockReset();
     mocks.ensurePermission.mockResolvedValue(true);
+    mocks.hasPermission.mockReset();
+    mocks.hasPermission.mockResolvedValue(true);
+    mocks.requestPermission.mockReset();
+    mocks.requestPermission.mockResolvedValue(true);
     mocks.scheduleWorkoutReminders.mockClear();
     mocks.cancelWorkoutReminders.mockClear();
     mocks.toastError.mockClear();
@@ -102,6 +110,7 @@ describe('WorkoutRemindersCard', () => {
       days: [2, 3, 5],
       hour: 6,
       minute: 45,
+      followsPlan: false,
     });
   });
 
@@ -123,5 +132,28 @@ describe('WorkoutRemindersCard', () => {
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
     expect(mocks.scheduleWorkoutReminders).not.toHaveBeenCalled();
     expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('says when the phone is blocking notifications and offers to allow them', async () => {
+    mocks.storage.set('fitwizard-reminders', JSON.stringify({ enabled: true, days: [1], hour: 18, minute: 0 }));
+    mocks.hasPermission.mockResolvedValue(false);
+    await renderSettings();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Allow notifications' }));
+
+    await waitFor(() => expect(mocks.scheduleWorkoutReminders).toHaveBeenCalledWith([1], 18, 0));
+    expect(screen.queryByRole('button', { name: 'Allow notifications' })).toBeNull();
+  });
+
+  it('keeps the warning and explains when the phone still says no', async () => {
+    mocks.storage.set('fitwizard-reminders', JSON.stringify({ enabled: true, days: [1], hour: 18, minute: 0 }));
+    mocks.hasPermission.mockResolvedValue(false);
+    mocks.requestPermission.mockResolvedValue(false);
+    await renderSettings();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Allow notifications' }));
+
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Allow notifications' })).toBeInTheDocument();
   });
 });

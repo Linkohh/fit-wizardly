@@ -514,6 +514,8 @@
         "reminders_days": "Dias",
         "reminders_no_days": "Escolha pelo menos um dia para receber lembretes.",
         "reminders_time": "Horário",
+        "reminders_blocked": "Seu telefone está bloqueando as notificações do FitWizard, então estes lembretes não vão aparecer.",
+        "reminders_allow": "Permitir notificações",
         "permission_denied": "As notificações do FitWizard estão desativadas. Ative-as nos Ajustes do seu celular."
     },
     "nutrition": {

@@ -129,7 +129,8 @@ export function Profile() {
 
     return (
         <div className="min-h-screen pt-20 pb-24 px-4 bg-background">
-            <div className="container max-w-2xl mx-auto space-y-6">
+            {/* The page already pads 16px: on phones, don't add the container's 32px on top, and tighten the cards. */}
+            <div className="container max-w-2xl mx-auto space-y-6 px-0 sm:px-8 max-sm:[&_.p-6]:px-4">
 
                 {/* Profile Header */}
                 <motion.div
