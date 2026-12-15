@@ -1,8 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import { toast } from 'sonner';
 import { CONSENT_STORAGE_KEY } from '@/lib/consent';
 import * as platform from '@/lib/platform';
+import * as dataExport from '@/lib/dataExport';
 import { Profile } from './Profile';
 
 const mocks = vi.hoisted(() => ({
@@ -270,5 +272,20 @@ describe('Profile coach mode toggle', () => {
     const coachRow = screen.getByTestId('profile-coach-mode');
     expect(within(coachRow).getByText('Coach Mode')).toBeInTheDocument();
     expect(within(coachRow).getByRole('switch')).toBeInTheDocument();
+  });
+});
+
+describe('Profile data export', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('does not claim success when the backup was not shared', async () => {
+    const exportSpy = vi.spyOn(dataExport, 'downloadUserDataExport').mockResolvedValue(false);
+    render(<Profile />, { wrapper: MemoryRouter });
+
+    fireEvent.click(screen.getByRole('button', { name: /export/i }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.success).not.toHaveBeenCalled();
+    exportSpy.mockRestore();
   });
 });

@@ -1,3 +1,5 @@
+import { shareNative } from '@/hooks/useShare';
+import { isNativeApp } from '@/lib/platform';
 import i18n from 'i18next';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -320,10 +322,16 @@ export const buildWorkoutPlanPdfFilename = (firstName?: string, lastName?: strin
         : `${WORKOUT_PLAN_FILENAME_SUFFIX}.pdf`;
 };
 
-export const exportPlanToPDF = (currentPlan: Plan, redactSensitive: boolean) => {
+/** Downloads the plan, or opens the share sheet in the native app, where downloads do nothing. */
+export const exportPlanToPDF = async (currentPlan: Plan, redactSensitive: boolean): Promise<boolean> => {
     const doc = generatePlanDocument(currentPlan, redactSensitive);
     const selections = currentPlan.selections;
     const filename = buildWorkoutPlanPdfFilename(selections.firstName, selections.lastName);
 
+    if (isNativeApp()) {
+        const file = new File([doc.output('blob')], filename, { type: 'application/pdf' });
+        return shareNative({ title: filename, files: [file] });
+    }
     doc.save(filename);
+    return true;
 };

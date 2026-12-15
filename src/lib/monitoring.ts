@@ -46,6 +46,12 @@ function readDsn(): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+/** Preview APKs share one version number, so the CI build number tells their reports apart. */
+function releaseName(): string {
+  const build: unknown = import.meta.env.VITE_ANDROID_PREVIEW_BUILD;
+  return typeof build === 'string' && build ? `${__APP_VERSION__}-preview.${build}` : __APP_VERSION__;
+}
+
 /** Removes `?query` and `#hash` from a URL-like string. */
 export function stripQueryString(url: string): string {
   const cut = url.search(/[?#]/);
@@ -135,7 +141,7 @@ function startSentry(): void {
       }
       init({
         dsn: readDsn(),
-        release: __APP_VERSION__,
+        release: releaseName(),
         environment: import.meta.env.MODE,
         tracesSampleRate: 0,
         // SDK v11 replaced `sendDefaultPii` with `dataCollection`. Collect the minimum:

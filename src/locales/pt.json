@@ -31,6 +31,7 @@
         "clients": "Clientes"
     },
     "plan": {
+        "export_not_saved": "O PDF não foi salvo. Tente de novo e escolha onde guardá-lo.",
         "exercise_swap": {
             "best_title": "Melhores alternativas",
             "search_results": "Resultados da busca",
@@ -356,6 +357,7 @@
         "about": "Sobre o FitWizard"
     },
     "profile": {
+        "export_not_saved": "O backup não foi salvo. Tente de novo e escolha onde guardá-lo.",
         "exercise_data": {
             "button": "Atualizar dados de exercícios",
             "working": "Atualizando...",

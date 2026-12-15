@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -81,7 +82,9 @@ export default function PlanPage() {
   const handleExportPDF = async () => {
     if (!activePlan) return;
     const { exportPlanToPDF } = await import('@/lib/pdfExport');
-    exportPlanToPDF(activePlan, redactSensitive);
+    if (!(await exportPlanToPDF(activePlan, redactSensitive))) {
+      toast.error(t('plan.export_not_saved', 'PDF not saved. Try again and choose where to keep it.'));
+    }
   };
 
   return (

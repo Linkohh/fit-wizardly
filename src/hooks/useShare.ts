@@ -104,7 +104,8 @@ async function writeFilesToCache(files: File[]): Promise<string[] | null> {
   }
 }
 
-async function shareNative(data: ShareData): Promise<boolean> {
+/** Also used outside React, to hand exported files to the native share sheet. */
+export async function shareNative(data: ShareData): Promise<boolean> {
   const shareModule = await loadShareModule();
   if (!shareModule) return false;
 

@@ -364,6 +364,7 @@
         }
     },
     "plan": {
+        "export_not_saved": "PDF not saved. Try again and choose where to keep it.",
         "title": "Your Workout Plan",
         "export": "Export PDF",
         "mrv_warning": "Volume warning: you may be above MRV this week.",
@@ -999,6 +1000,7 @@
         "tooltip_status": "Status:"
     },
     "profile": {
+        "export_not_saved": "Backup not saved. Try again and choose where to keep it.",
         "exercise_data": {
             "button": "Refresh exercise data",
             "working": "Refreshing...",

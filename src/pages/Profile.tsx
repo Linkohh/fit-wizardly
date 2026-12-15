@@ -79,10 +79,13 @@ export function Profile() {
     const coachFeatureEnabled = isFeatureEnabled('coach');
     const isTrainerEnabled = coachFeatureEnabled && isTrainerAuthorized && isTrainerMode;
 
-    const handleExportData = () => {
+    const handleExportData = async () => {
         try {
-            downloadUserDataExport();
-            toast.success(t('profile.export_success', 'Data exported successfully'));
+            if (await downloadUserDataExport()) {
+                toast.success(t('profile.export_success', 'Data exported successfully'));
+            } else {
+                toast.error(t('profile.export_not_saved', 'Backup not saved. Try again and choose where to keep it.'));
+            }
         } catch (error) {
             console.error('Export failed:', error);
             toast.error(t('profile.export_error', 'Failed to export data'));

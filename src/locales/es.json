@@ -286,6 +286,7 @@
         }
     },
     "plan": {
+        "export_not_saved": "No se guardó el PDF. Inténtalo de nuevo y elige dónde guardarlo.",
         "title": "Tu Plan de Entrenamiento",
         "export": "Exportar PDF",
         "mrv_warning": "Advertencia de volumen: puede que estés por encima del MRV esta semana.",
@@ -943,6 +944,7 @@
         "tooltip_status": "Estado:"
     },
     "profile": {
+        "export_not_saved": "No se guardó la copia de seguridad. Inténtalo de nuevo y elige dónde guardarla.",
         "exercise_data": {
             "button": "Actualizar datos de ejercicios",
             "working": "Actualizando...",
