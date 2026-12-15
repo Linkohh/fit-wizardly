@@ -12,6 +12,8 @@ import {
     toPdfSafeText,
 } from './pdfExport';
 import { Plan } from '@/types/fitness';
+import * as platform from '@/lib/platform';
+import * as sharing from '@/hooks/useShare';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import en from '@/locales/en.json';
@@ -39,6 +41,7 @@ vi.mock('jspdf', () => {
             JsPDFMock.instances.push(this);
         }
 
+        output = vi.fn(() => new Blob(['pdf']));
         setFillColor = vi.fn();
         rect = vi.fn();
         roundedRect = vi.fn();
@@ -153,6 +156,19 @@ describe('exportPlanToPDF', () => {
 
         const docInstance = getLastJsPDFInstance();
         expect(docInstance.save).toHaveBeenCalledWith('L.O. Fitz-Wizardly workout plan.pdf');
+    });
+
+    it('shares the PDF instead of downloading it in the native app', async () => {
+        vi.spyOn(platform, 'isNativeApp').mockReturnValue(true);
+        const share = vi.spyOn(sharing, 'shareNative').mockResolvedValue(true);
+
+        await expect(exportPlanToPDF(createMockPlan('Lincoln', 'Ogden'), true)).resolves.toBe(true);
+
+        const [{ files }] = share.mock.calls[0];
+        expect(files?.[0].name).toBe('L.O. Fitz-Wizardly workout plan.pdf');
+        expect(files?.[0].type).toBe('application/pdf');
+        expect(getLastJsPDFInstance().save).not.toHaveBeenCalled();
+        vi.restoreAllMocks();
     });
 });
 

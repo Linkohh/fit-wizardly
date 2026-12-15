@@ -28,6 +28,8 @@ import {
     CONSENT_STORAGE_KEY,
     NUTRITION_LOOKUP_CONSENT_STORAGE_KEY,
 } from '@/lib/consent';
+import { shareNative } from '@/hooks/useShare';
+import { isNativeApp } from '@/lib/platform';
 
 export interface NutritionExportSource {
     profile: unknown;
@@ -228,16 +230,25 @@ export function collectUserDataExportSources(): UserDataExportSources {
     };
 }
 
-/** Saves the export as `fitwizard-backup-YYYY-MM-DD.json`. Throws if the browser can't create the file. */
-export function downloadUserDataExport(now: Date = new Date()): void {
+/**
+ * Saves the export as `fitwizard-backup-YYYY-MM-DD.json`. The native WebView ignores download
+ * links, so the app opens the share sheet instead and resolves `false` if nothing was shared.
+ * Throws if the browser can't create the file.
+ */
+export async function downloadUserDataExport(now: Date = new Date()): Promise<boolean> {
     const data = buildUserDataExport(collectUserDataExportSources(), now);
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const filename = `fitwizard-backup-${now.toISOString().split('T')[0]}.json`;
+    if (isNativeApp()) {
+        return shareNative({ title: filename, files: [new File([blob], filename, { type: blob.type })] });
+    }
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `fitwizard-backup-${now.toISOString().split('T')[0]}.json`;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    return true;
 }

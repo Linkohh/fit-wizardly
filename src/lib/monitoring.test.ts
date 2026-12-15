@@ -98,6 +98,20 @@ describe('monitoring', () => {
       );
     });
 
+    it('names the preview build in the release so reports can be told apart', async () => {
+      vi.stubEnv('VITE_SENTRY_DSN', DSN);
+      vi.stubEnv('VITE_ANDROID_PREVIEW_BUILD', '292');
+      window.localStorage.setItem(CRASH_REPORTS_CONSENT_STORAGE_KEY, 'true');
+      const { initMonitoring } = await loadMonitoring();
+
+      initMonitoring();
+      await flush();
+
+      expect(sentry.init).toHaveBeenCalledWith(
+        expect.objectContaining({ release: `${__APP_VERSION__}-preview.292` }),
+      );
+    });
+
     it('ignores the analytics opt-in: crash reports have their own consent', async () => {
       vi.stubEnv('VITE_SENTRY_DSN', DSN);
       window.localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, 'true');
