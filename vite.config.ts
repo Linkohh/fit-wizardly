@@ -104,6 +104,17 @@ export default defineConfig(({ mode }) => {
               cacheableResponse: { statuses: [200] },
             },
           },
+          // Font files are hashed, emitted separately (see assetsInlineLimit) and
+          // only the subsets a page uses are fetched, so cache them on first use.
+          {
+            urlPattern: ({ url }) => /\.woff2?$/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fonts',
+              expiration: { maxEntries: 40 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
         ],
       },
       manifest: {
@@ -141,6 +152,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
+      // Keep font files as real files. Inlined data: fonts are blocked by the
+      // site's `font-src 'self'` Content-Security-Policy, so text fell back to system fonts.
+      assetsInlineLimit: (filePath) => (/\.(woff2?|ttf|otf)$/i.test(filePath) ? false : undefined),
       rollupOptions: {
         output: {
           manualChunks(id) {
