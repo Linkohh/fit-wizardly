@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { CONSENT_STORAGE_KEY } from '@/lib/consent';
 import * as platform from '@/lib/platform';
 import * as dataExport from '@/lib/dataExport';
+import * as dataImport from '@/lib/dataImport';
 import { Profile } from './Profile';
 
 const mocks = vi.hoisted(() => ({
@@ -156,6 +157,7 @@ vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
     error: vi.fn(),
+    info: vi.fn(),
   },
 }));
 
@@ -287,5 +289,47 @@ describe('Profile data export', () => {
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(toast.success).not.toHaveBeenCalled();
     exportSpy.mockRestore();
+  });
+});
+
+describe('Profile restore from backup', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const pickFile = () => {
+    render(<Profile />, { wrapper: MemoryRouter });
+    const input = screen.getByTestId('restore-backup-input');
+    fireEvent.change(input, { target: { files: [new File(['{}'], 'backup.json', { type: 'application/json' })] } });
+  };
+
+  it('says how many items were restored', async () => {
+    const spy = vi.spyOn(dataImport, 'restoreFromBackupFile').mockResolvedValue({
+      added: { plans: 1, workoutLogs: 2, personalRecords: 0, nutritionDays: 0, foods: 0, measurements: 0, readinessCheckIns: 0, customExercises: 0 },
+      skipped: 4,
+      total: 7,
+    });
+    pickFile();
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(toast.error).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it('says so when the device already has everything', async () => {
+    const spy = vi.spyOn(dataImport, 'restoreFromBackupFile').mockResolvedValue({
+      added: { plans: 0, workoutLogs: 0, personalRecords: 0, nutritionDays: 0, foods: 0, measurements: 0, readinessCheckIns: 0, customExercises: 0 },
+      skipped: 3,
+      total: 3,
+    });
+    pickFile();
+    await waitFor(() => expect(toast.info).toHaveBeenCalled());
+    expect(toast.success).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it('shows an error, not success, for a file that is not a backup', async () => {
+    const spy = vi.spyOn(dataImport, 'restoreFromBackupFile').mockRejectedValue(new dataImport.BackupError('not_a_backup', 'x'));
+    pickFile();
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.success).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
