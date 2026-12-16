@@ -131,22 +131,24 @@ export function restoreFromBackup(backup: Record<string, unknown>): RestoreSumma
         [...plans.planHistory, ...(plans.currentPlan ? [plans.currentPlan] : [])],
         (plan) => plan.id,
     );
-    const newLogs = missingByKey(planState.workoutLogs, plans.workoutLogs, (log) => log.id);
-    const newRecords = missingByKey(planState.personalRecords, plans.personalRecords, (record) => record.id);
+    // Never push existing records out: the stores cap these lists, so only as many
+    // incoming records as there is room for are added (newest first).
+    const newLogs = missingByKey(planState.workoutLogs, plans.workoutLogs, (log) => log.id)
+        .sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime())
+        .slice(0, Math.max(0, MAX_WORKOUT_LOGS - planState.workoutLogs.length));
+    const newRecords = missingByKey(planState.personalRecords, plans.personalRecords, (record) => record.id)
+        .sort((a, b) => b.achievedAt.getTime() - a.achievedAt.getTime())
+        .slice(0, Math.max(0, MAX_PERSONAL_RECORDS - planState.personalRecords.length));
     total += plans.planHistory.length + (plans.currentPlan ? 1 : 0) + plans.workoutLogs.length + plans.personalRecords.length;
     // Keep the device's plan if it has one; otherwise the backup's current plan becomes current.
+    // Cloud sync reads plan history only, so a restored current plan is kept in history too.
     const restoredCurrent = !planState.currentPlan && plans.currentPlan ? plans.currentPlan : null;
-    const historyAdditions = newPlans.filter((plan) => plan.id !== restoredCurrent?.id);
-    if (newPlans.length || newLogs.length || newRecords.length) {
+    if (newPlans.length || newLogs.length || newRecords.length || restoredCurrent) {
         usePlanStore.setState((state) => ({
             currentPlan: restoredCurrent ?? state.currentPlan,
-            planHistory: [...state.planHistory, ...historyAdditions],
-            workoutLogs: [...state.workoutLogs, ...newLogs]
-                .sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime())
-                .slice(0, MAX_WORKOUT_LOGS),
-            personalRecords: [...state.personalRecords, ...newRecords]
-                .sort((a, b) => b.achievedAt.getTime() - a.achievedAt.getTime())
-                .slice(0, MAX_PERSONAL_RECORDS),
+            planHistory: [...state.planHistory, ...missingByKey(state.planHistory, newPlans, (plan) => plan.id)],
+            workoutLogs: [...state.workoutLogs, ...newLogs].sort((a, b) => b.completedAt.getTime() - a.completedAt.getTime()),
+            personalRecords: [...state.personalRecords, ...newRecords].sort((a, b) => b.achievedAt.getTime() - a.achievedAt.getTime()),
         }));
     }
     added.plans = newPlans.length;

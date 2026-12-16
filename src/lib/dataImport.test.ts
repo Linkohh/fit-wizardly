@@ -71,7 +71,7 @@ describe('restoreFromBackup', () => {
         const summary = restoreFromBackup(backup());
         const plans = usePlanStore.getState();
         expect(plans.currentPlan?.id).toBe('plan-1');
-        expect(plans.planHistory.map((p) => p.id)).toEqual(['plan-0']);
+        expect(plans.planHistory.map((p) => p.id).sort()).toEqual(['plan-0', 'plan-1']);
         expect(plans.workoutLogs.map((l) => l.id)).toEqual(['log-2', 'log-1']);
         expect(useNutritionStore.getState().history['2026-11-02'].meals[0].name).toBe('Oats');
         expect(useNutritionStore.getState().customFoods).toHaveLength(1);
@@ -97,6 +97,20 @@ describe('restoreFromBackup', () => {
         expect(usePlanStore.getState().currentPlan?.id).toBe('mine');
         expect(usePlanStore.getState().planHistory.map((p) => p.id).sort()).toEqual(['plan-0', 'plan-1']);
         expect(useNutritionStore.getState().targets?.calories).toBe(1800);
+    });
+
+    it('never drops records the device already has when the list is full', () => {
+        const existing = Array.from({ length: 1000 }, (_, i) => ({
+            ...log(`old-${i}`, '2026-01-01T10:00:00.000Z'),
+            startedAt: new Date('2026-01-01T10:00:00.000Z'),
+            completedAt: new Date('2026-01-01T10:00:00.000Z'),
+        }));
+        usePlanStore.setState({ workoutLogs: existing as never });
+        const summary = restoreFromBackup(backup());
+        const ids = usePlanStore.getState().workoutLogs.map((l) => l.id);
+        expect(ids).toHaveLength(1000);
+        expect(ids.every((id) => id.startsWith('old-'))).toBe(true);
+        expect(summary.added.workoutLogs).toBe(0);
     });
 
     it('round-trips an export built from the live stores', () => {
