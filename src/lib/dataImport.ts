@@ -282,8 +282,16 @@ export function restoreFromBackup(backup: Record<string, unknown>): RestoreSumma
                 ...Object.fromEntries(newPresetKeys.map((key) => [key, incomingPresets[key]])),
             },
         }));
-        // Preferences sync as one record rather than per item, so upload it now (no-op when signed out).
-        void usePreferencesStore.getState().syncToCloud();
+        // Preferences upload as one record, and the queue is what marks changes as unsynced: it makes a
+        // failed or offline upload retry, and sign-out warn. So queue the additions, then try to upload.
+        const { _queueAction, syncToCloud } = usePreferencesStore.getState();
+        for (const exerciseId of newExerciseFavorites) _queueAction({ type: 'favorite', payload: exerciseId });
+        for (const collection of newCollections) {
+            _queueAction({ type: 'collection', payload: { action: 'create', collection } });
+        }
+        // Filter presets have no action type of their own; any queued entry marks the record as pending.
+        if (newPresetKeys.length) _queueAction({ type: 'settings', payload: {} });
+        void syncToCloud();
     }
     added.favorites = newExerciseFavorites.length + newCollections.length + newPresetKeys.length;
 

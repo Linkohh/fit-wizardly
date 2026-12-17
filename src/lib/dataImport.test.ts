@@ -118,6 +118,21 @@ describe('restoreFromBackup', () => {
         expect(summary.added.favorites).toBe(3);
     });
 
+    it('queues restored favourites, collections and presets so a failed upload is retried and counted as unsynced', () => {
+        // No cloud configured in tests, so the upload can't run and nothing clears the queue.
+        usePreferencesStore.setState({ favorites: ['ex-2'], offlineQueue: [] });
+        restoreFromBackup(backup());
+        const queue = usePreferencesStore.getState().offlineQueue;
+        expect(queue.filter((a) => a.type === 'favorite').map((a) => a.payload)).toEqual(['ex-1']);
+        expect(queue.filter((a) => a.type === 'collection')).toHaveLength(1);
+        expect(queue.some((a) => a.type === 'settings')).toBe(true);
+
+        // Restoring again adds nothing, so nothing more is queued.
+        const before = usePreferencesStore.getState().offlineQueue.length;
+        restoreFromBackup(backup());
+        expect(usePreferencesStore.getState().offlineQueue).toHaveLength(before);
+    });
+
     it('is idempotent: a second restore adds nothing', () => {
         restoreFromBackup(backup());
         const second = restoreFromBackup(backup());
