@@ -303,7 +303,7 @@ describe('Profile restore from backup', () => {
 
   it('says how many items were restored', async () => {
     const spy = vi.spyOn(dataImport, 'restoreFromBackupFile').mockResolvedValue({
-      added: { plans: 1, workoutLogs: 2, personalRecords: 0, nutritionDays: 0, foods: 0, measurements: 0, readinessCheckIns: 0, customExercises: 0 },
+      added: { plans: 1, workoutLogs: 2, personalRecords: 0, nutritionDays: 0, foods: 0, measurements: 0, readinessCheckIns: 0, customExercises: 0, badges: 0, favorites: 0 },
       skipped: 4,
       total: 7,
     });
@@ -315,7 +315,7 @@ describe('Profile restore from backup', () => {
 
   it('says so when the device already has everything', async () => {
     const spy = vi.spyOn(dataImport, 'restoreFromBackupFile').mockResolvedValue({
-      added: { plans: 0, workoutLogs: 0, personalRecords: 0, nutritionDays: 0, foods: 0, measurements: 0, readinessCheckIns: 0, customExercises: 0 },
+      added: { plans: 0, workoutLogs: 0, personalRecords: 0, nutritionDays: 0, foods: 0, measurements: 0, readinessCheckIns: 0, customExercises: 0, badges: 0, favorites: 0 },
       skipped: 3,
       total: 3,
     });

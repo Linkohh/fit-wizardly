@@ -6,6 +6,8 @@ import { useNutritionStore } from '@/stores/nutritionStore';
 import { useMeasurementsStore } from '@/stores/measurementsStore';
 import { useReadinessStore } from '@/stores/readinessStore';
 import { useCustomExerciseStore } from '@/stores/customExerciseStore';
+import { useAchievementStore } from '@/stores/achievementStore';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 
 function resetStores() {
     usePlanStore.setState(usePlanStore.getInitialState(), true);
@@ -13,6 +15,8 @@ function resetStores() {
     useMeasurementsStore.setState(useMeasurementsStore.getInitialState(), true);
     useReadinessStore.setState(useReadinessStore.getInitialState(), true);
     useCustomExerciseStore.setState(useCustomExerciseStore.getInitialState(), true);
+    useAchievementStore.setState(useAchievementStore.getInitialState(), true);
+    usePreferencesStore.setState(usePreferencesStore.getInitialState(), true);
 }
 
 const log = (id: string, completedAt: string) => ({
@@ -41,6 +45,17 @@ const backup = () => ({
     },
     bodyMeasurements: [{ id: 'bm-1', date: '2026-11-01', unit: 'imperial', weight: 180 }],
     customExercises: [{ id: 'ce-1', name: 'Sled push' }],
+    achievements: {
+        totalPlansGenerated: 12, currentStreak: 6, longestStreak: 9, weeklyGoal: 4, weeklyProgress: 3,
+        userName: 'Old name', unlockedBadges: ['first_plan', 'plans_10', 'not_a_badge'], newBadges: ['plans_10'],
+    },
+    exercisePreferences: {
+        favorites: ['ex-1', 'ex-2', 42],
+        collections: { c1: { id: 'c1', name: 'Legs', exerciseIds: ['ex-1'], createdAt: '2026-11-01T00:00:00.000Z' }, bad: { id: 1 } },
+        filterPresets: { p1: { muscle: 'chest' } },
+        recentlyViewed: ['ex-9'],
+        settings: { haptics: false },
+    },
     consent: { analytics: true },
     account: { email: 'a@b.c' },
 });
@@ -81,6 +96,41 @@ describe('restoreFromBackup', () => {
         expect(useCustomExerciseStore.getState().customExercises).toHaveLength(1);
         expect(summary.added.workoutLogs).toBe(2);
         expect(summary.added.plans).toBe(2);
+    });
+
+    it('restores badges and favourites, takes the best numbers, and leaves live progress alone', () => {
+        useAchievementStore.setState({ unlockedBadges: ['first_plan'], longestStreak: 20, currentStreak: 2, userName: 'Me' });
+        usePreferencesStore.setState({ favorites: ['ex-2'] });
+        const summary = restoreFromBackup(backup());
+        const a = useAchievementStore.getState();
+        expect(a.unlockedBadges.sort()).toEqual(['first_plan', 'plans_10']);
+        expect(a.longestStreak).toBe(20);
+        expect(a.totalPlansGenerated).toBe(12);
+        expect(a.currentStreak).toBe(2);
+        expect(a.userName).toBe('Me');
+        expect(a.newBadges).toEqual([]);
+        const p = usePreferencesStore.getState();
+        expect(p.favorites.sort()).toEqual(['ex-1', 'ex-2']);
+        expect(Object.keys(p.collections)).toEqual(['c1']);
+        expect(p.filterPresets).toHaveProperty('p1');
+        expect(p.recentlyViewed).toEqual([]);
+        expect(summary.added.badges).toBe(1);
+        expect(summary.added.favorites).toBe(3);
+    });
+
+    it('queues restored favourites, collections and presets so a failed upload is retried and counted as unsynced', () => {
+        // No cloud configured in tests, so the upload can't run and nothing clears the queue.
+        usePreferencesStore.setState({ favorites: ['ex-2'], offlineQueue: [] });
+        restoreFromBackup(backup());
+        const queue = usePreferencesStore.getState().offlineQueue;
+        expect(queue.filter((a) => a.type === 'favorite').map((a) => a.payload)).toEqual(['ex-1']);
+        expect(queue.filter((a) => a.type === 'collection')).toHaveLength(1);
+        expect(queue.some((a) => a.type === 'settings')).toBe(true);
+
+        // Restoring again adds nothing, so nothing more is queued.
+        const before = usePreferencesStore.getState().offlineQueue.length;
+        restoreFromBackup(backup());
+        expect(usePreferencesStore.getState().offlineQueue).toHaveLength(before);
     });
 
     it('is idempotent: a second restore adds nothing', () => {
