@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import {
@@ -14,7 +14,12 @@ import {
 import { hasStoredConsent, onConsentChange } from '@/lib/consent';
 import { useAuthStore } from '@/stores/authStore';
 import { usePlanStore } from '@/stores/planStore';
-import { PREVIEW_APK_URL, watchAndroidPreview } from './androidPreview';
+import {
+  PREVIEW_APK_URL,
+  readDismissedBuild,
+  rememberDismissedBuild,
+  watchAndroidPreview,
+} from './androidPreview';
 
 export default function AndroidUpdatePrompt() {
   const { t } = useTranslation();
@@ -23,7 +28,10 @@ export default function AndroidUpdatePrompt() {
   const isAuthenticating = useAuthStore((state) => state.isLoading || state.showAuthModal);
   const hasWorkout = usePlanStore((state) => Boolean(state.activeWorkout));
   const [available, setAvailable] = useState<number | null>(null);
-  const [dismissed, setDismissed] = useState<number | null>(null);
+  const [dismissed, setDismissed] = useState<number | null>(readDismissedBuild);
+  // Update now also closes the dialog. That must not be remembered: if the download or install
+  // fails, the next launch should offer the update again.
+  const startedUpdate = useRef(false);
 
   useEffect(() => {
     if (!hasConsent) return;
@@ -36,7 +44,7 @@ export default function AndroidUpdatePrompt() {
     pathname === '/onboarding' ||
     pathname === '/wizard' ||
     !available ||
-    available === dismissed
+    (dismissed !== null && available <= dismissed)
   ) {
     return null;
   }
@@ -45,7 +53,10 @@ export default function AndroidUpdatePrompt() {
     <AlertDialog
       open
       onOpenChange={(open) => {
-        if (!open) setDismissed(available);
+        if (open) return;
+        setDismissed(available);
+        if (!startedUpdate.current) rememberDismissedBuild(available);
+        startedUpdate.current = false;
       }}
     >
       <AlertDialogContent>
@@ -58,7 +69,13 @@ export default function AndroidUpdatePrompt() {
         <AlertDialogFooter>
           <AlertDialogCancel>{t('android_update.later')}</AlertDialogCancel>
           <AlertDialogAction asChild>
-            <a href={PREVIEW_APK_URL} rel="noreferrer">
+            <a
+              href={PREVIEW_APK_URL}
+              rel="noreferrer"
+              onClick={() => {
+                startedUpdate.current = true;
+              }}
+            >
               {t('android_update.update')}
             </a>
           </AlertDialogAction>
