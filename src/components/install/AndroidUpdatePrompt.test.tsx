@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
@@ -189,6 +189,7 @@ describe('Android preview update checks', () => {
   });
 
   it('stays hidden after the app is closed and reopened, until a newer build', async () => {
+    request.mockImplementation(async () => Response.json(release));
     const first = renderPrompt();
     fireEvent.click(await screen.findByRole('button', { name: 'Later' }));
     first.unmount();
@@ -200,9 +201,25 @@ describe('Android preview update checks', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
 
     cleanup();
-    request.mockResolvedValueOnce(Response.json({ ...release, body: 'Android build 14' }));
+    request.mockImplementation(async () => Response.json({ ...release, body: 'Android build 14' }));
     renderPrompt();
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('Preview build 14');
+  });
+
+  it('does not remember a dismissal when the tester taps Update now', async () => {
+    request.mockImplementation(async () => Response.json(release));
+    const first = renderPrompt();
+    // jsdom can't download a file, so stop the navigation after React has handled the click.
+    // A listener on the link itself would run first and stop Radix from closing the dialog.
+    const stopNavigation = (event: Event) => event.preventDefault();
+    document.addEventListener('click', stopNavigation);
+    fireEvent.click(await screen.findByRole('link', { name: 'Update now' }));
+    document.removeEventListener('click', stopNavigation);
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    first.unmount();
+
+    renderPrompt();
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Preview build 13');
   });
 
   it('still prompts when saved storage is unreadable', async () => {
