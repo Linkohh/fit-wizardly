@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { ThemeModePill } from '@/components/theme/ThemeModePill';
 import { AnimatedMenuIcon } from '@/components/ui/animated-menu-icon';
+import { BrandTicker } from '@/components/brand/BrandTicker';
 import { DrawerQuickLinks } from '@/components/header/DrawerQuickLinks';
 import { getNativePlatform, isNativeApp } from '@/lib/platform';
 import { isFeatureEnabled } from '@/lib/featureFlags';
@@ -583,12 +584,10 @@ export function Header() {
               src="/brand/logo-header.webp"
             />
           </motion.div>
-          {isWizardRoute ? (
+          {isWizardRoute && (
             <span className="hidden sm:inline text-xs font-semibold uppercase tracking-[0.32em] text-muted-foreground">
               {t('header.intake_mode', 'Guided setup')}
             </span>
-          ) : (
-            <span className="text-3xl font-bold gradient-text hidden lg:inline">FitWizard</span>
           )}
         </Link>
 
@@ -611,6 +610,7 @@ export function Header() {
           </div>
         ) : (
           <>
+            <BrandTicker className="mx-2 sm:mx-4" paused={mobileOpen} />
             <nav
               ref={navRef}
               className="hidden xl:flex items-center gap-1 relative"
