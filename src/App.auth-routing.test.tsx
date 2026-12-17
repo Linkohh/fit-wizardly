@@ -150,8 +150,8 @@ vi.mock('@/components/ui/living-background', () => ({
   LivingBackground: () => <div data-testid="living-background" />,
 }));
 
-vi.mock('@/components/ui/loading-screen', () => ({
-  LoadingScreen: () => <div>Loading Screen</div>,
+vi.mock('@/components/brand/BrandLoadingScreen', () => ({
+  BrandLoadingScreen: () => <div>Loading Screen</div>,
 }));
 
 vi.mock('@/components/ui/page-transition', () => ({

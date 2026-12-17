@@ -10,8 +10,8 @@ import {
   resetHydrationForTests,
 } from '@/lib/storage/hydration';
 
-vi.mock('@/components/ui/loading-screen', () => ({
-  LoadingScreen: () => <div>Loading saved data</div>,
+vi.mock('@/components/brand/BrandLoadingScreen', () => ({
+  BrandLoadingScreen: () => <div>Loading saved data</div>,
 }));
 
 describe('useStoresHydrated', () => {

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { LoadingScreen } from '@/components/ui/loading-screen';
+import { BrandLoadingScreen } from '@/components/brand/BrandLoadingScreen';
 import { useStoresHydrated } from '@/hooks/useStoresHydrated';
 
 interface HydrationGateProps {
@@ -21,7 +21,7 @@ export function HydrationGate({ children }: HydrationGateProps) {
   }
 
   if (!hydrated && !hasOpened) {
-    return <LoadingScreen />;
+    return <BrandLoadingScreen />;
   }
 
   return <>{children}</>;

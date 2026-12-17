@@ -2903,9 +2903,9 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   align-items: center;
   overflow: hidden;
   pointer-events: none;
-  --ticker-a: 270 70% 46%;
-  --ticker-b: 330 75% 48%;
-  --ticker-c: 185 80% 34%;
+  --ticker-a: 270 70% 42%;
+  --ticker-b: 330 80% 42%;
+  --ticker-c: 185 90% 26%;
 }
 
 .dark .brand-ticker {
@@ -2963,7 +2963,10 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+  /* A real, readable colour for contrast tools and as a fallback; the gradient
+     is painted through the text by making the fill transparent. */
+  color: hsl(var(--ticker-a));
+  -webkit-text-fill-color: transparent;
   animation: brand-ticker-sweep 7s linear infinite;
 }
 

@@ -88,7 +88,7 @@ vi.mock('@/components/ErrorBoundary', () => ({
   ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/components/ui/living-background', () => ({ LivingBackground: () => null }));
-vi.mock('@/components/ui/loading-screen', () => ({ LoadingScreen: () => <div>Loading Screen</div> }));
+vi.mock('@/components/brand/BrandLoadingScreen', () => ({ BrandLoadingScreen: () => <div>Loading Screen</div> }));
 vi.mock('@/components/ui/page-transition', () => ({
   PageTransition: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));

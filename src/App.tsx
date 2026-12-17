@@ -24,7 +24,7 @@ import { useGlobalClickFeedback } from "@/hooks/useGlobalClickFeedback";
 import { Footer } from "@/components/Footer";
 import { ConsentModal } from "@/components/legal/ConsentModal";
 import { InstallCoachHost } from "@/components/install/InstallCoachHost";
-import { LoadingScreen } from "@/components/ui/loading-screen";
+import { BrandLoadingScreen } from "@/components/brand/BrandLoadingScreen";
 import { cn } from "@/lib/utils";
 import { getNativePlatform, isNativeApp } from "@/lib/platform";
 import { AuthModal } from "@/components/auth/AuthModal";
@@ -222,7 +222,7 @@ function AnimatedRoutes() {
         <AnimatePresence mode="wait" initial={false}>
           <PageTransition key={location.pathname}>
             <ErrorBoundary key={location.pathname} renderFallback={renderRouteFallback}>
-              <Suspense fallback={<LoadingScreen />}>
+              <Suspense fallback={<BrandLoadingScreen />}>
                 <Routes location={location}>
                   <Route path="/onboarding" element={<OnboardingPage />} />
                 </Routes>
@@ -242,7 +242,7 @@ function AnimatedRoutes() {
             {/* Per-route boundary: a crash in one page leaves the header and shell working.
                 Keyed by pathname so navigating away clears the error. */}
             <ErrorBoundary key={location.pathname} renderFallback={renderRouteFallback}>
-              <Suspense fallback={<LoadingScreen />}>
+              <Suspense fallback={<BrandLoadingScreen />}>
                 <Routes location={location}>
                   <Route path="/" element={<Index />} />
                   <Route path="/wizard" element={<WizardPage />} />
