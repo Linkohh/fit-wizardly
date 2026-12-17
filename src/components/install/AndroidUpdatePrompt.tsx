@@ -14,7 +14,12 @@ import {
 import { hasStoredConsent, onConsentChange } from '@/lib/consent';
 import { useAuthStore } from '@/stores/authStore';
 import { usePlanStore } from '@/stores/planStore';
-import { PREVIEW_APK_URL, watchAndroidPreview } from './androidPreview';
+import {
+  PREVIEW_APK_URL,
+  readDismissedBuild,
+  rememberDismissedBuild,
+  watchAndroidPreview,
+} from './androidPreview';
 
 export default function AndroidUpdatePrompt() {
   const { t } = useTranslation();
@@ -23,7 +28,7 @@ export default function AndroidUpdatePrompt() {
   const isAuthenticating = useAuthStore((state) => state.isLoading || state.showAuthModal);
   const hasWorkout = usePlanStore((state) => Boolean(state.activeWorkout));
   const [available, setAvailable] = useState<number | null>(null);
-  const [dismissed, setDismissed] = useState<number | null>(null);
+  const [dismissed, setDismissed] = useState<number | null>(readDismissedBuild);
 
   useEffect(() => {
     if (!hasConsent) return;
@@ -36,7 +41,7 @@ export default function AndroidUpdatePrompt() {
     pathname === '/onboarding' ||
     pathname === '/wizard' ||
     !available ||
-    available === dismissed
+    (dismissed !== null && available <= dismissed)
   ) {
     return null;
   }
@@ -45,7 +50,10 @@ export default function AndroidUpdatePrompt() {
     <AlertDialog
       open
       onOpenChange={(open) => {
-        if (!open) setDismissed(available);
+        if (!open) {
+          setDismissed(available);
+          rememberDismissedBuild(available);
+        }
       }}
     >
       <AlertDialogContent>

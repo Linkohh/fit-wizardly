@@ -8,6 +8,7 @@ const APK = 'FitWizard-preview_b.apk';
 const RELEASE_API = `https://api.github.com/repos/${REPOSITORY}/releases/tags/${TAG}`;
 const CHECK_INTERVAL_MS = 15 * 60 * 1000;
 const TIMEOUT_MS = 10_000;
+const DISMISSED_BUILD_KEY = 'fitwizard-android-update-dismissed';
 
 // Never navigate to a URL supplied by release metadata.
 export const PREVIEW_APK_URL = `https://github.com/${REPOSITORY}/releases/download/${TAG}/${APK}`;
@@ -19,6 +20,28 @@ const releaseSchema = z.object({
   body: z.string(),
   assets: z.array(z.object({ name: z.string(), state: z.string() })),
 });
+
+/**
+ * The newest build the user chose "Later" for. Saved on the device because swiping the app
+ * away from the recent-apps screen ends the process, and the prompt would otherwise return
+ * on every launch. A newer build prompts again. Unreadable or missing storage reads as null.
+ */
+export function readDismissedBuild(): number | null {
+  try {
+    const build = Number(localStorage.getItem(DISMISSED_BUILD_KEY));
+    return Number.isSafeInteger(build) && build > 0 ? build : null;
+  } catch {
+    return null;
+  }
+}
+
+export function rememberDismissedBuild(build: number): void {
+  try {
+    localStorage.setItem(DISMISSED_BUILD_KEY, String(build));
+  } catch {
+    // Storage is blocked or full: the prompt still stays hidden until the app restarts.
+  }
+}
 
 export function parsePreviewBuild(data: unknown): number | null {
   const result = releaseSchema.safeParse(data);
