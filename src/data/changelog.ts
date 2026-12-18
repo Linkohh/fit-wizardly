@@ -26,6 +26,31 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.2.0',
+    name: 'Restore and refresh',
+    date: '2026-12',
+    highlights: {
+      new: [
+        'A scrolling FitWizard sign in the header and on the loading screen, sized to fit your screen and still when Reduce Motion is on',
+        'Restore from a backup file in Profile: it only adds what this device is missing and never overwrites your data',
+        'Restoring also brings back your badges, exercise favourites, collections and filter presets',
+      ],
+      improved: [
+        'On Android, backups and plan PDFs open the share sheet',
+        'On Android, workout reminders are set again each time you open the app, with a prompt to allow notifications if they are blocked',
+        'Roomier Profile page on phones',
+        'The Android menu closes cleanly after a swipe or when you fold or unfold your phone',
+        'The footer is back on the Android home screen',
+        'Android test builds: Later on the update prompt is remembered, and update checks are gentler',
+      ],
+      fixed: [
+        'Meals, weigh-ins, readiness check-ins and challenges now use your local day, so the app no longer opens on tomorrow in the evening',
+        'A challenge stays active through its end date',
+        'The web app uses FitWizard fonts again instead of falling back to system fonts',
+      ],
+    },
+  },
+  {
     version: '1.1.0',
     name: 'Your training, kept safe',
     date: '2026-11',
