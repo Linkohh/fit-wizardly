@@ -94,6 +94,9 @@ async function measuredProblems(page: Page, selectors: string[]): Promise<string
       if (!root) continue;
       for (const element of [root, ...Array.from(root.querySelectorAll('*'))]) {
         if (seen.has(element)) continue;
+        // The header brand ticker is a logotype: WCAG 1.4.3 sets no minimum contrast for brand
+        // names, and its gradient-filled glyphs are the "background" this probe would photograph.
+        if (element.closest('.brand-ticker')) continue;
         const ownText = Array.from(element.childNodes).some(
           (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() !== ''
         );

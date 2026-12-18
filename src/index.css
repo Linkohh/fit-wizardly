@@ -2885,3 +2885,135 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 .animate-bounce-right {
   animation: bounce-right 1.2s infinite ease-in-out;
 }
+
+/* =====================================================
+   BRAND TICKER ("Holo Ticker")
+   Endless FitWizard name in the header capsule. The lane is a
+   container, so type scales with the space it has (folded phone
+   small, unfolded phone and desktop larger). Hides itself when
+   there is no room.
+   ===================================================== */
+.brand-ticker {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  --ticker-a: 270 70% 42%;
+  --ticker-b: 330 80% 42%;
+  --ticker-c: 185 90% 26%;
+}
+
+.dark .brand-ticker {
+  --ticker-a: var(--primary);
+  --ticker-b: var(--secondary);
+  --ticker-c: var(--accent);
+}
+
+.brand-ticker__inner {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.brand-ticker__inner--static {
+  display: flex;
+  justify-content: center;
+}
+
+.brand-ticker__track {
+  display: flex;
+  width: max-content;
+  animation: brand-ticker-slide var(--brand-ticker-duration, 20s) linear infinite;
+  will-change: transform;
+}
+
+.brand-ticker__track[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+.brand-ticker__run,
+.brand-ticker__item {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.brand-ticker__text {
+  font-family: Outfit, sans-serif;
+  font-weight: 500;
+  font-size: clamp(11px, 5.2cqw, 19px);
+  line-height: 1;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  padding-right: 1em;
+  white-space: nowrap;
+  background-image: linear-gradient(
+    90deg,
+    hsl(var(--ticker-a)),
+    hsl(var(--ticker-b)),
+    hsl(var(--ticker-c)),
+    hsl(var(--ticker-a))
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* A real, readable colour for contrast tools and as a fallback; the gradient
+     is painted through the text by making the fill transparent. */
+  color: hsl(var(--ticker-a));
+  -webkit-text-fill-color: transparent;
+  animation: brand-ticker-sweep 7s linear infinite;
+}
+
+.brand-ticker__inner--static .brand-ticker__text {
+  animation: none;
+  padding-right: 0;
+  background-size: 100% 100%;
+}
+
+.brand-ticker__star {
+  font-size: clamp(9px, 4cqw, 14px);
+  line-height: 1;
+  padding-right: 1.2em;
+  color: hsl(var(--ticker-c));
+  opacity: 0.85;
+}
+
+.dark .brand-ticker__text {
+  filter: drop-shadow(0 0 8px hsl(var(--primary) / 0.45));
+}
+
+.brand-ticker__track[data-paused='true'] .brand-ticker__text {
+  animation-play-state: paused;
+}
+
+/* No room (for example beside the wide desktop nav): hide rather than cram */
+@container (max-width: 120px) {
+  .brand-ticker__inner {
+    display: none;
+  }
+}
+
+@keyframes brand-ticker-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes brand-ticker-sweep {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-ticker__track,
+  .brand-ticker__text {
+    animation: none;
+  }
+}
