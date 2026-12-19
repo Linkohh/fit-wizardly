@@ -1,5 +1,7 @@
 import { Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { englishGuides } from '../englishGuides';
+import { normalizeExerciseLibraryLocale } from '../locales';
 import {
   hasInstructions,
   instructionParagraphs,
@@ -45,16 +47,21 @@ function SourceText({ description }: { description: string }) {
 const disclosure = 'cursor-pointer py-3 text-sm font-semibold text-white/90 marker:text-violet-300';
 export function ExerciseInstructions({
   exercise,
+  locale,
   description,
 }: {
   exercise: ExerciseLibraryRecord;
+  locale: string;
   description: string;
 }) {
   const { t } = useTranslation();
   const labels = guides.get(exercise.id);
   const prefix = 'exerciseGuide.' + exercise.id.slice('wger:'.length);
+  const english =
+    normalizeExerciseLibraryLocale(locale) === 'en' ? englishGuides[exercise.id] : undefined;
   const authoredSteps =
     labels?.map((key, i) => ({ label: t('exerciseGuide.' + key), text: t(prefix + 'abc'[i]) })) ??
+    english?.map((text) => ({ text, label: '' })) ??
     (Array.isArray(exercise.steps)
       ? exercise.steps
           .filter((step) => typeof step === 'string' && step.trim())

@@ -135,7 +135,11 @@ function DetailBody({
                 <Heart className={cn('h-5 w-5', favorite && 'fill-rose-400 text-rose-400')} />
               </Button>
             </div>
-            <ExerciseInstructions exercise={exercise} description={displayContent.description} />
+            <ExerciseInstructions
+              locale={locale}
+              exercise={exercise}
+              description={displayContent.description}
+            />
             <details className="border-y border-white/10 py-3">
               <summary className="cursor-pointer text-sm font-semibold text-white marker:text-violet-300">
                 {t('exerciseGuide.muscles')}

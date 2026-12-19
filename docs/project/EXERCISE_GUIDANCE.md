@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [483 numbered English guides](#description-checklist-and-next-actions). All 86 previously pending candidates have a disposition. Next owner Lincoln or designated release reviewer. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [534 numbered English guides](#priority-review--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -254,9 +254,9 @@ Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID link
 - [ ] Content reviewer: check new instructions and localized wording, starting with the three authored guides. Record corrections, reviewer and evidence here.
 - [ ] Release reviewer: complete the preview, device and accessibility checks above. Deployment remains pending.
 
-Each group below uses wger source IDs. The four open groups are mutually exclusive. Review for movement, equipment, source and safety cues before changing content. A concise single action can remain prose. Recount after snapshot changes.
+Each group below uses wger source IDs. These are the four original groups. The priority review below supersedes the first two counts. Review for movement, equipment, source and safety cues before changing content. A concise single action can remain prose. Recount after snapshot changes.
 
-- [ ] Find reliable instructions for 23 blank records and placeholder 205 (24)
+- [x] Investigate 23 blanks and placeholder 205. Six remain open below.
 
 <details>
 <summary>Show 24 IDs</summary>
@@ -265,7 +265,7 @@ Each group below uses wger source IDs. The four open groups are mutually exclusi
 
 </details>
 
-- [ ] Prioritize editorial review of descriptions over 400 characters (44)
+- [x] Triage 44 descriptions over 400 characters. Eleven remain open below.
 
 <details>
 <summary>Show 44 IDs</summary>
@@ -300,3 +300,18 @@ Each group below uses wger source IDs. The four open groups are mutually exclusi
 12, 48, 50, 51, 57, 91, 92, 94, 132, 145, 148, 161, 172, 178, 189, 211, 222, 235, 245, 260, 265, 275, 308, 331, 351, 373, 395, 397, 406, 418, 468, 513, 569, 571, 572, 578, 583, 591, 622, 623, 628, 629, 691, 713, 1001, 1013, 1014, 1019, 1086, 1087, 1088, 1192, 1208, 1209, 1210, 1244, 1266, 1270, 1287, 1290, 1304, 1312, 1412, 1414, 1415, 1424, 1425, 1426, 1430, 1450, 1452, 1457, 1475, 1478, 1490, 1530, 1576, 1602, 1607, 1616, 1670, 1680, 1686, 1734, 1736, 1744, 1745, 1842, 1865, 1877, 1915, 1949, 1969, 2482, 2484, 2494, 2530, 2624, 2633, 2636, 2637, 2638, 2661, 2663, 2664, 2665, 2667, 2668, 2674, 2675, 2689, 2690, 2691, 2726, 2728, 2731, 2735, 2736, 2737, 2762, 2771
 
 </details>
+
+## Priority review · 19 December 2026
+
+- 18:53 UTC · Lincoln requested continuing the checklist. Codex opened the 24 missing/placeholder records and 44 longest source descriptions. Check same-record translations, local backup matches and variation conflicts before filling gaps.
+
+### Results and remaining work
+
+- [x] Codex reviewed all 68 priority IDs against snapshot 3b62c20f. Added 51 three-step English guides in `src/features/exercise-library/englishGuides.ts`. Other locales retain their existing guidance. No catalog, workout, API or media changes.
+- [x] Filled 18 gaps. Same-record Spanish supplied 56, 71, 139, 165, 205, 208, 366, 543, 802, 803. German supplied 346, 367, 375, 539, 575. Portuguese supplied 477, 702. The local legacy catalog supplied barbell Overhead Press (687).
+- [x] Condensed 33 long entries with the original under Full instructions. Used the English records with additional Spanish detail for 194 and legacy Chin-Up and Plank for 152 and 1307. IDs 84, 152, 194, 239, 256, 348, 369, 570, 616, 718, 957, 1080, 1112, 1113, 1131, 1207, 1261, 1303, 1307, 1377, 1449, 1474, 1476, 1477, 1511, 1512, 1593, 1702, 1704, 1735, 1747, 1751, 1947.
+- [x] Recounted 986 unique snapshot records using the eight localized IDs, English guide keys and sourceGuide steps. 534 have numbered guidance (8 localized + 51 English + 475 formatted). 452 remain without numbered steps (6 + 11 + 117 + 318). Recheck on catalog refresh.
+- [ ] Content reviewer to confirm six missing variants before writing instructions. Resolve equipment or grip for 258, 259 and 510, narrow stance for 341, conflicting movement for 516 and machine versus dumbbell for 556.
+- [ ] Content reviewer to verify 11 long entries. Check advanced technique for 282, 423 and 1263. Identify the variant or resolve contradictory cues for 508, 545, 1096 and 1748. Obtain actual steps for 1314, 1318 and 1320. Review 2671 as a complete routine.
+- [ ] Verify the 51 new guides for technique and source attribution before release. Localization reviewer to assess additional languages. Continue through the 117 medium and 318 short descriptions listed above.
+- [x] 18:57 UTC · Codex verified both TypeScript projects, production build, 1,777 Vitest tests including language switching and disclosure, lint (zero errors, four existing warnings) and git diff --check. Chrome passed three smoke checks plus four temporary 390×844 reduced-motion checks. Dumbbell Lunges Standing and Overhead Press showed three steps, Wall Squat expanded the original, and Front pull wide retained its missing state. These are browser checks only. Device, screen reader and deployed checks remain open.
