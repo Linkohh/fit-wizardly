@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [720 numbered English guides](#short-descriptions--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [780 numbered English guides](#source-comparison--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -334,7 +334,7 @@ Each group below uses wger source IDs. These are the four original groups. The p
 
 - 19:11 UTC · Lincoln requested continuation and an ETA. Codex started the 318 short entries with 65 earlier content questions still open. Initial estimate for this pass and local verification was 10–20 minutes, excluding external review and release.
 
-### Current content checklist
+### Short pass checkpoint
 
 - [x] Codex triaged all 318 short descriptions against snapshot 3b62c20f. Added 119 English guides with three steps, leaving the original behind Full instructions. The 23 single activities below retain prose. The remaining 176 need further work.
 - [x] Recounted the 986 records. 720 have numbered English guidance (475 formatted, 8 localized and 237 English three-step guides). Of the other 266, 25 stay as prose by design and **241 need a content decision**. That includes 176 short, 48 medium, 11 long and 6 missing. These are distinct from final technique, license and translation checks on the published wording.
@@ -363,3 +363,28 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [ ] Before release, review the new English instructions, source credit and translations. Run physical device, assistive technology and deployed preview checks above. No release date is established.
 - [x] 19:15 UTC · Codex verified 1,779 Vitest tests including guide ID alignment and placeholder detection, both TypeScript projects, production build, lint (four existing warnings, zero errors) and git diff --check. Chrome passed 13 checks in 46.1 seconds. Three catalog smoke checks covered desktop, tablet and phone. Ten temporary reduced-motion phone checks covered Front Squats, Cat-Cow expansion, Hip Circles and Squat -> Stand Coordination fallbacks, Dead Bug (Custom), Leg Extension (Custom), live Glute Bridge playback, Good Morning expansion, Dumbbell Front Squat and Band Finger Extensions.
 - Estimate at this checkpoint — allow 15–30 minutes for another local source comparison and verification pass on the 241 open entries. The number resolvable depends on exact source matches. Content sign-off, media expansion, real-device checks and deployment are separate.
+
+## Source comparison · 19 December 2026
+
+- 19:16 UTC · Lincoln approved continuation. Codex opened the 241 unresolved records, starting with the 15 unavailable descriptions. Compare variants, equipment and instructions against same-record translations and bundled sources.
+
+### Current content checklist
+
+- [x] 19:20 UTC · Codex compared all 241 outstanding IDs with the bundled records and legacy name candidates. Added 60 English guides in `matchedEnglishGuides.ts`. All 25 existing single activities remain prose. No new API or media mappings.
+- [x] Reviewed the actual detail images for 1861, 1862, 1868, 1870, 1872, 1874, 1875, 1876. Used the standing variation for Hip Circles, a half-kneeling twist, the pictured post support for the calf stretch and the three-angle pose for Pigeon. Corroborated 1862, 1870 and 1874 against legacy Standing Hip Circles, Hamstring Stretch and Runner's Stretch. The eight guides replace placeholder prompts. No source photos were added to the repo.
+- [x] Same-record Spanish or German wording informed 193, 237, 376, 379, 454, 495, 538, 912, 913, 914, 915, 926, 959, 975, 1289, 1514, 1529, 1650, 1706. Used German pike instructions for 454 because the legacy entry describes an ordinary push-up.
+- [x] Used corresponding movement and equipment cues from the local legacy catalog for 354, 355, 501, 805, 828, 916, 918, 919, 1111, 1239, 1240, 1243, 1293, 1296, 1508, 1515, 1531, 1657, 1658, 1918, 1929, 2543, 2712, 2722, 2723. Adapted related wger guides for 380, 493, 1408, 1737, 1807, 1904, 2621, 2677 using 1725, 495, 718, 477 plus 152, 1753, 926, 454 and 2749 respectively.
+- [x] Snapshot 3b62c20f now has 780 numbered guides (475 formatted, 8 localized and 297 English three-step), 25 intentional prose and 181 unresolved (7 unavailable, 133 other short, 30 medium and 11 long). The list below supersedes earlier queues.
+- [ ] Confirm equipment and variants for 258, 259, 341, 510, 516, 556 and 2645. Neither the exercise images nor the translations resolve these seven. The last is an importer placeholder.
+- [ ] Review the 33 remaining image-backed records for exact movement matches — 81, 167, 171, 282, 364, 804, 909, 927, 958, 960, 976, 978, 1022, 1109, 1119, 1120, 1138, 1186, 1188, 1274, 1275, 1298, 1521, 1635, 1637, 1638, 1642, 1654, 1733, 1738, 1748, 1916, 1971.
+- [ ] Source or clarify the other 141 entries below. Avoid guessing from the title. Check equipment, language, safety cues and content credit before approval.
+
+<details>
+<summary>141 remaining entries without a catalog image but with some text</summary>
+
+177, 182, 289, 382, 423, 441, 498, 500, 508, 545, 577, 604, 614, 672, 674, 675, 683, 688, 711, 722, 801, 820, 821, 910, 911, 917, 922, 923, 962, 1090, 1092, 1093, 1096, 1099, 1102, 1116, 1132, 1214, 1216, 1234, 1241, 1242, 1245, 1246, 1248, 1252, 1263, 1273, 1292, 1294, 1302, 1314, 1318, 1320, 1324, 1360, 1361, 1372, 1381, 1384, 1406, 1407, 1438, 1446, 1455, 1458, 1461, 1466, 1467, 1468, 1469, 1471, 1473, 1496, 1503, 1504, 1510, 1516, 1528, 1536, 1546, 1548, 1575, 1579, 1589, 1590, 1591, 1592, 1603, 1630, 1679, 1688, 1703, 1717, 1718, 1739, 1742, 1743, 1755, 1778, 1803, 1839, 1853, 1905, 1907, 1908, 1914, 1919, 1920, 1921, 1924, 1927, 1939, 1950, 1952, 1953, 1954, 1956, 1959, 1960, 1967, 2454, 2486, 2531, 2532, 2535, 2536, 2537, 2539, 2541, 2542, 2564, 2671, 2676, 2700, 2702, 2718, 2721, 2774, 2775, 2777
+
+</details>
+
+- [x] Both TypeScript projects, build, lint (four existing warnings), 1,781 Vitest tests and git diff --check passed. Chrome confirmed eight unavailable states before editing. Afterward 17 checks passed, covering three catalog sizes, all eight replacements, two unavailable cases, three source expansions and Glute Bridge playback. Hip Circles briefly showed a blank white panel while loading.
+- [ ] Verify the new wording and attribution, review translations and complete release checks for devices, assistive technology and deployed playback.
