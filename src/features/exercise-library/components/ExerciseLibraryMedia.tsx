@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, Image as ImageIcon, Layers3, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -41,6 +41,42 @@ function HeartbeatGlyph({ compact = false }: { compact?: boolean }) {
   );
 }
 
+const DETAIL_PHOTO_TIMEOUT_MS = 12_000;
+
+function DetailPhoto({ src, alt, onError }: { src: string; alt: string; onError: () => void }) {
+  const { t } = useTranslation();
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (loaded) return;
+    const timeout = window.setTimeout(onError, DETAIL_PHOTO_TIMEOUT_MS);
+    return () => window.clearTimeout(timeout);
+  }, [loaded, onError]);
+
+  return (
+    <>
+      {!loaded && (
+        <div
+          role="status"
+          className="absolute inset-0 grid place-content-center justify-items-center gap-1 bg-background text-sm text-foreground"
+        >
+          <HeartbeatGlyph compact />
+          {t('common.loading')}
+        </div>
+      )}
+      <img
+        src={src}
+        alt={alt}
+        loading="eager"
+        decoding="async"
+        className={cn('h-full w-full bg-white object-contain', !loaded && 'invisible')}
+        onLoad={() => setLoaded(true)}
+        onError={onError}
+      />
+    </>
+  );
+}
+
 export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
   exercise,
   className,
@@ -74,11 +110,11 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
   const anatomy = resolvedMedia.anatomy;
   const canToggleView = allowViewToggle && anatomy !== null && anatomy.availableViews.length > 1;
 
-  const handleImageError = () => {
+  const handleImageError = useCallback(() => {
     setDisabledVariants((current) =>
       current.includes(resolvedMedia.variant) ? current : [...current, resolvedMedia.variant]
     );
-  };
+  }, [resolvedMedia.variant]);
 
   const renderMediaBadge = () => {
     const icon =
@@ -121,26 +157,28 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
   ) {
     return (
       <div className={cn('relative overflow-hidden bg-black/60', roundedClassName, className)}>
-        <img
-          src={resolvedMedia.imageUrl}
-          alt={resolvedMedia.alt}
-          loading="lazy"
-          decoding="async"
-          className={
-            allowViewToggle
-              ? 'h-full w-full bg-white object-contain'
-              : 'h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]'
-          }
-          onError={handleImageError}
-        />
-        {!allowViewToggle && (
+        {allowViewToggle ? (
+          <DetailPhoto
+            key={resolvedMedia.imageUrl}
+            src={resolvedMedia.imageUrl}
+            alt={resolvedMedia.alt}
+            onError={handleImageError}
+          />
+        ) : (
           <>
-            {' '}
+            <img
+              src={resolvedMedia.imageUrl}
+              alt={resolvedMedia.alt}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              onError={handleImageError}
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/10" />
             <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
             {renderMediaBadge()}
           </>
-        )}{' '}
+        )}
       </div>
     );
   }

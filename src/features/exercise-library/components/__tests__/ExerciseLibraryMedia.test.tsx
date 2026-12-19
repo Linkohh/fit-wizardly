@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ExerciseLibraryMedia } from '../ExerciseLibraryMedia';
 import type { ExerciseLibraryRecord } from '../../types';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
+    t: (key: string) => key,
     i18n: {
       language: 'en',
     },
@@ -67,6 +68,57 @@ describe('ExerciseLibraryMedia', () => {
     const image = screen.getByRole('img', { name: 'Push-Up' });
     expect(image).toHaveAttribute('loading', 'lazy');
     expect(image).toHaveAttribute('decoding', 'async');
+  });
+
+  it('shows loading until the detail photo arrives and resets on a different photo', () => {
+    function detail(id: number) {
+      const url = 'https://cdn.example.com/' + id + '.jpg';
+      return (
+        <ExerciseLibraryMedia
+          allowViewToggle
+          exercise={buildExercise({
+            id: 'wger:' + id,
+            sourceId: id,
+            imageUrl: url,
+            imageUrls: [url],
+          })}
+        />
+      );
+    }
+    const { rerender } = render(detail(1));
+    expect(screen.getByRole('status')).toHaveTextContent('common.loading');
+    const image = screen.getByAltText('Push-Up');
+    expect(image).toHaveAttribute('loading', 'eager');
+    fireEvent.load(image);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(image).toBeVisible();
+
+    rerender(detail(2));
+    expect(screen.getByRole('status')).toBeVisible();
+    fireEvent.error(screen.getByAltText('Push-Up'));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByText('Muscle map')).toBeVisible();
+  });
+
+  it('uses the anatomy fallback when a detail request stalls', () => {
+    vi.useFakeTimers();
+    try {
+      const imageUrl = 'https://cdn.example.com/stalled.jpg';
+      render(
+        <ExerciseLibraryMedia
+          allowViewToggle
+          exercise={buildExercise({ imageUrl, imageUrls: [imageUrl] })}
+        />
+      );
+      expect(screen.getByRole('status')).toBeVisible();
+      act(() => {
+        vi.advanceTimersByTime(12_000);
+      });
+      expect(screen.queryByRole('status')).toBeNull();
+      expect(screen.getByText('Muscle map')).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('renders the anatomy fallback when no image is available but muscles are mappable', () => {

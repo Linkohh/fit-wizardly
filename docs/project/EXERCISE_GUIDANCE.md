@@ -388,3 +388,10 @@ Each group below uses wger source IDs. These are the four original groups. The p
 
 - [x] Both TypeScript projects, build, lint (four existing warnings), 1,781 Vitest tests and git diff --check passed. Chrome confirmed eight unavailable states before editing. Afterward 17 checks passed, covering three catalog sizes, all eight replacements, two unavailable cases, three source expansions and Glute Bridge playback. Hip Circles briefly showed a blank white panel while loading.
 - [ ] Verify the new wording and attribution, review translations and complete release checks for devices, assistive technology and deployed playback.
+
+### Photo loading follow-up
+
+- 19:21 UTC · Codex observed the blank detail photo during the Hip Circles check. Verify delayed load, changing exercises and failed image fallback without changing card loading.
+- [x] 19:24 UTC · Codex reproduced the missing status in a failing component test. Detail photos now load immediately with localized feedback. The selected photo resets on URL changes. An error or 12-second timeout activates the existing fallback. Catalog thumbnails keep lazy loading. Written steps stay visible throughout.
+- [x] An initial Chrome run passed 16/17 with Side stretch still loading at 8.5 seconds. Added a timeout test and confirmed the final 18/18 Chrome checks, including an intentionally delayed Hip Circles photo, a successful Side stretch load and an independently stalled Side stretch. All 1,783 Vitest tests passed along with both TypeScript projects, the production build and lint (zero errors and four existing warnings). The browser checks used a temporary local spec in addition to the three tracked catalog smoke tests.
+- [ ] On physical devices, throttle the connection, verify that guidance stays readable and confirm a photo failure returns to the muscle map or placeholder. Check that the status is announced once by assistive technology.
