@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ExerciseDemonstration } from '../ExerciseDemonstration';
-import { splitInstructions } from '../../splitInstructions';
+import { sourceSteps, splitInstructions } from '../../splitInstructions';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('framer-motion', () => ({ useReducedMotion: () => true }));
@@ -56,4 +56,15 @@ it('respects reduced motion and falls back through frames to the original diagra
   expect(screen.getAllByRole('img')).toHaveLength(2);
   fireEvent.error(screen.getAllByRole('img')[0]);
   expect(screen.getByText('Original diagram')).toBeVisible();
+});
+
+it('uses source headings and preserves quantities and warnings in order', () => {
+  expect(sourceSteps('• Start: Brace. • Lift 2.5 kg • Caution: Stop if painful.')).toEqual([
+    { label: 'Start', text: 'Brace.' },
+    { label: '', text: 'Lift 2.5 kg' },
+    { label: 'Caution', text: 'Stop if painful.' },
+  ]);
+  expect(sourceSteps('1. Préparation: Debout. 2. Descendre.')).toHaveLength(2);
+  expect(sourceSteps('Important setup. • Move • Rest')).toEqual([]);
+  expect(sourceSteps('• One sentence.')).toEqual([]);
 });

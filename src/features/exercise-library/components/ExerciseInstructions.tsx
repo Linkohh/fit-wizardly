@@ -1,6 +1,6 @@
-import { splitInstructions } from '../splitInstructions';
 import { Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { sourceSteps, splitInstructions } from '../splitInstructions';
 import type { ExerciseLibraryRecord } from '../types';
 
 const guides = new Map([
@@ -50,13 +50,14 @@ export function ExerciseInstructions({
   const { t } = useTranslation();
   const labels = guides.get(exercise.id);
   const prefix = 'exerciseGuide.' + exercise.id.slice('wger:'.length);
-  const steps =
+  const authoredSteps =
     labels?.map((key, i) => ({ label: t('exerciseGuide.' + key), text: t(prefix + 'abc'[i]) })) ??
     (Array.isArray(exercise.steps)
       ? exercise.steps
           .filter((step) => typeof step === 'string' && step.trim())
           .map((text) => ({ text, label: '' }))
       : []);
+  const steps = authoredSteps.length ? authoredSteps : sourceSteps(description);
   return (
     <section className="min-w-0 space-y-4 break-words text-[15px] leading-relaxed text-white/85">
       <h3 className="text-xl font-bold tracking-tight text-white">{t('exerciseGuide.how')}</h3>
@@ -98,7 +99,7 @@ export function ExerciseInstructions({
             <p className="pb-3">{t(prefix + 'error')}</p>
           </details>
         )}
-        {steps.length > 0 && description && (
+        {authoredSteps.length > 0 && description && (
           <details>
             <summary className={disclosure}>{t('exerciseGuide.more')}</summary>
             <div className="pb-3">

@@ -4,7 +4,7 @@
 Local feature branch for preview_b. Lincoln provided a local key. Codex implemented and tested the pilot. See [tracking checklist and provider setup](../EXERCISE_GUIDANCE.md).
 
 ## What changed
-The title no longer covers the illustration. Four verified looping demos and five localized guides help users follow the movement. Other exercises retain existing visuals with reformatted instructions. Workout selection and generation are unchanged.
+The title no longer covers the illustration. 50 verified looping demos, five localized guides and 119 additional English source lists with numbered steps help users follow the movement. Other exercises retain existing visuals with reformatted instructions. Workout selection and generation are unchanged.
 
 ## Contracts
 GET /api/exercise-demo?id=wger:1551 uses a server-only key. The app receives only validated media metadata, expiry and credit. No schema migration. See the tracker for fallback status codes and quota behavior.
