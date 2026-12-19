@@ -44,6 +44,7 @@ const appVersion: string = JSON.parse(
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
+  if (env.CROSSFITOS_API_KEY) process.env.CROSSFITOS_API_KEY ??= env.CROSSFITOS_API_KEY;
   if (env.API_NINJAS_API_KEY && !process.env.API_NINJAS_API_KEY) {
     process.env.API_NINJAS_API_KEY = env.API_NINJAS_API_KEY;
   }

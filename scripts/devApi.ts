@@ -1,3 +1,4 @@
+import { handleDemo } from '../api/_lib/exerciseDemo';
 import { isIP } from 'node:net';
 import { parse } from 'node:querystring';
 import {
@@ -40,6 +41,7 @@ export function createDevApiRouter(env: Record<string, string>, protocol: 'http'
       '/api/motivation-quote',
       { handle: handleMotivationQuoteRequest, limiter: createRateLimiter() },
     ],
+    ['/api/exercise-demo', { handle: handleDemo, limiter: createRateLimiter() }],
     ['/api/proxy-wger', { handle: handleWgerProxyRequest, limiter: createRateLimiter() }],
   ]);
 

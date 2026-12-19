@@ -15,8 +15,8 @@ Done requires evidence. Review means implemented with checks outstanding. Blocke
 | Stage | Owner | Status (UTC, 19 Dec 2026) | Acceptance and evidence |
 |---|---|---|---|
 | 1 Prepare | Codex | Done 14:11 | Fresh preview_b f8b496b, npm ci, 262 baseline library/API tests passed |
-| 2 Integrate | Codex | Active 14:11 | Shared dev/production endpoint, safe config, expiry, limits, failures and runbook |
-| 3 Guide | Codex | Pending | Accessible playback and fallbacks, concise localized instructions, originals and secondary details |
+| 2 Integrate | Codex | Review 14:14 | Shared dev/production endpoint, safe config, expiry, limits, failures and runbook |
+| 3 Guide | Codex | Active 14:14 | Accessible playback and fallbacks, concise localized instructions, originals and secondary details |
 | 4 Verify | Codex | Pending | Lint, types, build, Vitest, browser checks, screenshots and regressions |
 | 5 Enable live | Key owner + reviewer | Blocked 14:11 | Configure private key, inspect clips and licenses, verify usage, exact matches and deployed playback |
 | 6 Handoff | Codex | Pending | Record evidence, limitations, rollback and PR notes |
@@ -26,3 +26,12 @@ Done requires evidence. Review means implemented with checks outstanding. Blocke
 
 - 14:11 Codex preserved the pre-existing untracked AGENTS.md in /private/tmp/fit-guidance-4a7307ce/ before checkout. The branch supplies a tracked copy. No key found. Next implement API with fixtures and record configuration.
 
+- 14:14 Codex added the optional API. 63 API/dev tests and both TS projects passed. Four provider page matches out of 986 bundled records, zero signed clips visually checked. Next build the details view.
+
+## Provider runbook
+
+1. Key owner signs in at [CrossFitOS](https://crossfitos.com/developers), creates a dedicated free key, and sets CROSSFITOS_API_KEY in ignored .env.local or the Vercel server environment for the intended deployment. Restart Vite or redeploy after changing it. Never put it in VITE_ variables, commits, logs or screenshots.
+2. Verify GET /api/exercise-demo?id=wger:1551 in the local app. Expect 200 with signed MP4, expiry and attribution. Missing key, cooldown, exhausted budget or rejected data yields 204. Bad ID gives 400, guard limits give 429, network failure gives 503. Existing visuals remain available. Never log signed URLs.
+3. Compare movement, equipment and variation before expanding src/lib/exerciseDemo.ts. Check [bench press](https://crossfitos.com/exercises/bench-press/), [push-up](https://crossfitos.com/exercises/push-up), [jumping jacks](https://crossfitos.com/exercises/jumping-jacks) and [mountain climbers](https://crossfitos.com/exercises/mountain-climbers). Skip kettlebell goblet squat for dumbbell wger:203. Preserve visible CC BY-SA 4.0 credit. No bulk downloads.
+4. Check the provider dashboard or authenticated GET /api/v1/usage daily after enabling. API limits 60/min and 5,000/day UTC. Media limits 1,200/min and 50,000/day including range requests. Cache per instance until one minute before expiry, private browser cache up to one hour. Local reservations and provider remaining counts aim to stop at 4,000. Multiple cold starts can overshoot. Disable the key and investigate if exceeded.
+5. To roll back media, unset the key and restart/redeploy. Revoke the key for immediate invalidation of existing links. For full rollback revert the feature commits in reverse order. No database changes.
