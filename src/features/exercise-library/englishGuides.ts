@@ -1,5 +1,8 @@
+import { mediumEnglishGuides } from './mediumEnglishGuides';
+
 // Reviewed against the pinned catalog. See EXERCISE_GUIDANCE.md for sources and holds.
 export const englishGuides: Readonly<Partial<Record<string, readonly [string, string, string]>>> = {
+  ...mediumEnglishGuides,
   'wger:56': [
     'Lie on your back with your knees bent.',
     'Gently firm your abdomen, sides and lower back.',

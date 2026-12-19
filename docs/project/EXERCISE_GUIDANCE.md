@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [534 numbered English guides](#priority-review--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [601 numbered English guides](#medium-descriptions--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -254,7 +254,7 @@ Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID link
 - [ ] Content reviewer: check new instructions and localized wording, starting with the three authored guides. Record corrections, reviewer and evidence here.
 - [ ] Release reviewer: complete the preview, device and accessibility checks above. Deployment remains pending.
 
-Each group below uses wger source IDs. These are the four original groups. The priority review below supersedes the first two counts. Review for movement, equipment, source and safety cues before changing content. A concise single action can remain prose. Recount after snapshot changes.
+Each group below uses wger source IDs. These are the four original groups. The priority and medium reviews below supersede the first three counts. Review for movement, equipment, source and safety cues before changing content. A concise single action can remain prose. Recount after snapshot changes.
 
 - [x] Investigate 23 blanks and placeholder 205. Six remain open below.
 
@@ -274,7 +274,7 @@ Each group below uses wger source IDs. These are the four original groups. The p
 
 </details>
 
-- [ ] Review 201–400 character descriptions for separate actions (117)
+- [x] Triage 117 descriptions of 201–400 characters. See medium review below.
 
 <details>
 <summary>Show 117 IDs</summary>
@@ -315,3 +315,17 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [ ] Content reviewer to verify 11 long entries. Check advanced technique for 282, 423 and 1263. Identify the variant or resolve contradictory cues for 508, 545, 1096 and 1748. Obtain actual steps for 1314, 1318 and 1320. Review 2671 as a complete routine.
 - [ ] Verify the 51 new guides for technique and source attribution before release. Localization reviewer to assess additional languages. Continue through the 117 medium and 318 short descriptions listed above.
 - [x] 18:57 UTC · Codex verified both TypeScript projects, production build, 1,777 Vitest tests including language switching and disclosure, lint (zero errors, four existing warnings) and git diff --check. Chrome passed three smoke checks plus four temporary 390×844 reduced-motion checks. Dumbbell Lunges Standing and Overhead Press showed three steps, Wall Squat expanded the original, and Front pull wide retained its missing state. These are browser checks only. Device, screen reader and deployed checks remain open.
+
+## Medium descriptions · 19 December 2026
+
+- 18:58 UTC · Lincoln approved continuation. Codex started reviewing 117 descriptions of 201–400 characters and checking existing exercise detail behavior.
+
+- [x] 19:01 UTC · Codex checked 117 wger entries in snapshot 3b62c20f. Added 67 English three-step guides in `mediumEnglishGuides.ts`. Full instructions keeps the source available. The locale fallback, demo mapping, API and plan generator are unchanged.
+- [x] New IDs 41, 137, 146, 173, 291, 294, 312, 314, 427, 448, 478, 484, 661, 974, 980, 1103, 1137, 1141, 1195, 1260, 1280, 1392, 1399, 1479, 1485, 1580, 1582, 1613, 1620, 1621, 1639, 1640, 1641, 1652, 1656, 1660, 1668, 1732, 1823, 1832, 1847, 1928, 1931, 1933, 1935, 1936, 1948, 2481, 2485, 2622, 2686, 2687, 2692, 2695, 2727, 2729, 2732, 2733, 2734, 2740, 2742, 2743, 2744, 2745, 2746, 2769, 2770.
+- [x] Retain 2480 and 2487 as single swimming activities in prose. No sequence needed.
+- [ ] Content reviewer to check conflicting variants, equipment or technique-sensitive instructions for 81, 167, 171, 193, 577, 975, 1216, 1246, 1455, 1642, 1733, 2486, 2541, 2676. Examples include the single-arm title with plural weights on 81 and the barbell cue on dumbbell side bend 577.
+- [ ] Find complete movement instructions or confirm that prose is sufficient for 177, 364, 376, 495, 805, 828, 960, 1109, 1111, 1234, 1242, 1289, 1296, 1298, 1302, 1324, 1407, 1408, 1514, 1529, 1548, 1630, 1638, 1650, 1654, 1703, 1706, 1914, 1927, 1929, 2454, 2543, 2677, 2712. These 34 mainly describe benefits, equipment or a single action.
+- [x] Recounted 601 of 986 with numbered English instructions (8 localized, 118 English, 475 automatically formatted). Of 385 without numbered steps, 17 are earlier holds, 50 remain prose in this batch and 318 short descriptions are next.
+- [x] Added a Vitest check for every new ID against the pinned source and existing automatic formatting. All 1,778 tests, both TypeScript projects and production build passed. Lint had four existing warnings and zero errors.
+- [x] Chrome passed three catalog smoke checks and seven temporary phone checks at 390×844 with reduced motion. Verified Glute Bridge playback by advancing video time, Wall Squat and Good Morning text expansion, Front pull wide fallback, and three steps on Dumbbell Lunges Standing, Dumbbell Front Squat and Band Finger Extensions.
+- [ ] Review the new English wording and translations before release. Physical devices, assistive technology and deployed preview remain open.
