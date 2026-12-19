@@ -1,5 +1,13 @@
 {
     "exerciseGuide": {
+        "left": "Izquierda",
+        "center": "Centro",
+        "right": "Derecha",
+        "speed": "Velocidad",
+        "replay": "Repetir",
+        "positions": "Posiciones",
+        "video": "Vídeo",
+        "angle": "Ángulo de cámara",
         "how": "Cómo hacerlo",
         "tip": "Consejo técnico",
         "more": "Instrucciones completas",

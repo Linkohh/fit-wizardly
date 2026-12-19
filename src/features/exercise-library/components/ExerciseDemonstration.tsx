@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { apiUrl } from '@/lib/apiBase';
@@ -43,30 +44,81 @@ interface Props {
   children: ReactNode;
 }
 
-export function ExerciseDemonstration({ id, name, children }: Props) {
+const control =
+  'min-h-11 rounded-lg px-3 text-sm text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-violet-300 aria-pressed:bg-violet-400/25 aria-pressed:text-violet-100';
+
+type MediaProps = { demo: ExerciseDemo; name: string; onFailure: () => void };
+
+function PoseViewer({ demo, name, onFailure }: MediaProps) {
+  const { t } = useTranslation();
+  const [angle, setAngle] = useState(1);
+  const labels = ['left', 'center', 'right'].map((key) => t('exerciseGuide.' + key));
+  return (
+    <>
+      <img
+        className="min-h-0 w-full flex-1 object-contain"
+        alt={name + ' · ' + labels[angle]}
+        key={angle}
+        src={demo.frames[angle].url}
+        onError={onFailure}
+      />
+      <div role="group" aria-label={t('exerciseGuide.angle')} className="flex justify-center gap-1">
+        {labels.map((label, i) => (
+          <button
+            type="button"
+            key={i}
+            className={control}
+            aria-pressed={angle === i}
+            onClick={() => setAngle(i)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function ClipViewer({
+  demo,
+  name,
+  onFailure,
+}: MediaProps & { demo: Extract<ExerciseDemo, { motion: 'rep' }> }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
-  const demo = useDemo(id);
-  const [failed, setFailed] = useState<'clip' | 'frames' | null>(null);
-  if (!demo || failed === 'frames') return children;
+  const player = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  const [inspect, setInspect] = useState(false);
+  const [speed, setSpeed] = useState(1);
   const frames = demo.frames;
-  if (failed === 'clip' && frames.length < 2) return children;
+  const showFrames = failed || inspect;
+  function replay() {
+    const video = player.current;
+    if (!video) return;
+    video.currentTime = 0;
+    void video.play().catch(() => {
+      if (video.error) setFailed(true);
+    });
+  }
   return (
-    <div className="flex h-full flex-col bg-black">
-      {failed === 'clip' ? (
+    <>
+      {showFrames ? (
         <div className="grid min-h-0 flex-1 grid-cols-2">
           {[frames[0], frames[frames.length - 1]].map((frame, i) => (
-            <img
-              key={i}
-              className="h-full min-h-0 w-full object-contain"
-              src={frame.url}
-              alt={name + ' · ' + t(i === 0 ? 'exerciseGuide.start' : 'exerciseGuide.peak')}
-              onError={() => setFailed('frames')}
-            />
+            <figure key={i} className="flex min-h-0 flex-col text-center text-sm text-white">
+              <img
+                className="min-h-0 w-full flex-1 object-contain"
+                src={frame.url}
+                alt={name + ' · ' + t(i === 0 ? 'exerciseGuide.start' : 'exerciseGuide.peak')}
+                onError={() => (failed ? onFailure() : setInspect(false))}
+              />
+              <figcaption>{t(i === 0 ? 'exerciseGuide.start' : 'exerciseGuide.peak')}</figcaption>
+            </figure>
           ))}
         </div>
       ) : (
         <video
+          ref={player}
           className="min-h-0 w-full flex-1 object-contain"
           src={demo.clip.url}
           poster={frames[0]?.url}
@@ -76,8 +128,64 @@ export function ExerciseDemonstration({ id, name, children }: Props) {
           playsInline
           loop
           autoPlay={reduced === false}
-          onError={() => setFailed('clip')}
+          onLoadedMetadata={(e) => {
+            e.currentTarget.playbackRate = speed;
+          }}
+          onError={() => (frames.length >= 2 ? setFailed(true) : onFailure())}
         />
+      )}
+      {!failed && (
+        <div className="flex items-center justify-center gap-1">
+          {!inspect && (
+            <>
+              <button
+                className={control}
+                type="button"
+                aria-label={t('exerciseGuide.replay')}
+                onClick={replay}
+              >
+                <RotateCcw size={16} />
+              </button>
+              <select
+                aria-label={t('exerciseGuide.speed')}
+                className={control + ' bg-black'}
+                value={speed}
+                onChange={(e) => {
+                  const rate = Number(e.target.value);
+                  setSpeed(rate);
+                  if (player.current) player.current.playbackRate = rate;
+                }}
+              >
+                {[0.5, 0.75, 1].map((rate) => (
+                  <option key={rate} value={rate}>
+                    {rate}×
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          {frames.length >= 2 && (
+            <button type="button" className={control} onClick={() => setInspect(!inspect)}>
+              {t(inspect ? 'exerciseGuide.video' : 'exerciseGuide.positions')}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function ExerciseDemonstration({ id, name, children }: Props) {
+  const demo = useDemo(id);
+  const [failed, setFailed] = useState(false);
+  if (!demo || failed) return children;
+  const onFailure = () => setFailed(true);
+  return (
+    <div className="flex h-full flex-col bg-black">
+      {demo.motion === 'still' ? (
+        <PoseViewer demo={demo} name={name} onFailure={onFailure} />
+      ) : (
+        <ClipViewer demo={demo} name={name} onFailure={onFailure} />
       )}
       <details className="max-h-20 overflow-auto px-3 py-1 text-xs text-white/85">
         <summary className="cursor-pointer text-center">CrossFitOS · CC BY-SA 4.0</summary>

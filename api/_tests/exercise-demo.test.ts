@@ -76,3 +76,16 @@ it('does not expose provider errors', async () => {
   expect(res.statusCode).toBe(503);
   expect(JSON.stringify(res.body)).not.toContain('test-only');
 });
+
+it('only serves ordered, signed camera views for approved poses', async () => {
+  const frames = ['left', 'start', 'right'].map((view) => ({
+    url: 'https://crossfitos.com/exercises/plank/' + view + '.webp?k=test',
+  }));
+  provider.mockResolvedValueOnce(reply({ id: 'plank', motion: 'still', frames: frames.slice(1) }));
+  expect((await request('wger:458')).statusCode).toBe(204);
+  provider.mockResolvedValueOnce(reply({ id: 'plank', motion: 'still', frames }));
+  const result = await request('wger:458');
+  expect(result.body).toMatchObject({ id: 'plank', motion: 'still', frames });
+  expect(result.body).not.toHaveProperty('clip');
+  expect((await request('wger:182')).statusCode).toBe(400);
+});

@@ -90,12 +90,31 @@ const movements = new Map([
   ['wger:2747', 'rope-climb'],
 ]);
 
+const poses = new Map([
+  ['wger:458', 'plank'],
+  ['wger:500', 'reverse-plank'],
+  ['wger:1001', 'high-plank'],
+  ['wger:1002', 'childs-pose'],
+  ['wger:1245', 'front-lever'],
+  ['wger:1408', 'wall-sit'],
+  ['wger:1450', 'cobra-stretch'],
+  ['wger:1452', 'knee-to-chest-stretch'],
+  ['wger:1742', 'back-lever'],
+  ['wger:1843', 'butterfly-stretch'],
+  ['wger:1872', 'pigeon-stretch'],
+  ['wger:2656', 'happy-baby'],
+]);
+
+const poseSlugs = new Set(poses.values());
+
 export function demoMovement(id: string) {
-  return movements.get(id);
+  return movements.get(id) ?? poses.get(id);
 }
 
 export function demoSchema(movement: string) {
-  return z.object({
+  const pose = poseSlugs.has(movement);
+  const base = `https://crossfitos.com/exercises/${movement}/`;
+  const common = z.object({
     id: z.literal(movement),
     frames: z
       .array(
@@ -108,15 +127,26 @@ export function demoSchema(movement: string) {
       )
       .max(120)
       .catch([]),
-    clip: z.object({
-      type: z.literal('video/mp4'),
-      url: z.string().startsWith(`https://crossfitos.com/exercises/${movement}/clip.mp4?`),
-    }),
     attribution: z.object({
       license: z.literal('CC-BY-SA-4.0'),
       text: z.string().trim().min(1).max(800),
     }),
     media_expires_at: z.iso.datetime().refine((value) => Date.parse(value) > Date.now() + 60_000),
+  });
+  if (pose) {
+    const angle = (view: string) =>
+      z.object({ url: z.string().startsWith(base + view + '.webp?') });
+    return common.extend({
+      motion: z.literal('still'),
+      frames: z.tuple([angle('left'), angle('start'), angle('right')]),
+    });
+  }
+  return common.extend({
+    motion: z.literal('rep').default('rep'),
+    clip: z.object({
+      type: z.literal('video/mp4'),
+      url: z.string().startsWith(`https://crossfitos.com/exercises/${movement}/clip.mp4?`),
+    }),
   });
 }
 

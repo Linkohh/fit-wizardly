@@ -52,7 +52,15 @@ it('respects reduced motion and falls back through frames to the original diagra
   const video = await screen.findByLabelText('exerciseGuide.demo');
   expect(video).not.toHaveAttribute('autoplay');
   expect(video).toHaveAttribute('controls');
-  fireEvent.error(video);
+  fireEvent.change(screen.getByLabelText('exerciseGuide.speed'), { target: { value: '0.5' } });
+  expect(video).toHaveProperty('playbackRate', 0.5);
+  fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.positions' }));
+  expect(screen.getAllByRole('img')).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.video' }));
+  const resumed = screen.getByLabelText('exerciseGuide.demo');
+  fireEvent.loadedMetadata(resumed);
+  expect(resumed).toHaveProperty('playbackRate', 0.5);
+  fireEvent.error(resumed);
   expect(screen.getAllByRole('img')).toHaveLength(2);
   fireEvent.error(screen.getAllByRole('img')[0]);
   expect(screen.getByText('Original diagram')).toBeVisible();
@@ -72,7 +80,54 @@ it('uses source headings and preserves quantities and warnings in order', () => 
 it('preserves introductions and attaches standalone headings to the next step', () => {
   expect(sourceGuide('Check the setup. • Position: • Sit. • Lift.')).toEqual({
     intro: 'Check the setup.',
-    steps: [{ label: 'Position', text: 'Sit.' }, { label: '', text: 'Lift.' }],
+    steps: [
+      { label: 'Position', text: 'Sit.' },
+      { label: '', text: 'Lift.' },
+    ],
   });
   expect(sourceGuide('Intro • Only one')).toEqual({ intro: '', steps: [] });
+});
+
+it('switches pose views without autoplay and restores the diagram on image failure', async () => {
+  const base = 'https://crossfitos.com/exercises/plank/';
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      Response.json({
+        id: 'plank',
+        motion: 'still',
+        frames: ['left', 'start', 'right'].map((view) => ({ url: base + view + '.webp?k=test' })),
+        attribution: { license: 'CC-BY-SA-4.0', text: 'CrossFitOS' },
+        media_expires_at: new Date(Date.now() + 120000).toISOString(),
+      })
+    )
+  );
+  const { container } = showExercise('wger:458');
+  const pose = await screen.findByRole('img');
+  expect(container.querySelector('video')).toBeNull();
+  expect(pose).toHaveAttribute('src', base + 'start.webp?k=test');
+  fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.right' }));
+  expect(screen.getByRole('img')).toHaveAttribute('src', base + 'right.webp?k=test');
+  fireEvent.error(screen.getByRole('img'));
+  expect(screen.getByText('Original diagram')).toBeVisible();
+});
+
+it('keeps cautions and decimals with their original action and avoids numbering background prose', () => {
+  const source = 'Stand upright. Hold 2.5 kg. Do not twist. Lower slowly.';
+  const guide = sourceGuide(source);
+  expect(guide.steps.map((step) => step.text)).toEqual([
+    'Stand upright.',
+    'Hold 2.5 kg. Do not twist.',
+    'Lower slowly.',
+  ]);
+  expect(guide.steps.map((step) => step.text).join(' ')).toBe(source);
+  expect(sourceGuide('This exercise uses a bench. Lift slowly.').steps).toEqual([]);
+});
+
+it('keeps a reference URL intact when formatting consecutive actions', () => {
+  const source = 'Sit upright. Hold still. See https://example.org/Guide.A';
+  expect(sourceGuide(source).steps.map((step) => step.text)).toEqual([
+    'Sit upright.',
+    'Hold still. See https://example.org/Guide.A',
+  ]);
 });

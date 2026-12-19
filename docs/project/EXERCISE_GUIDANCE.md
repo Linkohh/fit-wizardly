@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 86 mapped demos and 224 numbered English guides. All 86 previously pending candidates have a disposition. Next owner Lincoln or designated release reviewer. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and 362 numbered English guides. All 86 previously pending candidates have a disposition. Next owner Lincoln or designated release reviewer. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -49,7 +49,7 @@ Done requires evidence. Review means implemented with checks outstanding. Blocke
 
 ## Coverage and continuation checklist
 
-- [x] 86 mapped records among 986 bundled entries (8.72%). Original pilot IDs include wger:73 bench press, 320 jumping jacks, 996 mountain climbers, 1551 push-up. Manual mapping only. No fuzzy substitution.
+- [x] 98 mapped records among 986 bundled entries (9.94%). Original pilot IDs include wger:73 bench press, 320 jumping jacks, 996 mountain climbers, 1551 push-up. Manual mapping only. No fuzzy substitution.
 - [x] The original four plus 203 dumbbell goblet squat have short guides, mistakes and tips in en/es/de/pt. Other entries keep source text broken into lists or paragraphs. Backup records retain supplied steps. Missing data gets an explicit empty state.
 - [x] Detail open → approved ID → same-origin API → signed clip and visible credit → frame pair on video error → existing image/anatomy/placeholder. Cards make no demo API calls.
 - [ ] Release reviewer configures preview only after approval. Exercise all mapped variants with deployed CSP, then disable the key to verify fallback. Record deployment, date and evidence here.
@@ -169,7 +169,7 @@ Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID link
 
 - 16:04 UTC · Codex verified 1,768 tests, build, typecheck, lint (four existing warnings), Chrome desktop/tablet/mobile smoke and live Burpees, Battle Ropes and Dumbbell Front Squat. Physical devices and deployed preview still outstanding.
 
-### Static poses · keep existing visuals
+### Static poses · original candidates (decisions below)
 
 182, 458, 500, 580, 1001, 1002, 1239, 1245, 1408, 1450, 1452, 1742, 1843, 1852, 1872, 2656
 
@@ -211,3 +211,29 @@ Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID link
 | 1929 | Band and machine conflict |
 | 2677 | Single-leg isolation unclear |
 | 2740 | Roller rope and suspended load unclear |
+
+## Static poses, controls and descriptions
+
+- 16:44 UTC · Lincoln requested continued refinement. Codex opened the 16 static candidates for pose and equipment review. Next check the live response shape, accessibility and fallbacks.
+
+- 18:44 UTC · Codex reviewed all 16 poses against the catalog. The 12 approved holds below use left, center and right WebP images rather than looping clips. GET /api/exercise-demo returns motion still with ordered frames and attribution for these IDs. Repetitions retain clips and playback controls. Bad frames restore the existing visual.
+
+| wger | Pose | Equipment |
+|---|---|---|
+| 458 | [Plank](https://crossfitos.com/exercises/plank) | Bodyweight |
+| 500 | [Reverse Plank](https://crossfitos.com/exercises/reverse-plank) | Bodyweight |
+| 1001 | [High plank](https://crossfitos.com/exercises/high-plank) | Bodyweight |
+| 1002 | [Child's pose](https://crossfitos.com/exercises/childs-pose) | Bodyweight |
+| 1245 | [Front Lever](https://crossfitos.com/exercises/front-lever) | Bodyweight |
+| 1408 | [Wall-sit](https://crossfitos.com/exercises/wall-sit) | — |
+| 1450 | [Cobra Stretch](https://crossfitos.com/exercises/cobra-stretch) | Bodyweight |
+| 1452 | [Knee to Chest Stretch](https://crossfitos.com/exercises/knee-to-chest-stretch) | Bodyweight |
+| 1742 | [Back Lever](https://crossfitos.com/exercises/back-lever) | Pull-up Bar |
+| 1843 | [Butterfly Stretch](https://crossfitos.com/exercises/butterfly-stretch) | Bodyweight |
+| 1872 | [Pigeon Stretch](https://crossfitos.com/exercises/pigeon-stretch) | Bodyweight |
+| 2656 | [Happy Baby](https://crossfitos.com/exercises/happy-baby) | — |
+
+- No mapping for 182 (edge versus bar), 580 (raised leg variation), 1239 (missing wall or chair), or 1852 (handles versus floor).
+- Push-Up test path: switch to 0.5× or 0.75×, replay, inspect Positions, then return to Video. Verify speed persists. Plank test path: switch through all angles. Reduced motion starts clips paused. Check the source and credit remain accessible.
+- 362 numbered guides in the bundled English snapshot include five authored, 219 source lists and 138 command-led descriptions. Qualifiers stay with their action and no step is invented. Source formatting is not an independent review of technique. 624 remaining records keep prose or an empty state.
+- 18:46 UTC · Codex passed typecheck, production build, 1,772 Vitest checks and lint (four existing warnings). Chrome passed 17 checks together after retesting transient navigation and image timing failures, including three smoke cases, all twelve pose angle selectors, speed/replay and Arnold Shoulder Press prose. A separate check confirmed both position images decoded. Live provider checks were local and temporary. Physical devices, assistive technology and preview deployment remain open.
