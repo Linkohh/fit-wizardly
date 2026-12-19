@@ -1,20 +1,23 @@
 import { Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { sourceGuide, splitInstructions } from '../splitInstructions';
+import {
+  hasInstructions,
+  instructionParagraphs,
+  sourceGuide,
+  splitInstructions,
+} from '../splitInstructions';
 import type { ExerciseLibraryRecord } from '../types';
 
 const guides = new Map([
+  ['wger:132', ['setup', 'pushup', 'jump']],
+  ['wger:265', ['setup', 'liftHips', 'lower']],
+  ['wger:713', ['setup', 'lower', 'return']],
   ['wger:203', ['setup', 'lower', 'return']],
   ['wger:73', ['setup', 'lower', 'return']],
   ['wger:1551', ['setup', 'lower', 'return']],
   ['wger:320', ['setup', 'open', 'close']],
   ['wger:996', ['setup', 'drive', 'switch']],
 ]);
-
-function paragraphs(text: string) {
-  if (text.length < 180) return [text];
-  return text.split(/(?<=[.!?])\s*(?=[A-ZÀ-Þ])/u);
-}
 
 function SourceText({ description }: { description: string }) {
   const parts = splitInstructions(description);
@@ -23,7 +26,7 @@ function SourceText({ description }: { description: string }) {
       <ol className="list-decimal space-y-3 pl-5 marker:text-violet-300">
         {parts.map((part, i) => (
           <li key={i}>
-            {paragraphs(part).map((sentence, j) => (
+            {instructionParagraphs(part).map((sentence, j) => (
               <p key={j}>{sentence}</p>
             ))}
           </li>
@@ -32,7 +35,7 @@ function SourceText({ description }: { description: string }) {
     );
   return (
     <div className="space-y-3">
-      {paragraphs(description).map((part, i) => (
+      {instructionParagraphs(description).map((part, i) => (
         <p key={i}>{part}</p>
       ))}
     </div>
@@ -76,12 +79,16 @@ export function ExerciseInstructions({
               </span>
               <div>
                 {label && <strong className="block text-base text-white">{label}</strong>}
-                {text}
+                {instructionParagraphs(text).map((part, i) => (
+                  <p className="mb-2 last:mb-0" key={i}>
+                    {part}
+                  </p>
+                ))}
               </div>
             </li>
           ))}
         </ol>
-      ) : description ? (
+      ) : hasInstructions(description) ? (
         <SourceText description={description} />
       ) : (
         <p>{t('exerciseGuide.missing')}</p>
@@ -102,11 +109,11 @@ export function ExerciseInstructions({
             <p className="pb-3">{t(prefix + 'error')}</p>
           </details>
         )}
-        {authoredSteps.length > 0 && description && (
+        {authoredSteps.length > 0 && hasInstructions(description) && (
           <details>
             <summary className={disclosure}>{t('exerciseGuide.more')}</summary>
             <div className="pb-3">
-              <p className="whitespace-pre-line">{description}</p>
+              <SourceText description={description} />
             </div>
           </details>
         )}

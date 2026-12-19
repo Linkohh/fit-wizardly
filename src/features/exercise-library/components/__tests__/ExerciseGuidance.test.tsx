@@ -131,3 +131,32 @@ it('keeps a reference URL intact when formatting consecutive actions', () => {
     'Hold still. See https://example.org/Guide.A',
   ]);
 });
+
+it('keeps section headings and warnings in the order supplied', () => {
+  const guide = sourceGuide(
+    'Use a bench. Starting position: Sit upright. Execution: Lift slowly. Common mistakes: Moving too fast.'
+  );
+  expect(guide.intro).toBe('Use a bench.');
+  expect(guide.steps).toEqual([
+    { label: 'Starting position', text: 'Sit upright.' },
+    { label: 'Execution', text: 'Lift slowly.' },
+    { label: 'Common mistakes', text: 'Moving too fast.' },
+  ]);
+});
+
+it('keeps setup before consecutive instructions and preserves counts', () => {
+  const guide = sourceGuide('Use a bench. Sit upright. Lower slowly.');
+  expect(guide.intro).toBe('Use a bench.');
+  expect(guide.steps.map((step) => step.text)).toEqual(['Sit upright.', 'Lower slowly.']);
+  expect(sourceGuide('Squat. (count 1) Stand. (count 2) Repeat.').steps).toEqual([]);
+});
+
+it('recognizes source list markers without breaking hyphenated terms or ranges', () => {
+  expect(
+    sourceGuide('-Stand hip-width apart -Hold for 2-3 seconds').steps.map((step) => step.text)
+  ).toEqual(['Stand hip-width apart', 'Hold for 2-3 seconds']);
+  expect(sourceGuide('(A) Reach. (B) Return.').steps.map((step) => step.text)).toEqual([
+    'Reach.',
+    'Return.',
+  ]);
+});

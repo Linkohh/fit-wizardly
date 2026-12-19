@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and 362 numbered English guides. All 86 previously pending candidates have a disposition. Next owner Lincoln or designated release reviewer. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [483 numbered English guides](#description-checklist-and-next-actions). All 86 previously pending candidates have a disposition. Next owner Lincoln or designated release reviewer. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -50,7 +50,7 @@ Done requires evidence. Review means implemented with checks outstanding. Blocke
 ## Coverage and continuation checklist
 
 - [x] 98 mapped records among 986 bundled entries (9.94%). Original pilot IDs include wger:73 bench press, 320 jumping jacks, 996 mountain climbers, 1551 push-up. Manual mapping only. No fuzzy substitution.
-- [x] The original four plus 203 dumbbell goblet squat have short guides, mistakes and tips in en/es/de/pt. Other entries keep source text broken into lists or paragraphs. Backup records retain supplied steps. Missing data gets an explicit empty state.
+- [x] Eight exercises (73, 132, 203, 265, 320, 713, 996, 1551) have short guides, mistakes and tips in en/es/de/pt. Other entries keep source text broken into lists or paragraphs. Backup records retain supplied steps. Missing data gets an explicit empty state.
 - [x] Detail open → approved ID → same-origin API → signed clip and visible credit → frame pair on video error → existing image/anatomy/placeholder. Cards make no demo API calls.
 - [ ] Release reviewer configures preview only after approval. Exercise all mapped variants with deployed CSP, then disable the key to verify fallback. Record deployment, date and evidence here.
 - [ ] Check iPhone Safari, Android WebView and assistive technology. Confirm pause, replay, reduced motion, favorite, related navigation and focus return.
@@ -237,3 +237,66 @@ Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID link
 - Push-Up test path: switch to 0.5× or 0.75×, replay, inspect Positions, then return to Video. Verify speed persists. Plank test path: switch through all angles. Reduced motion starts clips paused. Check the source and credit remain accessible.
 - 362 numbered guides in the bundled English snapshot include five authored, 219 source lists and 138 command-led descriptions. Qualifiers stay with their action and no step is invented. Source formatting is not an independent review of technique. 624 remaining records keep prose or an empty state.
 - 18:46 UTC · Codex passed typecheck, production build, 1,772 Vitest checks and lint (four existing warnings). Chrome passed 17 checks together after retesting transient navigation and image timing failures, including three smoke cases, all twelve pose angle selectors, speed/replay and Arnold Shoulder Press prose. A separate check confirmed both position images decoded. Live provider checks were local and temporary. Physical devices, assistive technology and preview deployment remain open.
+
+## Remaining descriptions · 19 December 2026
+
+- 18:48 UTC · Lincoln requested continued refinement with an exact running checklist. Codex started a record-by-record coverage audit of the 624 English entries without numbered guides. Preserve source wording and separate missing content from descriptive prose.
+- 18:48 UTC · Baseline audit of 624 records without numbered guides. 23 blank, 129 with 1–90 characters (including a lone period), 199 with 91–200, 156 with 201–400 and 117 with more than 400 characters. Codex will retain all cues and mark absent content separately.
+
+### Description checklist and next actions
+
+19 December 2026 · 18:52 UTC · Codex compared the bundled wger snapshot 3b62c20f with commit 68633f0. Lincoln requested progress tracking. No manual content review by Lincoln is assumed.
+
+- [x] Reconciled 986 records. 362 existing numbered guides retained, 121 added, 503 still without steps. The 483 guides include 8 authored and 475 formatted from source.
+- [x] Added short guides, form tips, common mistakes and expandable original text for Burpees (132), Glute Bridge (265) and Wall Pushup (713) in English, Spanish, German and Portuguese.
+- [x] Formatted 118 additional source records. Preserved introductions, labeled phases, warnings, decimals and repetition counts. Recognized lettered and hyphenated lists. Punctuation-only content now shows the localized empty state. English counts do not imply coverage in other languages.
+- [x] Verified 1,775 Vitest tests, both TypeScript projects, production build and lint (four existing warnings, zero errors). Three smoke and six temporary Chrome detail checks passed. Verified original text expansion, all three new guides with live video, Dumbbell Scaption, Single-Leg Deadlift with Dumbbell and missing instructions for Dumbbell Lunges Standing.
+- [ ] Content reviewer: check new instructions and localized wording, starting with the three authored guides. Record corrections, reviewer and evidence here.
+- [ ] Release reviewer: complete the preview, device and accessibility checks above. Deployment remains pending.
+
+Each group below uses wger source IDs. The four open groups are mutually exclusive. Review for movement, equipment, source and safety cues before changing content. A concise single action can remain prose. Recount after snapshot changes.
+
+- [ ] Find reliable instructions for 23 blank records and placeholder 205 (24)
+
+<details>
+<summary>Show 24 IDs</summary>
+
+56, 71, 139, 165, 205, 208, 258, 259, 341, 346, 366, 367, 375, 477, 510, 516, 539, 543, 556, 575, 687, 702, 802, 803
+
+</details>
+
+- [ ] Prioritize editorial review of descriptions over 400 characters (44)
+
+<details>
+<summary>Show 44 IDs</summary>
+
+84, 152, 194, 239, 256, 282, 348, 369, 423, 508, 545, 570, 616, 718, 957, 1080, 1096, 1112, 1113, 1131, 1207, 1261, 1263, 1303, 1307, 1314, 1318, 1320, 1377, 1449, 1474, 1476, 1477, 1511, 1512, 1593, 1702, 1704, 1735, 1747, 1748, 1751, 1947, 2671
+
+</details>
+
+- [ ] Review 201–400 character descriptions for separate actions (117)
+
+<details>
+<summary>Show 117 IDs</summary>
+
+41, 81, 137, 146, 167, 171, 173, 177, 193, 291, 294, 312, 314, 364, 376, 427, 448, 478, 484, 495, 577, 661, 805, 828, 960, 974, 975, 980, 1103, 1109, 1111, 1137, 1141, 1195, 1216, 1234, 1242, 1246, 1260, 1280, 1289, 1296, 1298, 1302, 1324, 1392, 1399, 1407, 1408, 1455, 1479, 1485, 1514, 1529, 1548, 1580, 1582, 1613, 1620, 1621, 1630, 1638, 1639, 1640, 1641, 1642, 1650, 1652, 1654, 1656, 1660, 1668, 1703, 1706, 1732, 1733, 1823, 1832, 1847, 1914, 1927, 1928, 1929, 1931, 1933, 1935, 1936, 1948, 2454, 2480, 2481, 2485, 2486, 2487, 2541, 2543, 2622, 2676, 2677, 2686, 2687, 2692, 2695, 2712, 2727, 2729, 2732, 2733, 2734, 2740, 2742, 2743, 2744, 2745, 2746, 2769, 2770
+
+</details>
+
+- [ ] Check short entries for missing technique or complete single actions (318)
+
+<details>
+<summary>Show 318 IDs</summary>
+
+174, 182, 237, 257, 283, 284, 289, 292, 297, 319, 349, 354, 355, 371, 379, 380, 382, 439, 441, 454, 487, 493, 498, 500, 501, 505, 507, 527, 529, 530, 538, 580, 584, 595, 598, 604, 614, 621, 624, 672, 674, 675, 683, 688, 695, 711, 722, 801, 804, 820, 821, 908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 922, 923, 926, 927, 958, 959, 961, 962, 976, 978, 979, 983, 1022, 1089, 1090, 1091, 1092, 1093, 1098, 1099, 1100, 1101, 1102, 1104, 1114, 1115, 1116, 1119, 1120, 1132, 1138, 1185, 1186, 1188, 1198, 1204, 1214, 1239, 1240, 1241, 1243, 1245, 1248, 1252, 1273, 1274, 1275, 1284, 1285, 1288, 1292, 1293, 1294, 1325, 1360, 1361, 1372, 1373, 1376, 1381, 1384, 1391, 1396, 1400, 1406, 1410, 1438, 1446, 1458, 1461, 1462, 1464, 1466, 1467, 1468, 1469, 1470, 1471, 1472, 1473, 1489, 1492, 1493, 1496, 1497, 1498, 1501, 1502, 1503, 1504, 1508, 1510, 1513, 1515, 1516, 1521, 1528, 1531, 1536, 1537, 1546, 1574, 1575, 1579, 1581, 1584, 1589, 1590, 1591, 1592, 1603, 1635, 1637, 1651, 1653, 1657, 1658, 1661, 1662, 1666, 1679, 1683, 1688, 1717, 1718, 1723, 1724, 1725, 1726, 1727, 1728, 1729, 1730, 1731, 1737, 1738, 1739, 1740, 1741, 1742, 1743, 1752, 1753, 1754, 1755, 1773, 1775, 1776, 1777, 1778, 1779, 1795, 1803, 1807, 1839, 1853, 1854, 1855, 1856, 1857, 1858, 1859, 1861, 1862, 1868, 1870, 1872, 1874, 1875, 1876, 1881, 1904, 1905, 1907, 1908, 1911, 1912, 1913, 1916, 1918, 1919, 1920, 1921, 1924, 1938, 1939, 1940, 1950, 1952, 1953, 1954, 1956, 1959, 1960, 1967, 1971, 2478, 2529, 2531, 2532, 2535, 2536, 2537, 2538, 2539, 2540, 2542, 2549, 2564, 2621, 2645, 2662, 2670, 2678, 2682, 2699, 2700, 2701, 2702, 2703, 2704, 2705, 2706, 2707, 2708, 2709, 2710, 2711, 2713, 2714, 2715, 2716, 2717, 2718, 2719, 2720, 2721, 2722, 2723, 2724, 2749, 2750, 2751, 2752, 2753, 2754, 2755, 2756, 2757, 2758, 2759, 2760, 2774, 2775, 2777
+
+</details>
+
+- [x] Newly numbered records this pass (121)
+
+<details>
+<summary>Show 121 IDs</summary>
+
+12, 48, 50, 51, 57, 91, 92, 94, 132, 145, 148, 161, 172, 178, 189, 211, 222, 235, 245, 260, 265, 275, 308, 331, 351, 373, 395, 397, 406, 418, 468, 513, 569, 571, 572, 578, 583, 591, 622, 623, 628, 629, 691, 713, 1001, 1013, 1014, 1019, 1086, 1087, 1088, 1192, 1208, 1209, 1210, 1244, 1266, 1270, 1287, 1290, 1304, 1312, 1412, 1414, 1415, 1424, 1425, 1426, 1430, 1450, 1452, 1457, 1475, 1478, 1490, 1530, 1576, 1602, 1607, 1616, 1670, 1680, 1686, 1734, 1736, 1744, 1745, 1842, 1865, 1877, 1915, 1949, 1969, 2482, 2484, 2494, 2530, 2624, 2633, 2636, 2637, 2638, 2661, 2663, 2664, 2665, 2667, 2668, 2674, 2675, 2689, 2690, 2691, 2726, 2728, 2731, 2735, 2736, 2737, 2762, 2771
+
+</details>

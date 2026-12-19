@@ -4,7 +4,7 @@
 Local feature branch for preview_b. Lincoln provided a local key. Codex implemented and tested the pilot. See [tracking checklist and provider setup](../EXERCISE_GUIDANCE.md).
 
 ## What changed
-The title no longer covers the illustration. 86 mapped looping demos, 12 three-angle holds, five localized guides and 357 additional English descriptions with numbered steps help users follow the movement. Other exercises retain existing visuals with reformatted instructions. Workout selection and generation are unchanged.
+The title no longer covers the illustration. 86 mapped looping demos, 12 three-angle holds, eight localized guides and 475 additional English descriptions with numbered steps help users follow the movement. Other exercises retain existing visuals with reformatted instructions. Workout selection and generation are unchanged.
 
 ## Contracts
 GET /api/exercise-demo?id=wger:1551 uses a server-only key. The app receives only validated media metadata, expiry and credit. No schema migration. See the tracker for fallback status codes and quota behavior.
@@ -13,10 +13,12 @@ GET /api/exercise-demo?id=wger:1551 uses a server-only key. The app receives onl
 Run npm ci and npm run dev. Open Exercises, check the three Plank angles, search Push-Up, test speed, positions, replay and pause, then open Full instructions. Check Exercise information for the original license. Test Dumbbell Goblet Squat for a static fallback. Repeat without the key after restarting Vite. Run the tracker checks and the exercise-library smoke and contrast specs. Attach the local before/after previews on publication.
 
 ## Not done and why
+The tracker lists all 503 remaining records by priority. Start with the 24 missing or unusable descriptions and 44 over 400 characters.
+
 Publication, Vercel environment changes and deployment await release review. Only local credentials were provided.
 
 ## For other lanes
-Native reviewers should check video controls and device layouts. Localization reviewers should verify the five guides against exercise source text.
+Native reviewers should check video controls and device layouts. Localization reviewers should verify the eight guides against exercise source text.
 
 ## For Lane A
 Record release notes and update the board upon integration. Retain attribution. Disable the server key to turn off external clips.
