@@ -22,7 +22,14 @@ export function sourceSteps(description: string) {
 }
 
 export function hasInstructions(text: string) {
-  return /\p{L}/u.test(text);
+  const trimmed = text.trim();
+  if (/^view the video to unde(?:r)?stand the exercise[.!]?$/i.test(trimmed)) return false;
+  if (
+    trimmed ===
+    'Custom description created by the Integrated Conditioning routine importer for wger.'
+  )
+    return false;
+  return /\p{L}/u.test(trimmed);
 }
 
 function normalizeMarkers(text: string) {

@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [601 numbered English guides](#medium-descriptions--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [720 numbered English guides](#short-descriptions--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -254,7 +254,7 @@ Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID link
 - [ ] Content reviewer: check new instructions and localized wording, starting with the three authored guides. Record corrections, reviewer and evidence here.
 - [ ] Release reviewer: complete the preview, device and accessibility checks above. Deployment remains pending.
 
-Each group below uses wger source IDs. These are the four original groups. The priority and medium reviews below supersede the first three counts. Review for movement, equipment, source and safety cues before changing content. A concise single action can remain prose. Recount after snapshot changes.
+Each group below uses wger source IDs. These are the four original groups. The priority, medium and short reviews below supersede these original counts. Review for movement, equipment, source and safety cues before changing content. A concise single action can remain prose. Recount after snapshot changes.
 
 - [x] Investigate 23 blanks and placeholder 205. Six remain open below.
 
@@ -283,7 +283,7 @@ Each group below uses wger source IDs. These are the four original groups. The p
 
 </details>
 
-- [ ] Check short entries for missing technique or complete single actions (318)
+- [x] Triage 318 short entries. See short descriptions below for dispositions.
 
 <details>
 <summary>Show 318 IDs</summary>
@@ -313,7 +313,7 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] Recounted 986 unique snapshot records using the eight localized IDs, English guide keys and sourceGuide steps. 534 have numbered guidance (8 localized + 51 English + 475 formatted). 452 remain without numbered steps (6 + 11 + 117 + 318). Recheck on catalog refresh.
 - [ ] Content reviewer to confirm six missing variants before writing instructions. Resolve equipment or grip for 258, 259 and 510, narrow stance for 341, conflicting movement for 516 and machine versus dumbbell for 556.
 - [ ] Content reviewer to verify 11 long entries. Check advanced technique for 282, 423 and 1263. Identify the variant or resolve contradictory cues for 508, 545, 1096 and 1748. Obtain actual steps for 1314, 1318 and 1320. Review 2671 as a complete routine.
-- [ ] Verify the 51 new guides for technique and source attribution before release. Localization reviewer to assess additional languages. Continue through the 117 medium and 318 short descriptions listed above.
+- [ ] Verify the 51 new guides for technique and source attribution before release. Localization reviewer to assess additional languages. The medium and short passes are recorded below.
 - [x] 18:57 UTC · Codex verified both TypeScript projects, production build, 1,777 Vitest tests including language switching and disclosure, lint (zero errors, four existing warnings) and git diff --check. Chrome passed three smoke checks plus four temporary 390×844 reduced-motion checks. Dumbbell Lunges Standing and Overhead Press showed three steps, Wall Squat expanded the original, and Front pull wide retained its missing state. These are browser checks only. Device, screen reader and deployed checks remain open.
 
 ## Medium descriptions · 19 December 2026
@@ -329,3 +329,37 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] Added a Vitest check for every new ID against the pinned source and existing automatic formatting. All 1,778 tests, both TypeScript projects and production build passed. Lint had four existing warnings and zero errors.
 - [x] Chrome passed three catalog smoke checks and seven temporary phone checks at 390×844 with reduced motion. Verified Glute Bridge playback by advancing video time, Wall Squat and Good Morning text expansion, Front pull wide fallback, and three steps on Dumbbell Lunges Standing, Dumbbell Front Squat and Band Finger Extensions.
 - [ ] Review the new English wording and translations before release. Physical devices, assistive technology and deployed preview remain open.
+
+## Short descriptions · 19 December 2026
+
+- 19:11 UTC · Lincoln requested continuation and an ETA. Codex started the 318 short entries with 65 earlier content questions still open. Initial estimate for this pass and local verification was 10–20 minutes, excluding external review and release.
+
+### Current content checklist
+
+- [x] Codex triaged all 318 short descriptions against snapshot 3b62c20f. Added 119 English guides with three steps, leaving the original behind Full instructions. The 23 single activities below retain prose. The remaining 176 need further work.
+- [x] Recounted the 986 records. 720 have numbered English guidance (475 formatted, 8 localized and 237 English three-step guides). Of the other 266, 25 stay as prose by design and **241 need a content decision**. That includes 176 short, 48 medium, 11 long and 6 missing. These are distinct from final technique, license and translation checks on the published wording.
+- [x] Used same-record text plus matching legacy catalog entries for 257, 283, 371, 507, 695, 1185, 1740 and 2715. Checked custom variants against 1931, 139, 1933, 173, 194, 283, 366, 369, 507, 543, 1702, 918, 1185, 375, 84, 1725 and 348. Preserved the custom pause and controlled return. Avoided copying the legacy Pike Push-Up because its description is a standard push-up.
+- [x] The existing localized empty state now replaces standalone video prompts and the routine importer message. Actual source links and additional instructions remain visible. No changes to workout generation, demo mappings, credentials or quota policy.
+
+<details>
+<summary>119 new English guides</summary>
+
+174, 257, 283, 284, 292, 297, 349, 371, 439, 487, 505, 507, 580, 584, 595, 598, 621, 695, 979, 983, 1089, 1091, 1098, 1100, 1101, 1115, 1185, 1198, 1284, 1288, 1325, 1373, 1376, 1391, 1396, 1400, 1410, 1464, 1470, 1472, 1489, 1492, 1493, 1497, 1498, 1501, 1502, 1513, 1581, 1651, 1653, 1661, 1662, 1666, 1683, 1723, 1724, 1725, 1726, 1727, 1728, 1729, 1730, 1731, 1740, 1741, 1752, 1753, 1754, 1773, 1775, 1776, 1777, 1779, 1795, 1881, 1911, 1912, 1913, 1938, 1940, 2478, 2529, 2540, 2662, 2670, 2678, 2682, 2699, 2701, 2703, 2704, 2705, 2706, 2707, 2708, 2709, 2710, 2711, 2713, 2714, 2715, 2716, 2717, 2719, 2720, 2724, 2749, 2750, 2751, 2752, 2753, 2754, 2755, 2756, 2757, 2758, 2759, 2760
+
+</details>
+
+- [x] Retain concise single activities or holds as prose (23) — 319, 527, 529, 530, 624, 908, 961, 1104, 1114, 1204, 1285, 1462, 1537, 1574, 1584, 1854, 1855, 1856, 1857, 1858, 1859, 2538, 2549.
+- [ ] Source reviewer to find real directions for nine placeholders — 1861, 1862, 1868, 1870, 1872, 1874, 1875, 1876, 2645. Together with the earlier six blanks, 15 show the English unavailable state.
+- [ ] Content reviewer to verify names, variants and technique before summarizing these 49 — 289, 441, 454, 614, 674, 675, 683, 722, 804, 820, 821, 923, 978, 1099, 1116, 1119, 1120, 1132, 1188, 1245, 1248, 1252, 1438, 1446, 1471, 1496, 1504, 1516, 1575, 1603, 1637, 1717, 1738, 1742, 1743, 1778, 1905, 1908, 1919, 1920, 1921, 1939, 1967, 2531, 2532, 2536, 2537, 2621, 2775. In particular, 1717 is titled Neck extension but describes triceps, and 614 describes jumping wide and narrow.
+
+<details>
+<summary>118 short entries needing more source detail or a decision to retain prose</summary>
+
+182, 237, 354, 355, 379, 380, 382, 493, 498, 500, 501, 538, 604, 672, 688, 711, 801, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 922, 926, 927, 958, 959, 962, 976, 1022, 1090, 1092, 1093, 1102, 1138, 1186, 1214, 1239, 1240, 1241, 1243, 1273, 1274, 1275, 1292, 1293, 1294, 1360, 1361, 1372, 1381, 1384, 1406, 1458, 1461, 1466, 1467, 1468, 1469, 1473, 1503, 1508, 1510, 1515, 1521, 1528, 1531, 1536, 1546, 1579, 1589, 1590, 1591, 1592, 1635, 1657, 1658, 1679, 1688, 1718, 1737, 1739, 1755, 1803, 1807, 1839, 1853, 1904, 1907, 1916, 1918, 1924, 1950, 1952, 1953, 1954, 1956, 1959, 1960, 1971, 2535, 2539, 2542, 2564, 2700, 2702, 2718, 2721, 2722, 2723, 2774, 2777
+
+</details>
+
+- [ ] Compare those 118 with same-record translations and local equipment matches first. Record each decision by source ID. Preserve unresolved entries for review. Recount after any catalog refresh.
+- [ ] Before release, review the new English instructions, source credit and translations. Run physical device, assistive technology and deployed preview checks above. No release date is established.
+- [x] 19:15 UTC · Codex verified 1,779 Vitest tests including guide ID alignment and placeholder detection, both TypeScript projects, production build, lint (four existing warnings, zero errors) and git diff --check. Chrome passed 13 checks in 46.1 seconds. Three catalog smoke checks covered desktop, tablet and phone. Ten temporary reduced-motion phone checks covered Front Squats, Cat-Cow expansion, Hip Circles and Squat -> Stand Coordination fallbacks, Dead Bug (Custom), Leg Extension (Custom), live Glute Bridge playback, Good Morning expansion, Dumbbell Front Squat and Band Finger Extensions.
+- Estimate at this checkpoint — allow 15–30 minutes for another local source comparison and verification pass on the 241 open entries. The number resolvable depends on exact source matches. Content sign-off, media expansion, real-device checks and deployment are separate.
