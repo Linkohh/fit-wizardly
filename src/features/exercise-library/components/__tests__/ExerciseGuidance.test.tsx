@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ExerciseDemonstration } from '../ExerciseDemonstration';
-import { sourceSteps, splitInstructions } from '../../splitInstructions';
+import { sourceGuide, sourceSteps, splitInstructions } from '../../splitInstructions';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('framer-motion', () => ({ useReducedMotion: () => true }));
@@ -67,4 +67,12 @@ it('uses source headings and preserves quantities and warnings in order', () => 
   expect(sourceSteps('1. Préparation: Debout. 2. Descendre.')).toHaveLength(2);
   expect(sourceSteps('Important setup. • Move • Rest')).toEqual([]);
   expect(sourceSteps('• One sentence.')).toEqual([]);
+});
+
+it('preserves introductions and attaches standalone headings to the next step', () => {
+  expect(sourceGuide('Check the setup. • Position: • Sit. • Lift.')).toEqual({
+    intro: 'Check the setup.',
+    steps: [{ label: 'Position', text: 'Sit.' }, { label: '', text: 'Lift.' }],
+  });
+  expect(sourceGuide('Intro • Only one')).toEqual({ intro: '', steps: [] });
 });

@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed. Next owner Lincoln or designated release reviewer. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 86 mapped demos and 224 numbered English guides. All 86 previously pending candidates have a disposition. Next owner Lincoln or designated release reviewer. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -49,7 +49,7 @@ Done requires evidence. Review means implemented with checks outstanding. Blocke
 
 ## Coverage and continuation checklist
 
-- [x] 50 mapped records among 986 bundled entries (5.07%). Original pilot IDs include wger:73 bench press, 320 jumping jacks, 996 mountain climbers, 1551 push-up. Manual mapping only. No fuzzy substitution.
+- [x] 86 mapped records among 986 bundled entries (8.72%). Original pilot IDs include wger:73 bench press, 320 jumping jacks, 996 mountain climbers, 1551 push-up. Manual mapping only. No fuzzy substitution.
 - [x] The original four plus 203 dumbbell goblet squat have short guides, mistakes and tips in en/es/de/pt. Other entries keep source text broken into lists or paragraphs. Backup records retain supplied steps. Missing data gets an explicit empty state.
 - [x] Detail open → approved ID → same-origin API → signed clip and visible credit → frame pair on video error → existing image/anatomy/placeholder. Cards make no demo API calls.
 - [ ] Release reviewer configures preview only after approval. Exercise all mapped variants with deployed CSP, then disable the key to verify fallback. Record deployment, date and evidence here.
@@ -64,67 +64,150 @@ Done requires evidence. Review means implemented with checks outstanding. Blocke
 - 15:25 UTC · Codex verified 48 new candidates through the local endpoint. Chrome playback advanced and representative frames were visually checked. Excluded 1202 because the lower leg was straight in the clip while the source specifies a bent leg. Both exclusions retain existing visuals.
 - 15:25 UTC · All 1,767 Vitest tests, typecheck, production build, three Chrome smoke tests and three live detail checks (Hammer Curls, Bird Dog, Deadlifts) passed. Lint has four existing warnings and no errors. Fixed a malformed provider ID before retesting. Restart Vite after changing the shared ID map.
 - Numbered guides now cover 124 English snapshot records. Five are authored and 119 use explicit source lists. Labels before colons become headings. Prose introductions remain visible. Other locales depend on their own source formatting.
-- Next reviewer should check remaining candidates individually. Counts refer to this bundled snapshot. No inference from text similarity alone, no deployment and no physical device checks.
+- The subsequent review below closes this queue. Counts refer to this bundled snapshot. No inference from text similarity alone, no deployment and no physical device checks.
 
-### Approved matches as of 15:25 UTC
+### Approved matches as of 16:01 UTC
 
 Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID links to the movement. Equipment is from the source record. A dash means unspecified. All validated responses carried CC BY-SA 4.0 attribution.
 
 | wger | Movement | Equipment |
 |---|---|---|
 | 73 | [Bench Press](https://crossfitos.com/exercises/bench-press) | Barbell, Bench |
+| 132 | [Burpees](https://crossfitos.com/exercises/burpees) | — |
 | 152 | [Chin Up](https://crossfitos.com/exercises/chin-ups) | Pull-up Bar |
 | 178 | [Deadbug](https://crossfitos.com/exercises/dead-bug) | — |
 | 184 | [Deadlifts](https://crossfitos.com/exercises/deadlift) | Barbell |
 | 185 | [Decline Bench Press Barbell](https://crossfitos.com/exercises/decline-bench-press-barbell) | Barbell, Bench |
 | 189 | [Deficit Deadlift](https://crossfitos.com/exercises/deficit-deadlift) | Barbell |
+| 194 | [Dips](https://crossfitos.com/exercises/dips) | Bodyweight |
 | 235 | [Flutter Kicks](https://crossfitos.com/exercises/flutter-kicks) | — |
 | 257 | [Front Squats](https://crossfitos.com/exercises/front-squat) | Barbell |
 | 265 | [Glute Bridge](https://crossfitos.com/exercises/glute-bridge) | — |
 | 272 | [Hammer Curls](https://crossfitos.com/exercises/hammer-curl) | Dumbbells |
 | 283 | [Hanging Leg Raises](https://crossfitos.com/exercises/hanging-leg-raise) | Pull-up Bar |
+| 294 | [Hip Thrust](https://crossfitos.com/exercises/hip-thrust) | Barbell,Bench |
 | 308 | [Incline Dumbbell Fly](https://crossfitos.com/exercises/incline-dumbbell-fly) | Dumbbells, Incline Bench |
 | 320 | [Jumping Jacks](https://crossfitos.com/exercises/jumping-jacks) | — |
+| 331 | [Kettlebell Swings](https://crossfitos.com/exercises/kettlebell-swing) | Kettlebells |
 | 348 | [Lateral Raises](https://crossfitos.com/exercises/lateral-raise) | Dumbbells |
+| 371 | [Leg Press](https://crossfitos.com/exercises/leg-press) | — |
 | 386 | [Diamond push ups](https://crossfitos.com/exercises/diamond-push-ups) | Bodyweight |
+| 423 | [Muscle up](https://crossfitos.com/exercises/muscle-ups) | Pull-up Bar |
 | 441 | [Overhead Squat](https://crossfitos.com/exercises/overhead-squat) | — |
 | 454 | [Pike Push Ups](https://crossfitos.com/exercises/pike-push-ups) | Bodyweight |
 | 456 | [Pistol Squat](https://crossfitos.com/exercises/pistol-squat) | — |
+| 495 | [Reverse Curl](https://crossfitos.com/exercises/reverse-curl) | Barbell,Dumbbells |
 | 501 | [Ring Dips](https://crossfitos.com/exercises/ring-dips) | — |
 | 507 | [Romanian Deadlift](https://crossfitos.com/exercises/romanian-deadlift) | Barbell |
+| 599 | [Snatch](https://crossfitos.com/exercises/snatch) | Barbell |
+| 615 | [Squats](https://crossfitos.com/exercises/squat) | Barbell |
 | 630 | [Sumo Deadlift](https://crossfitos.com/exercises/sumo-deadlift) | — |
 | 636 | [Superman](https://crossfitos.com/exercises/superman) | Gym Mat |
+| 650 | [Thruster](https://crossfitos.com/exercises/thruster) | Barbell |
 | 713 | [Wall Pushup](https://crossfitos.com/exercises/wall-push-ups) | Bodyweight |
 | 909 | [Reverse Nordic Curl](https://crossfitos.com/exercises/reverse-nordic-curl) | — |
 | 959 | [TRX Rows](https://crossfitos.com/exercises/trx-row) | Bodyweight |
 | 980 | [commando pull-ups](https://crossfitos.com/exercises/commando-pull-up) | Pull-up Bar |
 | 983 | [High knees](https://crossfitos.com/exercises/high-knees) | Bodyweight |
+| 984 | [Lunges](https://crossfitos.com/exercises/lunge) | Bodyweight |
 | 996 | [Mountain climbers](https://crossfitos.com/exercises/mountain-climbers) | Bodyweight |
 | 999 | [Reverse lunges](https://crossfitos.com/exercises/reverse-lunge) | Bodyweight |
 | 1003 | [Kettlebell deadlifts](https://crossfitos.com/exercises/kettlebell-deadlift) | Kettlebells |
 | 1084 | [Dumbbell Floor Press](https://crossfitos.com/exercises/dumbbell-floor-press) | Dumbbells |
 | 1091 | [Plank Shoulder Taps](https://crossfitos.com/exercises/plank-shoulder-tap) | Gym Mat |
+| 1104 | [Walking](https://crossfitos.com/exercises/walking) | Bodyweight |
+| 1117 | [Seated Cable Row](https://crossfitos.com/exercises/seated-cable-row) | Cable Machine |
 | 1198 | [Inverted Rows](https://crossfitos.com/exercises/inverted-row) | Bodyweight |
 | 1218 | [knee push-ups](https://crossfitos.com/exercises/knee-push-ups) | Bodyweight |
 | 1266 | [TRX Tricep Extension](https://crossfitos.com/exercises/trx-tricep-extension) | — |
+| 1284 | [Pseudo Planche Push-up](https://crossfitos.com/exercises/pseudo-planche-push-ups) | Bodyweight |
+| 1289 | [Seated Dumbbell Curls](https://crossfitos.com/exercises/seated-dumbbell-curl) | Dumbbells |
+| 1360 | [Double Kettlebell Clean and Press](https://crossfitos.com/exercises/double-kettlebell-clean-and-press) | Kettlebells |
+| 1366 | [Dumbbell Split Squat](https://crossfitos.com/exercises/dumbbell-split-squat) | Dumbbells |
 | 1370 | [Dumbbell Deadlift](https://crossfitos.com/exercises/dumbbell-deadlift) | Dumbbells |
+| 1377 | [Torso Twist](https://crossfitos.com/exercises/torso-twists) | Bodyweight |
 | 1380 | [Band pull-aparts](https://crossfitos.com/exercises/band-pull-apart) | Resistance Band |
 | 1407 | [Cossack squat](https://crossfitos.com/exercises/cossack-squat) | — |
+| 1409 | [Dragon-flag](https://crossfitos.com/exercises/dragon-flag) | — |
+| 1411 | [Heel Touches](https://crossfitos.com/exercises/heel-touches) | Bodyweight |
+| 1438 | [Clean](https://crossfitos.com/exercises/clean) | Barbell |
+| 1465 | [Spider Curl](https://crossfitos.com/exercises/spider-curl) | Incline Bench |
+| 1509 | [Cable Tricep Kickback](https://crossfitos.com/exercises/cable-tricep-kickback) | Cable Machine |
+| 1523 | [Sled Push](https://crossfitos.com/exercises/sled-push) | — |
+| 1524 | [Battle Ropes](https://crossfitos.com/exercises/battle-ropes) | — |
+| 1531 | [Cable Curls](https://crossfitos.com/exercises/cable-curl) | Cable Machine |
 | 1545 | [Archer Pull Up](https://crossfitos.com/exercises/archer-pull-ups) | — |
 | 1551 | [Push-Up](https://crossfitos.com/exercises/push-up) | Bodyweight |
 | 1554 | [Clap Push-UP](https://crossfitos.com/exercises/clap-push-ups) | Bodyweight |
 | 1572 | [Bird Dog](https://crossfitos.com/exercises/bird-dog) | Bodyweight |
+| 1593 | [Smith Machine Split Squat](https://crossfitos.com/exercises/smith-machine-split-squat) | Barbell |
 | 1612 | [kettlebell sumo deadlift](https://crossfitos.com/exercises/kettlebell-sumo-deadlift) | Kettlebells |
+| 1640 | [Dumbbell Front Squat](https://crossfitos.com/exercises/dumbbell-front-squat) | Dumbbells |
+| 1650 | [Dumbbell Side Bend](https://crossfitos.com/exercises/dumbbell-side-bend) | Dumbbells |
 | 1652 | [Dumbbell Romanian Deadlift](https://crossfitos.com/exercises/dumbbell-romanian-deadlift) | Dumbbells |
 | 1683 | [Zottman curl](https://crossfitos.com/exercises/zottman-curl) | Dumbbells |
+| 1684 | [Dumbbell Thruster](https://crossfitos.com/exercises/dumbbell-thruster) | Dumbbells |
 | 1740 | [Single Leg Glute Bridge](https://crossfitos.com/exercises/single-leg-glute-bridge) | Bodyweight |
+| 1747 | [Smith machine squat](https://crossfitos.com/exercises/smith-machine-squat) | — |
 | 1777 | [Deficit Push ups](https://crossfitos.com/exercises/deficit-push-ups) | Bodyweight |
+| 1904 | [Pec Deck](https://crossfitos.com/exercises/pec-deck) | — |
 | 1938 | [Cat-Cow](https://crossfitos.com/exercises/cat-cow) | — |
+| 1947 | [dumbbell snatch](https://crossfitos.com/exercises/dumbbell-snatch) | Dumbbells |
 | 1970 | [Kettlebell sumo high pull](https://crossfitos.com/exercises/kettlebell-sumo-high-pull) | Kettlebells |
+| 2661 | [Dumbbell Calf Raise](https://crossfitos.com/exercises/dumbbell-calf-raise) | Dumbbells |
+| 2674 | [Captain's Chair Knee Raise](https://crossfitos.com/exercises/captains-chair-knee-raise) | Bodyweight |
 | 2689 | [V-Up](https://crossfitos.com/exercises/v-ups) | Bodyweight |
+| 2747 | [Rope Climb](https://crossfitos.com/exercises/rope-climb) | — |
 
-### Remaining name candidates
+## Remaining candidate review · 19 December
 
-Unapproved wger IDs including static poses and ambiguous variants. Review individually before mapping.
+- 15:59 UTC · Lincoln requested continuation. Codex began reviewing all 86 open IDs. Separate static poses and ambiguous variants before testing dynamic candidates.
 
-41, 51, 71, 132, 142, 167, 182, 194, 222, 282, 294, 331, 346, 364, 371, 423, 458, 465, 475, 478, 490, 495, 500, 580, 591, 599, 615, 622, 632, 650, 917, 919, 926, 960, 977, 981, 984, 1001, 1002, 1100, 1104, 1117, 1193, 1239, 1245, 1284, 1289, 1360, 1366, 1373, 1377, 1392, 1408, 1409, 1411, 1414, 1438, 1450, 1452, 1465, 1509, 1523, 1524, 1531, 1593, 1640, 1642, 1650, 1684, 1742, 1747, 1776, 1823, 1842, 1843, 1852, 1872, 1904, 1929, 1947, 2656, 2661, 2674, 2677, 2740, 2747
+- 16:01 UTC · Codex completed the 86-ID review. 48 selected provider clips advanced in Chrome. Reviewed representative frames against source instructions and equipment. Accepted 36, withheld 12 after playback, withheld 22 from source review and separated 16 static poses. No further candidates in this name-based queue.
+- English snapshot coverage is now 224 numbered guides including five authored guides and 219 source lists. Introductory text stays visible before the list and standalone labels are attached to the next action. This is formatting, not independent technique certification.
+- Next reviewer can revisit uncertain variants individually, with static pose support tracked separately. Never substitute a mismatched movement.
+
+- 16:04 UTC · Codex verified 1,768 tests, build, typecheck, lint (four existing warnings), Chrome desktop/tablet/mobile smoke and live Burpees, Battle Ropes and Dumbbell Front Squat. Physical devices and deployed preview still outstanding.
+
+### Static poses · keep existing visuals
+
+182, 458, 500, 580, 1001, 1002, 1239, 1245, 1408, 1450, 1452, 1742, 1843, 1852, 1872, 2656
+
+### Withheld movements · keep existing visuals
+
+| wger | Reason |
+|---|---|
+| 41 | Standing start needs confirmation |
+| 51 | Wrist grip orientation unclear |
+| 71 | No source technique or equipment |
+| 142 | Band instructions conflict with cable |
+| 167 | Anchored feet and partner assistance |
+| 222 | Staggered stance and rope setup unclear |
+| 282 | Wall support differs from free handstand |
+| 346 | No source instructions |
+| 364 | Resistance setup unclear |
+| 465 | EZ bar required |
+| 475 | Wide grip and alternate neck path |
+| 478 | Dumbbell press needs specific variant |
+| 490 | Includes a push-up before rowing |
+| 591 | Calves supported on a bench |
+| 622 | Machine required |
+| 632 | Barbell shown for bodyweight squat |
+| 917 | EZ bar versus straight bar |
+| 919 | Triangle grip needs confirmation |
+| 926 | Machine linkage unclear |
+| 960 | Duplicate swing candidate pending review |
+| 977 | Bodyweight and rack cues conflict |
+| 981 | Box shown for chair instructions |
+| 1100 | Swiss ball and medicine ball conflict |
+| 1193 | Weighted twist requires load confirmation |
+| 1373 | Step down required, avoid jump-down loop |
+| 1392 | Bodyweight wide stance variation |
+| 1414 | Shoulder pads and platform alignment unclear |
+| 1642 | Bench support absent from floor instructions |
+| 1776 | Kettlebell shown for dumbbell carry |
+| 1823 | Forearm side plank setup |
+| 1842 | Banded forearm side plank setup |
+| 1929 | Band and machine conflict |
+| 2677 | Single-leg isolation unclear |
+| 2740 | Roller rope and suspended load unclear |

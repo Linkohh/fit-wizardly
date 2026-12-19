@@ -1,6 +1,6 @@
 import { Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { sourceSteps, splitInstructions } from '../splitInstructions';
+import { sourceGuide, splitInstructions } from '../splitInstructions';
 import type { ExerciseLibraryRecord } from '../types';
 
 const guides = new Map([
@@ -57,10 +57,13 @@ export function ExerciseInstructions({
           .filter((step) => typeof step === 'string' && step.trim())
           .map((text) => ({ text, label: '' }))
       : []);
-  const steps = authoredSteps.length ? authoredSteps : sourceSteps(description);
+  const { intro, steps } = authoredSteps.length
+    ? { intro: '', steps: authoredSteps }
+    : sourceGuide(description);
   return (
     <section className="min-w-0 space-y-4 break-words text-[15px] leading-relaxed text-white/85">
       <h3 className="text-xl font-bold tracking-tight text-white">{t('exerciseGuide.how')}</h3>
+      {intro && <SourceText description={intro} />}
       {steps.length > 0 ? (
         <ol className="space-y-4">
           {steps.map(({ label, text }, index) => (

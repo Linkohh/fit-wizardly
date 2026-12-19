@@ -4,7 +4,7 @@
 Local feature branch for preview_b. Lincoln provided a local key. Codex implemented and tested the pilot. See [tracking checklist and provider setup](../EXERCISE_GUIDANCE.md).
 
 ## What changed
-The title no longer covers the illustration. 50 verified looping demos, five localized guides and 119 additional English source lists with numbered steps help users follow the movement. Other exercises retain existing visuals with reformatted instructions. Workout selection and generation are unchanged.
+The title no longer covers the illustration. 86 mapped looping demos, five localized guides and 219 additional English source lists with numbered steps help users follow the movement. Other exercises retain existing visuals with reformatted instructions. Workout selection and generation are unchanged.
 
 ## Contracts
 GET /api/exercise-demo?id=wger:1551 uses a server-only key. The app receives only validated media metadata, expiry and credit. No schema migration. See the tracker for fallback status codes and quota behavior.
@@ -25,7 +25,7 @@ Record release notes and update the board upon integration. Retain attribution. 
 The vendor wraps results in data. The parser and fixtures now match. The provider's kettlebell squat is unsuitable for the dumbbell variant.
 
 ## Unverified
-Deployed CSP, real devices, screen readers, load across multiple Vercel instances and remaining catalog matches.
+Deployed CSP, real devices, screen readers, load across multiple Vercel instances and coverage beyond the reviewed name matches.
 
 ## Questions for Lincoln
 No outstanding implementation questions. Release and broader coverage remain separate decisions.
