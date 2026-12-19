@@ -10,7 +10,7 @@ const data = {
 };
 function reply(extra = {}, headers = {}) {
   return Response.json(
-    { ...data, media_expires_at: new Date(Date.now() + 120_000).toISOString(), ...extra },
+    { data: { ...data, media_expires_at: new Date(Date.now() + 120_000).toISOString(), ...extra } },
     { headers }
   );
 }

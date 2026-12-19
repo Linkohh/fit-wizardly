@@ -121,6 +121,8 @@ test.describe('exercise library smoke', () => {
       await firstCard.click();
 
       await expect(page.getByRole('button', { name: /close exercise details/i })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'How to perform' })).toBeVisible();
+      await page.getByText('Exercise information', { exact: true }).click();
       await expect(page.getByText(/source and license/i)).toBeVisible();
       await closeExerciseDetails(page);
     });

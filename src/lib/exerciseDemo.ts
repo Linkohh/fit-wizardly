@@ -15,6 +15,17 @@ export function demoMovement(id: string) {
 export function demoSchema(movement: string) {
   return z.object({
     id: z.literal(movement),
+    frames: z
+      .array(
+        z.object({
+          url: z
+            .string()
+            .startsWith(`https://crossfitos.com/exercises/${movement}/`)
+            .regex(/\.webp\?/),
+        })
+      )
+      .max(120)
+      .catch([]),
     clip: z.object({
       type: z.literal('video/mp4'),
       url: z.string().startsWith(`https://crossfitos.com/exercises/${movement}/clip.mp4?`),

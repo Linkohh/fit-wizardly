@@ -4,6 +4,8 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
+**Current state** · Local pilot passed. Next owner Lincoln or designated release reviewer. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+
 ## Requirements and decisions
 
 - Lincoln approved prioritizing demonstrations, concise steps, expandable detail and this running record. Keep existing selection and workout generation intact. No paid subscription.
@@ -15,11 +17,11 @@ Done requires evidence. Review means implemented with checks outstanding. Blocke
 | Stage | Owner | Status (UTC, 19 Dec 2026) | Acceptance and evidence |
 |---|---|---|---|
 | 1 Prepare | Codex | Done 14:11 | Fresh preview_b f8b496b, npm ci, 262 baseline library/API tests passed |
-| 2 Integrate | Codex | Review 14:14 | Shared dev/production endpoint, safe config, expiry, limits, failures and runbook |
-| 3 Guide | Codex | Active 14:14 | Accessible playback and fallbacks, concise localized instructions, originals and secondary details |
-| 4 Verify | Codex | Pending | Lint, types, build, Vitest, browser checks, screenshots and regressions |
-| 5 Enable live | Key owner + reviewer | Blocked 14:11 | Configure private key, inspect clips and licenses, verify usage, exact matches and deployed playback |
-| 6 Handoff | Codex | Pending | Record evidence, limitations, rollback and PR notes |
+| 2 Integrate | Codex | Done 14:58 | Shared dev/production endpoint, safe config, expiry, limits, failures and runbook |
+| 3 Guide | Codex | Done 14:58 | Accessible playback and fallbacks, concise localized instructions, originals and secondary details |
+| 4 Verify | Codex | Done 14:58 | Lint, types, build, Vitest, browser checks, screenshots and regressions |
+| 5 Enable live | Key owner + reviewer | Local passed 14:58 | Configure private key, inspect clips and licenses, verify usage, exact matches and deployed playback |
+| 6 Handoff | Codex | Done 14:58 | Record evidence, limitations, rollback and PR notes |
 | 7 Release | Lincoln | Pending | Review changes, decide merge and deployment |
 
 ## Activity and next action
@@ -35,3 +37,21 @@ Done requires evidence. Review means implemented with checks outstanding. Blocke
 3. Compare movement, equipment and variation before expanding src/lib/exerciseDemo.ts. Check [bench press](https://crossfitos.com/exercises/bench-press/), [push-up](https://crossfitos.com/exercises/push-up), [jumping jacks](https://crossfitos.com/exercises/jumping-jacks) and [mountain climbers](https://crossfitos.com/exercises/mountain-climbers). Skip kettlebell goblet squat for dumbbell wger:203. Preserve visible CC BY-SA 4.0 credit. No bulk downloads.
 4. Check the provider dashboard or authenticated GET /api/v1/usage daily after enabling. API limits 60/min and 5,000/day UTC. Media limits 1,200/min and 50,000/day including range requests. Cache per instance until one minute before expiry, private browser cache up to one hour. Local reservations and provider remaining counts aim to stop at 4,000. Multiple cold starts can overshoot. Disable the key and investigate if exceeded.
 5. To roll back media, unset the key and restart/redeploy. Revoke the key for immediate invalidation of existing links. For full rollback revert the feature commits in reverse order. No database changes.
+
+## Local verification log
+
+- 14:33 Codex verified 331 targeted checks and captured phone and desktop layouts. Five localized three-step guides. All other records use supplied steps or formatted source prose.
+- 14:36 Lincoln saved the key. Codex corrected the line break and verified Git ignores it.
+- 14:54 CrossFitOS authenticated with HTTP 200. Codex corrected the live data envelope and matching test fixtures after the initial integration returned 204. Next verify all four videos.
+
+- 14:56 Codex confirmed four live clips reached nonzero playback time in Chrome and checked screenshots. Moved the existing source assertion behind the new disclosure.
+- 14:58 Codex verified npm run lint (zero errors, four unrelated warnings), npm run typecheck, npm run build, npm run test:run -- --maxWorkers=4 (1,766 passed). Chrome passed 12 contrast and 3 smoke tests, two local screenshot checks and four live playback checks. Credentials absent from the inspected browser bundle.
+
+## Coverage and continuation checklist
+
+- [x] Four mapped records among 986 bundled entries (0.41%). wger:73 bench press, 320 jumping jacks, 996 mountain climbers, 1551 push-up. Manual mapping only. No fuzzy substitution.
+- [x] Those four plus 203 dumbbell goblet squat have short guides, mistakes and tips in en/es/de/pt. Other entries keep source text broken into lists or paragraphs. Backup records retain supplied steps. Missing data gets an explicit empty state.
+- [x] Detail open → approved ID → same-origin API → signed clip and visible credit → frame pair on video error → existing image/anatomy/placeholder. Cards make no demo API calls.
+- [ ] Release reviewer configures preview only after approval. Exercise all four with deployed CSP, then disable the key to verify fallback. Record deployment, date and evidence here.
+- [ ] Check iPhone Safari, Android WebView and assistive technology. Confirm pause, replay, reduced motion, favorite, related navigation and focus return.
+- [ ] For each expansion log the ID, source, reviewer, equipment, motion, license and test evidence. Keep text available if playback fails. Recheck mappings on catalog refresh.

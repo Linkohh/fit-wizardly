@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { demoMovement, demoSchema, type ExerciseDemo } from '../../src/lib/exerciseDemo.js';
 import type { GuardRequest, GuardResponse } from './guard.js';
 
@@ -38,10 +39,10 @@ async function loadDemo(movement: string, key: string) {
     retryAfter = Date.now() + 1000 * (delay > 0 ? delay : 60);
     return null;
   }
-  const result = demoSchema(movement).safeParse(await response.json());
+  const result = z.object({ data: demoSchema(movement) }).safeParse(await response.json());
   if (!result.success) return null;
-  cache.set(movement, result.data);
-  return result.data;
+  cache.set(movement, result.data.data);
+  return result.data.data;
 }
 
 function getDemo(movement: string, key: string) {

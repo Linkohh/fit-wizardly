@@ -50,6 +50,7 @@ export interface ExerciseLibraryRecord {
   slug: string;
   name: string;
   description: string;
+  steps?: string[];
   category: ExerciseLibraryCategory;
   primaryMuscles: string[];
   secondaryMuscles: string[];

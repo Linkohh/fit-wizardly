@@ -196,6 +196,7 @@ export function adaptLegacyExercise(
     slug: slugify(exercise.name) || exercise.id,
     name: exercise.name,
     description: exercise.description?.trim() || '',
+    steps: exercise.steps,
     category: {
       id: exercise.category || 'other',
       name: categoryName,

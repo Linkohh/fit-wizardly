@@ -1,0 +1,112 @@
+import { splitInstructions } from '../splitInstructions';
+import { Lightbulb } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import type { ExerciseLibraryRecord } from '../types';
+
+const guides = new Map([
+  ['wger:203', ['setup', 'lower', 'return']],
+  ['wger:73', ['setup', 'lower', 'return']],
+  ['wger:1551', ['setup', 'lower', 'return']],
+  ['wger:320', ['setup', 'open', 'close']],
+  ['wger:996', ['setup', 'drive', 'switch']],
+]);
+
+function paragraphs(text: string) {
+  if (text.length < 180) return [text];
+  return text.split(/(?<=[.!?])\s*(?=[A-ZÀ-Þ])/u);
+}
+
+function SourceText({ description }: { description: string }) {
+  const parts = splitInstructions(description);
+  if (parts.length > 1)
+    return (
+      <ol className="list-decimal space-y-3 pl-5 marker:text-violet-300">
+        {parts.map((part, i) => (
+          <li key={i}>
+            {paragraphs(part).map((sentence, j) => (
+              <p key={j}>{sentence}</p>
+            ))}
+          </li>
+        ))}
+      </ol>
+    );
+  return (
+    <div className="space-y-3">
+      {paragraphs(description).map((part, i) => (
+        <p key={i}>{part}</p>
+      ))}
+    </div>
+  );
+}
+
+const disclosure = 'cursor-pointer py-3 text-sm font-semibold text-white/90 marker:text-violet-300';
+export function ExerciseInstructions({
+  exercise,
+  description,
+}: {
+  exercise: ExerciseLibraryRecord;
+  description: string;
+}) {
+  const { t } = useTranslation();
+  const labels = guides.get(exercise.id);
+  const prefix = 'exerciseGuide.' + exercise.id.slice('wger:'.length);
+  const steps =
+    labels?.map((key, i) => ({ label: t('exerciseGuide.' + key), text: t(prefix + 'abc'[i]) })) ??
+    (Array.isArray(exercise.steps)
+      ? exercise.steps
+          .filter((step) => typeof step === 'string' && step.trim())
+          .map((text) => ({ text, label: '' }))
+      : []);
+  return (
+    <section className="min-w-0 space-y-4 break-words text-[15px] leading-relaxed text-white/85">
+      <h3 className="text-xl font-bold tracking-tight text-white">{t('exerciseGuide.how')}</h3>
+      {steps.length > 0 ? (
+        <ol className="space-y-4">
+          {steps.map(({ label, text }, index) => (
+            <li key={index} className="flex gap-3">
+              <span
+                aria-hidden
+                className="grid size-7 shrink-0 place-content-center rounded-full border border-violet-400/30 bg-violet-400/15 text-sm font-bold text-violet-200"
+              >
+                {index + 1}
+              </span>
+              <div>
+                {label && <strong className="block text-base text-white">{label}</strong>}
+                {text}
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : description ? (
+        <SourceText description={description} />
+      ) : (
+        <p>{t('exerciseGuide.missing')}</p>
+      )}
+      {labels && (
+        <div className="flex gap-3 rounded-2xl bg-violet-400/10 p-4">
+          <Lightbulb aria-hidden className="mt-1 size-5 shrink-0 text-violet-300" />
+          <div>
+            <strong className="block text-violet-200">{t('exerciseGuide.tip')}</strong>
+            {t(prefix + 'tip')}
+          </div>
+        </div>
+      )}
+      <div className="divide-y divide-white/10">
+        {labels && (
+          <details>
+            <summary className={disclosure}>{t('exerciseGuide.mistakes')}</summary>
+            <p className="pb-3">{t(prefix + 'error')}</p>
+          </details>
+        )}
+        {steps.length > 0 && description && (
+          <details>
+            <summary className={disclosure}>{t('exerciseGuide.more')}</summary>
+            <div className="pb-3">
+              <p className="whitespace-pre-line">{description}</p>
+            </div>
+          </details>
+        )}
+      </div>
+    </section>
+  );
+}

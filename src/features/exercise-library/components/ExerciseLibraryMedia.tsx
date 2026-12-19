@@ -72,14 +72,11 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
   );
 
   const anatomy = resolvedMedia.anatomy;
-  const canToggleView =
-    allowViewToggle && anatomy !== null && anatomy.availableViews.length > 1;
+  const canToggleView = allowViewToggle && anatomy !== null && anatomy.availableViews.length > 1;
 
   const handleImageError = () => {
     setDisabledVariants((current) =>
-      current.includes(resolvedMedia.variant)
-        ? current
-        : [...current, resolvedMedia.variant]
+      current.includes(resolvedMedia.variant) ? current : [...current, resolvedMedia.variant]
     );
   };
 
@@ -129,12 +126,21 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
           alt={resolvedMedia.alt}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+          className={
+            allowViewToggle
+              ? 'h-full w-full bg-white object-contain'
+              : 'h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]'
+          }
           onError={handleImageError}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/10" />
-        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
-        {renderMediaBadge()}
+        {!allowViewToggle && (
+          <>
+            {' '}
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/10" />
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
+            {renderMediaBadge()}
+          </>
+        )}{' '}
       </div>
     );
   }
