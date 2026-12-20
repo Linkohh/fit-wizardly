@@ -1,6 +1,8 @@
 import { Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { englishOverviews } from '../englishOverviews';
+import spanishCatalogGuides from '../spanishCatalogGuides.json';
+import { spanishVariationGuides } from '../spanishVariationGuides';
+import { variationGuides } from '../variationGuides';
 import { englishGuides } from '../englishGuides';
 import { normalizeExerciseLibraryLocale } from '../locales';
 import {
@@ -10,6 +12,8 @@ import {
   splitInstructions,
 } from '../splitInstructions';
 import type { ExerciseLibraryRecord } from '../types';
+
+const spanishCatalog = new Map(Object.entries(spanishCatalogGuides));
 
 const guides = new Map([
   ['wger:1748', ['setup', 'pressOut', 'return']],
@@ -46,6 +50,40 @@ function SourceText({ description }: { description: string }) {
   );
 }
 
+function selectGuide(
+  exercise: ExerciseLibraryRecord,
+  locale: string,
+  description: string,
+  labels: boolean
+) {
+  const language = normalizeExerciseLibraryLocale(locale);
+  const candidate = variationGuides[exercise.id];
+  const variation = candidate?.name === exercise.name ? candidate : undefined;
+  const matchesSpanish =
+    variation ||
+    (exercise.id === 'wger:917' && exercise.name === 'Straight Bar Cable Front Raise') ||
+    (exercise.id === 'wger:1603' && exercise.name === 'Leg curl with elastic');
+  const reviewed =
+    language === 'es' && matchesSpanish ? spanishVariationGuides[exercise.id] : undefined;
+  const needsTranslation =
+    language === 'es' &&
+    exercise.source === 'wger' &&
+    !labels &&
+    (!hasInstructions(description) ||
+      (!exercise.localizedContent?.es?.description && description === exercise.description));
+  const entry = needsTranslation ? spanishCatalog.get(exercise.id) : undefined;
+  const spanish = reviewed ?? (entry?.name === exercise.name ? entry?.steps : undefined);
+  const fallback = needsTranslation && !spanish;
+  const english =
+    language === 'en' || fallback ? (variation?.steps ?? englishGuides[exercise.id]) : undefined;
+  const sourceInEnglish =
+    language === 'es' &&
+    exercise.source === 'wger' &&
+    !exercise.localizedContent?.es?.description &&
+    description === exercise.description;
+  return { guide: spanish ?? english, variation, fallback, sourceInEnglish };
+}
+
 const disclosure = 'cursor-pointer py-3 text-sm font-semibold text-white/90 marker:text-violet-300';
 export function ExerciseInstructions({
   exercise,
@@ -59,31 +97,32 @@ export function ExerciseInstructions({
   const { t } = useTranslation();
   const labels = guides.get(exercise.id);
   const prefix = 'exerciseGuide.' + exercise.id.slice('wger:'.length);
-  const isEnglish = normalizeExerciseLibraryLocale(locale) === 'en';
-  const english = isEnglish ? englishGuides[exercise.id] : undefined;
+  const { guide, variation, fallback, sourceInEnglish } = selectGuide(
+    exercise,
+    locale,
+    description,
+    Boolean(labels)
+  );
   const authoredSteps =
     labels?.map((key, i) => ({ label: t('exerciseGuide.' + key), text: t(prefix + 'abc'[i]) })) ??
-    english?.map((text) => ({ text, label: '' })) ??
+    (guide && guide.length > 1 ? guide : undefined)?.map((text) => ({ text, label: '' })) ??
     (Array.isArray(exercise.steps)
       ? exercise.steps
           .filter((step) => typeof step === 'string' && step.trim())
           .map((text) => ({ text, label: '' }))
       : []);
-  const { intro, steps } = authoredSteps.length
-    ? { intro: '', steps: authoredSteps }
-    : sourceGuide(description);
-  const overview =
-    isEnglish && !steps.length && hasInstructions(description)
-      ? englishOverviews.get(exercise.id)
-      : undefined;
+  const prose = guide?.length === 1 ? guide[0] : undefined;
+  const { intro, steps } =
+    authoredSteps.length || prose ? { intro: '', steps: authoredSteps } : sourceGuide(description);
   return (
     <section className="min-w-0 space-y-4 break-words text-[15px] leading-relaxed text-white/85">
-      <h3 className="text-xl font-bold tracking-tight text-white">
-        {t(overview ? 'exerciseGuide.overview' : 'exerciseGuide.how')}
-      </h3>
+      <h3 className="text-xl font-bold tracking-tight text-white">{t('exerciseGuide.how')}</h3>
+      {fallback && (steps.length > 0 || hasInstructions(description)) && (
+        <p className="text-sm text-white/75">{t('exerciseGuide.englishFallback')}</p>
+      )}
       {intro && <SourceText description={intro} />}
       {steps.length > 0 ? (
-        <ol className="space-y-4">
+        <ol lang={fallback ? 'en' : undefined} className="space-y-4">
           {steps.map(({ label, text }, index) => (
             <li key={index} className="flex gap-3">
               <span
@@ -103,10 +142,12 @@ export function ExerciseInstructions({
             </li>
           ))}
         </ol>
-      ) : overview ? (
-        <p>{overview}</p>
+      ) : prose ? (
+        <p>{prose}</p>
       ) : hasInstructions(description) ? (
-        <SourceText description={description} />
+        <div lang={fallback ? 'en' : undefined}>
+          <SourceText description={description} />
+        </div>
       ) : (
         <p>{t('exerciseGuide.missing')}</p>
       )}
@@ -126,12 +167,13 @@ export function ExerciseInstructions({
             <p className="pb-3">{t(prefix + 'error')}</p>
           </details>
         )}
-        {(overview || authoredSteps.length > 0) && hasInstructions(description) && (
+        {(authoredSteps.length > 0 || prose) && hasInstructions(description) && (
           <details>
             <summary className={disclosure}>
-              {t(overview ? 'exerciseGuide.source' : 'exerciseGuide.more')}
+              {t(variation ? 'exerciseGuide.source' : 'exerciseGuide.more')}
+              {sourceInEnglish && ' · English'}
             </summary>
-            <div className="pb-3">
+            <div className="pb-3" lang={sourceInEnglish ? 'en' : undefined}>
               <SourceText description={description} />
             </div>
           </details>

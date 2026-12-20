@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { apiUrl } from '@/lib/apiBase';
@@ -15,7 +15,7 @@ async function fetchDemo(id: string, movement: string, signal: AbortSignal) {
 }
 
 function useDemo(id: string) {
-  const [demo, setDemo] = useState<ExerciseDemo | null>(null);
+  const [demo, setDemo] = useState<ExerciseDemo | null>();
   useEffect(() => {
     const movement = demoMovement(id);
     if (!movement) return;
@@ -42,6 +42,7 @@ interface Props {
   id: string;
   name: string;
   children: ReactNode;
+  mediaClassName?: string;
 }
 
 const control =
@@ -190,39 +191,81 @@ function ClipViewer({
   );
 }
 
-export function ExerciseDemonstration({ id, name, children }: Props) {
+export function ExerciseDemonstration(props: Props) {
+  if (!demoMovement(props.id)) return <div className={props.mediaClassName}>{props.children}</div>;
+  return <DemoRequest key={props.id} {...props} />;
+}
+
+function DemoRequest(props: Props) {
+  const { t } = useTranslation();
+  const noticeId = useId();
+  const [requested, setRequested] = useState(false);
+  if (requested) return <RequestedDemo {...props} />;
+  return (
+    <>
+      <div className={props.mediaClassName}>{props.children}</div>
+      <div className="flex flex-wrap items-center gap-3 border-b border-white/10 px-4 py-3">
+        <p id={noticeId} className="min-w-40 flex-1 text-xs leading-relaxed text-white/80">
+          {t('exerciseGuide.demoNotice')}
+        </p>
+        <button
+          type="button"
+          className="min-h-11 rounded-lg bg-violet-400/20 px-4 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-violet-300"
+          aria-describedby={noticeId}
+          onClick={() => setRequested(true)}
+        >
+          {t('exerciseGuide.loadDemo')}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function RequestedDemo({ id, name, children, mediaClassName }: Props) {
+  const { t } = useTranslation();
   const demo = useDemo(id);
   const [failed, setFailed] = useState(false);
-  if (!demo || failed) return children;
+  if (!demo || failed) {
+    return (
+      <>
+        <div className={mediaClassName}>{children}</div>
+        <p role="status" className="px-4 pt-3 text-sm text-white/80">
+          {t(demo === undefined ? 'common.loading' : 'exerciseGuide.demoUnavailable')}
+        </p>
+      </>
+    );
+  }
   const onFailure = () => setFailed(true);
   return (
-    <div className="flex h-full flex-col bg-black">
-      {demo.motion === 'still' ? (
-        <PoseViewer demo={demo} name={name} onFailure={onFailure} />
-      ) : (
-        <ClipViewer demo={demo} name={name} onFailure={onFailure} />
-      )}
-      <details className="max-h-20 overflow-auto px-3 py-1 text-xs text-white/85">
-        <summary className="cursor-pointer text-center">CrossFitOS · CC BY-SA 4.0</summary>
-        {demo.attribution.text}{' '}
-        <a
-          className="underline"
-          href={`https://crossfitos.com/exercises/${demo.id}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          CrossFitOS
-        </a>
-        {' · '}
-        <a
-          className="underline"
-          href="https://creativecommons.org/licenses/by-sa/4.0/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          CC BY-SA 4.0
-        </a>
-      </details>
+    <div className={mediaClassName}>
+      <div className="flex h-full flex-col bg-black">
+        {demo.motion === 'still' ? (
+          <PoseViewer demo={demo} name={name} onFailure={onFailure} />
+        ) : (
+          <ClipViewer demo={demo} name={name} onFailure={onFailure} />
+        )}
+        <details className="max-h-20 overflow-auto px-3 py-1 text-xs text-white/85">
+          <summary className="cursor-pointer text-center">CrossFitOS · CC BY-SA 4.0</summary>
+          {demo.attribution.text}{' '}
+          <a
+            className="underline"
+            href={`https://crossfitos.com/exercises/${demo.id}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            CrossFitOS
+          </a>
+          {' · '}
+          <a
+            className="underline"
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CC BY-SA 4.0
+          </a>
+        </details>
+      </div>
     </div>
   );
 }

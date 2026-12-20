@@ -1,3 +1,4 @@
+import en from '@/locales/en.json';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ExerciseLibraryMedia } from '../ExerciseLibraryMedia';
@@ -5,7 +6,10 @@ import type { ExerciseLibraryRecord } from '../../types';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string) => {
+      const labels: Record<string,string> = en.exerciseGuide;
+      return labels[key.replace(/^exerciseGuide\./, '')] ?? key;
+    },
     i18n: {
       language: 'en',
     },
@@ -139,8 +143,8 @@ describe('ExerciseLibraryMedia', () => {
     expect(screen.queryByRole('button')).toBeNull();
     rerender(<ExerciseLibraryMedia exercise={exercise} allowViewToggle />);
     const photo = () => screen.getByAltText('Push-Up');
-    const next = () => screen.getByRole('button', { name: 'exerciseGuide.nextImage' });
-    const previous = () => screen.getByRole('button', { name: 'exerciseGuide.previousImage' });
+    const next = () => screen.getByRole('button', { name: 'Next image' });
+    const previous = () => screen.getByRole('button', { name: 'Previous image' });
     expect(photo()).toHaveAttribute('src', first);
     expect(document.querySelectorAll('img')).toHaveLength(1);
     fireEvent.click(next());

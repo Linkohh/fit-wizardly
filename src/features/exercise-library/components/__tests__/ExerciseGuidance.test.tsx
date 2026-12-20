@@ -49,6 +49,8 @@ it('respects reduced motion and falls back through frames to the original diagra
     )
   );
   showExercise('wger:1551');
+  expect(fetch).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.loadDemo' }));
   const video = await screen.findByLabelText('exerciseGuide.demo');
   expect(video).not.toHaveAttribute('autoplay');
   expect(video).toHaveAttribute('controls');
@@ -109,6 +111,7 @@ it('switches pose views without autoplay and restores the diagram on image failu
     )
   );
   const { container } = showExercise('wger:458');
+  fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.loadDemo' }));
   const pose = await screen.findByRole('img');
   expect(container.querySelector('video')).toBeNull();
   expect(pose).toHaveAttribute('src', base + 'start.webp?k=test');
@@ -165,4 +168,23 @@ it('recognizes source list markers without breaking hyphenated terms or ranges',
     'Reach.',
     'Return.',
   ]);
+});
+
+it('requests only the selected demo and resets consent on exercise change', async () => {
+  const request = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal('fetch', request);
+  const { rerender } = showExercise('wger:1551');
+  const button = screen.getByRole('button', { name: 'exerciseGuide.loadDemo' });
+  expect(button).toHaveAccessibleDescription('exerciseGuide.demoNotice');
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(button);
+  expect(await screen.findByText('exerciseGuide.demoUnavailable')).toBeVisible();
+  expect(screen.getByText('Original diagram')).toBeVisible();
+  rerender(
+    <ExerciseDemonstration id="wger:458" name="Plank">
+      Plank diagram
+    </ExerciseDemonstration>
+  );
+  expect(screen.getByRole('button', { name: 'exerciseGuide.loadDemo' })).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
 });

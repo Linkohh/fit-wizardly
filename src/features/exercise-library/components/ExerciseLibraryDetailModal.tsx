@@ -1,4 +1,4 @@
-import { Heart, Link2, ShieldCheck, X } from 'lucide-react';
+import { Heart, Link2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
@@ -13,7 +13,7 @@ import { useViewportTier, type ViewportTier } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { resolveExerciseLibraryDisplayContent } from '../display';
 import type { ExerciseLibraryRecord } from '../types';
-import { formatTimestamp } from '../utils';
+import { ExerciseCredits } from './ExerciseCredits';
 import { ExerciseInstructions } from './ExerciseInstructions';
 import { ExerciseDemonstration } from './ExerciseDemonstration';
 import { ExerciseLibraryMedia } from './ExerciseLibraryMedia';
@@ -79,29 +79,28 @@ function DetailBody({
           size="icon"
           onClick={onClose}
           className="absolute z-10 right-4 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] h-11 w-11 rounded-full border border-white/15 bg-black/70 text-white/80 backdrop-blur-md hover:bg-black/50 hover:text-white"
-          aria-label="Close exercise details"
+          aria-label={t('exerciseGuide.closeDetails')}
         >
           <X className="h-5 w-5" />
         </Button>
       ) : null}
       <ScrollArea className="min-h-0 flex-1">
-        <div
-          className={cn(
+        <ExerciseDemonstration
+          id={exercise.id}
+          name={displayContent.name}
+          mediaClassName={cn(
             'relative shrink-0 overflow-hidden border-b border-white/10',
             getDetailHeroClassName(surfaceMode)
           )}
         >
-          <ExerciseDemonstration id={exercise.id} name={displayContent.name}>
-            {' '}
-            <ExerciseLibraryMedia
-              exercise={exercise}
-              className="h-full w-full"
-              roundedClassName=""
-              compact={surfaceMode === 'phone'}
-              allowViewToggle
-            />
-          </ExerciseDemonstration>
-        </div>
+          <ExerciseLibraryMedia
+            exercise={exercise}
+            className="h-full w-full"
+            roundedClassName=""
+            compact={surfaceMode === 'phone'}
+            allowViewToggle
+          />
+        </ExerciseDemonstration>
         <div
           className={cn(
             'grid gap-5 p-4 sm:p-6',
@@ -131,7 +130,7 @@ function DetailBody({
                 size="icon"
                 onClick={handleFavoriteToggle}
                 className="pointer-events-auto h-12 w-12 shrink-0 rounded-full border border-white/15 bg-black/70 text-white hover:bg-black/80 hover:text-rose-300"
-                aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
+                aria-label={t(favorite ? 'exerciseGuide.removeFavorite' : 'exerciseGuide.addFavorite')}
               >
                 <Heart className={cn('h-5 w-5', favorite && 'fill-rose-400 text-rose-400')} />
               </Button>
@@ -148,7 +147,7 @@ function DetailBody({
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                   <p className="mb-2 text-xs uppercase tracking-[0.16em] text-white/70">
-                    Primary muscles
+                    {t('exerciseGuide.primary')}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {exercise.primaryMuscles.length > 0 ? (
@@ -161,13 +160,13 @@ function DetailBody({
                         </Badge>
                       ))
                     ) : (
-                      <span className="text-sm text-white/70">Not specified</span>
+                      <span className="text-sm text-white/70">{t('exerciseGuide.unspecified')}</span>
                     )}
                   </div>
                 </div>
                 <div>
                   <p className="mb-2 text-xs uppercase tracking-[0.16em] text-white/70">
-                    Secondary muscles
+                    {t('exerciseGuide.secondary')}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {exercise.secondaryMuscles.length > 0 ? (
@@ -181,7 +180,7 @@ function DetailBody({
                         </Badge>
                       ))
                     ) : (
-                      <span className="text-sm text-white/70">Not specified</span>
+                      <span className="text-sm text-white/70">{t('exerciseGuide.unspecified')}</span>
                     )}
                   </div>
                 </div>
@@ -196,7 +195,7 @@ function DetailBody({
                   <div className="mb-3 flex items-center gap-2 text-white/80">
                     <Link2 className="h-4 w-4 text-primary" />
                     <h3 className="text-sm font-semibold uppercase tracking-[0.18em]">
-                      Also known as
+                      {t('exerciseGuide.aliases')}
                     </h3>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -214,7 +213,7 @@ function DetailBody({
               ) : null}
               <section className="rounded-[28px] border border-white/10 bg-white/[0.03] p-5">
                 <h3 className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-white/80">
-                  Equipment
+                  {t('exerciseGuide.equipment')}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {exercise.equipment.length > 0 ? (
@@ -228,58 +227,11 @@ function DetailBody({
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-sm text-white/70">No equipment metadata</span>
+                    <span className="text-sm text-white/70">{t('exerciseGuide.noEquipment')}</span>
                   )}
                 </div>
               </section>
-              <section className="rounded-[28px] border border-white/10 bg-white/[0.03] p-5">
-                <div className="mb-3 flex items-center gap-2 text-white/80">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  <h3 className="text-sm font-semibold uppercase tracking-[0.18em]">
-                    Source and license
-                  </h3>
-                </div>
-                <div className="space-y-3 text-sm text-white/72">
-                  <p>
-                    <span className="text-white/70">Source:</span>{' '}
-                    {exercise.source === 'wger' ? 'wger public API' : 'Local backup dataset'}
-                  </p>
-                  <p>
-                    <span className="text-white/70">Last synced:</span>{' '}
-                    {formatTimestamp(exercise.lastSyncedAt)}
-                  </p>
-                  {exercise.licenseInfo ? (
-                    <>
-                      <p>
-                        <span className="text-white/70">License:</span>{' '}
-                        {exercise.licenseInfo.shortName}
-                      </p>
-                      {exercise.licenseInfo.author ? (
-                        <p>
-                          <span className="text-white/70">Author:</span>{' '}
-                          {exercise.licenseInfo.author}
-                        </p>
-                      ) : null}
-                      {exercise.licenseInfo.url ? (
-                        <a
-                          href={exercise.licenseInfo.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-primary hover:text-primary/80"
-                        >
-                          Review license
-                          <Link2 className="h-3.5 w-3.5" />
-                        </a>
-                      ) : null}
-                    </>
-                  ) : (
-                    <p className="text-white/70">
-                      License metadata is unavailable on this record. Review usage before
-                      publishing.
-                    </p>
-                  )}
-                </div>
-              </section>
+              <ExerciseCredits exercise={exercise} locale={locale} />
             </details>
           </div>
           <aside>
@@ -311,7 +263,7 @@ function DetailBody({
                 </div>
               ) : (
                 <p className="text-sm text-white/70">
-                  No related exercises are available from the active library source yet.
+                  {t('exerciseGuide.noRelated')}
                 </p>
               )}
             </section>

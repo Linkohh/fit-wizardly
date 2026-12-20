@@ -36,7 +36,7 @@ export const reviewedEnglishGuides = {
     'Use your hamstrings to pull yourself upright. Push off a sturdy box with your hands for help if needed.',
   ],
   'wger:917': [
-    'Face away from the low pulley with the cable between your legs. Hold the bar overhand in front of your thighs.',
+    'Face away from the low pulley with the cable between your legs. Hold the straight bar overhand in front of your thighs.',
     'Keep your torso still and elbows slightly bent as you raise the bar forward to shoulder height.',
     'Lower the bar slowly back to your thighs.',
   ],

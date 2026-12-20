@@ -10,7 +10,7 @@ const MAX_PAGE_COUNT = 30;
 const MINIMUM_RECORD_COUNT = 200;
 const PAGE_TIMEOUT_MS = 10_000;
 const SUPPORTED_LOCALES = ['en', 'es', 'pt', 'de'];
-const WGER_LANGUAGE_BY_LOCALE = {
+export const WGER_LANGUAGE_BY_LOCALE = {
   de: 1,
   en: 2,
   es: 4,
@@ -83,7 +83,7 @@ function getBestTranslation(translations) {
   );
 }
 
-function getTranslationForLanguage(translations, languageId) {
+export function getTranslationForLanguage(translations, languageId) {
   const namedTranslation = translations.find(
     (translation) =>
       translation.language === languageId &&
@@ -100,7 +100,7 @@ function normalizeAliases(translation) {
   return unique((translation.aliases ?? []).map((alias) => alias.alias?.trim?.() ?? ''));
 }
 
-function normalizeLocalizedContent(translations) {
+export function normalizeLocalizedContent(translations) {
   return Object.fromEntries(
     SUPPORTED_LOCALES.map((locale) => {
       const translation = getTranslationForLanguage(translations, WGER_LANGUAGE_BY_LOCALE[locale]);
@@ -242,7 +242,7 @@ function validateNextLink(next, offset) {
   }
 }
 
-async function fetchAllExercises() {
+export async function fetchAllExercises() {
   const records = [];
   const ids = new Set();
   let expectedCount;

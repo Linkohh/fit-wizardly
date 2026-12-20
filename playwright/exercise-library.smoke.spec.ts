@@ -83,6 +83,9 @@ test.describe('exercise library smoke', () => {
       const card = page.getByRole('button', { name: 'Open Dumbbell Rear Lunge', exact: true }).first();
       const response = page.waitForResponse((result) => result.url().includes('/api/exercise-demo'));
       await card.press('Enter');
+      const load = page.getByRole('button', { name: 'Load demo', exact: true });
+      await expect(load).toHaveAccessibleDescription(/IP address with CrossFitOS/);
+      await load.press('Enter');
       expect((await response).status()).toBe(204);
 
       const dialog = page.getByRole('dialog');

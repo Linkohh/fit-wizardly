@@ -7,6 +7,7 @@ const excluded = new Set(
     '958/dfad24f7-3f6f-497c-8436-7dfd909bca3f.png', // Same diagram again
     '1109/00b0a0bf-c14a-4f13-bb14-62c09030a1aa.png', // Two-arm machine instead of single cable curl
     '1119/9b138ad2-5b80-42a8-bfff-93a960444ffe.png', // Wide grip on a narrow-grip row
+    '1637/a1fbe83a-a3e5-49f6-a2c2-5d5b533c2be8.png', // Kneeling pull instead of chest-supported row
     '1748/923a3ff7-c269-49bd-9f03-697151a40f06.jpg', // Inner pads conflict with outward abduction
     // Repeated illustration
     '50/60c68ac5-70c7-4ed6-bfc1-99bed63a472a.jpg',

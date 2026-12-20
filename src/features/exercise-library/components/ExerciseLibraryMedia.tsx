@@ -49,7 +49,7 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
   compact = false,
   allowViewToggle = false,
 }: ExerciseLibraryMediaProps) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const [disabledVariants, setDisabledVariants] = useState<ExerciseLibraryMediaVariant[]>([]);
   const [preferredView, setPreferredView] = useState<ExerciseLibraryMediaView | null>(null);
   const displayContent = useMemo(
@@ -111,7 +111,7 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
         )}
       >
         <Icon className="h-3.5 w-3.5" />
-        {resolvedMedia.label}
+        {t('exerciseGuide.' + resolvedMedia.variant)}
       </div>
     );
   };
@@ -184,9 +184,9 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
                     ? 'bg-white/12 text-white'
                     : 'text-white/70 hover:text-white'
                 )}
-                aria-label={`Show ${view} muscle map`}
+                aria-label={t(view === 'front' ? 'exerciseGuide.showFront' : 'exerciseGuide.showBack')}
               >
-                {view}
+                {t('exerciseGuide.' + view)}
               </button>
             ))}
           </div>

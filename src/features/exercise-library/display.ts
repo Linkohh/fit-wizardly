@@ -1,3 +1,4 @@
+import { correctPulleyExercise, correctVariationEquipment, reviewActivityCopy } from './catalogCorrections';
 import type {
   ExerciseLibraryDisplayContent,
   ExerciseLibraryLocalizedEntry,
@@ -30,6 +31,21 @@ function getFilteredAliases(name: string, aliases: string[]) {
 
 // Hide only known conflicting source cues. Corrected feeds can surface again without an ID change.
 function reviewedDescription(id: string, description: string) {
+  if (id === 'wger:1216' && description.includes('tira con el máximo esfuerzo')) return '';
+  if (id === 'wger:1246' && description.includes('una abertura de los brazos')) return '';
+  if (id === 'wger:1263' && description.includes('la respiración será perfecta')) return '';
+  if (id === 'wger:1455' && description.includes('por debajo del abdomen')) return '';
+  if (id === 'wger:1496' && description.includes('inclina el cuerpo hacia el brazo')) return '';
+  if (id === 'wger:1717' && description.startsWith('Ejerecicio realizado en polea alta')) return '';
+  if (id === 'wger:1216' && description.includes('pull with max effort')) return '';
+  if (id === 'wger:1496' && description.includes('lean body into the arm')) return '';
+  if (id === 'wger:1755' && description.includes('pull elbows to ceiling')) return '';
+  if (['wger:1919', 'wger:1920', 'wger:1921'].includes(id) && description.startsWith('Deep loaded stretch')) return '';
+  if (id === 'wger:1246' && description.includes('open your arms in line with your shoulders')) return '';
+  if (id === 'wger:1263' && description.includes("It's not good to lift your back off the floor")) return '';
+  if (id === 'wger:1455' && description.includes('back under your stomach')) return '';
+  if (id === 'wger:1778' && description.startsWith('Inclinado 90 graus')) return '';
+  if (id === 'wger:2486' && description.startsWith('Same motion as the Bobbing Exhale Drill')) return '';
   if (id === 'wger:1637' && /to do lat pulldowns|hacer jalones al pecho|um Latzüge auszuführen/i.test(description)) return '';
   if (id === 'wger:674' && description === 'Rowing with resistance bands - Bodyweight Exercise') return '';
   if (id === 'wger:614' && description === 'Jump wide, then close') return '';
@@ -102,7 +118,20 @@ export function reviewLibraryRecord(record: ExerciseLibraryRecord): ExerciseLibr
       searchText: record.searchText.replace('calves calves hamstrings', 'legs hamstrings calves'),
     };
   }
-  if (record.equipment.length !== 1) return record;
+  if (
+    record.id === 'wger:917' &&
+    record.name === 'Straight Bar Cable Front Raise' &&
+    record.equipment.join() === 'Cable Machine,SZ-Bar'
+  ) {
+    return {
+      ...record,
+      equipment: ['Cable Machine', 'Straight Bar'],
+      searchText: record.searchText.replace(/sz[- ]bar/g, 'straight bar'),
+    };
+  }
+  if (record.id === 'wger:1717') return correctPulleyExercise(record);
+  const corrected = correctVariationEquipment(reviewActivityCopy(record));
+  if (corrected !== record || record.equipment.length !== 1) return corrected;
   const [item] = record.equipment;
   if (record.id === 'wger:1924' && record.name === '3008 Abdominal Crunch' && item === 'Bodyweight') {
     return { ...record, equipment: ['Machine'], searchText: record.searchText.replace(/\bbodyweight\b/i, 'machine') };

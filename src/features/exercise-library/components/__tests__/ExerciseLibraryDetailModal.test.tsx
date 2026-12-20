@@ -1,3 +1,4 @@
+import en from '@/locales/en.json';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
@@ -16,7 +17,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string) => {
+      const labels: Record<string,string> = en.exerciseGuide;
+      return labels[key.replace(/^exerciseGuide\./, '')] ?? key;
+    },
     i18n: {
       language: mocks.language,
     },
@@ -279,7 +283,7 @@ it('uses the English lunge guide for a placeholder and restores translated text 
   );
   expect(screen.getAllByRole('listitem')).toHaveLength(3);
   expect(screen.getByText(/dumbbell at each side/)).toBeVisible();
-  expect(screen.queryByText('exerciseGuide.more')).toBeNull();
+  expect(screen.queryByText('Full instructions')).toBeNull();
   rerender(
     <ExerciseInstructions exercise={exercise} locale="es" description="Alterna las piernas." />
   );
@@ -299,6 +303,6 @@ it('keeps the full source behind the short English guide', () => {
   expect(screen.getAllByRole('listitem')).toHaveLength(3);
   const source = screen.getByText('Original wall squat instructions.');
   expect(source).not.toBeVisible();
-  screen.getByText('exerciseGuide.more').click();
+  screen.getByText('Full instructions').click();
   expect(source).toBeVisible();
 });

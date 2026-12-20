@@ -1,10 +1,10 @@
 # Handoff and PR draft · Guide exercise technique in the library
 
 ## Status
-Local feature branch for preview_b. Lincoln provided a local key. Codex implemented and tested the pilot. See [tracking checklist and provider setup](../EXERCISE_GUIDANCE.md).
+Lincoln authorized a [Vercel preview](https://fit-wizardly-c1m8bfz2s-lins-projects-d5791edf.vercel.app/exercises) and signed in to the CLI. Codex verified the preview from the local feature worktree. See [tracking checklist and provider setup](../EXERCISE_GUIDANCE.md).
 
 ## What changed
-The title no longer covers the illustration. 86 looping videos across 106 entries, 12 three-angle holds across 14 entries, nine localized guides, 431 English three-step guides and 475 additional English descriptions with numbered steps help users follow the movement. The catalog gallery supports 83 extra stills on 67 records when the photo fallback is visible. Reviewed all 109 previous alternates. Exclusions use exact URLs so replacement photos remain eligible. Workout selection and generation are unchanged.
+The title no longer covers the illustration. 86 looping videos across 106 entries, 12 three-angle holds across 14 entries, nine localized guides, 477 English three-step guides and 475 additional English descriptions with numbered steps help users follow the movement. The catalog gallery supports 83 extra stills on 67 records when the photo fallback is visible. Reviewed all 109 previous alternates. Exclusions use exact URLs so replacement photos remain eligible. Workout selection and generation are unchanged.
 
 ## Contracts
 GET /api/exercise-demo?id=wger:1551 uses a server-only key. The app receives only validated media metadata, expiry and credit. No schema migration. See the tracker for fallback status codes and quota behavior.
@@ -13,12 +13,12 @@ GET /api/exercise-demo?id=wger:1551 uses a server-only key. The app receives onl
 Run npm ci and npm run dev. Open Exercises, check the three Plank angles, search Push-Up, test speed, positions, replay and pause, then open Full instructions. Check Exercise information for the original license. Test Dumbbell Goblet Squat for a static fallback. Repeat without the key after restarting Vite. Run the tracker checks and the exercise-library smoke and contrast specs. Check the missing message on Squat -> Stand Coordination and three steps on Hip Circles and the full source on Cat-Cow. Check three steps on Dumbbell Front Squat and Dumbbell Lunges Standing, expand Wall Squat and verify the missing state on Front pull wide. Attach the local before/after previews on publication.
 
 ## Not done and why
-The [priority review](../EXERCISE_GUIDANCE.md#priority-review--19-december-2026) lists the original 17 priority holds and their blockers. The [medium review](../EXERCISE_GUIDANCE.md#medium-descriptions--19-december-2026) added 67 guides and retained 50 prose entries, including two single activities. The [short review](../EXERCISE_GUIDANCE.md#short-descriptions--19-december-2026) added 119 guides and left 23 single activities in prose. The [source comparison](../EXERCISE_GUIDANCE.md#source-comparison--19-december-2026) resolved 60 more, including eight missing descriptions. The [image review](../EXERCISE_GUIDANCE.md#image-review--19-december-2026) added 21 guides. Check manual image navigation on Crunches and the single diagram on Biceps with TRX. The [live queue](../EXERCISE_GUIDANCE.md#current-review-queue) lists 46 remaining decisions. Of these, 39 have an English overview with source text and seven still lack usable instructions. The catalog test compares the actual pending IDs against this queue. Run npm run test:run -- CatalogGuidance to reconcile the rendered counts. Check Barbell Clean and press and Machine Lateral Raise for corrected library equipment. With reduced motion and a cold cache, verify the loading label clears and playback waits for Play. Check Dumbbell Rear Lunge for the weighted clip and Reverse lunges for bodyweight instructions without that clip. Verify Leg curl with elastic highlights hamstrings, Scissors opens with an overview, and Single arm row with ID 1637 suppresses the conflicting pulldown cue. Review the seven missing English descriptions first. The gym80 3008 is a machine. Its setup still needs review. Confirm all authored guidance before release.
+The [priority review](../EXERCISE_GUIDANCE.md#priority-review--19-december-2026) lists the original 17 priority holds and their blockers. The [medium review](../EXERCISE_GUIDANCE.md#medium-descriptions--19-december-2026) added 67 guides and retained 50 prose entries, including two single activities. The [short review](../EXERCISE_GUIDANCE.md#short-descriptions--19-december-2026) added 119 guides and left 23 single activities in prose. The [source comparison](../EXERCISE_GUIDANCE.md#source-comparison--19-december-2026) resolved 60 more, including eight missing descriptions. The [image review](../EXERCISE_GUIDANCE.md#image-review--19-december-2026) added 21 guides. Check manual image navigation on Crunches and the single diagram on Biceps with TRX. The [live queue](../EXERCISE_GUIDANCE.md#current-review-queue) records all 46 completed drafts. The catalog test compares the actual pending IDs against this queue. Run npm run test:run -- CatalogGuidance to reconcile the rendered counts. Check Barbell Clean and press and Machine Lateral Raise for corrected library equipment. With reduced motion and a cold cache, verify the loading label clears and playback waits for Play. Check Dumbbell Rear Lunge for the weighted clip and Reverse lunges for bodyweight instructions without that clip. Verify Leg curl with elastic highlights hamstrings, Scissors opens with three steps and expandable source text, and Single arm row with ID 1637 suppresses the conflicting pulldown cue. Verify 1717 displays the single-arm cable extension with the triceps highlighted. The gym80 3008 is a machine. Its setup still needs review. Confirm all authored guidance before release.
 
-Publication, Vercel environment changes and deployment await release review. Only local credentials were provided.
+Keys were passed to individual preview runtimes. Project-wide configuration, production and preview_b remain unchanged. See the [preview audit](../EXERCISE_GUIDANCE.md#preview-and-content-verification--20-december-2026) before refreshing the snapshot or deploying again.
 
 ## For other lanes
-Native reviewers should check video controls and device layouts. Localization reviewers should verify the nine localized guides against exercise source text.
+Native reviewers should check video controls and device layouts. Localization reviewers should check the 356 new Spanish adaptations and translation credits against the source.
 
 ## For Lane A
 Record release notes and update the board upon integration. Retain attribution. Disable the server key to turn off external clips.
@@ -27,7 +27,7 @@ Record release notes and update the board upon integration. Retain attribution. 
 The vendor wraps results in data. The parser and fixtures now match. The provider's kettlebell squat is unsuitable for the dumbbell variant.
 
 ## Unverified
-Deployed CSP, real devices, screen readers, load across multiple Vercel instances and coverage beyond the reviewed name matches.
+Physical devices, screen readers, load across multiple Vercel instances and coverage beyond the reviewed name matches.
 
 ## Questions for Lincoln
 No outstanding implementation questions. Release and broader coverage remain separate decisions.
@@ -36,4 +36,24 @@ No outstanding implementation questions. Release and broader coverage remain sep
 The [verification log](../EXERCISE_GUIDANCE.md#verification-and-keyboard-follow-up--20-december-2026) records 1,815 passing tests and 12 Chromium and WebKit checks. With a simulated 204 response, keyboard users can expand the full instructions and return to the originating card with Escape. The [remaining checks](../EXERCISE_GUIDANCE.md#remaining-release-checks) cover hardware, screen readers, content review and deployment.
 
 ## Latest content checks
-At 12:59 UTC on 20 December the catalog had 915 numbered guides, 25 concise activities, 39 overviews and seven unavailable descriptions. All 1,816 tests and 12 browser smoke checks passed. See [movement examples](../EXERCISE_GUIDANCE.md#movement-examples--20-december-2026) for the 17 guide references. Run `npm run test:run -- CatalogGuidance` after changing a guide or review group to check the exact pending IDs against the tracker.
+On 20 December 2026 at 1:14 PM UTC, 961 records had numbered guidance and 25 retained short prose. No missing English instructions. All 1,823 tests and 12 browser smoke checks passed. A separate Chromium phone check verified 138 steps in the 46 new drafts.
+
+The [source ledger](../EXERCISE_GUIDANCE.md#final-46-english-drafts--20-december-2026) explains variant choices. Review the alternatives for 1919–1921 and shallow-water preparation for 2486 before release. Compare corrected names and equipment against the next feed in catalogCorrections.ts. The library leaves the snapshot intact. After editing variationGuides.ts or the checklist, run `npm run test:run -- CatalogGuidance` to verify the ID lists and totals.
+
+The [local recheck](../EXERCISE_GUIDANCE.md#local-recheck--20-december-2026) corrected seven prose entries, including the German text under English for the timed swim. All 1,830 tests passed. One WebKit phone timeout did not recur in the full rerun or five isolated runs. Check for unexpected drawer dismissal when opening Exercise information on physical Safari.
+
+## Final review · 20 December 2026
+
+The [final audit](../EXERCISE_GUIDANCE.md#final-review-pass--20-december-2026) supersedes earlier totals. Both launch languages render guidance for 986 records. The refreshed preview passed the browser spot checks. All 1,850 tests and 12 browser smoke checks passed. The previous preview remains separate from the current URL. Neither preview changes production.
+
+For independent review, use the [technique groups](../EXERCISE_GUIDANCE.md#current-review-queue) and [source records](../EXERCISE_GUIDANCE.md#records-needing-credit-review). Record the reviewer, qualifications or permission source, dates, exercise and image IDs and remaining exceptions. Keep the corresponding gates open until evidence is attached.
+
+## Merge readiness · 20 December 2026
+
+The earlier hosted preview predates the per-exercise Load demo control. Verify this PR with the key present and absent. Open Push-Up and confirm no demo request until the button is activated. Check video playback, then switch to Plank and confirm a fresh choice. With the key absent, confirm the original illustration and instructions remain available.
+
+Under the privacy rule in the [project guide](../README.md), Lane A owns the privacy notice. Proposed recipient disclosure for Legal.tsx follows.
+
+> Exercise demonstrations are optional. When you select Load demo, FitWizard sends the exercise identifier to our server to request the demonstration from CrossFitOS. Your device then requests images or video directly from CrossFitOS, which receives your IP address and the requested exercise. You can read the instructions without loading a demonstration.
+
+For dataExport.ts review, the choice lasts only for the current open exercise and is not saved in the profile, local storage or database. No new personal data field is available for export. Review how the export describes the provider before publication. Keep the qualified technique, contributor, rights and device checks open. Merging app changes into preview_b starts the Android tester publication workflow.
