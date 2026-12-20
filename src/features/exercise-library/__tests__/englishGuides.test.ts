@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { galleryPhotos } from '../catalogPhotos';
 import { illustratedEnglishGuides } from '../illustratedEnglishGuides';
+import { reviewedEnglishGuides } from '../reviewedEnglishGuides';
 import { relatedEnglishGuides } from '../relatedEnglishGuides';
 import { englishGuides } from '../englishGuides';
 import { matchedEnglishGuides } from '../matchedEnglishGuides';
@@ -77,4 +78,11 @@ it('keeps the related guides tied to their own source IDs', () => {
   for (const [id, steps] of Object.entries(relatedEnglishGuides)) {
     expect(englishGuides[id], id).toEqual(steps);
   }
+});
+
+it('keeps the cross-checked guides available even when source instructions are withheld', () => {
+  for (const [id, steps] of Object.entries(reviewedEnglishGuides)) {
+    expect(englishGuides[id], id).toEqual(steps);
+  }
+  expect(englishGuides['wger:1603']).toBeUndefined();
 });

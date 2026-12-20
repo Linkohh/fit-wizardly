@@ -30,6 +30,10 @@ function getFilteredAliases(name: string, aliases: string[]) {
 
 // Hide only known conflicting source cues. Corrected feeds can surface again without an ID change.
 function reviewedDescription(id: string, description: string) {
+  if (id === 'wger:614' && description === 'Jump wide, then close') return '';
+  if (id === 'wger:917' && /cable between legs, SZ Bar|cable entre patas, barra SZ/i.test(description)) return '';
+  if (id === 'wger:1096' && /bend it at the hip and knee|flexionarla por la cadera y la rodilla|dobrando-a no quadril e no joelho|in Hüfte und Knie zu beugen/i.test(description)) return '';
+  if (id === 'wger:1603' && /grasp it with a hammer grip|segure-o com pegada martelo/i.test(description)) return '';
   if (
     id === 'wger:1717' &&
     description.startsWith('Unilateral triceps exercise')

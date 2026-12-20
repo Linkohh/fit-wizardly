@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [838 numbered English guides](#text-and-equipment-review--20-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 96 entries sharing 86 videos, 13 entries sharing 12 three-angle poses and [849 numbered English guides](#checklist-continuation--20-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -111,7 +111,7 @@ Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID link
 | 983 | [High knees](https://crossfitos.com/exercises/high-knees) | Bodyweight |
 | 984 | [Lunges](https://crossfitos.com/exercises/lunge) | Bodyweight |
 | 996 | [Mountain climbers](https://crossfitos.com/exercises/mountain-climbers) | Bodyweight |
-| 999 | [Reverse lunges](https://crossfitos.com/exercises/reverse-lunge) | Bodyweight |
+| 1651 | [Dumbbell Rear Lunge](https://crossfitos.com/exercises/reverse-lunge) | Two dumbbells. Reassigned from 999 after playback review. |
 | 1003 | [Kettlebell deadlifts](https://crossfitos.com/exercises/kettlebell-deadlift) | Kettlebells |
 | 1084 | [Dumbbell Floor Press](https://crossfitos.com/exercises/dumbbell-floor-press) | Dumbbells |
 | 1091 | [Plank Shoulder Taps](https://crossfitos.com/exercises/plank-shoulder-tap) | Gym Mat |
@@ -421,10 +421,12 @@ This section supersedes earlier coverage counts. The raw bundled snapshot remain
 - [x] Codex added three English steps for 36 of 141 text candidates in `relatedEnglishGuides.ts`. IDs 382, 441, 498, 577, 801, 911, 962, 1093, 1102, 1116, 1234, 1245, 1273, 1292, 1314, 1324, 1361, 1407, 1461, 1467, 1473, 1510, 1528, 1546, 1548, 1688, 1853, 1914, 1950, 2539, 2541, 2700, 2702, 2718, 2721, 2774. Compared the local legacy movements with related catalog entries including 152, 320, 538, 822, 999, 1650, 1672, 1852, 1857, 1872 and 1879. Preserved custom pause cues and the prescribed roller passes. No new exercise IDs or vendor calls.
 - [x] Resolved 1748 separately using the matching seated machine setup in 1672 and the legacy Thigh Abductor. Added steps, a tip and a common mistake in English, Spanish, German and Portuguese. The existing profile picker offers English and Spanish. No change to language availability.
 - [x] Withheld specific conflicting source phrases in the display resolver. ID 577 describes a dumbbell but mentions gripping a barbell, 1748 places pads on the wrong side for the outward motion and 1717 pairs an English neck title with triceps instructions. Corrected wording can appear on a later refresh. The English neck entry now shows unavailable, bringing the missing count from seven to eight.
+Historical snapshot, superseded by the continuation below.
+
 - [x] Reconciled 986 IDs. 838 have numbered English guidance (475 automatically formatted, 354 English three-step, 9 localized). 25 retain concise prose. **123 open** across the three groups below. Having steps does not constitute technique sign-off.
-- [ ] Confirm movement, equipment and usable English instructions for eight — 258, 259, 341, 510, 516, 556, 1717, 2645. Check 1717 against the Spanish name and muscle tags before any restoration.
-- [ ] Review the 11 image holds — 282, 804, 1022, 1109, 1119, 1275, 1637, 1638, 1654, 1738, 1916. See the image review for conflicts.
-- [ ] Review the 104 source-only holds below. Prioritize contradictory entries (614, 917, 1096, 1603), then obtain clear sources for incomplete techniques. Keep the distinction between a single activity and a sequence.
+- At that review · Confirm movement, equipment and usable English instructions for eight — 258, 259, 341, 510, 516, 556, 1717, 2645. Check 1717 against the Spanish name and muscle tags before any restoration.
+- At that review · Review the 11 image holds — 282, 804, 1022, 1109, 1119, 1275, 1637, 1638, 1654, 1738, 1916. See the image review for conflicts.
+- At that review · Review the 104 source-only holds below. Prioritize contradictory entries (614, 917, 1096, 1603), then obtain clear sources for incomplete techniques. Keep the distinction between a single activity and a sequence.
 
 <details>
 <summary>104 text-only entries with incomplete or ambiguous evidence</summary>
@@ -435,3 +437,38 @@ This section supersedes earlier coverage counts. The raw bundled snapshot remain
 
 - [x] Codex verified 1,792 Vitest tests across 235 files, both TypeScript projects, production build, lint (zero errors, four pre-existing warnings) and git diff --check. Chrome passed three catalog smoke tests and nine temporary phone checks. Verified hip abduction in English and Spanish, side bend, neck fallback, Y-raise, rowing, Crunches gallery, TRX and live Glute Bridge video.
 - [ ] Review authoring, translation quality, source credit and the remaining alternate photos. Check screen readers, real devices, deployed API fallback, CSP and quota usage before release. No push, PR, deployment or credential changes.
+
+## Checklist continuation · 20 December 2026
+
+- 00:50 UTC · Lincoln approved continuing from the live checklist. Codex reopened the 8 unavailable, 11 image and 104 text holds at e77b32c. Check the four highlighted contradictions first, then compare animation candidates. Local verification and release review remain separate.
+- 00:53 UTC · Codex reviewed the motion and equipment of 13 existing clips in Chrome. The reverse lunge uses two dumbbells. Move the mapping from bodyweight 999 to dumbbell 1651. Three initial pose checks had an ambiguous test selector matching two attribution elements. All three passed after selecting the Center control. No provider copies added to the project.
+- 00:56 UTC · Codex added 11 English guides, suppressed conflicting excerpts on 614, 917, 1096 and 1603 and updated media assignments. Regression checks in progress.
+
+- 00:57 UTC · Codex verified 1,804 Vitest checks in 235 files, typecheck, production build and lint (zero errors, four existing warnings). Chrome passed 3 smoke and 18 temporary mobile checks including all newly assigned media, the 999 fallback, 341 and the four conflicts. No hosted release.
+
+### Source decisions
+
+- [x] Added three steps each in `reviewedEnglishGuides.ts`. For 341 use the German narrow-stance Smith title and legacy Smith Machine Squat. For 614 compare German and legacy squat jumps. For 917 compare 1745 and use a bar cue independent of grip bends. For 1096 compare legacy Side Leg Raises.
+- [x] Matched 423, 500, 1360 and 1438 against their existing demonstrations and movement descriptions. Compared 722 with legacy Barbell Step Ups. Used 512 to check the narrow row on 1119 and the seated diagram for 1654. Keep the conflicting wide photo excluded.
+- [x] Filter only the conflicting snippets in display.ts. Check English on 614, English and Spanish on 917, all four languages on 1096 and English and Portuguese on 1603. Corrected descriptions can pass through. A missing translation can show the unavailable message. The catalog snapshot is unchanged.
+- [x] CrossFitOS CC BY-SA 4.0 mappings in src/lib/exerciseDemo.ts share the original movement slug. Video pairs (existing ID → additional IDs) are 331 → 9 and 960, 320 → 1314, 984 → 1324, 1650 → 577 and 1188, 371 → 2749, 294 → 2751, 178 → 2752 and 1572 → 2753. Pose 1872 → 2774. Removed the free-hand position requirement on 1188. Kept 2755 separate from 1289 because the clip lacks back support.
+- [x] Moved the weighted reverse lunge from 999 to 1651. API tests reject 999 before provider access and verify simultaneous swing requests plus a repeat use one provider lookup in a warm instance.
+
+### Current review queue
+
+986 = 849 numbered (475 formatted + 365 authored English + 9 localized) + 25 concise prose + **112 pending**.
+
+- [ ] Resolve eight unavailable entries. Check equipment on 258, 259, 510 and 556, movement names on 516 and 1717, the band setup on 1603 and the placeholder on 2645.
+- [ ] Resolve nine image holds — 282, 804, 1022, 1109, 1275, 1637, 1638, 1738, 1916. Confirm the barbell versus dumbbells discrepancy on 1638.
+- [ ] Review 95 source-only entries. Start with 545 (scissor direction) and 1742 (a static back lever does not establish a safe entry sequence).
+
+<details>
+<summary>95 open text IDs</summary>
+
+177, 182, 289, 508, 545, 604, 672, 674, 675, 683, 688, 711, 820, 821, 910, 922, 923, 1090, 1092, 1099, 1132, 1214, 1216, 1241, 1242, 1246, 1248, 1252, 1263, 1294, 1302, 1318, 1320, 1372, 1381, 1384, 1406, 1446, 1455, 1458, 1466, 1468, 1469, 1471, 1496, 1503, 1504, 1516, 1536, 1575, 1579, 1589, 1590, 1591, 1592, 1630, 1679, 1703, 1718, 1739, 1742, 1743, 1755, 1778, 1803, 1839, 1905, 1907, 1908, 1919, 1920, 1921, 1924, 1927, 1939, 1952, 1953, 1954, 1956, 1959, 1960, 1967, 2454, 2486, 2531, 2532, 2535, 2536, 2537, 2542, 2564, 2671, 2676, 2775, 2777
+
+</details>
+
+- [ ] Before release, review technique and translations, confirm attachment type for 917 and machine metadata for 1654, review alternate photos and attribution, test real devices and screen readers, verify hosted CSP, fallback and provider usage. The warm cache cannot enforce a global daily cap across instances.
+
+- 00:58 UTC · Codex verified the seven other guides render three steps each. Second Chrome pass finished 13/13 including smoke checks and preview captures. At 850 ms the 1651 player was still black on reduced motion in one capture. Playback advanced on the explicit play check. Recheck cold loading on phones. Temporary specs and preview images remain outside the repository. git diff --check passed.

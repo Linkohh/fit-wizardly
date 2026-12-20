@@ -66,7 +66,7 @@ export const illustratedEnglishGuides = {
     'Extend your arm slowly and switch sides after your set.',
   ],
   'wger:1188': [
-    'Stand with a dumbbell at one side and your free hand resting on your hip.',
+    'Stand tall with a dumbbell in one hand, your arm hanging at your side.',
     'Lean sideways toward the dumbbell, letting it slide down the outside of your thigh.',
     'Return upright slowly, then switch hands.',
   ],

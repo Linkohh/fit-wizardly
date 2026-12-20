@@ -83,6 +83,15 @@ describe('resolveExerciseLibraryDisplayContent', () => {
 });
 
 it.each([
+  [614, 'Jump wide, then close'],
+  [917, 'Back to cable tower, cable between legs, SZ Bar'],
+  [917, 'Volver a torre de cable, cable entre patas, barra SZ'],
+  [1096, 'bend it at the hip and knee'],
+  [1096, 'flexionarla por la cadera y la rodilla'],
+  [1096, 'dobrando-a no quadril e no joelho'],
+  [1096, 'in Hüfte und Knie zu beugen'],
+  [1603, 'grasp it with a hammer grip'],
+  [1603, 'segure-o com pegada martelo'],
   [1717, 'Unilateral triceps exercise with your back to the pulley'],
   [577, 'Stand and grip the barbell with one hand.'],
   [1748, 'Leg Placement: Inner thighs against the padded resistance points'],

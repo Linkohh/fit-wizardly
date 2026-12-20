@@ -89,3 +89,33 @@ it('only serves ordered, signed camera views for approved poses', async () => {
   expect(result.body).not.toHaveProperty('clip');
   expect((await request('wger:182')).statusCode).toBe(400);
 });
+
+it('shares a single lookup across catalog variants of the same swing', async () => {
+  const movement = {
+    id: 'kettlebell-swing',
+    clip: {
+      type: 'video/mp4',
+      url: 'https://crossfitos.com/exercises/kettlebell-swing/clip.mp4?k=test',
+    },
+  };
+  provider.mockImplementation(() => reply(movement));
+  const responses = await Promise.all(['wger:331', 'wger:9', 'wger:960'].map(request));
+  for (const res of responses) expect(res.body).toMatchObject(movement);
+  await request('wger:9');
+  expect(provider).toHaveBeenCalledTimes(1);
+});
+
+it('reserves the weighted reverse lunge for the dumbbell entry', async () => {
+  expect((await request('wger:999')).statusCode).toBe(400);
+  expect(provider).not.toHaveBeenCalled();
+  provider.mockImplementation(() =>
+    reply({
+      id: 'reverse-lunge',
+      clip: {
+        type: 'video/mp4',
+        url: 'https://crossfitos.com/exercises/reverse-lunge/clip.mp4?k=test',
+      },
+    })
+  );
+  expect((await request('wger:1651')).body).toMatchObject({ id: 'reverse-lunge' });
+});
