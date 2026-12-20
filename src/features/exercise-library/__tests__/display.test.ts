@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveExerciseLibraryDisplayContent, reviewLibraryEquipment } from '../display';
+import { resolveExerciseLibraryDisplayContent, reviewLibraryRecord } from '../display';
 import type { ExerciseLibraryRecord } from '../types';
 
 function buildExercise(
@@ -83,6 +83,10 @@ describe('resolveExerciseLibraryDisplayContent', () => {
 });
 
 it.each([
+  [1637, 'to do lat pulldowns'],
+  [1637, 'hacer jalones al pecho'],
+  [1637, 'um Latzüge auszuführen'],
+  [674, 'Rowing with resistance bands - Bodyweight Exercise'],
   [614, 'Jump wide, then close'],
   [917, 'Back to cable tower, cable between legs, SZ Bar'],
   [917, 'Volver a torre de cable, cable entre patas, barra SZ'],
@@ -119,14 +123,15 @@ it.each([
 );
 
 it.each([
+  ['wger:1927', 'Inverted Lat Pull Down', 'Pull-up Bar', 'Cable Machine'],
   ['wger:1638', 'Barbell Clean and press', 'Dumbbells', 'Barbell'],
   ['wger:1654', 'Machine Lateral Raise', 'Gym Mat', 'Machine'],
 ])('corrects only the known equipment mismatch for %s', (id, name, original, expected) => {
   const record = buildExercise({id, name, equipment: [original], searchText: original.toLowerCase()});
-  const reviewed = reviewLibraryEquipment(record);
+  const reviewed = reviewLibraryRecord(record);
   expect(reviewed.equipment).toEqual([expected]);
   expect(reviewed.searchText).toBe(expected.toLowerCase());
   expect(record.equipment).toEqual([original]);
   const changed = {...record, equipment: ['Cable Machine']};
-  expect(reviewLibraryEquipment(changed)).toBe(changed);
+  expect(reviewLibraryRecord(changed)).toBe(changed);
 });

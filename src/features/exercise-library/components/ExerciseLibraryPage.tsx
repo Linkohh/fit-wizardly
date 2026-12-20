@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { CloudOff, Database, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -30,7 +30,7 @@ import type {
   ExerciseLibraryOption,
   ExerciseLibraryRecord,
 } from '../types';
-import { reviewLibraryEquipment } from '../display';
+import { reviewLibraryRecord } from '../display';
 import { buildCatalogView, getSetupScores } from '../catalogView';
 import { getRecordSearchIndex } from '../recordSearch';
 import { adaptCustomExerciseRecord } from '../legacy';
@@ -144,6 +144,20 @@ export function ExerciseLibraryPage() {
   const [onlyFitsSetup, setOnlyFitsSetup] = useState(false);
   const [page, setPage] = useState(1);
   const [selectedExercise, setSelectedExercise] = useState<ExerciseLibraryRecord | null>(null);
+  const detailTrigger = useRef<HTMLElement | null>(null);
+  const openFromCard = useCallback((exercise: ExerciseLibraryRecord, trigger: HTMLElement) => {
+    detailTrigger.current = trigger;
+    setSelectedExercise(exercise);
+  }, []);
+
+  function restoreCardFocus(event: Event) {
+    const card = detailTrigger.current;
+    detailTrigger.current = null;
+    if (!card?.isConnected) return;
+    event.preventDefault();
+    card.focus({ preventScroll: true });
+  }
+
   const [showCustomComposer, setShowCustomComposer] = useState(false);
   const [customName, setCustomName] = useState('');
   const [customPrimaryMuscle, setCustomPrimaryMuscle] = useState<MuscleGroup>('chest');
@@ -151,7 +165,7 @@ export function ExerciseLibraryPage() {
   const [customCues, setCustomCues] = useState('');
   const [customDescription, setCustomDescription] = useState('');
   const { records: sourceRecords, syncStatus, source, isStale, lastSyncedAt, error, refresh } = useExerciseLibrary();
-  const records = useMemo(() => sourceRecords.map(reviewLibraryEquipment), [sourceRecords]);
+  const records = useMemo(() => sourceRecords.map(reviewLibraryRecord), [sourceRecords]);
   const targetMuscles = useWizardStore((state) => state.selections.targetMuscles);
   const wizardEquipment = useWizardStore((state) => state.selections.equipment);
   const customExercises = useCustomExerciseStore((state) => state.customExercises);
@@ -410,7 +424,7 @@ export function ExerciseLibraryPage() {
                 <ExerciseLibraryCard
                   key={exercise.id}
                   exercise={exercise}
-                  onSelect={setSelectedExercise}
+                  onSelect={openFromCard}
                   index={index}
                 />
               ))}
@@ -578,7 +592,7 @@ export function ExerciseLibraryPage() {
               <ExerciseLibraryCard
                 key={exercise.id}
                 exercise={exercise}
-                onSelect={setSelectedExercise}
+                onSelect={openFromCard}
                 index={index}
               />
             ))}
@@ -620,6 +634,7 @@ export function ExerciseLibraryPage() {
         exercise={selectedExercise}
         relatedExercises={relatedExercises}
         onClose={() => setSelectedExercise(null)}
+        onCloseAutoFocus={restoreCardFocus}
         onSelectRelated={setSelectedExercise}
       />
     </div>

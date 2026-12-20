@@ -22,6 +22,7 @@ interface ExerciseLibraryDetailModalProps {
   exercise: ExerciseLibraryRecord | null;
   relatedExercises: ExerciseLibraryRecord[];
   onClose: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
   onSelectRelated: (exercise: ExerciseLibraryRecord) => void;
 }
 
@@ -326,6 +327,7 @@ export function ExerciseLibraryDetailModal({
   relatedExercises,
   onClose,
   onSelectRelated,
+  onCloseAutoFocus,
 }: ExerciseLibraryDetailModalProps) {
   const { i18n } = useTranslation();
   const viewportTier = useViewportTier();
@@ -340,6 +342,7 @@ export function ExerciseLibraryDetailModal({
     return (
       <Drawer open={Boolean(exercise)} onOpenChange={(open) => !open && onClose()}>
         <DrawerContent
+          onCloseAutoFocus={onCloseAutoFocus}
           data-surface="phone"
           className="h-[100svh] max-h-[100dvh] overflow-hidden border-white/10 bg-[linear-gradient(180deg,rgba(13,8,24,0.98),rgba(10,7,18,0.98))] text-white supports-[height:100dvh]:h-[100dvh] pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]"
         >
@@ -363,6 +366,7 @@ export function ExerciseLibraryDetailModal({
     return (
       <Sheet open={Boolean(exercise)} onOpenChange={(open) => !open && onClose()}>
         <SheetContent
+          onCloseAutoFocus={onCloseAutoFocus}
           data-surface="tablet"
           side="right"
           className="[&>button]:bg-black/75 [&>button]:rounded-full [&>button]:opacity-100 h-[100svh] max-h-[100dvh] w-full max-w-none overflow-hidden border-white/10 bg-[linear-gradient(180deg,rgba(13,8,24,0.98),rgba(10,7,18,0.98))] p-0 text-white supports-[height:100dvh]:h-[100dvh] sm:w-[min(92vw,54rem)] sm:max-w-none pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]"
@@ -386,6 +390,7 @@ export function ExerciseLibraryDetailModal({
   return (
     <Dialog open={Boolean(exercise)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        onCloseAutoFocus={onCloseAutoFocus}
         data-surface="desktop"
         className="[&>button]:bg-black/75 [&>button]:rounded-full [&>button]:opacity-100 h-[min(90svh,56rem)] max-w-6xl overflow-hidden border-white/10 bg-[linear-gradient(180deg,rgba(13,8,24,0.98),rgba(10,7,18,0.98))] p-0 text-white supports-[height:100dvh]:h-[min(90dvh,56rem)]"
       >

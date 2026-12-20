@@ -4,7 +4,9 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 96 entries sharing 86 videos, 13 entries sharing 12 three-angle poses and [855 numbered English guides](#current-review-queue). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 106 entries sharing 86 videos, 14 entries sharing 12 three-angle poses and 898 numbered English guides. [63 content decisions remain](#current-review-queue). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+
+Use the [current review queue](#current-review-queue) for the remaining work. Dated lists below preserve earlier reviews and overlap. Do not add their counts together.
 
 ## Requirements and decisions
 
@@ -454,13 +456,13 @@ Historical snapshot, superseded by the continuation below.
 - [x] CrossFitOS CC BY-SA 4.0 mappings in src/lib/exerciseDemo.ts share the original movement slug. Video pairs (existing ID → additional IDs) are 331 → 9 and 960, 320 → 1314, 984 → 1324, 1650 → 577 and 1188, 371 → 2749, 294 → 2751, 178 → 2752 and 1572 → 2753. Pose 1872 → 2774. Removed the free-hand position requirement on 1188. Kept 2755 separate from 1289 because the clip lacks back support.
 - [x] Moved the weighted reverse lunge from 999 to 1651. API tests reject 999 before provider access and verify simultaneous swing requests plus a repeat use one provider lookup in a warm instance.
 
-### Current review queue
+### Historical queue at 01:30 UTC
 
 986 = 855 numbered (475 formatted + 371 authored English + 9 localized) + 25 concise prose + **106 pending**.
 
-- [ ] Resolve eight unavailable entries. Check equipment on 258, 259, 510 and 556, movement names on 516 and 1717, the band setup on 1603 and the placeholder on 2645.
-- [ ] Resolve eight image holds — 282, 804, 1022, 1109, 1275, 1637, 1738, 1916. Compare the single-arm row title on 1637 with the high cable pulldown instructions.
-- [ ] Review 90 source-only entries. For 545 obtain a matching demonstration and for 1742 obtain an expert-reviewed transition.
+- At that checkpoint · Resolve eight unavailable entries. Check equipment on 258, 259, 510 and 556, movement names on 516 and 1717, the band setup on 1603 and the placeholder on 2645.
+- At that checkpoint · Resolve eight image holds — 282, 804, 1022, 1109, 1275, 1637, 1738, 1916. Compare the single-arm row title on 1637 with the high cable pulldown instructions.
+- At that checkpoint · Review 90 source-only entries. For 545 obtain a matching demonstration and for 1742 obtain an expert-reviewed transition.
 
 <details>
 <summary>90 open text IDs</summary>
@@ -469,7 +471,7 @@ Historical snapshot, superseded by the continuation below.
 
 </details>
 
-- [ ] Before release, review technique and translations, confirm attachment type for 917 and upstream equipment corrections for 1638 and 1654, review alternate photos and attribution, test real devices and screen readers, verify hosted CSP, fallback and provider usage. The warm cache cannot enforce a global daily cap across instances.
+- At that checkpoint · Before release, review technique and translations, confirm attachment type for 917 and upstream equipment corrections for 1638 and 1654, review alternate photos and attribution, test real devices and screen readers, verify hosted CSP, fallback and provider usage. The warm cache cannot enforce a global daily cap across instances.
 
 - 00:58 UTC · Codex verified the seven other guides render three steps each. Second Chrome pass finished 13/13 including smoke checks and preview captures. At 850 ms the 1651 player was still black on reduced motion in one capture. Playback advanced on the explicit play check. Recheck cold loading on phones. Temporary specs and preview images remain outside the repository. git diff --check passed.
 
@@ -481,3 +483,75 @@ Historical snapshot, superseded by the continuation below.
 - [x] Corrected two library labels and search terms in display.ts before the page builds its filters. All four titles and the illustration support Barbell for 1638. The padded machine shown for 1654 replaces Gym Mat. Corrections require the matching ID, title and old equipment. The snapshot and plan inputs are unchanged.
 - [x] Retained 545 because the legacy Scissor Kick moves vertically but the three catalog translations do not establish direction. The 1742 pose confirms only a face-down hold with extended arms. Neither resolves entry or exit.
 - [x] Verified 1,806 Vitest tests in 235 files, typecheck, production build and lint (four existing warnings, zero errors). Chrome passed three smoke and eight temporary mobile checks. To reproduce, open 1651 at 390 × 844 with reduced motion and delay the reverse-lunge assets by 1.8 seconds. Confirm the localized loading status clears, playback waits for Play and elapsed time then advances. Check 1638 and 1654 for corrected equipment. Physical devices and deployed conditions remain open.
+
+- 01:59 UTC · Codex resumed at 526490b to classify all 106 outstanding records, check additional video candidates and verify release readiness locally.
+- 02:01 UTC · Codex reviewed the 8 image holds and tested 10 existing clips plus the plank pose in Chrome (14/14 with smoke checks). Verified ten additional video matches and one pose. No new slugs. Hold 1219 because grip is unclear and 604 because the speed variation is unconfirmed.
+- 02:04 UTC · All 11 new entries passed playback or pose checks in Chrome. Codex checked all 109 alternate stills, compared 12 galleries to their lead photos and excluded specific mismatches and duplicates. Added 42 guides. Verifying counts and user flows.
+
+### Current review queue
+
+**20 December 2026 · local branch only**. Of 986 records, 898 have numbered English guidance (475 source-formatted, 414 English three-step guides, nine localized guides). Another 25 keep concise prose. That leaves **63 decisions**, including the ten overviews. Media coverage overlaps text coverage. 120 records have reviewed CrossFitOS media and 866 use fallbacks.
+
+- [ ] **Missing instructions or conflicting names (8)** · 258, 259, 510, 516, 556, 1637, 1717, 2645. Verify cable versus bar equipment, bench setup and source names. For 1637 the high-pulley image and text disagree with the row title and bench tag. Withhold the pulldown cue in English, German and Spanish.
+- [ ] **Unconfirmed image variants (5)** · 282, 804, 1022, 1275, 1916. Confirm wall support, static sloper grip, the transition to plank, which way the ankle moves and a supported planche progression.
+- [ ] **General activities and programs (7)** · 177, 508, 1092, 1589, 1590, 1630, 2542. Choose a specific routine or approve a general overview. The catalog names an activity or class without a unique exercise sequence.
+- [ ] **Climbing loads and grips (4)** · 182, 820, 821, 1216. A climbing reviewer should check grip, support and loading. Edge size or a duration alone cannot establish an appropriate setup.
+- [ ] **Advanced holds and transitions (7)** · 711, 1263, 1516, 1742, 2486, 2531, 2775. Confirm assisted entry, exit and prerequisites. Back bridge has conflicting spinal cues. Recovery Bobbing depends on a separate water drill.
+- [ ] **Equipment, direction or position (19)** · 545, 604, 688, 1099, 1246, 1294, 1381, 1406, 1455, 1458, 1469, 1496, 1575, 1718, 1755, 1778, 1905, 1924, 2777. Establish the path, support and equipment before authoring. Examples include scissor direction, cable height, seated versus lying curl, TRX fly versus rollout and the exact gym80 machine setup.
+- [ ] **Technique-sensitive variants (13)** · 1302, 1471, 1504, 1908, 1919, 1920, 1921, 1939, 1952, 2535, 2536, 2537, 2676. Review bar and shoulder paths, neck loading, loaded stretches, ball placement and isometric joint angles.
+
+#### Remaining release checks
+
+- [ ] Content reviewer verifies technique, especially advanced holds and lifts. Check 917 attachment, 1603 muscle tags, 1638, 1654 and 1927 upstream equipment. Verify source attribution and localized wording. English guides and summaries do not imply full translations.
+- [ ] Compare further media by movement, equipment and grip. Keep fallback when the exercise differs. Never map by title alone.
+- [ ] Test the slow network, missing credentials, pause and manual gallery flows on physical iPhone Safari, Android WebView, VoiceOver and TalkBack. Verify focus return and favorite/related navigation.
+- [ ] After Lincoln approves preview, configure the server key and verify hosted CSP, playback, attribution, provider usage and disabled-key behavior. The 4,000 target is not a distributed quota guarantee. Review CI before any merge. Nothing pushed or deployed.
+
+### Catalog review and source ledger · 20 December
+
+- [x] 02:07 UTC · Codex reconciled all 106 previous holds. 43 resolved, 63 listed once above. Ten long, unresolved English descriptions (177, 282, 508, 545, 1216, 1246, 1263, 1302, 1455, 2486) have concise overviews and expandable originals. The remaining 45 partial entries have short source copy. Eight entries lack usable English instructions.
+- [x] Codex checked all 109 eligible alternate stills in Chrome, compared suspect galleries with their lead images and removed 26 alternates from rotation. 83 remain across 67 records. Check 50, 203, 349, 456, 458, 537, 1022 and 2494 for duplicates. Plank 458 also had an unrelated table and a different exercise. Excluded conflicting media on 622, 691, 1573 and 1738. The 1573 logo and feet-supported rollout conflict with the kneeling guide. No vendor files or signed URLs committed.
+- [x] Codex checked ten existing videos and one pose, then all new assignments in Chrome. CrossFitOS CC BY-SA 4.0. Same-slug pairs (original → additional) are 73 → 2700 flat barbell press, 152 → 1292 chin-up, 194 → 2706 parallel bar dips, 283 → 979 straight hanging leg raise, 507 → 1700 and 2710 barbell Romanian deadlift, 959 → 674 suspension row, 984 → 1907 forward lunge, 1904 → 135 and 2702 machine fly. Forearm plank 458 → 1307 is a pose. Both passes were 14/14 including smoke. No additional unique videos or poses.
+- [x] Codex checked all 54 changed details on a 390 × 844 Chrome viewport with reduced motion. The first screenshot exposed the calf highlight on 1603. Corrected the library to emphasize hamstrings and rechecked all 54, including the Legs label. Confirmed the new map visually. Workout generation and the pinned snapshot were untouched.
+
+#### Guide evidence
+
+The 43 entries in crossCheckedEnglishGuides.ts use the pinned wger record plus the comparisons below. These are editorial checks, pending human technique review.
+
+- Legacy catalog comparisons cover 675 (Turkish Get-Up with the wger dumbbell), 923 (incline rows then dumbbell shrugs), 1446 (Clean and Jerk), 1703 (Tricep Dumbbell Kickback and 655), 1839 (Kneeling Hip Flexor example) and 1927 (lat pulldown with the underhand grip confirmed by translations).
+- Same-catalog checks cover 1248 and 1252 against 1245, 1503 against 2779, 1579 against the named shuttle distances, 1743 against its hanging instructions, 1907 against the 984 video and 2671 against the full warm-up sequence. For 1738 keep the two alternatives distinct. For 1603 keep the unrelated hammer-grip wording suppressed.
+- Additional references checked through indexed excerpts for setup, terminology and direction follow. No third-party media was imported.
+
+- 289 · [Hang high pull](https://www.youtube.com/watch?v=iYsW9-JHFuA)
+- 672 · [Bowflex seated rotation](https://download.bowflex.com/supportdocs/OM/Bowflex/BFX_Sport_OM_RevB_web.pdf#page=64)
+- 674, 1738 · [TRX suspension row](https://www.trxtraining.com/blogs/news/what-is-suspension-training)
+- 922 · [Seated cable shrug](https://www.muscleandstrength.com/exercises/seated-cable-shrug.html)
+- 1090 · [Caliathletics V push-up](https://caliathletics.com/wp-content/uploads/2019/09/Handstand-ebook.pdf#page=20)
+- 1109 · [Single-arm cable curl](https://musclemagfitness.com/single-arm-cable-concentration-curl/)
+- 1132 · [CrossFit hip extension](https://www.crossfit.com/250326)
+- 1214 · [Tuck front lever](https://calisthenics.com/exercise/tuck-front-lever/)
+- 1241, 1242 · [AAOS band directions](https://www.orthoinfo.org/bodypart/foot-ankle/foot-and-ankle-conditioning-program/)
+- 1318 · [Sydney Sports Medicine Centre skipping drill](https://www.ssmc.com.au/resources/running/Running-Drills.pdf#page=1)
+- 1320 · [Queensland Health floor dips](https://hw.qld.gov.au/physical-activity/dips-on-floor-bench/)
+- 1372 · [HKU assisted dip setup](https://www.cse.hku.hk/document/exercises-Active-BicepsTriceps.pdf#page=1)
+- 1384 · [Machine pullover pads](https://www.chunkfitness.com/exercises/back-exercises/lat-exercises/pullovers-machine)
+- 1536 · [St George’s shoulder stretch](https://www.stgeorges.nhs.uk/wp-content/uploads/2020/09/Cuff-Class-Exercise-Booklet.pdf#page=3)
+- 1591 · [NHS breathing](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/)
+- 1592 · [Mindful guided practice](https://www.mindful.org/meditation-for-beginners-video/)
+- 1603 · [Set Physical Therapy standing band curl](https://setptusa.com/blog/favorite-exercises/standing-hamstring-curls/)
+- 1739 · [Shrimp squat](https://www.muscleandfitness.com/workouts/leg-exercises/shrimp-squat-how-to-do-it-benefits-muscles-worked-common-mistakes/)
+- 1803 · [HKU trap bar](https://cse.hku.hk/document/exercises-SHSC-GlutesQuadsHipHamstrings.pdf#page=9)
+- 1953 · [Bent-knee rotation](https://www.seannal.com/4528910/NoFailWorkoutSystem.pdf#page=39)
+- 1954 · [Rollover to V-sit](https://drfitology.com/exercises/lower-back/rollover-into-v-sits)
+- 1956 · [Fire hydrant circles](https://www.muscleandstrength.com/exercises/fire-hydrant-circles)
+- 1959 · [Oxford University Hospitals seated stretch](https://www.ouh.nhs.uk/media/jm4omt4w/103503pain.pdf#page=9)
+- 1960 · [Elevated foot setup](https://www.themovementstandard.com.au/blog/how-to-hip-flexor-stretches)
+- 1967 · [Seated dumbbell press terminology](https://skepticaldragoon.it/2019/03/10/lento-avanti/)
+- 2454 · [Scapular raises](https://www.dallah-hospital.com/assets/Library/Gallery/Educational%20Content%20AR/Scapular%20%28shoulder%20blades%29%20Exercises_V3.pdf#page=14)
+- 2564 · [Functional Movement Systems 90/90 setup](https://www.functionalmovement.com/Exercises/802/90_90_breathing_position)
+
+### Verification and keyboard follow-up · 20 December 2026
+
+- [x] 02:09 UTC · Codex reproduced lost focus after Escape on desktop, tablet and phone with a simulated 204 demo response. All three checks failed before the fix. The library now retains the initiating card through related exercise navigation and restores focus on close when the card is still present. Keyboard events on the favorite control no longer open the card.
+- [x] 12:49 UTC · Codex verified 12/12 Playwright checks in Chromium and WebKit. The missing WebKit build was installed locally with `npx playwright install webkit`. With the local dev server on port 5173 run `PLAYWRIGHT_USE_EXISTING_SERVER=1 npx playwright test playwright/exercise-library.smoke.spec.ts --project=chromium --project=webkit --workers=1 --retries=0 --trace=off`. The keyboard checks simulate a missing demo at 1440, 834 and 390 px. Open the card with Enter, confirm all three steps, expand Full instructions and press Escape to return to the card. Physical hardware, assistive technology and hosted fallback remain open.
+- [x] Codex ran `npm run test:run -- --maxWorkers=4` (1,815 tests across 236 files), `npm run typecheck`, `npm run build`, `npm run lint` (zero errors and four existing warnings) and `git diff --check`. Run `npm run test:run -- CatalogGuidance` after a snapshot or mapping change. The test renders all 986 English records and checks totals for numbered guidance, overviews, unavailable descriptions, media and galleries. Review unexpected differences before updating expectations.

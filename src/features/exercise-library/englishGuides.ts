@@ -1,3 +1,4 @@
+import { crossCheckedEnglishGuides } from './crossCheckedEnglishGuides';
 import { illustratedEnglishGuides } from './illustratedEnglishGuides';
 import { matchedEnglishGuides } from './matchedEnglishGuides';
 import { mediumEnglishGuides } from './mediumEnglishGuides';
@@ -8,6 +9,7 @@ import { shortEnglishGuidesFrom1661 } from './shortEnglishGuidesFrom1661';
 
 // Reviewed against the pinned catalog. See EXERCISE_GUIDANCE.md for sources and holds.
 export const englishGuides: Readonly<Partial<Record<string, readonly [string, string, string]>>> = {
+  ...crossCheckedEnglishGuides,
   ...illustratedEnglishGuides,
   ...matchedEnglishGuides,
   ...mediumEnglishGuides,

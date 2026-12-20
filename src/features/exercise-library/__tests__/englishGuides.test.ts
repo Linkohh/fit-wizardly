@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
+import { crossCheckedEnglishGuides } from '../crossCheckedEnglishGuides';
 import { galleryPhotos } from '../catalogPhotos';
 import { illustratedEnglishGuides } from '../illustratedEnglishGuides';
 import { reviewedEnglishGuides } from '../reviewedEnglishGuides';
@@ -84,5 +85,17 @@ it('keeps the cross-checked guides available even when source instructions are w
   for (const [id, steps] of Object.entries(reviewedEnglishGuides)) {
     expect(englishGuides[id], id).toEqual(steps);
   }
-  expect(englishGuides['wger:1603']).toBeUndefined();
+  for (const [id, steps] of Object.entries(crossCheckedEnglishGuides)) {
+    expect(englishGuides[id], id).toEqual(steps);
+  }
+});
+
+it('removes unrelated plank slides without suppressing a future image', () => {
+  const plank = snapshot.records.find((record) => record.id === 'wger:458');
+  const primary = plank?.imageUrl ?? '';
+  const replacement = 'https://wger.de/media/exercise-images/458/new.webp';
+  expect(galleryPhotos(primary, [...(plank?.imageUrls ?? []), replacement])).toEqual([
+    primary,
+    replacement,
+  ]);
 });

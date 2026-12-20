@@ -1,5 +1,6 @@
 import { Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { englishOverviews } from '../englishOverviews';
 import { englishGuides } from '../englishGuides';
 import { normalizeExerciseLibraryLocale } from '../locales';
 import {
@@ -58,8 +59,8 @@ export function ExerciseInstructions({
   const { t } = useTranslation();
   const labels = guides.get(exercise.id);
   const prefix = 'exerciseGuide.' + exercise.id.slice('wger:'.length);
-  const english =
-    normalizeExerciseLibraryLocale(locale) === 'en' ? englishGuides[exercise.id] : undefined;
+  const isEnglish = normalizeExerciseLibraryLocale(locale) === 'en';
+  const english = isEnglish ? englishGuides[exercise.id] : undefined;
   const authoredSteps =
     labels?.map((key, i) => ({ label: t('exerciseGuide.' + key), text: t(prefix + 'abc'[i]) })) ??
     english?.map((text) => ({ text, label: '' })) ??
@@ -71,9 +72,15 @@ export function ExerciseInstructions({
   const { intro, steps } = authoredSteps.length
     ? { intro: '', steps: authoredSteps }
     : sourceGuide(description);
+  const overview =
+    isEnglish && !steps.length && hasInstructions(description)
+      ? englishOverviews.get(exercise.id)
+      : undefined;
   return (
     <section className="min-w-0 space-y-4 break-words text-[15px] leading-relaxed text-white/85">
-      <h3 className="text-xl font-bold tracking-tight text-white">{t('exerciseGuide.how')}</h3>
+      <h3 className="text-xl font-bold tracking-tight text-white">
+        {t(overview ? 'exerciseGuide.overview' : 'exerciseGuide.how')}
+      </h3>
       {intro && <SourceText description={intro} />}
       {steps.length > 0 ? (
         <ol className="space-y-4">
@@ -96,6 +103,8 @@ export function ExerciseInstructions({
             </li>
           ))}
         </ol>
+      ) : overview ? (
+        <p>{overview}</p>
       ) : hasInstructions(description) ? (
         <SourceText description={description} />
       ) : (
@@ -117,9 +126,11 @@ export function ExerciseInstructions({
             <p className="pb-3">{t(prefix + 'error')}</p>
           </details>
         )}
-        {authoredSteps.length > 0 && hasInstructions(description) && (
+        {(overview || authoredSteps.length > 0) && hasInstructions(description) && (
           <details>
-            <summary className={disclosure}>{t('exerciseGuide.more')}</summary>
+            <summary className={disclosure}>
+              {t(overview ? 'exerciseGuide.source' : 'exerciseGuide.more')}
+            </summary>
             <div className="pb-3">
               <SourceText description={description} />
             </div>

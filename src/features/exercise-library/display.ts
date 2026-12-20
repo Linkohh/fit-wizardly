@@ -30,6 +30,8 @@ function getFilteredAliases(name: string, aliases: string[]) {
 
 // Hide only known conflicting source cues. Corrected feeds can surface again without an ID change.
 function reviewedDescription(id: string, description: string) {
+  if (id === 'wger:1637' && /to do lat pulldowns|hacer jalones al pecho|um Latzüge auszuführen/i.test(description)) return '';
+  if (id === 'wger:674' && description === 'Rowing with resistance bands - Bodyweight Exercise') return '';
   if (id === 'wger:614' && description === 'Jump wide, then close') return '';
   if (id === 'wger:917' && /cable between legs, SZ Bar|cable entre patas, barra SZ/i.test(description)) return '';
   if (id === 'wger:1096' && /bend it at the hip and knee|flexionarla por la cadera y la rodilla|dobrando-a no quadril e no joelho|in Hüfte und Knie zu beugen/i.test(description)) return '';
@@ -84,9 +86,27 @@ export function resolveExerciseLibraryDisplayContent(
 }
 
 // Scope corrections to the library. Keep the synced record and plan inputs intact.
-export function reviewLibraryEquipment(record: ExerciseLibraryRecord): ExerciseLibraryRecord {
+export function reviewLibraryRecord(record: ExerciseLibraryRecord): ExerciseLibraryRecord {
+  if (
+    record.id === 'wger:1603' &&
+    record.name === 'Leg curl with elastic' &&
+    record.category.slug === 'calves' &&
+    record.primaryMuscles.join() === 'Calves' &&
+    record.secondaryMuscles.join() === 'Hamstrings'
+  ) {
+    return {
+      ...record,
+      category: { id: '9', name: 'Legs', slug: 'legs' },
+      primaryMuscles: ['Hamstrings'],
+      secondaryMuscles: ['Calves'],
+      searchText: record.searchText.replace('calves calves hamstrings', 'legs hamstrings calves'),
+    };
+  }
   if (record.equipment.length !== 1) return record;
   const [item] = record.equipment;
+  if (record.id === 'wger:1927' && record.name === 'Inverted Lat Pull Down' && item === 'Pull-up Bar') {
+    return { ...record, equipment: ['Cable Machine'], searchText: record.searchText.replace(/pull-up bar/i, 'cable machine') };
+  }
   if (record.id === 'wger:1638' && record.name === 'Barbell Clean and press' && item === 'Dumbbells') {
     return { ...record, equipment: ['Barbell'], searchText: record.searchText.replace(/\bdumbbells\b/i, 'barbell') };
   }
