@@ -448,6 +448,16 @@
         }
     },
     "legal": {
+        "privacy": {
+            "recipients": {
+                "crossfitos": "Você pode ler as instruções sem ver a demonstração. Sempre que você seleciona Carregar demonstração, nosso servidor recebe o identificador do exercício e pode solicitar a demonstração ao CrossFitOS. Seu dispositivo carrega o vídeo ou as imagens diretamente do CrossFitOS, que recebe seu endereço IP e o exercício solicitado. Não salvamos sua escolha."
+            }
+        },
+        "terms": {
+            "licence": {
+                "demos": "As demonstrações opcionais são do CrossFitOS. Abra os créditos abaixo da demonstração para consultar a fonte e a licença CC BY-SA 4.0."
+            }
+        },
         "footer": {
             "guidance": "Os planos são orientações gerais de condicionamento físico, não conselhos médicos. Consulte um profissional de saúde antes de começar um novo programa."
         }

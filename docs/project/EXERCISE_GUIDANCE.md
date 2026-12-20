@@ -8,7 +8,7 @@ Done requires evidence. Review means implemented with checks outstanding. Blocke
 
 **Media** · 106 entries share 86 videos and 14 share 12 three-angle poses. The other 866 entries use fallbacks. All 120 mapped IDs are unique and present in the bundled catalog. All 86 previously flagged media candidates have a recorded decision. A decision can mean withholding a mismatched clip.
 
-The hosted preview predates the Load demo consent control. See [merge readiness](#merge-readiness--20-december-2026). All seven writing groups are complete. Two of nine [release checks](#remaining-release-checks) passed. Three reviews remain partial and four device, accessibility and release checks are pending. See the [final review](#final-review-pass--20-december-2026) and [records needing credit review](#records-needing-credit-review). Earlier checkpoints preserve the original evidence. See the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md).
+The hosted Load demo control passed with and without a key on fe0afc0. See [merge readiness](#merge-readiness--20-december-2026). All seven writing groups are complete. Two of nine [release checks](#remaining-release-checks) passed. Three reviews remain partial and four device, accessibility and release checks are pending. See the [final review](#final-review-pass--20-december-2026) and [records needing credit review](#records-needing-credit-review). Earlier checkpoints preserve the original evidence. See the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md).
 
 ## Requirements and decisions
 
@@ -50,7 +50,7 @@ The hosted preview predates the Load demo consent control. See [merge readiness]
 - [ ] **VoiceOver and TalkBack** · Confirm labels, focus order, return to the opening card and a single loading announcement on both platforms.
 - [x] **Preview authorization** · Lincoln authorized preview and approved CLI sign-in on 20 December.
 - [x] **Hosted verification** · [Preview](https://fit-wizardly-c1m8bfz2s-lins-projects-d5791edf.vercel.app/exercises) verified with scoped credentials. See audit below for disabled fallback, CSP, signed links, samples and quota limitations.
-- [ ] **Release decision** · Confirm the provider disclosure, export review and current hosted consent flow. Verify CI on the exact proposed head. Record Lincoln’s decision before merge or publication to preview_b. No production changes.
+- [ ] **Release decision** · Provider disclosure and export changes implemented. Check the latest [PR #119](https://github.com/Linkohh/fit-wizardly/pull/119) head and CI after all open reviews pass. Lincoln authorized merging into preview_b conditional on readiness. No production changes.
 
 ### Audit log
 
@@ -674,3 +674,7 @@ These sets overlap. The 402 assets include excluded photos. Preserve existing ex
 - 8:30 PM UTC · Lincoln authorized a push and merge if ready. Codex checked origin/preview_b at f8b496b. The Android preview workflow publishes tester builds for app changes, so the feature is ready for a draft PR only. No authorization to bypass open reviews.
 - 8:33 PM UTC · Demo requests now wait for the Load demo action. Switching exercises resets the choice. The request notice and unavailable message are translated in all four locale files. No persistent consent data added. See the [privacy disclosure and verification procedure](handoffs/2026-12-19-exercise-guidance.md#merge-readiness--20-december-2026) for Lane A.
 - Local verification passed with 1,851 tests, 12 Chromium/WebKit library checks, both TypeScript projects, production build and lint with four existing warnings. Checked that the local provider key was absent from outgoing patches, changes and client build. The earlier hosted media checks cover the API and prior UI only. Check the latest PR head and retain outstanding gates above before merging.
+
+- 10:56 PM UTC · Codex confirmed the hosted results recorded on PR #119 at fe0afc0. No requests before activation. The PR preview returned 204 and kept instructions available. The scoped preview returned 200 and displayed Push-Up video and Plank images. Shared settings unchanged.
+- 10:57 PM UTC · Codex updated the privacy and licence disclosures in four locales and added service metadata to the version 3 export. The export records no demo history, identifiers, IP addresses or consent receipt for this service. Two translation parity failures were corrected. All 1,853 tests in 237 files passed. Type checks and build passed. Lint had four existing warnings and zero errors. All 14 Chromium/WebKit checks passed, including a stalled request, failure, readable steps and a fresh choice on reopen with reduced motion.
+- 10:57 PM UTC · No reachable phone for physical testing. The paired iPhone was unavailable and no Android device was detected. Keep the six review and device items open pending [dated evidence](handoffs/2026-12-19-exercise-guidance.md#evidence-to-record). The final release decision stays open. Check the PR for current CI and preview results.

@@ -50,10 +50,18 @@ For independent review, use the [technique groups](../EXERCISE_GUIDANCE.md#curre
 
 ## Merge readiness · 20 December 2026
 
-The earlier hosted preview predates the per-exercise Load demo control. Verify this PR with the key present and absent. Open Push-Up and confirm no demo request until the button is activated. Check video playback, then switch to Plank and confirm a fresh choice. With the key absent, confirm the original illustration and instructions remain available.
+The hosted checks on fe0afc0 passed with and without a key. For each release candidate record the commit and preview URL on [PR #119](https://github.com/Linkohh/fit-wizardly/pull/119). Open Push-Up and check for zero demo requests before Load demo. Confirm playback, then switch to Plank and confirm a fresh choice. With no key, expect 204 and readable instructions.
 
-Under the privacy rule in the [project guide](../README.md), Lane A owns the privacy notice. Proposed recipient disclosure for Legal.tsx follows.
+Lane A disclosure work covers the request, provider, IP address, optional use and credit in Legal.tsx and the locale files. The existing draft policy still needs its broader launch confirmations. Lane F export work adds exerciseDemonstrations to the version 3 JSON. This constant describes the service for everyone. It cannot establish whether a person loaded a demonstration. No consent flag is persisted or restored. Run npm run test:run -- Legal.test dataExport dataImport localeParity to verify.
 
-> Exercise demonstrations are optional. When you select Load demo, FitWizard sends the exercise identifier to our server to request the demonstration from CrossFitOS. Your device then requests images or video directly from CrossFitOS, which receives your IP address and the requested exercise. You can read the instructions without loading a demonstration.
+### Evidence to record
 
-For dataExport.ts review, the choice lasts only for the current open exercise and is not saved in the profile, local storage or database. No new personal data field is available for export. Review how the export describes the provider before publication. Keep the qualified technique, contributor, rights and device checks open. Merging app changes into preview_b starts the Android tester publication workflow.
+| Check | Required evidence |
+| --- | --- |
+| Technique and equipment | Qualified reviewer, date, commit, IDs reviewed, corrections and decision |
+| Translation and attribution | Reviewer, date, language, IDs and contributor decisions from the tracker |
+| Media | Reviewer, date, IDs, motion match, source, licence or permission, credit and exclusions |
+| iPhone Safari and Android WebView | Tester, date, device, OS, build, drawer, controls, favorites, navigation, slow network and broken photo results |
+| VoiceOver and TalkBack | Record each platform separately. Check labels, reading order, one loading announcement and return to the opening card. |
+
+Use the release rows in the [live tracker](../EXERCISE_GUIDANCE.md#remaining-release-checks) to record results. Merging app changes into preview_b starts Android tester publication.

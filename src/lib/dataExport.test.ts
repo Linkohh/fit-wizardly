@@ -65,6 +65,17 @@ afterEach(() => {
 });
 
 describe('buildUserDataExport', () => {
+    it('describes optional demos without recording a choice or viewing history', () => {
+        const result = buildUserDataExport(sources);
+        expect(result.exerciseDemonstrations).toEqual({
+            provider: 'CrossFitOS',
+            activation: 'per-exercise',
+            selectionStored: false,
+            sharedOnMediaLoad: ['exercise', 'ipAddress'],
+        });
+        expect(result.consent).toEqual(sources.consent);
+    });
+
     it('is version 3', () => {
         expect(USER_DATA_EXPORT_VERSION).toBe(3);
         expect(buildUserDataExport(sources).exportVersion).toBe(3);

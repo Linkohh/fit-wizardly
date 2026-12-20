@@ -601,6 +601,16 @@
         "swipe_back": "Wischen, um zurückzugehen"
     },
     "legal": {
+        "privacy": {
+            "recipients": {
+                "crossfitos": "Du kannst die Anleitung ohne Demo lesen. Wenn du „Demo laden“ auswählst, erhält unser Server die Übungs-ID und kann die Demo bei CrossFitOS anfordern. Dein Gerät lädt das Video oder die Bilder direkt von CrossFitOS. Dabei erhält CrossFitOS deine IP-Adresse und die angeforderte Übung. Wir speichern deine Auswahl nicht."
+            }
+        },
+        "terms": {
+            "licence": {
+                "demos": "Die optionalen Demos stammen von CrossFitOS. Öffne den Quellenhinweis unter einer Demo, um die Quelle und die Lizenz CC BY-SA 4.0 zu sehen."
+            }
+        },
         "footer": {
             "guidance": "Die Pläne sind allgemeine Fitnessempfehlungen und keine medizinische Beratung. Sprich mit medizinischem Fachpersonal, bevor du ein neues Programm beginnst."
         }

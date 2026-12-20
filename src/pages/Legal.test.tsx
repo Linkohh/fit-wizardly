@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
 import en from '@/locales/en.json';
+import es from '@/locales/es.json';
 import LegalPage from './Legal';
 
 function renderLegalAt(url: string) {
@@ -56,6 +57,18 @@ describe('LegalPage account-deletion anchor (Google Play web deletion URL)', () 
     expect(section).toHaveTextContent('Delete account');
     expect(section).toHaveTextContent('Erase data on this device');
     expect(section).toHaveTextContent('Delete my account');
+  });
+
+  it('discloses the optional demo transfer and retention in both launch languages', () => {
+    renderLegalAt('/legal?tab=privacy');
+    expect(screen.getByText(en.legal.privacy.recipients.crossfitos)).toBeVisible();
+    for (const locale of [en, es]) {
+      const { privacy, terms } = locale.legal;
+      expect(privacy.recipients.crossfitos).toContain(locale.exerciseGuide.loadDemo);
+      expect(privacy.recipients.crossfitos).toContain('IP');
+      expect(privacy.retention.third_parties).toContain('CrossFitOS');
+      expect(terms.licence.demos).toContain('CC BY-SA 4.0');
+    }
   });
 
   it('marks the policy as a draft and drops the old "stays on your device" claim', () => {
