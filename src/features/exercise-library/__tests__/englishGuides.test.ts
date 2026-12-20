@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { galleryPhotos } from '../catalogPhotos';
 import { illustratedEnglishGuides } from '../illustratedEnglishGuides';
+import { relatedEnglishGuides } from '../relatedEnglishGuides';
 import { englishGuides } from '../englishGuides';
 import { matchedEnglishGuides } from '../matchedEnglishGuides';
 import { mediumEnglishGuides } from '../mediumEnglishGuides';
@@ -70,4 +71,10 @@ it('pairs the reviewed guides with image-backed records and filters duplicate il
   }
   const trx = records.get('wger:958');
   expect(galleryPhotos(trx?.imageUrl ?? '', trx?.imageUrls ?? [])).toEqual([trx?.imageUrl]);
+});
+
+it('keeps the related guides tied to their own source IDs', () => {
+  for (const [id, steps] of Object.entries(relatedEnglishGuides)) {
+    expect(englishGuides[id], id).toEqual(steps);
+  }
 });

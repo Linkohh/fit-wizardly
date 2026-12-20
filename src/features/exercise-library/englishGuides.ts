@@ -1,6 +1,7 @@
 import { illustratedEnglishGuides } from './illustratedEnglishGuides';
 import { matchedEnglishGuides } from './matchedEnglishGuides';
 import { mediumEnglishGuides } from './mediumEnglishGuides';
+import { relatedEnglishGuides } from './relatedEnglishGuides';
 import { shortEnglishGuides } from './shortEnglishGuides';
 import { shortEnglishGuidesFrom1661 } from './shortEnglishGuidesFrom1661';
 
@@ -9,6 +10,7 @@ export const englishGuides: Readonly<Partial<Record<string, readonly [string, st
   ...illustratedEnglishGuides,
   ...matchedEnglishGuides,
   ...mediumEnglishGuides,
+  ...relatedEnglishGuides,
   ...shortEnglishGuides,
   ...shortEnglishGuidesFrom1661,
   'wger:56': [

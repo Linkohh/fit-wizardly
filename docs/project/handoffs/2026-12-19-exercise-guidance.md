@@ -4,7 +4,7 @@
 Local feature branch for preview_b. Lincoln provided a local key. Codex implemented and tested the pilot. See [tracking checklist and provider setup](../EXERCISE_GUIDANCE.md).
 
 ## What changed
-The title no longer covers the illustration. 86 mapped looping demos, 12 three-angle holds, eight localized guides, 318 English three-step guides and 475 additional English descriptions with numbered steps help users follow the movement. Other exercises retain existing visuals with reformatted instructions. Workout selection and generation are unchanged.
+The title no longer covers the illustration. 86 mapped looping demos, 12 three-angle holds, nine localized guides, 354 English three-step guides and 475 additional English descriptions with numbered steps help users follow the movement. The catalog gallery supports 109 extra stills on 76 records when the photo fallback is visible. Four conflicting images and two duplicates are excluded. Workout selection and generation are unchanged.
 
 ## Contracts
 GET /api/exercise-demo?id=wger:1551 uses a server-only key. The app receives only validated media metadata, expiry and credit. No schema migration. See the tracker for fallback status codes and quota behavior.
@@ -13,12 +13,12 @@ GET /api/exercise-demo?id=wger:1551 uses a server-only key. The app receives onl
 Run npm ci and npm run dev. Open Exercises, check the three Plank angles, search Push-Up, test speed, positions, replay and pause, then open Full instructions. Check Exercise information for the original license. Test Dumbbell Goblet Squat for a static fallback. Repeat without the key after restarting Vite. Run the tracker checks and the exercise-library smoke and contrast specs. Check the missing message on Squat -> Stand Coordination and three steps on Hip Circles and the full source on Cat-Cow. Check three steps on Dumbbell Front Squat and Dumbbell Lunges Standing, expand Wall Squat and verify the missing state on Front pull wide. Attach the local before/after previews on publication.
 
 ## Not done and why
-The [priority review](../EXERCISE_GUIDANCE.md#priority-review--19-december-2026) lists the 17 unresolved priority records and their blockers. The [medium review](../EXERCISE_GUIDANCE.md#medium-descriptions--19-december-2026) added 67 guides and retained 50 prose entries, including two single activities. The [short review](../EXERCISE_GUIDANCE.md#short-descriptions--19-december-2026) added 119 guides and left 23 single activities in prose. The [source comparison](../EXERCISE_GUIDANCE.md#source-comparison--19-december-2026) resolved 60 more, including eight missing descriptions. The [image review](../EXERCISE_GUIDANCE.md#image-review--19-december-2026) added 21 guides. Check manual image navigation on Crunches and the single diagram on Biceps with TRX. 160 content decisions remain. Confirm all 318 English guides before release.
+The [priority review](../EXERCISE_GUIDANCE.md#priority-review--19-december-2026) lists the original 17 priority holds and their blockers. The [medium review](../EXERCISE_GUIDANCE.md#medium-descriptions--19-december-2026) added 67 guides and retained 50 prose entries, including two single activities. The [short review](../EXERCISE_GUIDANCE.md#short-descriptions--19-december-2026) added 119 guides and left 23 single activities in prose. The [source comparison](../EXERCISE_GUIDANCE.md#source-comparison--19-december-2026) resolved 60 more, including eight missing descriptions. The [image review](../EXERCISE_GUIDANCE.md#image-review--19-december-2026) added 21 guides. Check manual image navigation on Crunches and the single diagram on Biceps with TRX. The [latest checklist](../EXERCISE_GUIDANCE.md#text-and-equipment-review--20-december-2026) records 37 additional guides and lists all 123 remaining decisions. Review the eight missing English descriptions first. Confirm all authored guidance before release.
 
 Publication, Vercel environment changes and deployment await release review. Only local credentials were provided.
 
 ## For other lanes
-Native reviewers should check video controls and device layouts. Localization reviewers should verify the eight guides against exercise source text.
+Native reviewers should check video controls and device layouts. Localization reviewers should verify the nine localized guides against exercise source text.
 
 ## For Lane A
 Record release notes and update the board upon integration. Retain attribution. Disable the server key to turn off external clips.

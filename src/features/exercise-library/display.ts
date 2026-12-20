@@ -24,10 +24,30 @@ function getFilteredAliases(name: string, aliases: string[]) {
   return uniqueStrings(
     aliases
       .map((alias) => alias.trim())
-      .filter(
-        (alias) => alias !== '' && alias.toLowerCase() !== normalizedName
-      )
+      .filter((alias) => alias !== '' && alias.toLowerCase() !== normalizedName)
   );
+}
+
+// Hide only known conflicting source cues. Corrected feeds can surface again without an ID change.
+function reviewedDescription(id: string, description: string) {
+  if (
+    id === 'wger:1717' &&
+    description.startsWith('Unilateral triceps exercise')
+  )
+    return '';
+  if (
+    id === 'wger:577' &&
+    description.includes('grip the barbell with one hand')
+  )
+    return '';
+  if (
+    id === 'wger:1748' &&
+    /inner thighs against|parte interna de los muslos contra|Innenseiten der Oberschenkel liegen an/i.test(
+      description
+    )
+  )
+    return '';
+  return description;
 }
 
 export function resolveExerciseLibraryDisplayContent(
@@ -48,12 +68,12 @@ export function resolveExerciseLibraryDisplayContent(
           ...(localizedEntry?.aliases ?? []),
           ...(record.aliases ?? []),
         ])
-      : record.aliases ?? []
+      : (record.aliases ?? [])
   );
 
   return {
     name: resolvedName,
-    description: resolvedDescription,
+    description: reviewedDescription(record.id, resolvedDescription),
     aliases: resolvedAliases,
     resolvedLocale: hasLocalizedEntry ? normalizedLocale : 'default',
   };

@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [801 numbered English guides](#image-review--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [838 numbered English guides](#text-and-equipment-review--20-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -377,7 +377,7 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] Snapshot 3b62c20f now has 780 numbered guides (475 formatted, 8 localized and 297 English three-step), 25 intentional prose and 181 unresolved (7 unavailable, 133 other short, 30 medium and 11 long). The list below supersedes earlier queues.
 - [ ] Confirm equipment and variants for 258, 259, 341, 510, 516, 556 and 2645. Neither the exercise images nor the translations resolve these seven. The last is an importer placeholder.
 - [x] Review the 33 remaining image-backed records for exact movement matches — 81, 167, 171, 282, 364, 804, 909, 927, 958, 960, 976, 978, 1022, 1109, 1119, 1120, 1138, 1186, 1188, 1274, 1275, 1298, 1521, 1635, 1637, 1638, 1642, 1654, 1733, 1738, 1748, 1916, 1971.
-- [ ] Source or clarify the other 141 entries below. Avoid guessing from the title. Check equipment, language, safety cues and content credit before approval.
+- [x] Compare the other 141 entries below. See the latest checklist for holds. Avoid guessing from the title. Check equipment, language, safety cues and content credit before approval.
 
 <details>
 <summary>141 remaining entries without a catalog image but with some text</summary>
@@ -406,6 +406,32 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] Codex reviewed the displayed media and wording for all 33. Added English guides for 81, 167, 171, 364, 909, 927, 958, 960, 976, 978, 1120, 1138, 1186, 1188, 1274, 1298, 1521, 1635, 1642, 1733, 1971. Source cues and Spanish text were used for 909 whose first video frame was blank. ID 167 describes the illustrated bench option. ID 978 follows the bent-knee illustration and Spanish instructions. Treat all 21 as pending technique and localization review.
 - [x] Added manual Previous and Next image buttons with localized labels in en, es, de and pt. Of 77 multi-image records, 76 have 109 eligible extra stills after filtering. CrossFitOS remains first. The gallery only appears when catalog photos are displayed. It loads one selected image at a time, skips errors and timed-out images and retains the original final fallback. Extra GIFs stay out. These counts describe eligibility, not verified playback or a motion sequence.
 - [x] Excluded the specific conflicting photos for 804 (pull-up during a hang), 1109 (two-arm machine instead of cable curl), 1119 (wide grip), 1748 (inner pads) and duplicate diagrams on 958. A new asset URL remains eligible.
-- [ ] Resolve the 12 held image records. Confirm advanced technique on 282 and 1916, grip on 804 and 1119, equipment or movement on 1022, 1109, 1275, 1637, 1638, 1654 and 1748, and separate the two choices on 1738.
+- [ ] Resolve the image holds below except 1748, resolved in the text review. Confirm advanced technique on 282 and 1916, grip on 804 and 1119, equipment or movement on 1022, 1109, 1275, 1637, 1638, 1654 and 1748, and separate the two choices on 1738.
 - [x] Recounted 801 numbered, 25 intentional prose and 160 open. Verified 1,786 Vitest tests, both TypeScript projects, build and lint (four existing warnings). Seven initial Chrome checks included browsing all five extra images. Final 15 Chrome checks passed after exclusions, with keyboard and wraparound on 167, 171 and 1022, four exclusions, five guides with source expansion and three catalog sizes.
 - [ ] Check remaining alternate photos visually, verify with screen readers and hardware, and confirm deployed fallback. Preview and release are pending.
+
+## Text and equipment review · 20 December 2026
+
+- 00:02 UTC · Codex opened the 141 text-only source candidates and the held hip abduction entry. Check duplicate movements, custom exercise templates and contradictions across languages. Keep the raw snapshot intact.
+
+### Current checklist · 00:05 UTC
+
+This section supersedes earlier coverage counts. The raw bundled snapshot remains 3b62c20f.
+
+- [x] Codex added three English steps for 36 of 141 text candidates in `relatedEnglishGuides.ts`. IDs 382, 441, 498, 577, 801, 911, 962, 1093, 1102, 1116, 1234, 1245, 1273, 1292, 1314, 1324, 1361, 1407, 1461, 1467, 1473, 1510, 1528, 1546, 1548, 1688, 1853, 1914, 1950, 2539, 2541, 2700, 2702, 2718, 2721, 2774. Compared the local legacy movements with related catalog entries including 152, 320, 538, 822, 999, 1650, 1672, 1852, 1857, 1872 and 1879. Preserved custom pause cues and the prescribed roller passes. No new exercise IDs or vendor calls.
+- [x] Resolved 1748 separately using the matching seated machine setup in 1672 and the legacy Thigh Abductor. Added steps, a tip and a common mistake in English, Spanish, German and Portuguese. The existing profile picker offers English and Spanish. No change to language availability.
+- [x] Withheld specific conflicting source phrases in the display resolver. ID 577 describes a dumbbell but mentions gripping a barbell, 1748 places pads on the wrong side for the outward motion and 1717 pairs an English neck title with triceps instructions. Corrected wording can appear on a later refresh. The English neck entry now shows unavailable, bringing the missing count from seven to eight.
+- [x] Reconciled 986 IDs. 838 have numbered English guidance (475 automatically formatted, 354 English three-step, 9 localized). 25 retain concise prose. **123 open** across the three groups below. Having steps does not constitute technique sign-off.
+- [ ] Confirm movement, equipment and usable English instructions for eight — 258, 259, 341, 510, 516, 556, 1717, 2645. Check 1717 against the Spanish name and muscle tags before any restoration.
+- [ ] Review the 11 image holds — 282, 804, 1022, 1109, 1119, 1275, 1637, 1638, 1654, 1738, 1916. See the image review for conflicts.
+- [ ] Review the 104 source-only holds below. Prioritize contradictory entries (614, 917, 1096, 1603), then obtain clear sources for incomplete techniques. Keep the distinction between a single activity and a sequence.
+
+<details>
+<summary>104 text-only entries with incomplete or ambiguous evidence</summary>
+
+177, 182, 289, 423, 500, 508, 545, 604, 614, 672, 674, 675, 683, 688, 711, 722, 820, 821, 910, 917, 922, 923, 1090, 1092, 1096, 1099, 1132, 1214, 1216, 1241, 1242, 1246, 1248, 1252, 1263, 1294, 1302, 1318, 1320, 1360, 1372, 1381, 1384, 1406, 1438, 1446, 1455, 1458, 1466, 1468, 1469, 1471, 1496, 1503, 1504, 1516, 1536, 1575, 1579, 1589, 1590, 1591, 1592, 1603, 1630, 1679, 1703, 1718, 1739, 1742, 1743, 1755, 1778, 1803, 1839, 1905, 1907, 1908, 1919, 1920, 1921, 1924, 1927, 1939, 1952, 1953, 1954, 1956, 1959, 1960, 1967, 2454, 2486, 2531, 2532, 2535, 2536, 2537, 2542, 2564, 2671, 2676, 2775, 2777
+
+</details>
+
+- [x] Codex verified 1,792 Vitest tests across 235 files, both TypeScript projects, production build, lint (zero errors, four pre-existing warnings) and git diff --check. Chrome passed three catalog smoke tests and nine temporary phone checks. Verified hip abduction in English and Spanish, side bend, neck fallback, Y-raise, rowing, Crunches gallery, TRX and live Glute Bridge video.
+- [ ] Review authoring, translation quality, source credit and the remaining alternate photos. Check screen readers, real devices, deployed API fallback, CSP and quota usage before release. No push, PR, deployment or credential changes.

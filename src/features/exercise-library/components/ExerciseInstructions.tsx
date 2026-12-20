@@ -11,6 +11,7 @@ import {
 import type { ExerciseLibraryRecord } from '../types';
 
 const guides = new Map([
+  ['wger:1748', ['setup', 'pressOut', 'return']],
   ['wger:132', ['setup', 'pushup', 'jump']],
   ['wger:265', ['setup', 'liftHips', 'lower']],
   ['wger:713', ['setup', 'lower', 'return']],

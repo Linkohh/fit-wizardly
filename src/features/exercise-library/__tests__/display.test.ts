@@ -81,3 +81,30 @@ describe('resolveExerciseLibraryDisplayContent', () => {
     expect(resolved.aliases).toEqual(['Chair steps']);
   });
 });
+
+it.each([
+  [1717, 'Unilateral triceps exercise with your back to the pulley'],
+  [577, 'Stand and grip the barbell with one hand.'],
+  [1748, 'Leg Placement: Inner thighs against the padded resistance points'],
+  [1748, 'La parte interna de los muslos contra los puntos de resistencia'],
+  [1748, 'Die Innenseiten der Oberschenkel liegen an den Polstern'],
+] as const)(
+  'withholds conflicting cues for %i but accepts a replacement',
+  (sourceId, description) => {
+    const exercise = buildExercise({
+      id: 'wger:' + sourceId,
+      sourceId,
+      localizedContent: {},
+      description,
+    });
+    expect(
+      resolveExerciseLibraryDisplayContent(exercise, 'en').description
+    ).toBe('');
+    expect(
+      resolveExerciseLibraryDisplayContent(
+        { ...exercise, description: 'Updated instructions.' },
+        'en'
+      ).description
+    ).toBe('Updated instructions.');
+  }
+);
