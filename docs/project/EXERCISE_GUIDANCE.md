@@ -4,9 +4,11 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 106 entries sharing 86 videos, 14 entries sharing 12 three-angle poses and 915 numbered English guides. [46 content decisions remain](#current-review-queue). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Open · 20 December 2026** · Local implementation and automated checks passed at `67c4549`. English instructions cover 940 of 986 entries (95.3%). [46 content decisions](#current-review-queue) and [release checks](#remaining-release-checks) remain. This percentage measures text coverage only. The feature has not been released.
 
-Use the [current review queue](#current-review-queue) for the remaining work. Dated lists below preserve earlier reviews and overlap. Do not add their counts together.
+**Media** · 106 entries share 86 videos and 14 share 12 three-angle poses. The other 866 entries use fallbacks. All 120 mapped IDs are unique and present in the bundled catalog. All 86 previously flagged media candidates have a recorded decision.
+
+Only the checkboxes under the current review queue and remaining release checks track open work. Earlier checkpoints preserve the original evidence. See the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md).
 
 ## Requirements and decisions
 
@@ -16,15 +18,43 @@ Use the [current review queue](#current-review-queue) for the remaining work. Da
 
 ## Checklist
 
-| Stage | Owner | Status (UTC, 19 Dec 2026) | Acceptance and evidence |
+| Stage | Owner | Status | Evidence or exit condition |
 |---|---|---|---|
-| 1 Prepare | Codex | Done 14:11 | Fresh preview_b f8b496b, npm ci, 262 baseline library/API tests passed |
-| 2 Integrate | Codex | Done 14:58 | Shared dev/production endpoint, safe config, expiry, limits, failures and runbook |
-| 3 Guide | Codex | Done 14:58 | Accessible playback and fallbacks, concise localized instructions, originals and secondary details |
-| 4 Verify | Codex | Done 14:58 | Lint, types, build, Vitest, browser checks, screenshots and regressions |
-| 5 Enable live | Key owner + reviewer | Local passed 14:58 | Configure private key, inspect clips and licenses, verify usage, exact matches and deployed playback |
-| 6 Handoff | Codex | Done 14:58 | Record evidence, limitations, rollback and PR notes |
-| 7 Release | Lincoln | Pending | Review changes, decide merge and deployment |
+| 1 Prepare | Codex | Complete | Started at preview_b f8b496b. Baseline passed 262 library/API tests. |
+| 2 Integrate | Codex | Complete locally | Shared API endpoint, expiry, quota controls, fallback and [provider runbook](#provider-runbook). |
+| 3 Guide | Codex and content reviewer | Partial | Numbered steps and player implemented. Resolve the queue below and review technique and translations. |
+| 4 Verify | Codex and device reviewer | Partial | 1,816 automated tests and 12 browser checks passed. Physical devices and screen readers remain open. |
+| 5 Enable live | Key owner and reviewer | Local only | Local key verified. Preview approval and hosted checks are pending. |
+| 6 Handoff | Codex | Complete for local build | Runbook, rollback, source ledger and PR draft recorded. |
+| 7 Release | Lincoln | Pending | Review CI, approve merge target and decide whether to publish. |
+
+### Current review queue
+
+**20 December 2026 · local branch only**. Of 986 records, 915 have numbered English guidance (475 source-formatted, 431 English three-step guides, nine localized guides). Another 25 keep concise prose. That leaves **46 decisions**. The app shows 39 English overviews with the original behind a disclosure and seven unavailable messages. These are all still open. Media coverage overlaps text coverage. 120 records have reviewed CrossFitOS media and 866 use fallbacks.
+
+- [ ] **Missing instructions or conflicting names (7)** · 258, 259, 516, 556, 1637, 1717, 2645. Verify cable versus bar equipment, machine setup and source names. For 1637 the high-pulley image and text disagree with the row title and bench tag. Withhold the pulldown cue in English, German and Spanish.
+- [ ] **Unconfirmed image variants (4)** · 282, 804, 1022, 1275. Confirm wall support, static sloper grip, the transition to plank, and which way the ankle moves.
+- [ ] **General activities and programs (1)** · 1630. Confirm the BLAZE class format with the program owner before adding a sequence.
+- [ ] **Climbing loads and grips (4)** · 182, 820, 821, 1216. A climbing reviewer should check grip, support and loading. Edge size or a duration alone cannot establish an appropriate setup.
+- [ ] **Advanced holds and transitions (7)** · 711, 1263, 1516, 1742, 2486, 2531, 2775. Confirm assisted entry, exit and prerequisites. Back bridge has conflicting spinal cues. Recovery Bobbing depends on a separate water drill.
+- [ ] **Equipment, direction or position (12)** · 545, 688, 1099, 1246, 1381, 1455, 1496, 1575, 1755, 1778, 1905, 1924. Establish the path, support and equipment before authoring. Examples include scissor direction, TRX fly versus rollout and the exact gym80 3008 torso and leg movement.
+- [ ] **Technique-sensitive variants (11)** · 1302, 1504, 1908, 1919, 1920, 1921, 1939, 1952, 2536, 2537, 2676. Review bar and shoulder paths, neck loading, loaded stretches, ball placement and isometric joint angles.
+
+#### Remaining release checks
+
+- [ ] **Technique and equipment** · Content reviewer checks authored guidance, including the [17 latest examples](#movement-examples--20-december-2026), advanced movements, attachment 917, muscle tags 1603 and equipment 1638, 1654, 1924 and 1927. Record reviewer, corrections and date.
+- [ ] **Translations and attribution** · Review translated wording, fallback language, original credits and media licenses. English summaries do not imply full translations.
+- [ ] **Media** · Check remaining candidates against actual motion, equipment and grip. Record source, ID, reviewer, license and playback evidence for each addition. Keep existing fallbacks for unmatched variants and recheck on catalog refresh.
+- [ ] **iPhone Safari** · Check reduced motion, playback controls, favorite and related navigation, gallery controls and keyboard focus return on physical hardware.
+- [ ] **Android WebView** · Repeat those flows on a physical device. On both platforms throttle the connection, simulate a failed photo and confirm readable steps and a working fallback.
+- [ ] **VoiceOver and TalkBack** · Confirm labels, focus order, return to the opening card and a single loading announcement on both platforms.
+- [ ] **Preview authorization** · Lincoln or the designated reviewer approves a preview before the key owner configures the server-only key.
+- [ ] **Hosted verification** · Record deployment and date. Verify mapped variants under deployed CSP, source credit, signed media, provider usage against the 4,000 daily target and fallback with the preview key disabled. Per-instance limits cannot guarantee a global cap.
+- [ ] **Release decision** · Verify CI on the exact proposed head. Record Lincoln’s decision before merge or publication to preview_b. No production changes.
+
+### Audit log
+
+- 13:03 UTC · Codex checked the local implementation at 67c4549 and consolidated overlapping historical checklists. No historical task was marked complete by this reorganization. The seven active content groups are checked against rendered English records by `npm run test:run -- CatalogGuidance`. Release gates require independent evidence. All 25 targeted tests passed across CatalogGuidance, ExerciseGuidance and exercise-demo.test. The 46 unresolved IDs match the rendered catalog. The full test and browser totals above are from the last implementation run.
 
 ## Activity and next action
 
@@ -51,12 +81,14 @@ Use the [current review queue](#current-review-queue) for the remaining work. Da
 
 ## Coverage and continuation checklist
 
+Historical pilot counts. See the [current review queue](#current-review-queue) for the latest figures.
+
 - [x] 98 mapped records among 986 bundled entries (9.94%). Original pilot IDs include wger:73 bench press, 320 jumping jacks, 996 mountain climbers, 1551 push-up. Manual mapping only. No fuzzy substitution.
 - [x] Eight exercises (73, 132, 203, 265, 320, 713, 996, 1551) have short guides, mistakes and tips in en/es/de/pt. Other entries keep source text broken into lists or paragraphs. Backup records retain supplied steps. Missing data gets an explicit empty state.
 - [x] Detail open → approved ID → same-origin API → signed clip and visible credit → frame pair on video error → existing image/anatomy/placeholder. Cards make no demo API calls.
-- [ ] Release reviewer configures preview only after approval. Exercise all mapped variants with deployed CSP, then disable the key to verify fallback. Record deployment, date and evidence here.
-- [ ] Check iPhone Safari, Android WebView and assistive technology. Confirm pause, replay, reduced motion, favorite, related navigation and focus return.
-- [ ] For each future expansion log the ID, source, reviewer, equipment, motion, license and test evidence. Keep text available if playback fails. Recheck mappings on catalog refresh.
+- Open at that checkpoint · Release reviewer configures preview only after approval. Exercise all mapped variants with deployed CSP, then disable the key to verify fallback. Record deployment, date and evidence here.
+- Open at that checkpoint · Check iPhone Safari, Android WebView and assistive technology. Confirm pause, replay, reduced motion, favorite, related navigation and focus return.
+- Open at that checkpoint · For each future expansion log the ID, source, reviewer, equipment, motion, license and test evidence. Keep text available if playback fails. Recheck mappings on catalog refresh.
 
 ## Coverage expansion · 19 December 2026
 
@@ -198,7 +230,7 @@ Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID link
 | 917 | EZ bar versus straight bar |
 | 919 | Triangle grip needs confirmation |
 | 926 | Machine linkage unclear |
-| 960 | Duplicate swing candidate pending review |
+| 960 | Initially held as a duplicate. Later approved using the 331 swing clip. |
 | 977 | Bodyweight and rack cues conflict |
 | 981 | Box shown for chair instructions |
 | 1100 | Swiss ball and medicine ball conflict |
@@ -253,8 +285,8 @@ Codex reviewed these against the CrossFitOS clip and wger metadata. Each ID link
 - [x] Added short guides, form tips, common mistakes and expandable original text for Burpees (132), Glute Bridge (265) and Wall Pushup (713) in English, Spanish, German and Portuguese.
 - [x] Formatted 118 additional source records. Preserved introductions, labeled phases, warnings, decimals and repetition counts. Recognized lettered and hyphenated lists. Punctuation-only content now shows the localized empty state. English counts do not imply coverage in other languages.
 - [x] Verified 1,775 Vitest tests, both TypeScript projects, production build and lint (four existing warnings, zero errors). Three smoke and six temporary Chrome detail checks passed. Verified original text expansion, all three new guides with live video, Dumbbell Scaption, Single-Leg Deadlift with Dumbbell and missing instructions for Dumbbell Lunges Standing.
-- [ ] Content reviewer: check new instructions and localized wording, starting with the three authored guides. Record corrections, reviewer and evidence here.
-- [ ] Release reviewer: complete the preview, device and accessibility checks above. Deployment remains pending.
+- Open at that checkpoint · Content reviewer: check new instructions and localized wording, starting with the three authored guides. Record corrections, reviewer and evidence here.
+- Open at that checkpoint · Release reviewer: complete the preview, device and accessibility checks above. Deployment remains pending.
 
 Each group below uses wger source IDs. These are the four original groups. The priority, medium and short reviews below supersede these original counts. Review for movement, equipment, source and safety cues before changing content. A concise single action can remain prose. Recount after snapshot changes.
 
@@ -313,9 +345,9 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] Filled 18 gaps. Same-record Spanish supplied 56, 71, 139, 165, 205, 208, 366, 543, 802, 803. German supplied 346, 367, 375, 539, 575. Portuguese supplied 477, 702. The local legacy catalog supplied barbell Overhead Press (687).
 - [x] Condensed 33 long entries with the original under Full instructions. Used the English records with additional Spanish detail for 194 and legacy Chin-Up and Plank for 152 and 1307. IDs 84, 152, 194, 239, 256, 348, 369, 570, 616, 718, 957, 1080, 1112, 1113, 1131, 1207, 1261, 1303, 1307, 1377, 1449, 1474, 1476, 1477, 1511, 1512, 1593, 1702, 1704, 1735, 1747, 1751, 1947.
 - [x] Recounted 986 unique snapshot records using the eight localized IDs, English guide keys and sourceGuide steps. 534 have numbered guidance (8 localized + 51 English + 475 formatted). 452 remain without numbered steps (6 + 11 + 117 + 318). Recheck on catalog refresh.
-- [ ] Content reviewer to confirm six missing variants before writing instructions. Resolve equipment or grip for 258, 259 and 510, narrow stance for 341, conflicting movement for 516 and machine versus dumbbell for 556.
-- [ ] Content reviewer to verify 11 long entries. Check advanced technique for 282, 423 and 1263. Identify the variant or resolve contradictory cues for 508, 545, 1096 and 1748. Obtain actual steps for 1314, 1318 and 1320. Review 2671 as a complete routine.
-- [ ] Verify the 51 new guides for technique and source attribution before release. Localization reviewer to assess additional languages. The medium and short passes are recorded below.
+- Open at that checkpoint · Content reviewer to confirm six missing variants before writing instructions. Resolve equipment or grip for 258, 259 and 510, narrow stance for 341, conflicting movement for 516 and machine versus dumbbell for 556.
+- Open at that checkpoint · Content reviewer to verify 11 long entries. Check advanced technique for 282, 423 and 1263. Identify the variant or resolve contradictory cues for 508, 545, 1096 and 1748. Obtain actual steps for 1314, 1318 and 1320. Review 2671 as a complete routine.
+- Open at that checkpoint · Verify the 51 new guides for technique and source attribution before release. Localization reviewer to assess additional languages. The medium and short passes are recorded below.
 - [x] 18:57 UTC · Codex verified both TypeScript projects, production build, 1,777 Vitest tests including language switching and disclosure, lint (zero errors, four existing warnings) and git diff --check. Chrome passed three smoke checks plus four temporary 390×844 reduced-motion checks. Dumbbell Lunges Standing and Overhead Press showed three steps, Wall Squat expanded the original, and Front pull wide retained its missing state. These are browser checks only. Device, screen reader and deployed checks remain open.
 
 ## Medium descriptions · 19 December 2026
@@ -325,12 +357,12 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] 19:01 UTC · Codex checked 117 wger entries in snapshot 3b62c20f. Added 67 English three-step guides in `mediumEnglishGuides.ts`. Full instructions keeps the source available. The locale fallback, demo mapping, API and plan generator are unchanged.
 - [x] New IDs 41, 137, 146, 173, 291, 294, 312, 314, 427, 448, 478, 484, 661, 974, 980, 1103, 1137, 1141, 1195, 1260, 1280, 1392, 1399, 1479, 1485, 1580, 1582, 1613, 1620, 1621, 1639, 1640, 1641, 1652, 1656, 1660, 1668, 1732, 1823, 1832, 1847, 1928, 1931, 1933, 1935, 1936, 1948, 2481, 2485, 2622, 2686, 2687, 2692, 2695, 2727, 2729, 2732, 2733, 2734, 2740, 2742, 2743, 2744, 2745, 2746, 2769, 2770.
 - [x] Retain 2480 and 2487 as single swimming activities in prose. No sequence needed.
-- [ ] Content reviewer to check conflicting variants, equipment or technique-sensitive instructions for 81, 167, 171, 193, 577, 975, 1216, 1246, 1455, 1642, 1733, 2486, 2541, 2676. Examples include the single-arm title with plural weights on 81 and the barbell cue on dumbbell side bend 577.
-- [ ] Find complete movement instructions or confirm that prose is sufficient for 177, 364, 376, 495, 805, 828, 960, 1109, 1111, 1234, 1242, 1289, 1296, 1298, 1302, 1324, 1407, 1408, 1514, 1529, 1548, 1630, 1638, 1650, 1654, 1703, 1706, 1914, 1927, 1929, 2454, 2543, 2677, 2712. These 34 mainly describe benefits, equipment or a single action.
+- Open at that checkpoint · Content reviewer to check conflicting variants, equipment or technique-sensitive instructions for 81, 167, 171, 193, 577, 975, 1216, 1246, 1455, 1642, 1733, 2486, 2541, 2676. Examples include the single-arm title with plural weights on 81 and the barbell cue on dumbbell side bend 577.
+- Open at that checkpoint · Find complete movement instructions or confirm that prose is sufficient for 177, 364, 376, 495, 805, 828, 960, 1109, 1111, 1234, 1242, 1289, 1296, 1298, 1302, 1324, 1407, 1408, 1514, 1529, 1548, 1630, 1638, 1650, 1654, 1703, 1706, 1914, 1927, 1929, 2454, 2543, 2677, 2712. These 34 mainly describe benefits, equipment or a single action.
 - [x] Recounted 601 of 986 with numbered English instructions (8 localized, 118 English, 475 automatically formatted). Of 385 without numbered steps, 17 are earlier holds, 50 remain prose in this batch and 318 short descriptions are next.
 - [x] Added a Vitest check for every new ID against the pinned source and existing automatic formatting. All 1,778 tests, both TypeScript projects and production build passed. Lint had four existing warnings and zero errors.
 - [x] Chrome passed three catalog smoke checks and seven temporary phone checks at 390×844 with reduced motion. Verified Glute Bridge playback by advancing video time, Wall Squat and Good Morning text expansion, Front pull wide fallback, and three steps on Dumbbell Lunges Standing, Dumbbell Front Squat and Band Finger Extensions.
-- [ ] Review the new English wording and translations before release. Physical devices, assistive technology and deployed preview remain open.
+- Open at that checkpoint · Review the new English wording and translations before release. Physical devices, assistive technology and deployed preview remain open.
 
 ## Short descriptions · 19 December 2026
 
@@ -351,8 +383,8 @@ Each group below uses wger source IDs. These are the four original groups. The p
 </details>
 
 - [x] Retain concise single activities or holds as prose (23) — 319, 527, 529, 530, 624, 908, 961, 1104, 1114, 1204, 1285, 1462, 1537, 1574, 1584, 1854, 1855, 1856, 1857, 1858, 1859, 2538, 2549.
-- [ ] Source reviewer to find real directions for nine placeholders — 1861, 1862, 1868, 1870, 1872, 1874, 1875, 1876, 2645. Together with the earlier six blanks, 15 show the English unavailable state.
-- [ ] Content reviewer to verify names, variants and technique before summarizing these 49 — 289, 441, 454, 614, 674, 675, 683, 722, 804, 820, 821, 923, 978, 1099, 1116, 1119, 1120, 1132, 1188, 1245, 1248, 1252, 1438, 1446, 1471, 1496, 1504, 1516, 1575, 1603, 1637, 1717, 1738, 1742, 1743, 1778, 1905, 1908, 1919, 1920, 1921, 1939, 1967, 2531, 2532, 2536, 2537, 2621, 2775. In particular, 1717 is titled Neck extension but describes triceps, and 614 describes jumping wide and narrow.
+- Open at that checkpoint · Source reviewer to find real directions for nine placeholders — 1861, 1862, 1868, 1870, 1872, 1874, 1875, 1876, 2645. Together with the earlier six blanks, 15 show the English unavailable state.
+- Open at that checkpoint · Content reviewer to verify names, variants and technique before summarizing these 49 — 289, 441, 454, 614, 674, 675, 683, 722, 804, 820, 821, 923, 978, 1099, 1116, 1119, 1120, 1132, 1188, 1245, 1248, 1252, 1438, 1446, 1471, 1496, 1504, 1516, 1575, 1603, 1637, 1717, 1738, 1742, 1743, 1778, 1905, 1908, 1919, 1920, 1921, 1939, 1967, 2531, 2532, 2536, 2537, 2621, 2775. In particular, 1717 is titled Neck extension but describes triceps, and 614 describes jumping wide and narrow.
 
 <details>
 <summary>118 short entries needing more source detail or a decision to retain prose</summary>
@@ -361,8 +393,8 @@ Each group below uses wger source IDs. These are the four original groups. The p
 
 </details>
 
-- [ ] Compare those 118 with same-record translations and local equipment matches first. Record each decision by source ID. Preserve unresolved entries for review. Recount after any catalog refresh.
-- [ ] Before release, review the new English instructions, source credit and translations. Run physical device, assistive technology and deployed preview checks above. No release date is established.
+- Open at that checkpoint · Compare those 118 with same-record translations and local equipment matches first. Record each decision by source ID. Preserve unresolved entries for review. Recount after any catalog refresh.
+- Open at that checkpoint · Before release, review the new English instructions, source credit and translations. Run physical device, assistive technology and deployed preview checks above. No release date is established.
 - [x] 19:15 UTC · Codex verified 1,779 Vitest tests including guide ID alignment and placeholder detection, both TypeScript projects, production build, lint (four existing warnings, zero errors) and git diff --check. Chrome passed 13 checks in 46.1 seconds. Three catalog smoke checks covered desktop, tablet and phone. Ten temporary reduced-motion phone checks covered Front Squats, Cat-Cow expansion, Hip Circles and Squat -> Stand Coordination fallbacks, Dead Bug (Custom), Leg Extension (Custom), live Glute Bridge playback, Good Morning expansion, Dumbbell Front Squat and Band Finger Extensions.
 - Estimate at this checkpoint — allow 15–30 minutes for another local source comparison and verification pass on the 241 open entries. The number resolvable depends on exact source matches. Content sign-off, media expansion, real-device checks and deployment are separate.
 
@@ -377,7 +409,7 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] Same-record Spanish or German wording informed 193, 237, 376, 379, 454, 495, 538, 912, 913, 914, 915, 926, 959, 975, 1289, 1514, 1529, 1650, 1706. Used German pike instructions for 454 because the legacy entry describes an ordinary push-up.
 - [x] Used corresponding movement and equipment cues from the local legacy catalog for 354, 355, 501, 805, 828, 916, 918, 919, 1111, 1239, 1240, 1243, 1293, 1296, 1508, 1515, 1531, 1657, 1658, 1918, 1929, 2543, 2712, 2722, 2723. Adapted related wger guides for 380, 493, 1408, 1737, 1807, 1904, 2621, 2677 using 1725, 495, 718, 477 plus 152, 1753, 926, 454 and 2749 respectively.
 - [x] Snapshot 3b62c20f now has 780 numbered guides (475 formatted, 8 localized and 297 English three-step), 25 intentional prose and 181 unresolved (7 unavailable, 133 other short, 30 medium and 11 long). The list below supersedes earlier queues.
-- [ ] Confirm equipment and variants for 258, 259, 341, 510, 516, 556 and 2645. Neither the exercise images nor the translations resolve these seven. The last is an importer placeholder.
+- Open at that checkpoint · Confirm equipment and variants for 258, 259, 341, 510, 516, 556 and 2645. Neither the exercise images nor the translations resolve these seven. The last is an importer placeholder.
 - [x] Review the 33 remaining image-backed records for exact movement matches — 81, 167, 171, 282, 364, 804, 909, 927, 958, 960, 976, 978, 1022, 1109, 1119, 1120, 1138, 1186, 1188, 1274, 1275, 1298, 1521, 1635, 1637, 1638, 1642, 1654, 1733, 1738, 1748, 1916, 1971.
 - [x] Compare the other 141 entries below. See the latest checklist for holds. Avoid guessing from the title. Check equipment, language, safety cues and content credit before approval.
 
@@ -389,14 +421,14 @@ Each group below uses wger source IDs. These are the four original groups. The p
 </details>
 
 - [x] Both TypeScript projects, build, lint (four existing warnings), 1,781 Vitest tests and git diff --check passed. Chrome confirmed eight unavailable states before editing. Afterward 17 checks passed, covering three catalog sizes, all eight replacements, two unavailable cases, three source expansions and Glute Bridge playback. Hip Circles briefly showed a blank white panel while loading.
-- [ ] Verify the new wording and attribution, review translations and complete release checks for devices, assistive technology and deployed playback.
+- Open at that checkpoint · Verify the new wording and attribution, review translations and complete release checks for devices, assistive technology and deployed playback.
 
 ### Photo loading follow-up
 
 - 19:21 UTC · Codex observed the blank detail photo during the Hip Circles check. Verify delayed load, changing exercises and failed image fallback without changing card loading.
 - [x] 19:24 UTC · Codex reproduced the missing status in a failing component test. Detail photos now load immediately with localized feedback. The selected photo resets on URL changes. An error or 12-second timeout activates the existing fallback. Catalog thumbnails keep lazy loading. Written steps stay visible throughout.
 - [x] An initial Chrome run passed 16/17 with Side stretch still loading at 8.5 seconds. Added a timeout test and confirmed the final 18/18 Chrome checks, including an intentionally delayed Hip Circles photo, a successful Side stretch load and an independently stalled Side stretch. All 1,783 Vitest tests passed along with both TypeScript projects, the production build and lint (zero errors and four existing warnings). The browser checks used a temporary local spec in addition to the three tracked catalog smoke tests.
-- [ ] On physical devices, throttle the connection, verify that guidance stays readable and confirm a photo failure returns to the muscle map or placeholder. Check that the status is announced once by assistive technology.
+- Open at that checkpoint · On physical devices, throttle the connection, verify that guidance stays readable and confirm a photo failure returns to the muscle map or placeholder. Check that the status is announced once by assistive technology.
 
 ## Image review · 19 December 2026
 
@@ -408,9 +440,9 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] Codex reviewed the displayed media and wording for all 33. Added English guides for 81, 167, 171, 364, 909, 927, 958, 960, 976, 978, 1120, 1138, 1186, 1188, 1274, 1298, 1521, 1635, 1642, 1733, 1971. Source cues and Spanish text were used for 909 whose first video frame was blank. ID 167 describes the illustrated bench option. ID 978 follows the bent-knee illustration and Spanish instructions. Treat all 21 as pending technique and localization review.
 - [x] Added manual Previous and Next image buttons with localized labels in en, es, de and pt. Of 77 multi-image records, 76 have 109 eligible extra stills after filtering. CrossFitOS remains first. The gallery only appears when catalog photos are displayed. It loads one selected image at a time, skips errors and timed-out images and retains the original final fallback. Extra GIFs stay out. These counts describe eligibility, not verified playback or a motion sequence.
 - [x] Excluded the specific conflicting photos for 804 (pull-up during a hang), 1109 (two-arm machine instead of cable curl), 1119 (wide grip), 1748 (inner pads) and duplicate diagrams on 958. A new asset URL remains eligible.
-- [ ] Resolve the image holds below except 1748, resolved in the text review. Confirm advanced technique on 282 and 1916, grip on 804 and 1119, equipment or movement on 1022, 1109, 1275, 1637, 1638, 1654 and 1748, and separate the two choices on 1738.
+- Open at that checkpoint · Resolve the image holds below except 1748, resolved in the text review. Confirm advanced technique on 282 and 1916, grip on 804 and 1119, equipment or movement on 1022, 1109, 1275, 1637, 1638, 1654 and 1748, and separate the two choices on 1738.
 - [x] Recounted 801 numbered, 25 intentional prose and 160 open. Verified 1,786 Vitest tests, both TypeScript projects, build and lint (four existing warnings). Seven initial Chrome checks included browsing all five extra images. Final 15 Chrome checks passed after exclusions, with keyboard and wraparound on 167, 171 and 1022, four exclusions, five guides with source expansion and three catalog sizes.
-- [ ] Check remaining alternate photos visually, verify with screen readers and hardware, and confirm deployed fallback. Preview and release are pending.
+- Open at that checkpoint · Check remaining alternate photos visually, verify with screen readers and hardware, and confirm deployed fallback. Preview and release are pending.
 
 ## Text and equipment review · 20 December 2026
 
@@ -438,7 +470,7 @@ Historical snapshot, superseded by the continuation below.
 </details>
 
 - [x] Codex verified 1,792 Vitest tests across 235 files, both TypeScript projects, production build, lint (zero errors, four pre-existing warnings) and git diff --check. Chrome passed three catalog smoke tests and nine temporary phone checks. Verified hip abduction in English and Spanish, side bend, neck fallback, Y-raise, rowing, Crunches gallery, TRX and live Glute Bridge video.
-- [ ] Review authoring, translation quality, source credit and the remaining alternate photos. Check screen readers, real devices, deployed API fallback, CSP and quota usage before release. No push, PR, deployment or credential changes.
+- Open at that checkpoint · Review authoring, translation quality, source credit and the remaining alternate photos. Check screen readers, real devices, deployed API fallback, CSP and quota usage before release. No push, PR, deployment or credential changes.
 
 ## Checklist continuation · 20 December 2026
 
@@ -487,25 +519,6 @@ Historical snapshot, superseded by the continuation below.
 - 01:59 UTC · Codex resumed at 526490b to classify all 106 outstanding records, check additional video candidates and verify release readiness locally.
 - 02:01 UTC · Codex reviewed the 8 image holds and tested 10 existing clips plus the plank pose in Chrome (14/14 with smoke checks). Verified ten additional video matches and one pose. No new slugs. Hold 1219 because grip is unclear and 604 because the speed variation is unconfirmed.
 - 02:04 UTC · All 11 new entries passed playback or pose checks in Chrome. Codex checked all 109 alternate stills, compared 12 galleries to their lead photos and excluded specific mismatches and duplicates. Added 42 guides. Verifying counts and user flows.
-
-### Current review queue
-
-**20 December 2026 · local branch only**. Of 986 records, 915 have numbered English guidance (475 source-formatted, 431 English three-step guides, nine localized guides). Another 25 keep concise prose. That leaves **46 decisions**. The app shows 39 English overviews with the original behind a disclosure and seven unavailable messages. These are all still open. Media coverage overlaps text coverage. 120 records have reviewed CrossFitOS media and 866 use fallbacks.
-
-- [ ] **Missing instructions or conflicting names (7)** · 258, 259, 516, 556, 1637, 1717, 2645. Verify cable versus bar equipment, machine setup and source names. For 1637 the high-pulley image and text disagree with the row title and bench tag. Withhold the pulldown cue in English, German and Spanish.
-- [ ] **Unconfirmed image variants (4)** · 282, 804, 1022, 1275. Confirm wall support, static sloper grip, the transition to plank, and which way the ankle moves.
-- [ ] **General activities and programs (1)** · 1630. Confirm the BLAZE class format with the program owner before adding a sequence.
-- [ ] **Climbing loads and grips (4)** · 182, 820, 821, 1216. A climbing reviewer should check grip, support and loading. Edge size or a duration alone cannot establish an appropriate setup.
-- [ ] **Advanced holds and transitions (7)** · 711, 1263, 1516, 1742, 2486, 2531, 2775. Confirm assisted entry, exit and prerequisites. Back bridge has conflicting spinal cues. Recovery Bobbing depends on a separate water drill.
-- [ ] **Equipment, direction or position (12)** · 545, 688, 1099, 1246, 1381, 1455, 1496, 1575, 1755, 1778, 1905, 1924. Establish the path, support and equipment before authoring. Examples include scissor direction, TRX fly versus rollout and the exact gym80 3008 torso and leg movement.
-- [ ] **Technique-sensitive variants (11)** · 1302, 1504, 1908, 1919, 1920, 1921, 1939, 1952, 2536, 2537, 2676. Review bar and shoulder paths, neck loading, loaded stretches, ball placement and isometric joint angles.
-
-#### Remaining release checks
-
-- [ ] Content reviewer verifies technique, especially advanced holds and lifts. Check 917 attachment, 1603 muscle tags, 1638, 1654 and 1927 upstream equipment. Verify source attribution and localized wording. English guides and summaries do not imply full translations.
-- [ ] Compare further media by movement, equipment and grip. Keep fallback when the exercise differs. Never map by title alone.
-- [ ] Test the slow network, missing credentials, pause and manual gallery flows on physical iPhone Safari, Android WebView, VoiceOver and TalkBack. Verify focus return and favorite/related navigation.
-- [ ] After Lincoln approves preview, configure the server key and verify hosted CSP, playback, attribution, provider usage and disabled-key behavior. The 4,000 target is not a distributed quota guarantee. Review CI before any merge. Nothing pushed or deployed.
 
 ### Catalog review and source ledger · 20 December
 
@@ -564,7 +577,7 @@ The 43 entries in crossCheckedEnglishGuides.ts use the pinned wger record plus t
 - [x] 12:58 UTC · Codex added 17 English guides in movementEnglishGuides.ts and replaced the cycling and rowing overviews with named examples. Equipment choices for broad entries are examples, not changes to plan generation. The seven records without usable instructions are 258, 259, 516, 556, 1637, 1717 and 2645.
 - [x] Corrected the displayed and searchable equipment on 1924 after checking [gym80’s 3008 specifications](https://gym80.de/en/product/3008/). The adjustable foot pad is confirmed. Keep the movement open until a machine-specific procedure is verified. Verify the original source via Exercise information.
 - [x] Added a concise English overview for the other 31 incomplete source records. Keep all 39 overviews in the queue. When resolving an ID, remove its overview, update the group count and ID list under Current review queue, then rerun CatalogGuidance. Preserve the group format so the test can detect stale IDs, duplicates and omissions.
-- [ ] Content reviewer should verify the 17 guides below, particularly the advanced tuck planche and barbell movements. The references are cross-checks from indexed excerpts, including text descriptions of videos. No external clips were embedded.
+- The active content review includes these 17 guides, particularly the advanced tuck planche and barbell movements. The references are cross-checks from indexed excerpts, including text descriptions of videos. No external clips were embedded.
 
 | IDs | Evidence and chosen setup |
 |---|---|
