@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 96 entries sharing 86 videos, 13 entries sharing 12 three-angle poses and [849 numbered English guides](#checklist-continuation--20-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 96 entries sharing 86 videos, 13 entries sharing 12 three-angle poses and [855 numbered English guides](#current-review-queue). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -456,19 +456,28 @@ Historical snapshot, superseded by the continuation below.
 
 ### Current review queue
 
-986 = 849 numbered (475 formatted + 365 authored English + 9 localized) + 25 concise prose + **112 pending**.
+986 = 855 numbered (475 formatted + 371 authored English + 9 localized) + 25 concise prose + **106 pending**.
 
 - [ ] Resolve eight unavailable entries. Check equipment on 258, 259, 510 and 556, movement names on 516 and 1717, the band setup on 1603 and the placeholder on 2645.
-- [ ] Resolve nine image holds — 282, 804, 1022, 1109, 1275, 1637, 1638, 1738, 1916. Confirm the barbell versus dumbbells discrepancy on 1638.
-- [ ] Review 95 source-only entries. Start with 545 (scissor direction) and 1742 (a static back lever does not establish a safe entry sequence).
+- [ ] Resolve eight image holds — 282, 804, 1022, 1109, 1275, 1637, 1738, 1916. Compare the single-arm row title on 1637 with the high cable pulldown instructions.
+- [ ] Review 90 source-only entries. For 545 obtain a matching demonstration and for 1742 obtain an expert-reviewed transition.
 
 <details>
-<summary>95 open text IDs</summary>
+<summary>90 open text IDs</summary>
 
-177, 182, 289, 508, 545, 604, 672, 674, 675, 683, 688, 711, 820, 821, 910, 922, 923, 1090, 1092, 1099, 1132, 1214, 1216, 1241, 1242, 1246, 1248, 1252, 1263, 1294, 1302, 1318, 1320, 1372, 1381, 1384, 1406, 1446, 1455, 1458, 1466, 1468, 1469, 1471, 1496, 1503, 1504, 1516, 1536, 1575, 1579, 1589, 1590, 1591, 1592, 1630, 1679, 1703, 1718, 1739, 1742, 1743, 1755, 1778, 1803, 1839, 1905, 1907, 1908, 1919, 1920, 1921, 1924, 1927, 1939, 1952, 1953, 1954, 1956, 1959, 1960, 1967, 2454, 2486, 2531, 2532, 2535, 2536, 2537, 2542, 2564, 2671, 2676, 2775, 2777
+177, 182, 289, 508, 545, 604, 672, 674, 675, 688, 711, 820, 821, 922, 923, 1090, 1092, 1099, 1132, 1214, 1216, 1241, 1242, 1246, 1248, 1252, 1263, 1294, 1302, 1318, 1320, 1372, 1381, 1384, 1406, 1446, 1455, 1458, 1469, 1471, 1496, 1503, 1504, 1516, 1536, 1575, 1579, 1589, 1590, 1591, 1592, 1630, 1703, 1718, 1739, 1742, 1743, 1755, 1778, 1803, 1839, 1905, 1907, 1908, 1919, 1920, 1921, 1924, 1927, 1939, 1952, 1953, 1954, 1956, 1959, 1960, 1967, 2454, 2486, 2531, 2532, 2535, 2536, 2537, 2542, 2564, 2671, 2676, 2775, 2777
 
 </details>
 
-- [ ] Before release, review technique and translations, confirm attachment type for 917 and machine metadata for 1654, review alternate photos and attribution, test real devices and screen readers, verify hosted CSP, fallback and provider usage. The warm cache cannot enforce a global daily cap across instances.
+- [ ] Before release, review technique and translations, confirm attachment type for 917 and upstream equipment corrections for 1638 and 1654, review alternate photos and attribution, test real devices and screen readers, verify hosted CSP, fallback and provider usage. The warm cache cannot enforce a global daily cap across instances.
 
 - 00:58 UTC · Codex verified the seven other guides render three steps each. Second Chrome pass finished 13/13 including smoke checks and preview captures. At 850 ms the 1651 player was still black on reduced motion in one capture. Playback advanced on the explicit play check. Recheck cold loading on phones. Temporary specs and preview images remain outside the repository. git diff --check passed.
+
+- 01:27 UTC · Codex resumed at abfaef0. Check cold media loading and the 545, 1742 and 1638 holds before expanding the numbered guides.
+- 01:29 UTC · Codex added six guides and corrected library equipment for 1638 and 1654. Added a localized loading status while waiting for clip data. Checking the library, playback, image fallback and reduced motion. No workout generator or provider changes.
+
+- 01:30 UTC · Codex verified the 106 remaining records against the pinned catalog. Six new guides in reviewedEnglishGuides.ts bring the authored English total to 371. No new media mappings or quota changes.
+- [x] Checked 683 against legacy Power Clean, 910 against Natural Glute Ham Raise, 1466 against 148, 1468 against the legacy lying triceps extension behind the head, 1638 against 1901 and the diagram, and 1679 against 716. Human technique approval remains open.
+- [x] Corrected two library labels and search terms in display.ts before the page builds its filters. All four titles and the illustration support Barbell for 1638. The padded machine shown for 1654 replaces Gym Mat. Corrections require the matching ID, title and old equipment. The snapshot and plan inputs are unchanged.
+- [x] Retained 545 because the legacy Scissor Kick moves vertically but the three catalog translations do not establish direction. The 1742 pose confirms only a face-down hold with extended arms. Neither resolves entry or exit.
+- [x] Verified 1,806 Vitest tests in 235 files, typecheck, production build and lint (four existing warnings, zero errors). Chrome passed three smoke and eight temporary mobile checks. To reproduce, open 1651 at 390 × 844 with reduced motion and delay the reverse-lunge assets by 1.8 seconds. Confirm the localized loading status clears, playback waits for Play and elapsed time then advances. Check 1638 and 1654 for corrected equipment. Physical devices and deployed conditions remain open.

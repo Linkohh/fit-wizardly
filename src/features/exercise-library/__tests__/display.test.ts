@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveExerciseLibraryDisplayContent } from '../display';
+import { resolveExerciseLibraryDisplayContent, reviewLibraryEquipment } from '../display';
 import type { ExerciseLibraryRecord } from '../types';
 
 function buildExercise(
@@ -117,3 +117,16 @@ it.each([
     ).toBe('Updated instructions.');
   }
 );
+
+it.each([
+  ['wger:1638', 'Barbell Clean and press', 'Dumbbells', 'Barbell'],
+  ['wger:1654', 'Machine Lateral Raise', 'Gym Mat', 'Machine'],
+])('corrects only the known equipment mismatch for %s', (id, name, original, expected) => {
+  const record = buildExercise({id, name, equipment: [original], searchText: original.toLowerCase()});
+  const reviewed = reviewLibraryEquipment(record);
+  expect(reviewed.equipment).toEqual([expected]);
+  expect(reviewed.searchText).toBe(expected.toLowerCase());
+  expect(record.equipment).toEqual([original]);
+  const changed = {...record, equipment: ['Cable Machine']};
+  expect(reviewLibraryEquipment(changed)).toBe(changed);
+});

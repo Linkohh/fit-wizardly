@@ -30,6 +30,7 @@ import type {
   ExerciseLibraryOption,
   ExerciseLibraryRecord,
 } from '../types';
+import { reviewLibraryEquipment } from '../display';
 import { buildCatalogView, getSetupScores } from '../catalogView';
 import { getRecordSearchIndex } from '../recordSearch';
 import { adaptCustomExerciseRecord } from '../legacy';
@@ -149,7 +150,8 @@ export function ExerciseLibraryPage() {
   const [customEquipment, setCustomEquipment] = useState<Equipment>('bodyweight');
   const [customCues, setCustomCues] = useState('');
   const [customDescription, setCustomDescription] = useState('');
-  const { records, syncStatus, source, isStale, lastSyncedAt, error, refresh } = useExerciseLibrary();
+  const { records: sourceRecords, syncStatus, source, isStale, lastSyncedAt, error, refresh } = useExerciseLibrary();
+  const records = useMemo(() => sourceRecords.map(reviewLibraryEquipment), [sourceRecords]);
   const targetMuscles = useWizardStore((state) => state.selections.targetMuscles);
   const wizardEquipment = useWizardStore((state) => state.selections.equipment);
   const customExercises = useCustomExerciseStore((state) => state.customExercises);

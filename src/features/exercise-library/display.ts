@@ -82,3 +82,16 @@ export function resolveExerciseLibraryDisplayContent(
     resolvedLocale: hasLocalizedEntry ? normalizedLocale : 'default',
   };
 }
+
+// Scope corrections to the library. Keep the synced record and plan inputs intact.
+export function reviewLibraryEquipment(record: ExerciseLibraryRecord): ExerciseLibraryRecord {
+  if (record.equipment.length !== 1) return record;
+  const [item] = record.equipment;
+  if (record.id === 'wger:1638' && record.name === 'Barbell Clean and press' && item === 'Dumbbells') {
+    return { ...record, equipment: ['Barbell'], searchText: record.searchText.replace(/\bdumbbells\b/i, 'barbell') };
+  }
+  if (record.id === 'wger:1654' && record.name === 'Machine Lateral Raise' && item === 'Gym Mat') {
+    return { ...record, equipment: ['Machine'], searchText: record.searchText.replace(/\bgym mat\b/i, 'machine') };
+  }
+  return record;
+}

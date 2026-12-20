@@ -88,6 +88,7 @@ function ClipViewer({
   const reduced = useReducedMotion();
   const player = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [inspect, setInspect] = useState(false);
   const [speed, setSpeed] = useState(1);
   const frames = demo.frames;
@@ -117,22 +118,36 @@ function ClipViewer({
           ))}
         </div>
       ) : (
-        <video
-          ref={player}
-          className="min-h-0 w-full flex-1 object-contain"
-          src={demo.clip.url}
-          poster={frames[0]?.url}
-          aria-label={t('exerciseGuide.demo', { name })}
-          controls
-          muted
-          playsInline
-          loop
-          autoPlay={reduced === false}
-          onLoadedMetadata={(e) => {
-            e.currentTarget.playbackRate = speed;
-          }}
-          onError={() => (frames.length >= 2 ? setFailed(true) : onFailure())}
-        />
+        <div className="relative min-h-0 flex-1">
+          <video
+            ref={player}
+            className="h-full w-full object-contain"
+            src={demo.clip.url}
+            poster={frames[0]?.url}
+            aria-label={t('exerciseGuide.demo', { name })}
+            controls
+            muted
+            playsInline
+            loop
+            autoPlay={reduced === false}
+            onLoadStart={() => setLoading(true)}
+            onLoadedData={() => setLoading(false)}
+            onPlaying={() => setLoading(false)}
+            onLoadedMetadata={(e) => {
+              if (e.currentTarget.preload === 'metadata') setLoading(false);
+              e.currentTarget.playbackRate = speed;
+            }}
+            onError={() => (frames.length >= 2 ? setFailed(true) : onFailure())}
+          />
+          {loading && (
+            <span
+              role="status"
+              className="pointer-events-none absolute inset-x-0 top-1/3 mx-auto w-fit rounded-full bg-black/75 px-3 py-1 text-sm text-white"
+            >
+              {t('common.loading')}
+            </span>
+          )}
+        </div>
       )}
       {!failed && (
         <div className="flex items-center justify-center gap-1">
