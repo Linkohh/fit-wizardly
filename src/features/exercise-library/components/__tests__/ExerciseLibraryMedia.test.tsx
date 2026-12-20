@@ -121,6 +121,47 @@ describe('ExerciseLibraryMedia', () => {
     }
   });
 
+  it('steps through unique stills only on request and recovers from a broken alternate', () => {
+    const base = 'https://wger.de/media/exercise-images/1/';
+    const [first, second, third] = ['1.png', '2.png', '3.png'].map((file) => base + file);
+    const exercise = buildExercise({
+      imageUrl: first,
+      imageUrls: [
+        first,
+        first,
+        'https://example.com/extra.png',
+        base + 'moving.gif',
+        second,
+        third,
+      ],
+    });
+    const { rerender } = render(<ExerciseLibraryMedia exercise={exercise} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    rerender(<ExerciseLibraryMedia exercise={exercise} allowViewToggle />);
+    const photo = () => screen.getByAltText('Push-Up');
+    const next = () => screen.getByRole('button', { name: 'exerciseGuide.nextImage' });
+    const previous = () => screen.getByRole('button', { name: 'exerciseGuide.previousImage' });
+    expect(photo()).toHaveAttribute('src', first);
+    expect(document.querySelectorAll('img')).toHaveLength(1);
+    fireEvent.click(next());
+    expect(photo()).toHaveAttribute('src', second);
+    fireEvent.error(photo());
+    expect(photo()).toHaveAttribute('src', third);
+    fireEvent.click(next());
+    expect(photo()).toHaveAttribute('src', first);
+    fireEvent.click(previous());
+    expect(photo()).toHaveAttribute('src', third);
+    rerender(
+      <ExerciseLibraryMedia exercise={{ ...exercise, id: 'wger:2', sourceId: 2 }} allowViewToggle />
+    );
+    expect(photo()).toHaveAttribute('src', first);
+    fireEvent.error(photo());
+    expect(photo()).toHaveAttribute('src', second);
+    fireEvent.error(photo());
+    fireEvent.error(photo());
+    expect(screen.getByText('Muscle map')).toBeVisible();
+  });
+
   it('renders the anatomy fallback when no image is available but muscles are mappable', () => {
     render(<ExerciseLibraryMedia exercise={buildExercise()} />);
 

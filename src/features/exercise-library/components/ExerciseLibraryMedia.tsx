@@ -9,6 +9,7 @@ import type {
 } from '../types';
 import { resolveExerciseLibraryDisplayContent } from '../display';
 import { resolveExerciseLibraryMedia } from '../media';
+import { ExercisePhotoGallery } from './ExercisePhotoGallery';
 import { ExerciseLibraryAnatomyVisual } from './ExerciseLibraryAnatomyVisual';
 
 interface ExerciseLibraryMediaProps {
@@ -38,42 +39,6 @@ function HeartbeatGlyph({ compact = false }: { compact?: boolean }) {
         strokeWidth="5"
       />
     </svg>
-  );
-}
-
-const DETAIL_PHOTO_TIMEOUT_MS = 12_000;
-
-function DetailPhoto({ src, alt, onError }: { src: string; alt: string; onError: () => void }) {
-  const { t } = useTranslation();
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    if (loaded) return;
-    const timeout = window.setTimeout(onError, DETAIL_PHOTO_TIMEOUT_MS);
-    return () => window.clearTimeout(timeout);
-  }, [loaded, onError]);
-
-  return (
-    <>
-      {!loaded && (
-        <div
-          role="status"
-          className="absolute inset-0 grid place-content-center justify-items-center gap-1 bg-background text-sm text-foreground"
-        >
-          <HeartbeatGlyph compact />
-          {t('common.loading')}
-        </div>
-      )}
-      <img
-        src={src}
-        alt={alt}
-        loading="eager"
-        decoding="async"
-        className={cn('h-full w-full bg-white object-contain', !loaded && 'invisible')}
-        onLoad={() => setLoaded(true)}
-        onError={onError}
-      />
-    </>
   );
 }
 
@@ -158,9 +123,15 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
     return (
       <div className={cn('relative overflow-hidden bg-black/60', roundedClassName, className)}>
         {allowViewToggle ? (
-          <DetailPhoto
-            key={resolvedMedia.imageUrl}
-            src={resolvedMedia.imageUrl}
+          <ExercisePhotoGallery
+            key={exercise.id + ':' + resolvedMedia.imageUrl}
+            primary={resolvedMedia.imageUrl}
+            alternatives={
+              resolvedMedia.variant === 'wger' && exercise.source === 'wger'
+                ? exercise.imageUrls
+                : []
+            }
+            placeholder={<HeartbeatGlyph compact />}
             alt={resolvedMedia.alt}
             onError={handleImageError}
           />

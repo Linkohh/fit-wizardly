@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
+import { galleryPhotos } from '../catalogPhotos';
+import { illustratedEnglishGuides } from '../illustratedEnglishGuides';
 import { englishGuides } from '../englishGuides';
 import { matchedEnglishGuides } from '../matchedEnglishGuides';
 import { mediumEnglishGuides } from '../mediumEnglishGuides';
@@ -8,9 +10,9 @@ import { shortEnglishGuides } from '../shortEnglishGuides';
 import { shortEnglishGuidesFrom1661 } from '../shortEnglishGuidesFrom1661';
 import { hasInstructions, sourceGuide } from '../splitInstructions';
 
-const snapshot: { records: { id: string; description: string }[] } = JSON.parse(
-  readFileSync(resolve('public/exercise-data/wger-snapshot.3b62c20f.json'), 'utf8')
-);
+const snapshot: {
+  records: { id: string; description: string; imageUrl: string | null; imageUrls: string[] }[];
+} = JSON.parse(readFileSync(resolve('public/exercise-data/wger-snapshot.3b62c20f.json'), 'utf8'));
 const descriptions = new Map(snapshot.records.map((record) => [record.id, record.description]));
 
 it('keeps every English guide paired with an existing unstructured record', () => {
@@ -58,4 +60,14 @@ it('suppresses only standalone video prompts and importer placeholders', () => {
     hasInstructions('View the video to understand the exercise. Keep your feet planted.')
   ).toBe(true);
   expect(hasInstructions('See this video: https://example.com/demo')).toBe(true);
+});
+
+it('pairs the reviewed guides with image-backed records and filters duplicate illustrations', () => {
+  const records = new Map(snapshot.records.map((record) => [record.id, record]));
+  for (const [id, steps] of Object.entries(illustratedEnglishGuides)) {
+    expect(records.get(id)?.imageUrl, id).toBeTruthy();
+    expect(englishGuides[id], id).toEqual(steps);
+  }
+  const trx = records.get('wger:958');
+  expect(galleryPhotos(trx?.imageUrl ?? '', trx?.imageUrls ?? [])).toEqual([trx?.imageUrl]);
 });

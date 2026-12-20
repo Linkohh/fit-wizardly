@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [780 numbered English guides](#source-comparison--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 86 animated demos, 12 three-angle poses and [801 numbered English guides](#image-review--19-december-2026). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 ## Requirements and decisions
 
@@ -376,7 +376,7 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] Used corresponding movement and equipment cues from the local legacy catalog for 354, 355, 501, 805, 828, 916, 918, 919, 1111, 1239, 1240, 1243, 1293, 1296, 1508, 1515, 1531, 1657, 1658, 1918, 1929, 2543, 2712, 2722, 2723. Adapted related wger guides for 380, 493, 1408, 1737, 1807, 1904, 2621, 2677 using 1725, 495, 718, 477 plus 152, 1753, 926, 454 and 2749 respectively.
 - [x] Snapshot 3b62c20f now has 780 numbered guides (475 formatted, 8 localized and 297 English three-step), 25 intentional prose and 181 unresolved (7 unavailable, 133 other short, 30 medium and 11 long). The list below supersedes earlier queues.
 - [ ] Confirm equipment and variants for 258, 259, 341, 510, 516, 556 and 2645. Neither the exercise images nor the translations resolve these seven. The last is an importer placeholder.
-- [ ] Review the 33 remaining image-backed records for exact movement matches — 81, 167, 171, 282, 364, 804, 909, 927, 958, 960, 976, 978, 1022, 1109, 1119, 1120, 1138, 1186, 1188, 1274, 1275, 1298, 1521, 1635, 1637, 1638, 1642, 1654, 1733, 1738, 1748, 1916, 1971.
+- [x] Review the 33 remaining image-backed records for exact movement matches — 81, 167, 171, 282, 364, 804, 909, 927, 958, 960, 976, 978, 1022, 1109, 1119, 1120, 1138, 1186, 1188, 1274, 1275, 1298, 1521, 1635, 1637, 1638, 1642, 1654, 1733, 1738, 1748, 1916, 1971.
 - [ ] Source or clarify the other 141 entries below. Avoid guessing from the title. Check equipment, language, safety cues and content credit before approval.
 
 <details>
@@ -395,3 +395,17 @@ Each group below uses wger source IDs. These are the four original groups. The p
 - [x] 19:24 UTC · Codex reproduced the missing status in a failing component test. Detail photos now load immediately with localized feedback. The selected photo resets on URL changes. An error or 12-second timeout activates the existing fallback. Catalog thumbnails keep lazy loading. Written steps stay visible throughout.
 - [x] An initial Chrome run passed 16/17 with Side stretch still loading at 8.5 seconds. Added a timeout test and confirmed the final 18/18 Chrome checks, including an intentionally delayed Hip Circles photo, a successful Side stretch load and an independently stalled Side stretch. All 1,783 Vitest tests passed along with both TypeScript projects, the production build and lint (zero errors and four existing warnings). The browser checks used a temporary local spec in addition to the three tracked catalog smoke tests.
 - [ ] On physical devices, throttle the connection, verify that guidance stays readable and confirm a photo failure returns to the muscle map or placeholder. Check that the status is announced once by assistive technology.
+
+## Image review · 19 December 2026
+
+- 19:29 UTC · Lincoln requested continuation. Codex began checking 33 remaining image-backed entries against their titles, equipment, source text and translations. Baseline is 780 numbered guides and 181 open content decisions.
+- 23:59 UTC · Codex completed the first Chrome inspection of all 33 details and three catalog smoke tests. Reviewed all five alternate images for 167, 171, 958 and 1022 on phone layout. The extra TRX diagrams repeat the lead. Added 21 guides, excluded four misleading illustrations and two duplicates. Lincoln requested continued work. Check final gallery behavior, then compare text-only variants.
+
+### 20 December 2026 · 00:01 UTC
+
+- [x] Codex reviewed the displayed media and wording for all 33. Added English guides for 81, 167, 171, 364, 909, 927, 958, 960, 976, 978, 1120, 1138, 1186, 1188, 1274, 1298, 1521, 1635, 1642, 1733, 1971. Source cues and Spanish text were used for 909 whose first video frame was blank. ID 167 describes the illustrated bench option. ID 978 follows the bent-knee illustration and Spanish instructions. Treat all 21 as pending technique and localization review.
+- [x] Added manual Previous and Next image buttons with localized labels in en, es, de and pt. Of 77 multi-image records, 76 have 109 eligible extra stills after filtering. CrossFitOS remains first. The gallery only appears when catalog photos are displayed. It loads one selected image at a time, skips errors and timed-out images and retains the original final fallback. Extra GIFs stay out. These counts describe eligibility, not verified playback or a motion sequence.
+- [x] Excluded the specific conflicting photos for 804 (pull-up during a hang), 1109 (two-arm machine instead of cable curl), 1119 (wide grip), 1748 (inner pads) and duplicate diagrams on 958. A new asset URL remains eligible.
+- [ ] Resolve the 12 held image records. Confirm advanced technique on 282 and 1916, grip on 804 and 1119, equipment or movement on 1022, 1109, 1275, 1637, 1638, 1654 and 1748, and separate the two choices on 1738.
+- [x] Recounted 801 numbered, 25 intentional prose and 160 open. Verified 1,786 Vitest tests, both TypeScript projects, build and lint (four existing warnings). Seven initial Chrome checks included browsing all five extra images. Final 15 Chrome checks passed after exclusions, with keyboard and wraparound on 167, 171 and 1022, four exclusions, five guides with source expansion and three catalog sizes.
+- [ ] Check remaining alternate photos visually, verify with screen readers and hardware, and confirm deployed fallback. Preview and release are pending.
