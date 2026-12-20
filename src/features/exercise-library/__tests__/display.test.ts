@@ -123,6 +123,7 @@ it.each([
 );
 
 it.each([
+  ['wger:1924', '3008 Abdominal Crunch', 'Bodyweight', 'Machine'],
   ['wger:1927', 'Inverted Lat Pull Down', 'Pull-up Bar', 'Cable Machine'],
   ['wger:1638', 'Barbell Clean and press', 'Dumbbells', 'Barbell'],
   ['wger:1654', 'Machine Lateral Raise', 'Gym Mat', 'Machine'],

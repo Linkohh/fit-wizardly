@@ -4,7 +4,7 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Current state** · Local pilot passed with 106 entries sharing 86 videos, 14 entries sharing 12 three-angle poses and 898 numbered English guides. [63 content decisions remain](#current-review-queue). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
+**Current state** · Local pilot passed with 106 entries sharing 86 videos, 14 entries sharing 12 three-angle poses and 915 numbered English guides. [46 content decisions remain](#current-review-queue). All 86 previously pending candidates have a disposition. Content review is next. Lincoln or the designated release reviewer owns preview approval. Review the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md) before enabling preview. No production changes.
 
 Use the [current review queue](#current-review-queue) for the remaining work. Dated lists below preserve earlier reviews and overlap. Do not add their counts together.
 
@@ -490,15 +490,15 @@ Historical snapshot, superseded by the continuation below.
 
 ### Current review queue
 
-**20 December 2026 · local branch only**. Of 986 records, 898 have numbered English guidance (475 source-formatted, 414 English three-step guides, nine localized guides). Another 25 keep concise prose. That leaves **63 decisions**, including the ten overviews. Media coverage overlaps text coverage. 120 records have reviewed CrossFitOS media and 866 use fallbacks.
+**20 December 2026 · local branch only**. Of 986 records, 915 have numbered English guidance (475 source-formatted, 431 English three-step guides, nine localized guides). Another 25 keep concise prose. That leaves **46 decisions**. The app shows 39 English overviews with the original behind a disclosure and seven unavailable messages. These are all still open. Media coverage overlaps text coverage. 120 records have reviewed CrossFitOS media and 866 use fallbacks.
 
-- [ ] **Missing instructions or conflicting names (8)** · 258, 259, 510, 516, 556, 1637, 1717, 2645. Verify cable versus bar equipment, bench setup and source names. For 1637 the high-pulley image and text disagree with the row title and bench tag. Withhold the pulldown cue in English, German and Spanish.
-- [ ] **Unconfirmed image variants (5)** · 282, 804, 1022, 1275, 1916. Confirm wall support, static sloper grip, the transition to plank, which way the ankle moves and a supported planche progression.
-- [ ] **General activities and programs (7)** · 177, 508, 1092, 1589, 1590, 1630, 2542. Choose a specific routine or approve a general overview. The catalog names an activity or class without a unique exercise sequence.
+- [ ] **Missing instructions or conflicting names (7)** · 258, 259, 516, 556, 1637, 1717, 2645. Verify cable versus bar equipment, machine setup and source names. For 1637 the high-pulley image and text disagree with the row title and bench tag. Withhold the pulldown cue in English, German and Spanish.
+- [ ] **Unconfirmed image variants (4)** · 282, 804, 1022, 1275. Confirm wall support, static sloper grip, the transition to plank, and which way the ankle moves.
+- [ ] **General activities and programs (1)** · 1630. Confirm the BLAZE class format with the program owner before adding a sequence.
 - [ ] **Climbing loads and grips (4)** · 182, 820, 821, 1216. A climbing reviewer should check grip, support and loading. Edge size or a duration alone cannot establish an appropriate setup.
 - [ ] **Advanced holds and transitions (7)** · 711, 1263, 1516, 1742, 2486, 2531, 2775. Confirm assisted entry, exit and prerequisites. Back bridge has conflicting spinal cues. Recovery Bobbing depends on a separate water drill.
-- [ ] **Equipment, direction or position (19)** · 545, 604, 688, 1099, 1246, 1294, 1381, 1406, 1455, 1458, 1469, 1496, 1575, 1718, 1755, 1778, 1905, 1924, 2777. Establish the path, support and equipment before authoring. Examples include scissor direction, cable height, seated versus lying curl, TRX fly versus rollout and the exact gym80 machine setup.
-- [ ] **Technique-sensitive variants (13)** · 1302, 1471, 1504, 1908, 1919, 1920, 1921, 1939, 1952, 2535, 2536, 2537, 2676. Review bar and shoulder paths, neck loading, loaded stretches, ball placement and isometric joint angles.
+- [ ] **Equipment, direction or position (12)** · 545, 688, 1099, 1246, 1381, 1455, 1496, 1575, 1755, 1778, 1905, 1924. Establish the path, support and equipment before authoring. Examples include scissor direction, TRX fly versus rollout and the exact gym80 3008 torso and leg movement.
+- [ ] **Technique-sensitive variants (11)** · 1302, 1504, 1908, 1919, 1920, 1921, 1939, 1952, 2536, 2537, 2676. Review bar and shoulder paths, neck loading, loaded stretches, ball placement and isometric joint angles.
 
 #### Remaining release checks
 
@@ -555,3 +555,29 @@ The 43 entries in crossCheckedEnglishGuides.ts use the pinned wger record plus t
 - [x] 02:09 UTC · Codex reproduced lost focus after Escape on desktop, tablet and phone with a simulated 204 demo response. All three checks failed before the fix. The library now retains the initiating card through related exercise navigation and restores focus on close when the card is still present. Keyboard events on the favorite control no longer open the card.
 - [x] 12:49 UTC · Codex verified 12/12 Playwright checks in Chromium and WebKit. The missing WebKit build was installed locally with `npx playwright install webkit`. With the local dev server on port 5173 run `PLAYWRIGHT_USE_EXISTING_SERVER=1 npx playwright test playwright/exercise-library.smoke.spec.ts --project=chromium --project=webkit --workers=1 --retries=0 --trace=off`. The keyboard checks simulate a missing demo at 1440, 834 and 390 px. Open the card with Enter, confirm all three steps, expand Full instructions and press Escape to return to the card. Physical hardware, assistive technology and hosted fallback remain open.
 - [x] Codex ran `npm run test:run -- --maxWorkers=4` (1,815 tests across 236 files), `npm run typecheck`, `npm run build`, `npm run lint` (zero errors and four existing warnings) and `git diff --check`. Run `npm run test:run -- CatalogGuidance` after a snapshot or mapping change. The test renders all 986 English records and checks totals for numbered guidance, overviews, unavailable descriptions, media and galleries. Review unexpected differences before updating expectations.
+
+- 12:53 UTC · Codex resumed at f0f883a. Recheck outstanding equipment and motion variants against the original translations, equipment documentation and exercise references. Keep uncertain variants in the queue.
+- 12:56 UTC · Codex drafted 17 guides including one missing bench row and two previously summarized entries. Corrected the 3008 machine tag. A test caught a search-index replacement that left Bodyweight in the search text. Fixed the expression and queued the catalog, browser and full-suite checks.
+
+### Movement examples · 20 December 2026
+
+- [x] 12:58 UTC · Codex added 17 English guides in movementEnglishGuides.ts and replaced the cycling and rowing overviews with named examples. Equipment choices for broad entries are examples, not changes to plan generation. The seven records without usable instructions are 258, 259, 516, 556, 1637, 1717 and 2645.
+- [x] Corrected the displayed and searchable equipment on 1924 after checking [gym80’s 3008 specifications](https://gym80.de/en/product/3008/). The adjustable foot pad is confirmed. Keep the movement open until a machine-specific procedure is verified. Verify the original source via Exercise information.
+- [x] Added a concise English overview for the other 31 incomplete source records. Keep all 39 overviews in the queue. When resolving an ID, remove its overview, update the group count and ID list under Current review queue, then rerun CatalogGuidance. Preserve the group format so the test can detect stale IDs, duplicates and omissions.
+- [ ] Content reviewer should verify the 17 guides below, particularly the advanced tuck planche and barbell movements. The references are cross-checks from indexed excerpts, including text descriptions of videos. No external clips were embedded.
+
+| IDs | Evidence and chosen setup |
+|---|---|
+| 177, 508, 510 | [Stationary bicycle](https://www.cuh.nhs.uk/patient-information/cardiac-rehabilitation-cycling-programme/), [barbell row](https://www.acefitness.org/resources/everyone/exercise-library/12/bent-over-row/) and [prone dumbbell row](https://www.opexfit.com/blog/10-row-variations-for-the-horizontal-pull-pattern) |
+| 604 | [Speed deadlift](https://www.bigbendsc.com/blog/the-speed-deadlift) with the catalog’s barbell deadlift setup. No new rest interval or load prescribed. |
+| 1092, 2542 | [ACE boxing combinations](https://www.acefitness.org/resources/everyone/blog/5472/boxing-inspired-workout/?pageID=494) and [Cleveland Clinic bag work](https://health.clevelandclinic.org/benefits-of-boxing). Lead jab and jab-cross examples. |
+| 1294, 1406 | [Standing leg curls](https://www.kingstonandrichmond.nhs.uk/patients-and-families/patient-leaflets/home-exercise-programme-falls-prevention) and [floor elbow extensions](https://www.youtube.com/watch?v=O8WGl4_aYTQ) |
+| 1458, 1469 | [Single-arm diagonal Y raise](https://fortabo.com/en/exercises/single-arm-cross-body-cable-y-raise/) and [bent-over chest fly](https://www.gettfit.com/exercise-database/chest/bent-over-cable-fly/) |
+| 1471 | [Braced position](https://legionathletics.com/kroc-rows/) and [Kroc row pull](https://iridium.fit/exercises/back/kroc-row) |
+| 1589, 1590 | [Seated hamstring stretch](https://www.torbayandsouthdevon.nhs.uk/uploads/stretches.pdf#page=3) and [gentle neck stretch](https://www.nhs.uk/live-well/exercise/flexibility-exercises/) with the existing shoulder stretch |
+| 1718, 1916 | [High pulley row](https://liftmanual.com/cable-single-arm-high-row/) with the source’s free-hand support and [controlled tuck planche](https://calisthenics.com/exercise/tuck-planche/) with the existing diagram |
+| 2535 | [Static knee extension](https://providephysiotherapy.org.uk/wp-content/uploads/2021/11/Weak-Painful-Knee-Stage-1.pdf#page=3) with [opposite ankle resistance](https://remotephysios.com/physiotherapy-exercise-library/109) |
+| 2777 | [Bench positioning](https://www.youtube.com/watch?v=cdokW23rE88) and [Garhammer raise progression](https://www.synergystrength.ca/blog/garhammer-raise) |
+
+- [x] 12:59 UTC · Codex verified all 63 prior queue entries in a temporary 390 × 844 Chrome check with reduced motion. Confirmed each new first step and three-item list, each overview with original disclosure, all seven unavailable messages and the corrected machine label. Removed the temporary spec from the project. The permanent catalog test now compares the sorted unresolved IDs from all 986 rendered records with every group in Current review queue.
+- [x] 12:59 UTC · Codex ran 1,816 passing Vitest tests in 236 files, typecheck, production build, lint (four existing warnings, zero errors), git diff --check and 12/12 Chromium and WebKit library checks. No media, API, deployment or credential changes. Physical devices, assistive technology, technique review and hosted verification remain open.

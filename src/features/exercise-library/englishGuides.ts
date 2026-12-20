@@ -2,6 +2,7 @@ import { crossCheckedEnglishGuides } from './crossCheckedEnglishGuides';
 import { illustratedEnglishGuides } from './illustratedEnglishGuides';
 import { matchedEnglishGuides } from './matchedEnglishGuides';
 import { mediumEnglishGuides } from './mediumEnglishGuides';
+import { movementEnglishGuides } from './movementEnglishGuides';
 import { relatedEnglishGuides } from './relatedEnglishGuides';
 import { reviewedEnglishGuides } from './reviewedEnglishGuides';
 import { shortEnglishGuides } from './shortEnglishGuides';
@@ -13,6 +14,7 @@ export const englishGuides: Readonly<Partial<Record<string, readonly [string, st
   ...illustratedEnglishGuides,
   ...matchedEnglishGuides,
   ...mediumEnglishGuides,
+  ...movementEnglishGuides,
   ...relatedEnglishGuides,
   ...reviewedEnglishGuides,
   ...shortEnglishGuides,

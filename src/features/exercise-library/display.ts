@@ -104,6 +104,9 @@ export function reviewLibraryRecord(record: ExerciseLibraryRecord): ExerciseLibr
   }
   if (record.equipment.length !== 1) return record;
   const [item] = record.equipment;
+  if (record.id === 'wger:1924' && record.name === '3008 Abdominal Crunch' && item === 'Bodyweight') {
+    return { ...record, equipment: ['Machine'], searchText: record.searchText.replace(/\bbodyweight\b/i, 'machine') };
+  }
   if (record.id === 'wger:1927' && record.name === 'Inverted Lat Pull Down' && item === 'Pull-up Bar') {
     return { ...record, equipment: ['Cable Machine'], searchText: record.searchText.replace(/pull-up bar/i, 'cable machine') };
   }
