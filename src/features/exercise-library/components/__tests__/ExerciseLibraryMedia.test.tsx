@@ -1,10 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import en from '@/locales/en.json';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ExerciseLibraryMedia } from '../ExerciseLibraryMedia';
 import type { ExerciseLibraryRecord } from '../../types';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
+    t: (key: string) => {
+      const labels: Record<string,string> = en.exerciseGuide;
+      return labels[key.replace(/^exerciseGuide\./, '')] ?? key;
+    },
     i18n: {
       language: 'en',
     },
@@ -67,6 +72,98 @@ describe('ExerciseLibraryMedia', () => {
     const image = screen.getByRole('img', { name: 'Push-Up' });
     expect(image).toHaveAttribute('loading', 'lazy');
     expect(image).toHaveAttribute('decoding', 'async');
+  });
+
+  it('shows loading until the detail photo arrives and resets on a different photo', () => {
+    function detail(id: number) {
+      const url = 'https://cdn.example.com/' + id + '.jpg';
+      return (
+        <ExerciseLibraryMedia
+          allowViewToggle
+          exercise={buildExercise({
+            id: 'wger:' + id,
+            sourceId: id,
+            imageUrl: url,
+            imageUrls: [url],
+          })}
+        />
+      );
+    }
+    const { rerender } = render(detail(1));
+    expect(screen.getByRole('status')).toHaveTextContent('common.loading');
+    const image = screen.getByAltText('Push-Up');
+    expect(image).toHaveAttribute('loading', 'eager');
+    fireEvent.load(image);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(image).toBeVisible();
+
+    rerender(detail(2));
+    expect(screen.getByRole('status')).toBeVisible();
+    fireEvent.error(screen.getByAltText('Push-Up'));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByText('Muscle map')).toBeVisible();
+  });
+
+  it('uses the anatomy fallback when a detail request stalls', () => {
+    vi.useFakeTimers();
+    try {
+      const imageUrl = 'https://cdn.example.com/stalled.jpg';
+      render(
+        <ExerciseLibraryMedia
+          allowViewToggle
+          exercise={buildExercise({ imageUrl, imageUrls: [imageUrl] })}
+        />
+      );
+      expect(screen.getByRole('status')).toBeVisible();
+      act(() => {
+        vi.advanceTimersByTime(12_000);
+      });
+      expect(screen.queryByRole('status')).toBeNull();
+      expect(screen.getByText('Muscle map')).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('steps through unique stills only on request and recovers from a broken alternate', () => {
+    const base = 'https://wger.de/media/exercise-images/1/';
+    const [first, second, third] = ['1.png', '2.png', '3.png'].map((file) => base + file);
+    const exercise = buildExercise({
+      imageUrl: first,
+      imageUrls: [
+        first,
+        first,
+        'https://example.com/extra.png',
+        base + 'moving.gif',
+        second,
+        third,
+      ],
+    });
+    const { rerender } = render(<ExerciseLibraryMedia exercise={exercise} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    rerender(<ExerciseLibraryMedia exercise={exercise} allowViewToggle />);
+    const photo = () => screen.getByAltText('Push-Up');
+    const next = () => screen.getByRole('button', { name: 'Next image' });
+    const previous = () => screen.getByRole('button', { name: 'Previous image' });
+    expect(photo()).toHaveAttribute('src', first);
+    expect(document.querySelectorAll('img')).toHaveLength(1);
+    fireEvent.click(next());
+    expect(photo()).toHaveAttribute('src', second);
+    fireEvent.error(photo());
+    expect(photo()).toHaveAttribute('src', third);
+    fireEvent.click(next());
+    expect(photo()).toHaveAttribute('src', first);
+    fireEvent.click(previous());
+    expect(photo()).toHaveAttribute('src', third);
+    rerender(
+      <ExerciseLibraryMedia exercise={{ ...exercise, id: 'wger:2', sourceId: 2 }} allowViewToggle />
+    );
+    expect(photo()).toHaveAttribute('src', first);
+    fireEvent.error(photo());
+    expect(photo()).toHaveAttribute('src', second);
+    fireEvent.error(photo());
+    fireEvent.error(photo());
+    expect(screen.getByText('Muscle map')).toBeVisible();
   });
 
   it('renders the anatomy fallback when no image is available but muscles are mappable', () => {

@@ -16,6 +16,7 @@ const functions = listApiFunctions(root);
 describe('API functions only import what Node can load', () => {
   it('finds the functions it is supposed to guard', () => {
     expect(functions.map((file) => path.relative(root, file))).toEqual([
+      'api/exercise-demo.ts',
       'api/exercise-search-ninjas.ts',
       'api/motivation-quote.ts',
       'api/proxy-wger.ts',

@@ -24,7 +24,7 @@ const POLICY_VALUES = {
     email: '[Lincoln confirms: public support email]',
     jurisdiction: '[Lincoln confirms: governing law]',
     effective: '[Lincoln confirms: effective date, set at launch]',
-    updated: '2026-11-28',
+    updated: '2026-12-20',
     age: '13 [Lincoln confirms: minimum age; 16 recommended for the EU]',
     backup: '[Lincoln confirms: Supabase backup period]',
     controller: '[Lincoln confirms: name and postal address of the person or company responsible]',
@@ -102,6 +102,7 @@ const PRIVACY_SECTIONS: readonly PolicySection[] = [
             ['legal.privacy.recipients.vercel', "Vercel (Vercel Inc.) hosts the app and our server functions. It receives your IP address and device details with every request. Usage statistics on the website (Vercel Web Analytics), only if you turn on \"Share anonymous usage statistics\": to count page visits and see which pages are used, it receives the page address and the page you came from, your browser, operating system and device type, and the country worked out from your IP address. It sets no cookies, and visits aren't linked to your IP address; to count unique visits it uses a hash of the request that resets every day. It isn't used in the iPhone and Android apps. Where: {{vercelRegion}}. How long: {{vercelRetention}}. It is off unless you turn it on, and turning the switch off in Profile → Details → Privacy Settings stops it straight away, with no reload.", 'https://vercel.com/legal/privacy-policy'],
             ['legal.privacy.recipients.open_food_facts', 'Open Food Facts provides food search, only if you turn on food lookup. It receives the barcode or search text and your IP address. Without food lookup, nothing is sent.', 'https://world.openfoodfacts.org/privacy'],
             ['legal.privacy.recipients.wger', "Our servers download the exercise catalogue from wger. We search it on your device. Exercise images load directly from wger, which receives your IP address.", 'https://wger.de'],
+            ['legal.privacy.recipients.crossfitos', 'You can read the steps without a demo. Each time you choose Load demo, our server receives the exercise ID and may request the movement from CrossFitOS. Your device loads the video or images directly from CrossFitOS, which receives your IP address and the exercise requested. We do not save your choice.'],
             ['legal.privacy.recipients.api_ninjas', 'When local matches are limited, our servers may send your search text to API Ninjas for extra suggestions. API Ninjas also supplies daily quotes.', 'https://api-ninjas.com'],
             ['legal.privacy.recipients.sentry', "Crash reports (Sentry, from Functional Software, Inc.), only if you turn on \"Send crash reports\": to find and fix errors that break the app. Only when the app hits an error, Sentry receives the error message and stack trace, the part of the screen where it happened, the app version, your browser and operating system, and the page path without query strings. Crash reports never include your name, email address, account ID, cookies, or any workout, body, readiness or nutrition data. Sentry sees your IP address when a report arrives, but our project is set not to store it {{sentryIp}}. Where: Sentry's {{sentryRegion}} data region. How long: {{sentryRetention}}. It is off unless you turn it on, and turning it off in Profile → Details → Privacy Settings stops reporting straight away, with no reload.", 'https://sentry.io/privacy/'],
             ['legal.privacy.recipients.posthog', "Usage statistics (PostHog, from PostHog Inc.), only if you turn on \"Share anonymous usage statistics\": to learn which features people use, so we know what to improve. PostHog receives events without your name or email: which screens you open, and when you finish steps such as creating a plan, starting or finishing a workout, logging a meal or signing in. Events can include a few general details: your goal type, days per week, number of exercises, workout length in minutes, and whether you use the web, iPhone or Android app. They never include your name, email address, account ID, weights, reps, body measurements, readiness answers or what you eat. Page addresses are sent without query strings, and IDs and invite codes in them are removed. PostHog keeps a random identifier in the app's local storage to group events from one device; it is deleted when you turn usage statistics off. Session recording, automatic click tracking and surveys are off. PostHog sees your IP address when an event arrives, but our project is set not to store it {{posthogIp}}. Where: PostHog EU Cloud (Frankfurt, Germany). How long: {{posthogRetention}}. This is the same switch as Vercel Web Analytics; it is off unless you turn it on, and turning it off in Profile → Details → Privacy Settings stops sending straight away, with no reload.", 'https://posthog.com/privacy'],
@@ -135,7 +136,7 @@ const PRIVACY_SECTIONS: readonly PolicySection[] = [
             ['legal.privacy.retention.code', 'Sign-in codes work once and expire after a short time.'],
             ['legal.privacy.retention.session', "The sign-in token on your device: until you sign out, delete your account, or clear the app's or the browser's data."],
             ['legal.privacy.retention.ip', "To limit each address to 60 requests a minute, our server functions keep your IP address in memory with a request count. They never write it to disk, log it or share it, but it can stay in memory until that server instance shuts down. Vercel's own request logs follow Vercel's policy."],
-            ['legal.privacy.retention.third_parties', "Sentry keeps crash reports for {{sentryRetention}}. PostHog keeps usage events for {{posthogRetention}}, and Vercel Web Analytics keeps page-view statistics for {{vercelRetention}}. Open Food Facts, wger and API Ninjas keep what they receive under their own policies."],
+            ['legal.privacy.retention.third_parties', "Sentry keeps crash reports for {{sentryRetention}}. PostHog keeps usage events for {{posthogRetention}}, and Vercel Web Analytics keeps page-view statistics for {{vercelRetention}}. Open Food Facts, wger, CrossFitOS and API Ninjas keep what they receive under their own policies."],
         ],
     },
     {
@@ -224,7 +225,10 @@ const TERMS_SECTIONS: readonly PolicySection[] = [
     {
         id: 'terms-licence',
         title: ['legal.terms.licence.title', 'Licence and content'],
-        paragraphs: [['legal.terms.licence.p1', 'You may use FitWizard for your own personal, non-commercial purposes. Exercise data comes from wger and food data from Open Food Facts. Their communities provide it under their own licences, and we cannot guarantee that it is complete or accurate.']],
+        paragraphs: [
+            ['legal.terms.licence.p1', 'You may use FitWizard for your own personal, non-commercial purposes. Exercise data comes from wger and food data from Open Food Facts. Their communities provide it under their own licences, and we cannot guarantee that it is complete or accurate.'],
+            ['legal.terms.licence.demos', 'Optional demonstrations come from CrossFitOS. Open the credit below a demo for its source and CC BY-SA 4.0 licence.'],
+        ],
     },
     {
         id: 'terms-no-warranty',

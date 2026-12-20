@@ -5,6 +5,7 @@ import type {
   ExerciseLibraryRecord,
   ExerciseLibraryResolvedMedia,
 } from './types';
+import { isExcludedPhoto } from './catalogPhotos';
 import { findExerciseLibraryMediaOverride } from './media-overrides';
 import { normalizeFilterValue } from './utils';
 
@@ -170,7 +171,11 @@ export function resolveExerciseLibraryMedia(
   const disabledVariants = new Set(options?.disabledVariants ?? []);
   const displayName = options?.displayName ?? exercise.name;
 
-  if (!disabledVariants.has('wger') && exercise.imageUrl) {
+  if (
+    !disabledVariants.has('wger') &&
+    exercise.imageUrl &&
+    !isExcludedPhoto(exercise.imageUrl)
+  ) {
     return {
       variant: 'wger',
       label: 'Image',

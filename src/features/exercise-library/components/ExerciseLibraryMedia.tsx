@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, Image as ImageIcon, Layers3, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -9,6 +9,7 @@ import type {
 } from '../types';
 import { resolveExerciseLibraryDisplayContent } from '../display';
 import { resolveExerciseLibraryMedia } from '../media';
+import { ExercisePhotoGallery } from './ExercisePhotoGallery';
 import { ExerciseLibraryAnatomyVisual } from './ExerciseLibraryAnatomyVisual';
 
 interface ExerciseLibraryMediaProps {
@@ -48,7 +49,7 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
   compact = false,
   allowViewToggle = false,
 }: ExerciseLibraryMediaProps) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const [disabledVariants, setDisabledVariants] = useState<ExerciseLibraryMediaVariant[]>([]);
   const [preferredView, setPreferredView] = useState<ExerciseLibraryMediaView | null>(null);
   const displayContent = useMemo(
@@ -72,16 +73,13 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
   );
 
   const anatomy = resolvedMedia.anatomy;
-  const canToggleView =
-    allowViewToggle && anatomy !== null && anatomy.availableViews.length > 1;
+  const canToggleView = allowViewToggle && anatomy !== null && anatomy.availableViews.length > 1;
 
-  const handleImageError = () => {
+  const handleImageError = useCallback(() => {
     setDisabledVariants((current) =>
-      current.includes(resolvedMedia.variant)
-        ? current
-        : [...current, resolvedMedia.variant]
+      current.includes(resolvedMedia.variant) ? current : [...current, resolvedMedia.variant]
     );
-  };
+  }, [resolvedMedia.variant]);
 
   const renderMediaBadge = () => {
     const icon =
@@ -113,7 +111,7 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
         )}
       >
         <Icon className="h-3.5 w-3.5" />
-        {resolvedMedia.label}
+        {t('exerciseGuide.' + resolvedMedia.variant)}
       </div>
     );
   };
@@ -124,17 +122,34 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
   ) {
     return (
       <div className={cn('relative overflow-hidden bg-black/60', roundedClassName, className)}>
-        <img
-          src={resolvedMedia.imageUrl}
-          alt={resolvedMedia.alt}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-          onError={handleImageError}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/10" />
-        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
-        {renderMediaBadge()}
+        {allowViewToggle ? (
+          <ExercisePhotoGallery
+            key={exercise.id + ':' + resolvedMedia.imageUrl}
+            primary={resolvedMedia.imageUrl}
+            alternatives={
+              resolvedMedia.variant === 'wger' && exercise.source === 'wger'
+                ? exercise.imageUrls
+                : []
+            }
+            placeholder={<HeartbeatGlyph compact />}
+            alt={resolvedMedia.alt}
+            onError={handleImageError}
+          />
+        ) : (
+          <>
+            <img
+              src={resolvedMedia.imageUrl}
+              alt={resolvedMedia.alt}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              onError={handleImageError}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/10" />
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
+            {renderMediaBadge()}
+          </>
+        )}
       </div>
     );
   }
@@ -169,9 +184,9 @@ export const ExerciseLibraryMedia = memo(function ExerciseLibraryMedia({
                     ? 'bg-white/12 text-white'
                     : 'text-white/70 hover:text-white'
                 )}
-                aria-label={`Show ${view} muscle map`}
+                aria-label={t(view === 'front' ? 'exerciseGuide.showFront' : 'exerciseGuide.showBack')}
               >
-                {view}
+                {t('exerciseGuide.' + view)}
               </button>
             ))}
           </div>

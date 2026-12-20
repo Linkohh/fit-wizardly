@@ -88,9 +88,18 @@ export interface UserDataExportSources {
     account: AccountExport;
 }
 
+// Describes the optional service even for people who have never requested a demo.
+const EXERCISE_DEMOS = {
+    provider: 'CrossFitOS',
+    activation: 'per-exercise',
+    selectionStored: false,
+    sharedOnMediaLoad: ['exercise', 'ipAddress'],
+} as const;
+
 export interface UserDataExport extends UserDataExportSources {
     exportVersion: number;
     exportedAt: string;
+    exerciseDemonstrations: typeof EXERCISE_DEMOS;
 }
 
 export const USER_DATA_EXPORT_VERSION = 3;
@@ -118,6 +127,7 @@ export function buildUserDataExport(
     return {
         exportVersion: USER_DATA_EXPORT_VERSION,
         exportedAt: now.toISOString(),
+        exerciseDemonstrations: EXERCISE_DEMOS,
         settings: sources.settings,
         planHistory: sources.planHistory,
         workoutLogs: sources.workoutLogs,

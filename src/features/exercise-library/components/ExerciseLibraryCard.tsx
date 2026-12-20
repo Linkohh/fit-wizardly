@@ -15,7 +15,7 @@ const STAGGER_GROUP = 12;
 
 interface ExerciseLibraryCardProps {
   exercise: ExerciseLibraryRecord;
-  onSelect: (exercise: ExerciseLibraryRecord) => void;
+  onSelect: (exercise: ExerciseLibraryRecord, trigger: HTMLElement) => void;
   index: number;
 }
 
@@ -35,11 +35,11 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
     i18n.language
   );
 
-  const handleSelect = useCallback(() => {
+  const handleSelect = useCallback((event: React.SyntheticEvent<HTMLElement>) => {
     // Read at click time: no per-card subscription, timer or listener.
     useInteractionStore.getState().trackView(exercise.id);
     haptics.impact('light');
-    onSelect(exercise);
+    onSelect(exercise, event.currentTarget);
   }, [exercise, haptics, onSelect]);
 
   const handleFavoriteToggle = useCallback(
@@ -53,9 +53,10 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLElement>) => {
+      if (event.target !== event.currentTarget) return;
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
-      handleSelect();
+      handleSelect(event);
     },
     [handleSelect]
   );

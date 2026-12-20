@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveExerciseLibraryDisplayContent } from '../display';
+import { resolveExerciseLibraryDisplayContent, reviewLibraryRecord } from '../display';
 import type { ExerciseLibraryRecord } from '../types';
 
 function buildExercise(
@@ -80,4 +80,59 @@ describe('resolveExerciseLibraryDisplayContent', () => {
 
     expect(resolved.aliases).toEqual(['Chair steps']);
   });
+});
+
+it.each([
+  [1637, 'to do lat pulldowns'],
+  [1637, 'hacer jalones al pecho'],
+  [1637, 'um Latzüge auszuführen'],
+  [674, 'Rowing with resistance bands - Bodyweight Exercise'],
+  [614, 'Jump wide, then close'],
+  [917, 'Back to cable tower, cable between legs, SZ Bar'],
+  [917, 'Volver a torre de cable, cable entre patas, barra SZ'],
+  [1096, 'bend it at the hip and knee'],
+  [1096, 'flexionarla por la cadera y la rodilla'],
+  [1096, 'dobrando-a no quadril e no joelho'],
+  [1096, 'in Hüfte und Knie zu beugen'],
+  [1603, 'grasp it with a hammer grip'],
+  [1603, 'segure-o com pegada martelo'],
+  [1717, 'Unilateral triceps exercise with your back to the pulley'],
+  [577, 'Stand and grip the barbell with one hand.'],
+  [1748, 'Leg Placement: Inner thighs against the padded resistance points'],
+  [1748, 'La parte interna de los muslos contra los puntos de resistencia'],
+  [1748, 'Die Innenseiten der Oberschenkel liegen an den Polstern'],
+] as const)(
+  'withholds conflicting cues for %i but accepts a replacement',
+  (sourceId, description) => {
+    const exercise = buildExercise({
+      id: 'wger:' + sourceId,
+      sourceId,
+      localizedContent: {},
+      description,
+    });
+    expect(
+      resolveExerciseLibraryDisplayContent(exercise, 'en').description
+    ).toBe('');
+    expect(
+      resolveExerciseLibraryDisplayContent(
+        { ...exercise, description: 'Updated instructions.' },
+        'en'
+      ).description
+    ).toBe('Updated instructions.');
+  }
+);
+
+it.each([
+  ['wger:1924', '3008 Abdominal Crunch', 'Bodyweight', 'Machine'],
+  ['wger:1927', 'Inverted Lat Pull Down', 'Pull-up Bar', 'Cable Machine'],
+  ['wger:1638', 'Barbell Clean and press', 'Dumbbells', 'Barbell'],
+  ['wger:1654', 'Machine Lateral Raise', 'Gym Mat', 'Machine'],
+])('corrects only the known equipment mismatch for %s', (id, name, original, expected) => {
+  const record = buildExercise({id, name, equipment: [original], searchText: original.toLowerCase()});
+  const reviewed = reviewLibraryRecord(record);
+  expect(reviewed.equipment).toEqual([expected]);
+  expect(reviewed.searchText).toBe(expected.toLowerCase());
+  expect(record.equipment).toEqual([original]);
+  const changed = {...record, equipment: ['Cable Machine']};
+  expect(reviewLibraryRecord(changed)).toBe(changed);
 });

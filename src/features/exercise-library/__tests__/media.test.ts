@@ -31,6 +31,19 @@ function buildExercise(overrides: Partial<ExerciseLibraryRecord> = {}): Exercise
 }
 
 describe('resolveExerciseLibraryMedia', () => {
+  it('uses the fallback for a mismatched illustration but accepts a replacement', () => {
+    const imageUrl =
+      'https://wger.de/media/exercise-images/1109/00b0a0bf-c14a-4f13-bb14-62c09030a1aa.png';
+    const exercise = buildExercise({ id: 'wger:1109', sourceId: 1109, imageUrl });
+    expect(resolveExerciseLibraryMedia(exercise).variant).not.toBe('wger');
+    expect(
+      resolveExerciseLibraryMedia({
+        ...exercise,
+        imageUrl: 'https://wger.de/media/exercise-images/1109/new.png',
+      }).variant
+    ).toBe('wger');
+  });
+
   it('prefers the real wger image when present', () => {
     const resolved = resolveExerciseLibraryMedia(
       buildExercise({

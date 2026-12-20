@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 
 const ONBOARDING_STORAGE_KEY = 'fitwizard-onboarding';
 const CONSENT_STORAGE_KEY = 'fitwizard_consent_v1';
@@ -73,6 +73,33 @@ async function closeExerciseDetails(page: Page) {
 
 test.describe('exercise library smoke', () => {
   test.use({ serviceWorkers: 'block' });
+  for (const width of [1440, 834, 390]) {
+    test(`keeps guidance keyboard accessible at ${width}px without a demo`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.route('**/api/exercise-demo**', (route) => route.fulfill({ status: 204 }));
+      await openExercises(page);
+      const search = page.getByRole('textbox', { name: /search exercise library/i });
+      await search.fill('Dumbbell Rear Lunge');
+      const card = page.getByRole('button', { name: 'Open Dumbbell Rear Lunge', exact: true }).first();
+      const response = page.waitForResponse((result) => result.url().includes('/api/exercise-demo'));
+      await card.press('Enter');
+      const load = page.getByRole('button', { name: 'Load demo', exact: true });
+      await expect(load).toHaveAccessibleDescription(/IP address with CrossFitOS/);
+      await load.press('Enter');
+      expect((await response).status()).toBe(204);
+
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.locator('ol li')).toHaveCount(3);
+      await expect(dialog.locator('video')).toHaveCount(0);
+      const more = dialog.getByText('Full instructions', { exact: true });
+      await more.press('Enter');
+      await expect(more.locator('..')).toHaveAttribute('open', '');
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(card).toBeFocused();
+    });
+  }
+
   test.describe('desktop', () => {
     test.use({ viewport: { width: 1440, height: 960 } });
 
@@ -114,6 +141,32 @@ test.describe('exercise library smoke', () => {
       isMobile: async ({ browserName }, setMobile) => setMobile(browserName !== 'firefox'),
     });
 
+    test('keeps steps readable through a stalled demo and asks again on reopen', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      let capture!: (route: Route) => void;
+      const pending = new Promise<Route>((resolve) => { capture = resolve; });
+      await page.route('**/api/exercise-demo**', capture);
+      await openExercises(page);
+      await page.getByRole('textbox', { name: /search exercise library/i }).fill('Dumbbell Rear Lunge');
+      const card = page.getByRole('button', { name: 'Open Dumbbell Rear Lunge', exact: true }).first();
+      await card.tap();
+      const drawer = page.getByRole('dialog');
+      const load = drawer.getByRole('button', { name: 'Load demo' });
+      await load.tap();
+      const request = await pending;
+      const status = drawer.getByRole('status');
+      await expect(status).toHaveCount(1);
+      await expect(drawer.locator('ol li')).toHaveCount(3);
+      await request.abort();
+      await expect(status).toContainText('Demo unavailable');
+      await expect(drawer.locator('ol li').first()).toBeVisible();
+      await closeExerciseDetails(page);
+      await expect(drawer).toHaveCount(0);
+      await card.tap();
+      await expect(load).toBeVisible();
+      await expect(status).toHaveCount(0);
+    });
+
     test('uses the phone detail drawer and preserves local-first fallback behavior', async ({ page }) => {
       await openExercises(page);
 
@@ -121,6 +174,8 @@ test.describe('exercise library smoke', () => {
       await firstCard.click();
 
       await expect(page.getByRole('button', { name: /close exercise details/i })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'How to perform' })).toBeVisible();
+      await page.getByText('Exercise information', { exact: true }).click();
       await expect(page.getByText(/source and license/i)).toBeVisible();
       await closeExerciseDetails(page);
     });
