@@ -119,3 +119,52 @@ it('reserves the weighted reverse lunge for the dumbbell entry', async () => {
   );
   expect((await request('wger:1651')).body).toMatchObject({ id: 'reverse-lunge' });
 });
+
+async function findDemo(query: Record<string, string>) {
+  const { default: handler } = await import('../exercise-demo');
+  const res = createTestResponse();
+  await handler({ method: 'GET', query }, res);
+  return res;
+}
+
+it('reuses searches and only serves a selection from that search', async () => {
+  const item = { id: 'push-up', name: 'Push-Up', motion: 'rep' };
+  provider
+    .mockResolvedValueOnce(Response.json({ data: [{ ...item, thumbnail: 'private' }] }))
+    .mockResolvedValueOnce(reply());
+  const query = { q: 'push up' };
+  expect((await findDemo(query)).body).toEqual([item]);
+  expect(provider.mock.calls[0][0]).toContain('q=push%20up');
+  expect((await findDemo({ ...query, selected: 'plank' })).statusCode).toBe(400);
+  expect((await findDemo({ ...query, selected: item.id })).body).toMatchObject(data);
+  expect(provider).toHaveBeenCalledTimes(2);
+});
+
+it('rejects malformed and mixed requests before spending quota', async () => {
+  for (const query of [{ q: 'x' }, { q: 'squat', selected: '../x' }, { q: 'squat', id }]) {
+    expect((await findDemo(query)).statusCode).toBe(400);
+  }
+  expect(provider).not.toHaveBeenCalled();
+});
+
+it('distinguishes an empty search from a provider failure and observes backoff', async () => {
+  provider
+    .mockResolvedValueOnce(Response.json({ data: [] }))
+    .mockResolvedValueOnce(new Response(null, { status: 429 }));
+  expect((await findDemo({ q: 'unused' })).body).toEqual([]);
+  expect((await findDemo({ q: 'squat' })).statusCode).toBe(204);
+  expect((await request()).statusCode).toBe(204);
+  expect(provider).toHaveBeenCalledTimes(2);
+});
+
+it('offers equipment-free search results only when the full name has no match', async () => {
+  const item = { id: 'goblet-squat', name: 'Goblet Squat', motion: 'rep' };
+  provider
+    .mockResolvedValueOnce(Response.json({ data: [] }))
+    .mockResolvedValueOnce(Response.json({ data: [item] }));
+  const query = { q: 'Dumbbell Goblet Squat' };
+  expect((await findDemo(query)).body).toEqual([item]);
+  expect(provider.mock.calls[1][0]).toContain('q=Goblet%20Squat');
+  await findDemo(query);
+  expect(provider).toHaveBeenCalledTimes(2);
+});

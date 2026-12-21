@@ -1,6 +1,21 @@
 {
     "exerciseGuide": {
+        "moreDetails": "Detalles",
+        "searchPrivacy": "Privacidad de la búsqueda",
         "loadDemo": "Cargar demostración",
+        "wgerDemoNotice": "Al cargar este vídeo compartes el ejercicio y tu dirección IP con wger.",
+        "walkthrough": "Guía paso a paso",
+        "previousStep": "Paso anterior",
+        "nextStep": "Paso siguiente",
+        "findDemo": "Abre la guía y busca demostraciones relacionadas en CrossFitOS por nombre.",
+        "demoSearchNotice": "Busca por nombre en CrossFitOS. Al ver una demostración, compartes tu dirección IP con CrossFitOS.",
+        "demoSearch": "Nombre del movimiento",
+        "searchDemos": "Buscar",
+        "chooseDemo": "Elige una demostración relacionada. El equipo y el movimiento pueden variar respecto a las instrucciones de abajo.",
+        "noDemoMatches": "Sin resultados. Prueba un nombre corto en inglés, como «squat».",
+        "changeDemo": "Cambiar",
+        "retryDemo": "Reintentar",
+        "invalidDemoSearch": "Usa de 2 a 80 caracteres y solo el nombre del movimiento.",
         "demoNotice": "Al cargar la demostración, se comparten el ejercicio y tu dirección IP con CrossFitOS.",
         "demoUnavailable": "Demostración no disponible. Puedes seguir las instrucciones de abajo.",
         "textCredit": "Texto",
@@ -604,20 +619,19 @@
                 "save": "Guardar ejercicio personalizado"
             },
             "toast": {
-                "refreshed": "Biblioteca de ejercicios actualizada desde wger",
-                "refresh_failed": "Falló la actualización en línea. Se mantiene la fuente local actual.",
+                "refreshed": "Biblioteca actualizada",
+                "refresh_failed": "No se pudo actualizar. Tus ejercicios siguen disponibles.",
                 "name_required": "El nombre del ejercicio personalizado es obligatorio",
                 "saved": "Ejercicio personalizado guardado"
             },
             "status": {
-                "summary": "Fuente de datos",
-                "summary_refresh_unavailable": "Fuente de datos (actualización no disponible)",
+                "summary": "Estado de la biblioteca",
+                "summary_refresh_unavailable": "Estado de la biblioteca (actualización no disponible)",
                 "backup_title": "Arranque de respaldo activo",
-                "backup_description": "La biblioteca de ejercicios arrancó desde una fuente local y solo usará datos en línea cuando se validen correctamente.",
+                "backup_description": "Puedes usar los ejercicios guardados durante la actualización.",
                 "live_title": "Catálogo en línea disponible",
-                "live_description": "La biblioteca usa contenido en línea verificado del endpoint público de wger.",
-                "source_title": "Fuente del catálogo",
-                "active_source": "Fuente activa",
+                "live_description": "Tu biblioteca está al día.",
+                "source_title": "Actualizaciones",
                 "stale": "Desactualizado",
                 "yes": "Sí",
                 "no": "No",
@@ -626,7 +640,7 @@
                 "never": "Nunca",
                 "refresh": "Actualizar catálogo",
                 "error_title": "Actualización en línea no disponible",
-                "error_description": "El catálogo local de ejercicios sigue disponible. El contenido en línea de wger se usará cuando una actualización tenga éxito.",
+                "error_description": "Puedes usar la biblioteca guardada. Inténtalo más tarde.",
                 "issue_title": "Problema al actualizar el catálogo",
                 "reason_http": "El servicio de ejercicios respondió con un error (HTTP {{code}}).",
                 "reason_timeout": "El servicio de ejercicios tardó demasiado en responder.",
@@ -639,10 +653,8 @@
                 "open": "Abrir {{name}}",
                 "favorite_add": "Añadir a favoritos",
                 "favorite_remove": "Quitar de favoritos",
-                "fallback_description": "Abre este ejercicio para ver los detalles verificados del movimiento y los metadatos de la fuente.",
-                "open_details": "Abrir detalles",
-                "source_wger": "contenido de wger",
-                "source_local": "respaldo local"
+                "fallback_description": "Abre el ejercicio para ver las instrucciones.",
+                "open_details": "Abrir detalles"
             }
         },
         "filters": {
@@ -918,8 +930,8 @@
                 "supabase": "Supabase gestiona las cuentas, los correos de inicio de sesión y la base de datos en la nube. Recibe tu correo, tu perfil y los datos sincronizados cuando inicias sesión.",
                 "vercel": "Vercel (Vercel Inc.) aloja la app y nuestras funciones de servidor. Recibe tu dirección IP y datos de tu dispositivo con cada solicitud. Estadísticas de uso en el sitio web (Vercel Web Analytics), solo si activas «Compartir estadísticas de uso anónimas»: para contar visitas y ver qué páginas se usan, recibe la dirección de la página y la página de la que vienes, tu navegador, sistema operativo y tipo de dispositivo, y el país calculado a partir de tu dirección IP. No usa cookies, y las visitas no se vinculan a tu dirección IP; para contar visitas únicas usa un código calculado a partir de la solicitud que se renueva cada día. No se usa en las apps de iPhone y Android. Dónde: {{vercelRegion}}. Cuánto tiempo: {{vercelRetention}}. Está desactivado salvo que lo actives, y al desactivarlo en Perfil → Detalles → Ajustes de privacidad se detiene al instante, sin recargar.",
                 "open_food_facts": "Open Food Facts ofrece la búsqueda de alimentos, solo si activas la búsqueda de alimentos. Recibe el código de barras o el texto de búsqueda y tu dirección IP. Sin esa opción, no se envía nada.",
-                "wger": "Nuestros servidores descargan el catálogo de ejercicios de wger. Las búsquedas en el catálogo se hacen en tu dispositivo. Las imágenes se cargan directamente desde wger, que recibe tu dirección IP.",
-                "crossfitos": "Puedes leer los pasos sin ver la demostración. Cada vez que eliges Cargar demostración, nuestro servidor recibe el identificador del ejercicio y puede solicitar la demostración a CrossFitOS. Tu dispositivo carga el vídeo o las imágenes directamente desde CrossFitOS, que recibe tu dirección IP y el ejercicio solicitado. No guardamos tu elección.",
+                "wger": "Nuestros servidores descargan el catálogo de ejercicios de wger. Las búsquedas en el catálogo se hacen en tu dispositivo. Las imágenes se cargan directamente desde wger, que recibe tu dirección IP. Los vídeos son opcionales. Al cargar un vídeo de wger, compartes el ejercicio y tu dirección IP con wger.",
+                "crossfitos": "Puedes leer los pasos sin ver la demostración. Al elegir Cargar demostración, nuestro servidor puede solicitar el movimiento o buscarlo por nombre en CrossFitOS. Las búsquedas que envías también llegan a CrossFitOS. Tu dispositivo carga los vídeos o imágenes desde CrossFitOS, que recibe tu dirección IP y el movimiento solicitado. No guardamos tu preferencia.",
                 "api_ninjas": "Cuando hay pocos resultados locales, nuestros servidores pueden enviar el texto de tu búsqueda a API Ninjas para obtener más sugerencias. API Ninjas también ofrece frases diarias.",
                 "sentry": "Informes de errores (Sentry, de Functional Software, Inc.), solo si activas «Enviar informes de errores»: para encontrar y corregir errores que rompen la app. Solo cuando la app tiene un error, Sentry recibe el mensaje de error y la traza, la parte de la pantalla donde ocurrió, la versión de la app, tu navegador y sistema operativo, y la ruta de la página sin parámetros. Los informes nunca incluyen tu nombre, correo, ID de cuenta, cookies ni datos de entrenamiento, corporales, de preparación o de nutrición. Sentry ve tu dirección IP cuando llega un informe, pero nuestro proyecto está configurado para no guardarla {{sentryIp}}. Dónde: la región de datos {{sentryRegion}} de Sentry. Cuánto tiempo: {{sentryRetention}}. Está desactivado salvo que lo actives, y al desactivarlo en Perfil → Detalles → Ajustes de privacidad los informes se detienen al instante, sin recargar.",
                 "posthog": "Estadísticas de uso (PostHog, de PostHog Inc.), solo si activas «Compartir estadísticas de uso anónimas»: para saber qué funciones se usan y qué mejorar. PostHog recibe eventos sin tu nombre ni tu correo: qué pantallas abres y cuándo terminas pasos como crear un plan, empezar o terminar un entrenamiento, registrar una comida o iniciar sesión. Los eventos pueden incluir algunos datos generales: tu tipo de objetivo, días por semana, número de ejercicios, duración del entrenamiento en minutos y si usas la web o la app de iPhone o Android. Nunca incluyen tu nombre, correo, ID de cuenta, pesos, repeticiones, medidas corporales, respuestas de preparación ni lo que comes. Las direcciones de página se envían sin parámetros, y se quitan los ID y códigos de invitación que contienen. PostHog guarda un identificador aleatorio en el almacenamiento local de la app para agrupar los eventos de un dispositivo; se borra al desactivar las estadísticas de uso. La grabación de sesiones, el registro automático de clics y las encuestas están desactivados. PostHog ve tu dirección IP cuando llega un evento, pero nuestro proyecto está configurado para no guardarla {{posthogIp}}. Dónde: PostHog EU Cloud (Fráncfort, Alemania). Cuánto tiempo: {{posthogRetention}}. Es el mismo interruptor que Vercel Web Analytics; está desactivado salvo que lo actives, y al desactivarlo en Perfil → Detalles → Ajustes de privacidad el envío se detiene al instante, sin recargar.",
@@ -1014,7 +1026,7 @@
             "licence": {
                 "title": "Licencia y contenido",
                 "p1": "Puedes usar FitWizard para tus propios fines personales y no comerciales. Los datos de ejercicios vienen de wger y los de alimentos de Open Food Facts. Sus comunidades los ofrecen bajo sus propias licencias, y no podemos garantizar que estén completos o sean exactos.",
-                "demos": "Las demostraciones opcionales proceden de CrossFitOS. Abre los créditos debajo de la demostración para consultar la fuente y la licencia CC BY-SA 4.0."
+                "demos": "Las demostraciones opcionales proceden de CrossFitOS y wger. Consulta la fuente y la licencia CC BY-SA 4.0 en cada demostración."
             },
             "warranty": {
                 "title": "Sin garantía",

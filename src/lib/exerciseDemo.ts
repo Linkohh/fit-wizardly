@@ -108,6 +108,30 @@ const movements = new Map([
   ['wger:2661', 'dumbbell-calf-raise'],
   ['wger:2674', 'captains-chair-knee-raise'],
   ['wger:2747', 'rope-climb'],
+  ['wger:84', 'reverse-grip-bent-over-row'],
+  ['wger:204', 'incline-db-curl'],
+  ['wger:237', 'cable-fly'],
+  ['wger:513', 't-bar-row'],
+  ['wger:627', 'stiff-leg-deadlift'],
+  ['wger:694', 'dumbbell-upright-row'],
+  ['wger:1111', 'incline-push-ups'],
+  ['wger:1112', 'decline-push-up'],
+  ['wger:1205', 'dumbbell-wrist-curl'],
+  ['wger:1228', 'close-grip-db-bench-press'],
+  ['wger:1283', 'chest-supported-db-row'],
+  ['wger:1312', 'bodyweight-squat'],
+  ['wger:1435', 'scapular-pull-ups'],
+  ['wger:1502', 'cross-body-hammer-curl'],
+  ['wger:1670', 'leg-swing-front-to-back'],
+  ['wger:1695', 'wide-grip-pull-ups'],
+  ['wger:1696', 'neutral-grip-pull-ups'],
+  ['wger:1729', 'cable-external-rotation'],
+  ['wger:1730', 'cable-lateral-raise'],
+  ['wger:1772', 'reverse-crunches'],
+  ['wger:1964', 'wide-grip-push-ups'],
+  ['wger:1968', 'one-arm-dumbbell-shoulder-press'],
+  ['wger:2633', 'machine-preacher-curl'],
+  ['wger:2707', 'hanging-leg-raise'],
 ]);
 
 const poses = new Map([
@@ -133,8 +157,29 @@ export function demoMovement(id: string) {
   return movements.get(id) ?? poses.get(id);
 }
 
-export function demoSchema(movement: string) {
-  const pose = poseSlugs.has(movement);
+export const demoQuery = z
+  .string()
+  .trim()
+  .min(2)
+  .max(80)
+  .regex(/^[\p{L}\p{M}\p{N} ()'’.,&+/-]+$/u);
+export const demoSlug = z
+  .string()
+  .max(120)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const demoResults = z
+  .array(
+    z.object({
+      id: demoSlug,
+      name: z.string().trim().min(1).max(160),
+      motion: z.enum(['rep', 'still']),
+    })
+  )
+  .max(10);
+export type DemoChoice = z.infer<typeof demoResults>[number];
+
+export function demoSchema(movement: string, motion?: DemoChoice['motion']) {
+  const pose = motion ? motion === 'still' : poseSlugs.has(movement);
   const base = `https://crossfitos.com/exercises/${movement}/`;
   const common = z.object({
     id: z.literal(movement),

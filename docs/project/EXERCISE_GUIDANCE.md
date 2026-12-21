@@ -4,11 +4,42 @@ Keep this page open during work. Update rows on start, interruption and verifica
 Log changes in UTC with actor, evidence and next action. Use Git history for exact diffs.
 Done requires evidence. Review means implemented with checks outstanding. Blocked means a dependency is missing.
 
-**Feature branch ready for review · 20 December 2026** · All 986 pinned entries render guidance in English and Spanish. Some exercise names and optional original descriptions remain in the source language. [46 new drafts](#current-review-queue) passed the local catalog and phone checks. Specialist review and [release checks](#remaining-release-checks) remain open. This measures text coverage only.
+**Direct demonstrations in local review · 21 December 2026 UTC** · All 986 pinned entries render guidance in English and Spanish. Some exercise names and optional original descriptions remain in the source language. [46 new drafts](#current-review-queue) passed the local catalog and phone checks. Specialist review and [release checks](#remaining-release-checks) remain open. This measures text coverage only.
 
-**Media** · 106 entries share 86 videos and 14 share 12 three-angle poses. The other 866 entries use fallbacks. All 120 mapped IDs are unique and present in the bundled catalog. All 86 previously flagged media candidates have a recorded decision. A decision can mean withholding a mismatched clip.
+**Media** · 219 of 986 entries have direct media locally. CrossFitOS supplies 130 video mappings to 109 clips and 14 pose mappings to 12 poses. Another 75 entries use 68 wger videos. Load demo opens a step guide and optional CrossFitOS search for the remaining 767. A guide or search result does not count as an attached demonstration.
 
 The hosted Load demo control passed with and without a key on fe0afc0. See [merge readiness](#merge-readiness--20-december-2026). All seven writing groups are complete. Two of nine [release checks](#remaining-release-checks) passed. Three reviews remain partial and four device, accessibility and release checks are pending. See the [final review](#final-review-pass--20-december-2026) and [records needing credit review](#records-needing-credit-review). Earlier checkpoints preserve the original evidence. See the [handoff and PR draft](handoffs/2026-12-19-exercise-guidance.md).
+
+## Simplified demo player · 21 December 2026
+
+- [x] 12:08 PM UTC · Lincoln requested the Load demo button alone before playback and no labels beneath the player. Codex moved the full notice and active media credits to Exercise information → Details for both providers, including search selections. The button retains an accessible description. Provider requests and IP sharing are unchanged.
+- [x] Verified 1,865 tests, 18 Chromium and WebKit smoke checks, build and typecheck. Lint had four existing warnings. On a 390px Chrome viewport, Dips and Seated Hip Adduction played with no visible credit row and the source links remained accessible in Details. Bear Walk 2 also showed the simplified button.
+- [ ] Verify on the installed APK following a release.
+
+## Exercise credits · 21 December 2026
+
+- [x] 11:51 AM UTC · Lincoln requested clean exercise screens across providers. Codex removed provider labels from cards, refresh messages and the release note in the local branch. Exercise information → Details contains the original source, authors and license. Demo details contains the video or pose attribution. About and Legal remain available.
+- [x] Keep privacy information available before loading or searching. The short disclosure expands without contacting the provider. Load demo still requires an explicit action. Check English, Spanish, German and Portuguese strings.
+- [x] Confirmed on a 390px Chrome viewport with Bear Walk 2, Dips and Seated Hip Adduction. Recheck with `npm run test:run` and the exercise-library smoke and contrast specs. All 1,865 tests passed, typecheck and production build passed, lint had four existing warnings.
+- [x] All 21 Chromium checks passed. The combined runner stalled between browsers. Reran WebKit with one worker and all 21 checks passed.
+- [ ] Confirm on the installed APK after release.
+
+## Direct attachments · 21 December 2026
+
+- [x] 4:09 AM UTC · Lincoln requested the existing services. Codex added 99 direct video attachments on `LO/exercise-demo-coverage`. No new subscription, workout selection change or APK release.
+- [x] Compare CrossFitOS start and end frames and check 24 new ID responses locally. Withhold ambiguous records 239, 377, 445, 918, 999, 1086, 1424, 1771, 2494 and 2662.
+- [x] Play 77 wger candidates in Chrome and inspect sample frames. Withhold 349, 375, 477, 570, 659, 803, 1192, 1660 and 1690 for setup or movement differences. Use explicit links for seven matching custom editions. Run `node scripts/review-wger-credits.mjs` to check source, license and author metadata.
+- [x] Verify real playback on a phone viewport for Wide Push-Up and Seated Hip Adduction. Check the Dumbbell Goblet Squat guide and related search. Typecheck, build, 1,865 tests and all 18 exercise-library smoke checks in Chromium and WebKit passed. Lint had four existing warnings and zero errors.
+- [ ] Source individual matches for 767 gaps. Review movement and reuse rights with qualified reviewers before treating sample checks as formal approval. Verify hosted media policy and APK playback after deployment.
+
+## Demo availability · 21 December 2026
+
+- [x] 1:37 AM UTC · Lincoln requested consistent demo access. Codex branched `LO/exercise-demo-coverage` from preview_b 5cdb4a1 (APK 322). Build 322 has the 120 direct matches only. The 986-button change is local.
+- [x] Keep the reviewed direct matches and show Load demo on every other exercise. Only search after activation. Use a blank search for custom records and never auto-select a variation. Keep original guidance visible.
+- [x] Verify live results. Dumbbell Goblet Squat initially returned no matches. A single shorter search returned Goblet Squat and the selected clip played. The video uses a kettlebell, so related results are explicitly labelled and never treated as reviewed matches. Plank returned three views and the center image loaded.
+- [x] Share quota controls, bound caches, validate selections, provide retry after errors and exit loading on timeout. Update privacy, export metadata, four locales and release notes. See [finder contract](handoffs/2026-12-19-exercise-guidance.md#demo-finder).
+- [x] 1:38 AM UTC · Codex verified all 986 buttons, 1,863 tests, both TypeScript projects, the production build and 16 Chromium/WebKit checks. Lint passed with four existing warnings. After extracting the request hook, 61 focused tests and the live picker playback check passed again.
+- [ ] Publish after approval, then check the shared beta and installed APK. Keep independent content and physical device reviews open.
 
 ## Requirements and decisions
 

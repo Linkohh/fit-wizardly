@@ -69,8 +69,10 @@ describe('buildUserDataExport', () => {
         const result = buildUserDataExport(sources);
         expect(result.exerciseDemonstrations).toEqual({
             provider: 'CrossFitOS',
+            catalogVideoProvider: 'wger',
             activation: 'per-exercise',
             selectionStored: false,
+            sharedOnSearch: ['movementName'],
             sharedOnMediaLoad: ['exercise', 'ipAddress'],
         });
         expect(result.consent).toEqual(sources.consent);

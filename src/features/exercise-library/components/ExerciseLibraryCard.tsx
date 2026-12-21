@@ -145,8 +145,7 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
             ) : null}
           </div>
 
-          <div className="mt-auto flex items-center justify-between border-t border-border/30 pt-4 text-[11px] uppercase tracking-[0.18em] text-muted-foreground dark:border-white/10">
-            <span>{exercise.source === 'wger' ? t('exercises.library.card.source_wger') : t('exercises.library.card.source_local')}</span>
+          <div className="mt-auto flex items-center justify-end border-t border-border/30 pt-4 text-[11px] uppercase tracking-[0.18em] text-muted-foreground dark:border-white/10">
             <span>{t('exercises.library.card.open_details')}</span>
           </div>
         </div>

@@ -9,6 +9,16 @@ The title no longer covers the illustration. 86 looping videos across 106 entrie
 ## Contracts
 GET /api/exercise-demo?id=wger:1551 uses a server-only key. The app receives only validated media metadata, expiry and credit. No schema migration. See the tracker for fallback status codes and quota behavior.
 
+## Demo finder
+
+Local coverage on 21 December includes 144 CrossFitOS records and 75 wger records. Check `src/lib/exerciseDemo.ts` first. For wger, inspect `catalogVideos.ts` and `videoCredits.json` in the exercise library. Confirm equipment and movement against the original text, run `node scripts/review-wger-credits.mjs` and rerun the CatalogGuidance tests after edits. The wger player contacts the credited source only on request and consumes no CrossFitOS quota. Remove any invalid link and affected editions together.
+
+For the 767 remaining records, Load demo opens the local step guide and submits the public catalog name to `GET /api/exercise-demo?q=Goblet%20Squat`. A custom movement starts blank. Typing alone sends nothing. The server returns up to ten names, IDs and motion types. If an equipment-prefixed query has zero hits, it tries once without the prefix. The user must choose a result. Keep equipment differences visible and never save the selection as a match.
+
+Add `&selected=goblet-squat` to request media. The server checks membership against the same search, including on cold starts. All lookups share the provider budget and backoff. Search results expire after ten minutes in memory, with a 200-entry limit per cache. An empty array means no results. Invalid selections return 400. Missing credentials or quota can return 204. The original instructions remain available. Never store or log signed links.
+
+To retest, open Dips and verify direct playback. Then open Dumbbell Goblet Squat, load choices, pick a movement, press Change, edit the search and resubmit. Without a key, check the unavailable state. Run the exercise library smoke suite in Chromium and WebKit.
+
 ## How to test
 Run npm ci and npm run dev. Open Exercises, check the three Plank angles, search Push-Up, test speed, positions, replay and pause, then open Full instructions. Check Exercise information for the original license. Test Dumbbell Goblet Squat for a static fallback. Repeat without the key after restarting Vite. Run the tracker checks and the exercise-library smoke and contrast specs. Check the missing message on Squat -> Stand Coordination and three steps on Hip Circles and the full source on Cat-Cow. Check three steps on Dumbbell Front Squat and Dumbbell Lunges Standing, expand Wall Squat and verify the missing state on Front pull wide. Attach the local before/after previews on publication.
 

@@ -1,46 +1,19 @@
-import { RotateCcw } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Play, RotateCcw } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { apiUrl } from '@/lib/apiBase';
 import { demoMovement, demoSchema, type ExerciseDemo } from '@/lib/exerciseDemo';
-
-async function fetchDemo(id: string, movement: string, signal: AbortSignal) {
-  const response = await fetch(apiUrl(`/api/exercise-demo?id=${encodeURIComponent(id)}`), {
-    signal,
-  });
-  if (response.status !== 200) return null;
-  const parsed = demoSchema(movement).safeParse(await response.json());
-  return parsed.success ? parsed.data : null;
-}
-
-function useDemo(id: string) {
-  const [demo, setDemo] = useState<ExerciseDemo | null>();
-  useEffect(() => {
-    const movement = demoMovement(id);
-    if (!movement) return;
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 6500);
-    // The existing illustration remains usable during loading and network failures.
-    void fetchDemo(id, movement, controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setDemo(result);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setDemo(null);
-      })
-      .finally(() => window.clearTimeout(timeout));
-    return () => {
-      controller.abort();
-      window.clearTimeout(timeout);
-    };
-  }, [id]);
-  return demo;
-}
+import { catalogVideoFor } from '../catalogVideos';
+import { useDemoRequest } from '../useDemoRequest';
+import { DemoFinder, demoButton, type SelectedDemo } from './DemoFinder';
 
 interface Props {
+  infoTarget: HTMLDivElement | null;
   id: string;
   name: string;
+  searchName?: string;
+  guide?: ReactNode;
   children: ReactNode;
   mediaClassName?: string;
 }
@@ -84,7 +57,7 @@ function ClipViewer({
   demo,
   name,
   onFailure,
-}: MediaProps & { demo: Extract<ExerciseDemo, { motion: 'rep' }> }) {
+}: Omit<MediaProps, 'demo'> & { demo: { clip: { url: string }; frames: { url: string }[] } }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const player = useRef<HTMLVideoElement>(null);
@@ -94,12 +67,24 @@ function ClipViewer({
   const [speed, setSpeed] = useState(1);
   const frames = demo.frames;
   const showFrames = failed || inspect;
+  function handleError() {
+    if (frames.length >= 2) setFailed(true);
+    else onFailure();
+  }
+  useEffect(() => {
+    if (!loading || showFrames) return;
+    const timer = window.setTimeout(() => {
+      if (frames.length >= 2) setFailed(true);
+      else onFailure();
+    }, 20_000);
+    return () => window.clearTimeout(timer);
+  }, [loading, showFrames, frames.length, onFailure]);
   function replay() {
     const video = player.current;
     if (!video) return;
     video.currentTime = 0;
     void video.play().catch(() => {
-      if (video.error) setFailed(true);
+      if (video.error) handleError();
     });
   }
   return (
@@ -138,7 +123,7 @@ function ClipViewer({
               if (e.currentTarget.preload === 'metadata') setLoading(false);
               e.currentTarget.playbackRate = speed;
             }}
-            onError={() => (frames.length >= 2 ? setFailed(true) : onFailure())}
+            onError={handleError}
           />
           {loading && (
             <span
@@ -192,80 +177,203 @@ function ClipViewer({
 }
 
 export function ExerciseDemonstration(props: Props) {
-  if (!demoMovement(props.id)) return <div className={props.mediaClassName}>{props.children}</div>;
-  return <DemoRequest key={props.id} {...props} />;
-}
-
-function DemoRequest(props: Props) {
   const { t } = useTranslation();
   const noticeId = useId();
-  const [requested, setRequested] = useState(false);
-  if (requested) return <RequestedDemo {...props} />;
+  const movement = demoMovement(props.id);
+  const catalogVideo = !movement && catalogVideoFor(props.id);
+  const notice = catalogVideo ? 'exerciseGuide.wgerDemoNotice' : 'exerciseGuide.findDemo';
   return (
     <>
-      <div className={props.mediaClassName}>{props.children}</div>
-      <div className="flex flex-wrap items-center gap-3 border-b border-white/10 px-4 py-3">
-        <p id={noticeId} className="min-w-40 flex-1 text-xs leading-relaxed text-white/80">
-          {t('exerciseGuide.demoNotice')}
-        </p>
-        <button
-          type="button"
-          className="min-h-11 rounded-lg bg-violet-400/20 px-4 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-violet-300"
-          aria-describedby={noticeId}
-          onClick={() => setRequested(true)}
-        >
-          {t('exerciseGuide.loadDemo')}
-        </button>
-      </div>
+      {props.infoTarget &&
+        createPortal(
+          <p id={noticeId}>{t(movement ? 'exerciseGuide.demoNotice' : notice)}</p>,
+          props.infoTarget
+        )}
+      <DemoRequest key={props.id} {...props} noticeId={noticeId} movement={movement} />
     </>
   );
 }
 
-function RequestedDemo({ id, name, children, mediaClassName }: Props) {
+function CatalogVideo({ id, name, mediaClassName, children, infoTarget }: Props) {
   const { t } = useTranslation();
-  const demo = useDemo(id);
+  const [failed, setFailed] = useState(false);
+  const credit = catalogVideoFor(id);
+  if (!credit || failed) {
+    return (
+      <>
+        <div className={mediaClassName}>{children}</div>
+        <div className="flex items-center gap-2 px-4 py-3 text-sm text-white/80">
+          <p role="status">{t('exerciseGuide.demoUnavailable')}</p>
+          <button type="button" className={demoButton} onClick={() => setFailed(false)}>
+            {t('exerciseGuide.retryDemo')}
+          </button>
+        </div>
+      </>
+    );
+  }
+  const { url } = credit;
+  return (
+    <div className={mediaClassName}>
+      <div className="flex h-full flex-col bg-black">
+        <ClipViewer
+          name={name}
+          demo={{ clip: { url }, frames: [] }}
+          onFailure={() => setFailed(true)}
+        />
+        <DemoCredits target={infoTarget} href={url} label={`wger · ${credit.author}`} />
+      </div>
+    </div>
+  );
+}
+
+function DemoRequest(props: Props & { noticeId: string; movement?: string }) {
+  const { t } = useTranslation();
+  const { movement, noticeId } = props;
+  const [requested, setRequested] = useState(false);
+  const [query, setQuery] = useState(props.searchName ?? '');
+  const [selection, setSelection] = useState<SelectedDemo>();
+  const [attempt, setAttempt] = useState(0);
+  const slug = selection?.choice.id ?? movement;
+  if (requested && !movement && catalogVideoFor(props.id)) return <CatalogVideo {...props} />;
+  if (requested && slug) {
+    return (
+      <>
+        {selection && (
+          <div className="flex items-center justify-between gap-2 px-4 py-2 pr-16 text-sm">
+            <span>{selection.choice.name}</span>
+            <button
+              type="button"
+              className={demoButton}
+              onClick={() => {
+                setQuery(selection.query);
+                setSelection(undefined);
+              }}
+            >
+              {t('exerciseGuide.changeDemo')}
+            </button>
+          </div>
+        )}
+        <RequestedDemo
+          key={attempt}
+          {...props}
+          movement={slug}
+          selection={selection}
+          retry={() => setAttempt(attempt + 1)}
+        />
+      </>
+    );
+  }
+  return (
+    <>
+      <div className={props.mediaClassName}>{props.children}</div>
+      {requested ? (
+        <>
+          {props.guide}
+          <DemoFinder initial={query} onSelect={setSelection} />
+        </>
+      ) : (
+        <div className="border-b border-white/10 px-4 py-3">
+          <button
+            type="button"
+            className={demoButton + ' flex w-full items-center justify-center gap-2'}
+            aria-describedby={noticeId}
+            onClick={() => setRequested(true)}
+          >
+            <Play aria-hidden="true" className="h-4 w-4" />
+            {t('exerciseGuide.loadDemo')}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+type RequestProps = Props & { movement: string; selection?: SelectedDemo; retry: () => void };
+
+function RequestedDemo({
+  infoTarget,
+  id,
+  name,
+  children,
+  mediaClassName,
+  movement,
+  selection,
+  retry,
+}: RequestProps) {
+  const { t } = useTranslation();
+  const motion = selection?.choice.motion;
+  const schema = useMemo(() => demoSchema(movement, motion), [movement, motion]);
+  const demo = useDemoRequest<ExerciseDemo>(
+    selection ? { q: selection.query, selected: movement } : { id },
+    schema
+  );
   const [failed, setFailed] = useState(false);
   if (!demo || failed) {
     return (
       <>
         <div className={mediaClassName}>{children}</div>
-        <p role="status" className="px-4 pt-3 text-sm text-white/80">
-          {t(demo === undefined ? 'common.loading' : 'exerciseGuide.demoUnavailable')}
-        </p>
+        <div className="flex items-center gap-2 px-4 pt-3 text-sm text-white/80">
+          <p role="status">
+            {t(demo === undefined ? 'common.loading' : 'exerciseGuide.demoUnavailable')}
+          </p>
+          {demo !== undefined && (
+            <button type="button" className={demoButton} onClick={retry}>
+              {t('exerciseGuide.retryDemo')}
+            </button>
+          )}
+        </div>
       </>
     );
   }
+  const demoName = selection?.choice.name ?? name;
   const onFailure = () => setFailed(true);
   return (
     <div className={mediaClassName}>
       <div className="flex h-full flex-col bg-black">
         {demo.motion === 'still' ? (
-          <PoseViewer demo={demo} name={name} onFailure={onFailure} />
+          <PoseViewer demo={demo} name={demoName} onFailure={onFailure} />
         ) : (
-          <ClipViewer demo={demo} name={name} onFailure={onFailure} />
+          <ClipViewer demo={demo} name={demoName} onFailure={onFailure} />
         )}
-        <details className="max-h-20 overflow-auto px-3 py-1 text-xs text-white/85">
-          <summary className="cursor-pointer text-center">CrossFitOS · CC BY-SA 4.0</summary>
-          {demo.attribution.text}{' '}
-          <a
-            className="underline"
-            href={`https://crossfitos.com/exercises/${demo.id}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            CrossFitOS
-          </a>
-          {' · '}
-          <a
-            className="underline"
-            href="https://creativecommons.org/licenses/by-sa/4.0/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CC BY-SA 4.0
-          </a>
-        </details>
+        <DemoCredits
+          target={infoTarget}
+          href={`https://crossfitos.com/exercises/${demo.id}`}
+          label="CrossFitOS"
+          attribution={demo.attribution.text}
+        />
       </div>
     </div>
+  );
+}
+
+function DemoCredits({
+  target,
+  href,
+  label,
+  attribution,
+}: {
+  target: HTMLDivElement | null;
+  href: string;
+  label: string;
+  attribution?: string;
+}) {
+  if (!target) return null;
+  return createPortal(
+    <div className="leading-relaxed">
+      {attribution && attribution !== label && <span>{attribution} </span>}
+      <a className="underline" href={href} target="_blank" rel="noreferrer">
+        {label}
+      </a>
+      {' · '}
+      <a
+        className="underline"
+        href="https://creativecommons.org/licenses/by-sa/4.0/"
+        target="_blank"
+        rel="noreferrer"
+      >
+        CC BY-SA 4.0
+      </a>
+    </div>,
+    target
   );
 }

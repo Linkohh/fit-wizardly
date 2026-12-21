@@ -3,11 +3,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { demoMovement } from '@/lib/exerciseDemo';
+import { catalogVideoFor } from '../../catalogVideos';
 import { galleryPhotos, isExcludedPhoto } from '../../catalogPhotos';
 import { resolveExerciseLibraryDisplayContent, reviewLibraryRecord } from '../../display';
 import type { ExerciseLibraryRecord } from '../../types';
 import { variationGuides } from '../../variationGuides';
-import { ExerciseInstructions } from '../ExerciseInstructions';
+import { ExerciseDemonstration } from '../ExerciseDemonstration';
+import { ExerciseInstructions, ExerciseWalkthrough } from '../ExerciseInstructions';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
@@ -64,7 +66,7 @@ it('reconciles the live checklist against the rendered English catalog', () => {
   expect(counts).toEqual({
     numbered: 961,
     unavailable: 0,
-    mapped: 120,
+    mapped: 144,
     galleries: 67,
     extras: 83,
   });
@@ -268,4 +270,45 @@ it('shows Spanish steps with the original English behind a labelled disclosure',
   expect(disclosure.parentElement?.querySelector('[lang="en"]')).toBeVisible();
   rerender(instructions(exercise, 'en'));
   expect(screen.queryByText(/Frente a la polea baja/)).toBeNull();
+});
+
+it('offers the same demo control on every catalog entry before requesting any media', () => {
+  for (const record of records) {
+    const html = renderToStaticMarkup(
+      <ExerciseDemonstration infoTarget={null} id={record.id} name={record.name}>
+        Diagram
+      </ExerciseDemonstration>
+    );
+    expect(html, record.id).toContain('exerciseGuide.loadDemo');
+    expect(html, record.id).not.toContain('<video');
+  }
+});
+
+it('attaches distinct provider routes or a readable walkthrough for every remaining entry', () => {
+  const urls = new Set<string>();
+  let attachments = 0;
+  for (const record of records) {
+    const clip = catalogVideoFor(record.id);
+    if (clip) {
+      expect(demoMovement(record.id)).toBeUndefined();
+      expect(clip.name).toBe(record.name.replace(/ \(Custom\)$/, ''));
+      expect(clip.url).toMatch(
+        /^https:\/\/wger\.de\/media\/exercise-video\/\d+\/[a-f0-9-]{36}\.mp4$/i
+      );
+      expect(clip.author).toBeTruthy();
+      urls.add(clip.url);
+      attachments++;
+    } else if (!demoMovement(record.id)) {
+      const exercise = reviewLibraryRecord(record);
+      for (const locale of ['en', 'es']) {
+        const { description } = resolveExerciseLibraryDisplayContent(exercise, locale);
+        const html = renderToStaticMarkup(
+          <ExerciseWalkthrough exercise={exercise} locale={locale} description={description} />
+        );
+        expect(html, record.id + locale).toContain('exerciseGuide.walkthrough');
+      }
+    }
+  }
+  expect(attachments).toBe(75);
+  expect(urls.size).toBe(68);
 });

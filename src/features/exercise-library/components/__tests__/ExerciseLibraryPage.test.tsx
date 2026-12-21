@@ -201,7 +201,7 @@ describe('ExerciseLibraryPage', () => {
 
     expect(screen.queryByText('Catalog refresh issue')).not.toBeInTheDocument();
     expect(screen.getByText('Live refresh unavailable')).toBeInTheDocument();
-    expect(screen.getByText(/local exercise catalog remains available/i)).toBeInTheDocument();
+    expect(screen.getByText(/still use the saved library/i)).toBeInTheDocument();
   });
 
   function manyRecords(count: number) {
@@ -429,7 +429,7 @@ describe('ExerciseLibraryPage', () => {
 
     const details = screen.getByTestId('catalog-source-details');
     expect(within(details).getByText(/answered with an error \(HTTP 500\)/i)).toBeInTheDocument();
-    expect(within(details).getByText(/local exercise catalog remains available/i)).toBeInTheDocument();
+    expect(within(details).getByText(/still use the saved library/i)).toBeInTheDocument();
   });
 
   it.each([
