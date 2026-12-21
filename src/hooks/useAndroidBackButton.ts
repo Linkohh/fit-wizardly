@@ -1,3 +1,4 @@
+import { ANDROID_BACK_EVENT } from '@/lib/androidBack';
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getNativePlatform } from '@/lib/platform';
@@ -28,6 +29,7 @@ export function useAndroidBackButton(): void {
     void import('@capacitor/app')
       .then(({ App }) =>
         App.addListener('backButton', () => {
+          if (!window.dispatchEvent(new Event(ANDROID_BACK_EVENT, { cancelable: true }))) return;
           const { canGoBack, isHome } = stateRef.current;
           if (canGoBack) {
             navigate(-1);

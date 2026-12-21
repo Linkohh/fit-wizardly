@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BarChart3, Bug, ShieldAlert } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -8,10 +7,8 @@ import { Label } from '@/components/ui/label';
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetFooter,
   SheetHeader,
-  SheetTitle,
 } from '@/components/ui/sheet';
 import {
   ANALYTICS_CONSENT_STORAGE_KEY,
@@ -21,6 +18,7 @@ import {
   CRASH_REPORTS_CONSENT_STORAGE_KEY,
   NUTRITION_LOOKUP_CONSENT_STORAGE_KEY,
 } from '@/lib/consent';
+import { PolicyReader, type PolicyKind } from './PolicyReader';
 
 /** Stores an opt-in as 'true', or removes the key for "no". */
 function writeOptIn(key: string, optedIn: boolean): void {
@@ -34,6 +32,38 @@ function writeOptIn(key: string, optedIn: boolean): void {
 export function ConsentModal() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [policy, setPolicy] = useState<PolicyKind | null>(null);
+  const origin = useRef<HTMLAnchorElement | null>(null);
+  const returnToConsent = useCallback(() => setPolicy(null), []);
+  const titles = {
+    terms: t('consent.reader_terms', 'Terms of Service'),
+    privacy: t('consent.reader_privacy', 'Privacy Policy'),
+  };
+
+  useLayoutEffect(() => {
+    if (!policy && origin.current) {
+      origin.current.focus();
+      origin.current = null;
+    }
+  }, [policy]);
+
+  function policyLink(kind: PolicyKind) {
+    return (
+      <a
+        href={`/legal?tab=${kind}`}
+        className="inline-flex min-h-11 items-center font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-4"
+        onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          origin.current = event.currentTarget;
+          setPolicy(kind);
+        }}
+      >
+        {titles[kind]}
+      </a>
+    );
+  }
+
   // Every opt-in starts off. Nothing is pre-ticked for new users.
   const [crashReportsOptIn, setCrashReportsOptIn] = useState(false);
   const [analyticsOptIn, setAnalyticsOptIn] = useState(false);
@@ -105,18 +135,26 @@ export function ConsentModal() {
         side="bottom"
         showCloseButton={false}
         enableBlur
-        onEscapeKeyDown={preventDismiss}
+        title={policy ? titles[policy] : 'Welcome to FitWizard'}
+        description={policy ? t('consent.reader_jump', 'Jump to a section') : t('consent.welcome_description', 'Before we begin, confirm these basics.')}
+        onEscapeKeyDown={event => {
+          preventDismiss(event);
+          returnToConsent();
+        }}
         onInteractOutside={preventDismiss}
         onPointerDownOutside={preventDismiss}
         data-testid="consent-tray"
         data-surface="consent-tray"
 
-        className="mx-auto w-[calc(100%-1rem)] max-w-[46rem] gap-0 overflow-hidden rounded-[2rem] border border-primary/15 bg-[radial-gradient(circle_at_top,rgba(236,72,153,0.16),transparent_38%),linear-gradient(180deg,rgba(255,255,255,0.97)_0%,rgba(246,239,255,0.96)_42%,rgba(236,244,255,0.97)_100%)] px-0 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] pt-0 shadow-[0_-16px_48px_rgba(77,38,129,0.22)] motion-reduce:duration-0 dark:border-white/10 dark:bg-[radial-gradient(circle_at_top,rgba(236,72,153,0.18),transparent_36%),linear-gradient(180deg,rgba(28,14,46,0.98)_0%,rgba(16,11,34,0.98)_46%,rgba(10,12,29,0.98)_100%)] dark:shadow-[0_-24px_72px_rgba(4,0,20,0.58)] sm:bottom-5 sm:w-[min(calc(100%-2rem),46rem)] sm:rounded-[2.15rem]"
+        className={policy
+          ? 'mx-auto h-[calc(100dvh-env(safe-area-inset-top,0px)-0.75rem)] max-w-[46rem] overflow-hidden rounded-t-[1.75rem] border bg-background p-0 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] sm:bottom-5 sm:h-[calc(100dvh-env(safe-area-inset-top,0px)-2.5rem)] sm:w-[calc(100%-2rem)] sm:rounded-[2rem]'
+          : "mx-auto max-h-[calc(100dvh-env(safe-area-inset-top,0px)-1rem)] sm:max-h-[calc(100dvh-env(safe-area-inset-top,0px)-2.5rem)] overflow-y-auto overscroll-contain w-[calc(100%-1rem)] max-w-[46rem] gap-0 overflow-x-hidden rounded-[2rem] border border-primary/15 bg-[radial-gradient(circle_at_top,rgba(236,72,153,0.16),transparent_38%),linear-gradient(180deg,rgba(255,255,255,0.97)_0%,rgba(246,239,255,0.96)_42%,rgba(236,244,255,0.97)_100%)] px-0 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] pt-0 shadow-[0_-16px_48px_rgba(77,38,129,0.22)] motion-reduce:duration-0 dark:border-white/10 dark:bg-[radial-gradient(circle_at_top,rgba(236,72,153,0.18),transparent_36%),linear-gradient(180deg,rgba(28,14,46,0.98)_0%,rgba(16,11,34,0.98)_46%,rgba(10,12,29,0.98)_100%)] dark:shadow-[0_-24px_72px_rgba(4,0,20,0.58)] sm:bottom-5 sm:w-[min(calc(100%-2rem),46rem)] sm:rounded-[2.15rem]"}
       >
-        <div className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent dark:via-white/20" />
-        <div className="pointer-events-none absolute inset-x-10 top-0 h-24 rounded-full bg-primary/10 blur-3xl dark:bg-primary/20" />
+        {policy && <PolicyReader kind={policy} title={titles[policy]} onBack={returnToConsent} />}
+        <div hidden={!!policy} className="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent dark:via-white/20" />
+        <div hidden={!!policy} className="pointer-events-none absolute inset-x-10 top-0 h-24 rounded-full bg-primary/10 blur-3xl dark:bg-primary/20" />
 
-        <div className="relative px-5 pb-1 pt-5 sm:px-7 sm:pt-6">
+        <div hidden={!!policy} className="relative px-5 pb-1 pt-5 sm:px-7 sm:pt-6">
           <SheetHeader className="space-y-0 text-left">
             <div className="flex items-start gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.35rem] border border-primary/18 bg-white/70 shadow-[0_18px_44px_rgba(173,65,255,0.14)] backdrop-blur dark:border-white/10 dark:bg-white/8 dark:shadow-[0_18px_48px_rgba(130,48,255,0.2)]">
@@ -127,12 +165,12 @@ export function ConsentModal() {
                 <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/16 bg-primary/8 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
                   Welcome Flow
                 </div>
-                <SheetTitle className="text-left text-[1.75rem] font-black leading-[1.02] tracking-[-0.045em] text-foreground sm:text-[1.95rem]">
+                <h2 className="text-left text-[1.75rem] font-black leading-[1.02] tracking-[-0.045em] text-foreground sm:text-[1.95rem]">
                   Welcome to FitWizard
-                </SheetTitle>
-                <SheetDescription className="max-w-[34rem] text-left text-sm leading-6 text-muted-foreground sm:text-[0.95rem]">
+                </h2>
+                <p className="max-w-[34rem] text-left text-sm leading-6 text-muted-foreground sm:text-[0.95rem]">
                   {t('consent.welcome_description', 'Your workout planner is ready. Before we begin, confirm these basics.')}
-                </SheetDescription>
+                </p>
               </div>
             </div>
           </SheetHeader>
@@ -258,24 +296,9 @@ export function ConsentModal() {
           </div>
 
           <SheetFooter className="mt-5 flex-col gap-3 border-t border-white/10 pt-4 dark:border-white/6 sm:flex-col sm:space-x-0">
-            <p className="text-center text-xs leading-5 text-muted-foreground sm:text-[0.82rem]">
-              By clicking &quot;I Agree&quot;, you accept our{' '}
-              <Link
-                to="/legal?tab=terms"
-                className="font-medium text-primary underline-offset-4 transition-colors hover:underline"
-                onClick={(event) => event.stopPropagation()}
-              >
-                Terms of Service
-              </Link>{' '}
-              and{' '}
-              <Link
-                to="/legal?tab=privacy"
-                className="font-medium text-primary underline-offset-4 transition-colors hover:underline"
-                onClick={(event) => event.stopPropagation()}
-              >
-                Privacy Policy
-              </Link>
-              .
+            <p className="text-center text-sm leading-6 text-foreground">
+              {t('consent.reader_intro', 'By selecting “I Agree & Continue,” you accept the')}{' '}
+              {policyLink('terms')}{' '}{t('consent.reader_and', 'and acknowledge the')}{' '}{policyLink('privacy')}.
             </p>
 
             <Button
@@ -283,9 +306,9 @@ export function ConsentModal() {
               variant="gradient"
               size="xl"
               onClick={handleAgree}
-              className="h-14 w-full rounded-[1.4rem] text-base font-semibold shadow-[0_18px_42px_rgba(190,63,255,0.26)] sm:h-[3.6rem]"
+              className="h-auto min-h-14 w-full whitespace-normal rounded-[1.4rem] text-base font-semibold shadow-[0_18px_42px_rgba(190,63,255,0.26)] sm:min-h-[3.6rem]"
             >
-              I Agree &amp; Continue
+              {t('consent.reader_agree', 'I Agree & Continue')}
             </Button>
           </SheetFooter>
         </div>

@@ -740,6 +740,14 @@
         "kept_on_device": "Sessão encerrada. Seus dados de treino continuam neste dispositivo."
     },
     "consent": {
+        "reader_agree": "Concordo e continuo",
+        "reader_back": "Voltar",
+        "reader_jump": "Ir para uma seção",
+        "reader_top": "Voltar ao topo",
+        "reader_terms": "Termos de Serviço",
+        "reader_privacy": "Política de Privacidade",
+        "reader_intro": "Ao clicar em “Concordo”, você aceita nossos",
+        "reader_and": "e nossa",
         "welcome_description": "Seu planejador de treinos está pronto. Antes de começar, confirme estes pontos básicos.",
         "diagnostics_heading": "Compartilhamento opcional de dados",
         "diagnostics_intro": "As duas opções ficam desativadas, a menos que você as ative. Nenhuma delas envia seus treinos, pesos, medidas corporais ou refeições.",

@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ANDROID_BACK_EVENT } from '@/lib/androidBack';
 import { useAndroidBackButton } from './useAndroidBackButton';
 
 const mocks = vi.hoisted(() => ({
@@ -49,6 +50,16 @@ describe('useAndroidBackButton', () => {
       mocks.backHandler = handler;
       return { remove: vi.fn(async () => undefined) };
     });
+  });
+
+  it('lets the open reader consume Back before routing or minimizing', async () => {
+    renderAt(['/profile', '/legal']);
+    window.addEventListener(ANDROID_BACK_EVENT, event => event.preventDefault(), { once: true });
+    await pressBack();
+    expect(screen.getByTestId('path')).toHaveTextContent('/legal');
+    expect(mocks.minimizeApp).not.toHaveBeenCalled();
+    await pressBack();
+    expect(screen.getByTestId('path')).toHaveTextContent('/profile');
   });
 
   it('steps back through in-app history', async () => {

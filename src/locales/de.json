@@ -740,6 +740,14 @@
         "kept_on_device": "Abgemeldet. Deine Trainingsdaten bleiben auf diesem Gerät."
     },
     "consent": {
+        "reader_agree": "Ich stimme zu und fahre fort",
+        "reader_back": "Zurück",
+        "reader_jump": "Zu einem Abschnitt springen",
+        "reader_top": "Nach oben",
+        "reader_terms": "Nutzungsbedingungen",
+        "reader_privacy": "Datenschutzerklärung",
+        "reader_intro": "Mit „Ich stimme zu“ akzeptierst du unsere",
+        "reader_and": "und unsere",
         "welcome_description": "Dein Trainingsplaner ist bereit. Bevor wir beginnen, bestätige bitte diese Grundlagen.",
         "diagnostics_heading": "Optionale Datenfreigabe",
         "diagnostics_intro": "Beides ist aus, bis du es einschaltest. Keine der Optionen sendet jemals deine Trainings, Gewichte, Körpermaße oder Mahlzeiten.",
