@@ -11,6 +11,7 @@
  * captureError() is always safe to call. Before Sentry is ready (or when it never
  * starts) it falls back to console.error.
  */
+import { getDisplayVersion } from '@/lib/appInfo';
 import { hasCrashReportsConsent, onConsentChange } from '@/lib/consent';
 
 type SentryModule = typeof import('@sentry/browser');
@@ -44,12 +45,6 @@ export const NO_PII_DATA_COLLECTION = {
 function readDsn(): string {
   const value = import.meta.env.VITE_SENTRY_DSN;
   return typeof value === 'string' ? value.trim() : '';
-}
-
-/** Preview APKs share one version number, so the CI build number tells their reports apart. */
-function releaseName(): string {
-  const build: unknown = import.meta.env.VITE_ANDROID_PREVIEW_BUILD;
-  return typeof build === 'string' && build ? `${__APP_VERSION__}-preview.${build}` : __APP_VERSION__;
 }
 
 /** Removes `?query` and `#hash` from a URL-like string. */
@@ -141,7 +136,7 @@ function startSentry(): void {
       }
       init({
         dsn: readDsn(),
-        release: releaseName(),
+        release: getDisplayVersion(),
         environment: import.meta.env.MODE,
         tracesSampleRate: 0,
         // SDK v11 replaced `sendDefaultPii` with `dataCollection`. Collect the minimum:

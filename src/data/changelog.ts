@@ -26,6 +26,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.3.0',
+    name: 'Guided exercises',
+    date: '2026-12',
+    highlights: {
+      new: [
+        'Tap Load demo on supported exercises to watch a video or see the movement from different angles.',
+        'Pause, replay or slow down a video to check your form.',
+      ],
+      improved: [
+        'Follow shorter steps in English or Spanish. Expand Full instructions for more detail when available.',
+        'Read the steps and see available illustrations even when a demo cannot load.',
+        'Find equipment details and credits for instructions, translations and images in Exercise information.',
+      ],
+    },
+  },
+  {
     version: '1.2.0',
     name: 'Restore and refresh',
     date: '2026-12',

@@ -72,6 +72,8 @@ All copy lives in `src/locales/{en,es,pt,de}.json` under `about.*`, `footer.*`, 
 ## 3. How to…
 
 ### Ship a new version (release notes)
+Profile, About and the What’s New header use `getDisplayVersion()`. Android previews append `-preview.<build>` using the GitHub Actions run number. The history, current badge and unread state use the base release only. Never enter an Android preview number in the changelog.
+
 1. Bump `"version"` in `package.json` (and the native versions in Xcode and `android/app/build.gradle`).
 2. Add an entry at the **top** of `CHANGELOG` in `src/data/changelog.ts`:
    ```ts

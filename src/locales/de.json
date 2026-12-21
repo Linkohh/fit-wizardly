@@ -616,6 +616,10 @@
         }
     },
     "about": {
+        "version_label": "Version {{version}}",
+        "credits": {
+            "exercises": "FitWizard und wger bieten Übungsanleitungen an. Wähle bei unterstützten Übungen „Demo laden“, um ein Video oder eine Bildfolge von CrossFitOS zu sehen. API Ninjas liefert auf Wunsch weitere Vorschläge online."
+        },
         "whats_new": {
             "title": "Neuigkeiten",
             "description": "Versionshinweise für jede FitWizard-Version",

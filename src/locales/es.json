@@ -1102,6 +1102,10 @@
         "swipe_back": "Desliza para volver"
     },
     "about": {
+        "version_label": "Versión {{version}}",
+        "credits": {
+            "exercises": "FitWizard y wger ofrecen guías de ejercicios. Elige Cargar demostración cuando esté disponible para ver un vídeo o una serie de imágenes de CrossFitOS. API Ninjas ofrece sugerencias opcionales en línea."
+        },
         "whats_new": {
             "title": "Novedades",
             "description": "Notas de versión de cada versión de FitWizard",

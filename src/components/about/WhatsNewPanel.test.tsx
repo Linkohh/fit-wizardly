@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
 import en from '@/locales/en.json';
 import { CHANGELOG } from '@/data/changelog';
@@ -58,7 +58,18 @@ describe('WhatsNewPanel', () => {
 });
 
 describe('About hero version pill', () => {
+  it('shows the installed preview build while keeping history grouped by release', () => {
+    vi.stubEnv('VITE_ANDROID_PREVIEW_BUILD', '320');
+    render(<AboutHero />, { wrapper: MemoryRouter });
+    const pill = screen.getByTestId('about-version-pill');
+    expect(pill).toHaveTextContent('0.0.0-test-preview.320');
+    fireEvent.click(pill);
+    expect(screen.getByRole('dialog')).toHaveTextContent('v0.0.0-test-preview.320');
+    expect(screen.getByTestId(`changelog-chip-${CHANGELOG[0].version}`)).not.toHaveTextContent('preview');
+  });
+
   afterEach(() => {
+    vi.unstubAllEnvs();
     window.localStorage.removeItem('fitwizard-changelog-seen');
   });
 

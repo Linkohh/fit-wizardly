@@ -1206,7 +1206,7 @@
         },
         "credits": {
             "title": "Credits & Thanks",
-            "exercises": "Exercises come from wger and our curated library. API Ninjas provides optional online suggestions.",
+            "exercises": "FitWizard and wger provide exercise guides. Choose Load demo on supported exercises to see a video or a series of images from CrossFitOS. API Ninjas provides optional online suggestions.",
             "open_source": "Built on open source: React, Vite, Tailwind CSS, shadcn/ui, Framer Motion and Capacitor."
         },
         "closing": {
