@@ -1,6 +1,8 @@
+import '@/lib/i18n';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ANDROID_BACK_EVENT } from '@/lib/androidBack';
 import { ConsentModal } from './ConsentModal';
 import {
   ANALYTICS_CONSENT_STORAGE_KEY,
@@ -344,18 +346,31 @@ describe('ConsentModal', () => {
     expect(screen.queryByRole('button', { name: /^close$/i })).not.toBeInTheDocument();
   });
 
-  it('keeps terms and privacy links from storing consent or dismissing the tray', () => {
+  it('reads both documents without accepting, navigating away or resetting choices', () => {
     renderConsentModal();
+    act(() => vi.advanceTimersByTime(500));
+    const crash = screen.getByRole('checkbox', { name: CRASH_LABEL });
+    fireEvent.click(crash);
+    const terms = screen.getByRole('link', { name: 'Terms of Service' });
+    fireEvent.click(terms);
+    expect(screen.getByRole('heading', { name: 'Terms of Service' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Acceptance and scope' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /I Agree/ })).toBeNull();
+    fireEvent.click(screen.getByTestId('sheet-escape'));
+    expect(terms).toHaveFocus();
 
-    act(() => {
-      vi.advanceTimersByTime(500);
-    });
-
-    fireEvent.click(screen.getByRole('link', { name: /Terms of Service/i }));
-    fireEvent.click(screen.getByRole('link', { name: /Privacy Policy/i }));
-
+    const privacy = screen.getByRole('link', { name: 'Privacy Policy' });
+    fireEvent.click(privacy);
+    expect(screen.getByRole('heading', { name: 'Scope and key privacy choices' })).toBeVisible();
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'delete-account' } });
+    expect(document.getElementById('reader-delete-account-title')).toHaveFocus();
+    const back = new Event(ANDROID_BACK_EVENT, { cancelable: true });
+    fireEvent(window, back);
+    expect(back.defaultPrevented).toBe(true);
+    expect(privacy).toHaveFocus();
+    expect(crash).toBeChecked();
     expect(localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
-    expect(screen.getByTestId('consent-tray')).toBeInTheDocument();
+    expect(localStorage.getItem(CRASH_REPORTS_CONSENT_STORAGE_KEY)).toBeNull();
   });
 
   it('opens again when the app requests consent explicitly', () => {

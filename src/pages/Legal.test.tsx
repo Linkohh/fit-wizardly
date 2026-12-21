@@ -77,7 +77,7 @@ describe('LegalPage account-deletion anchor (Google Play web deletion URL)', () 
     expect(screen.queryByText(/100% on your device/i)).not.toBeInTheDocument();
   });
 
-  it('discloses crash reports and usage statistics as separate opt-ins, and the deletion wipe', () => {
+  it('discloses crash reports and usage statistics as separate opt-ins, and deletion handling', () => {
     renderLegalAt('/legal?tab=privacy');
     const recipients = document.getElementById('who-receives-it');
     expect(recipients).toHaveTextContent('Send crash reports');
@@ -85,8 +85,9 @@ describe('LegalPage account-deletion anchor (Google Play web deletion URL)', () 
     expect(recipients).toHaveTextContent('PostHog EU Cloud (Frankfurt, Germany)');
     expect(recipients).not.toHaveTextContent(/PostHog \(planned\)|not switched on yet|coming soon/i);
     expect(document.getElementById('how-long-we-keep-it')).toHaveTextContent('deletion marker');
-    // Unconfirmed facts stay visibly bracketed, and no placeholder is left unfilled.
-    expect(document.body).toHaveTextContent('[Lincoln confirms:');
+    // Disclose open questions without exposing internal editing instructions.
+    expect(document.body).toHaveTextContent('pending confirmation');
+    expect(document.body).not.toHaveTextContent(/Lincoln confirms|lawyer confirms/);
     expect(document.body.textContent).not.toMatch(/\{\{\w+\}\}/);
   });
 });
