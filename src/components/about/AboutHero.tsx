@@ -10,7 +10,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { useLongPress } from '@/hooks/useLongPress';
 import { useMotionPreferences } from '@/hooks/use-motion-preferences';
 import { usePreferencesStore } from '@/hooks/useUserPreferences';
-import { APP_VERSION } from '@/lib/appInfo';
+import { APP_VERSION, getDisplayVersion } from '@/lib/appInfo';
 import { hasSeenChangelog } from '@/lib/changelogSeen';
 import { isNativeApp } from '@/lib/platform';
 import { ABOUT_PRESS_SPRING } from './aboutMotion';
@@ -141,7 +141,7 @@ export function AboutHero() {
             data-testid="about-version-pill"
             className="group relative mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border/60 bg-card/40 px-3.5 py-1.5 text-xs tabular-nums text-muted-foreground transition-colors duration-200 hover:border-primary/40 hover:bg-card/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {t('about.version_label', { version: APP_VERSION })}
+            {t('about.version_label', { version: getDisplayVersion() })}
             <span aria-hidden="true" className="text-muted-foreground/40">·</span>
             <span className="font-semibold text-primary">{t('about.whats_new.pill')}</span>
             <ChevronRight className="h-3.5 w-3.5 text-primary transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />

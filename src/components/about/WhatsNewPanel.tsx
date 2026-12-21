@@ -11,7 +11,7 @@ import { CHANGELOG } from '@/data/changelog';
 import type { ChangelogEntry, ChangelogHighlights } from '@/data/changelog';
 import { useViewportTier } from '@/hooks/use-mobile';
 import { useMotionPreferences } from '@/hooks/use-motion-preferences';
-import { APP_VERSION } from '@/lib/appInfo';
+import { APP_VERSION, getDisplayVersion } from '@/lib/appInfo';
 import { markChangelogSeen } from '@/lib/changelogSeen';
 import { cn } from '@/lib/utils';
 import { STAGGER_STEP_SECONDS, getRevealInitial, getRevealTransition, REVEAL_VISIBLE } from './aboutMotion';
@@ -119,7 +119,7 @@ function ChangelogBody() {
       <div className="px-5 pb-3 pt-4 sm:px-6">
         <p className="text-sm text-muted-foreground">
           {t('about.whats_new.on_version_prefix')}{' '}
-          <span className="font-semibold text-foreground">v{APP_VERSION}</span>
+          <span className="font-semibold text-foreground">v{getDisplayVersion()}</span>
         </p>
 
         <div

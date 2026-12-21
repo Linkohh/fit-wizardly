@@ -6,11 +6,11 @@
 |---|---|---|
 | Bundle / application id | `com.fitwizardly.app` | `com.fitwizardly.app` |
 | Display name | FitWizard | FitWizard |
-| Version today | `MARKETING_VERSION = 1.0`, build `1` (`ios/App/App.xcodeproj/project.pbxproj`) | `versionName "1.0"`, `versionCode 1` (`android/app/build.gradle`) |
+| Base version | `MARKETING_VERSION = 1.3.0`, build `4` (`ios/App/App.xcodeproj/project.pbxproj`) | `versionName "1.3.0"`, `versionCode 4` (`android/app/build.gradle`) |
 | Where it's built | Your Mac, in Xcode | GitHub Actions (`android` job in `.github/workflows/ci.yml`) or your machine |
 | Needs from you | Apple Developer account (L4), team set in Xcode | Play Console account, upload keystore |
 
-Versions move to 1.2.0 on Day 10 (Lane H, together with Lane A's release PR). Every upload needs a **higher build number** than the last one: `CURRENT_PROJECT_VERSION` on iOS, `versionCode` on Android.
+Android tester APKs use the CI run number for both the preview suffix and the APK version code. The base values above apply to regular releases. Every upload needs a **higher build number** than the last one: `CURRENT_PROJECT_VERSION` on iOS, `versionCode` on Android.
 
 ---
 
