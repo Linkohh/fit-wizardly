@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ExerciseDemonstration } from '../ExerciseDemonstration';
 import { sourceGuide, sourceSteps, splitInstructions } from '../../splitInstructions';
@@ -18,12 +19,23 @@ it('separates bullets and numbered steps without splitting weights or ranges', (
   expect(splitInstructions('Repeat set 1. Rest.')).toEqual(['Repeat set 1. Rest.']);
 });
 
-function showExercise(id: string) {
-  return render(
-    <ExerciseDemonstration id={id} name="Exercise">
-      Original diagram
-    </ExerciseDemonstration>
+function ExerciseWithInfo({ id }: { id: string }) {
+  const [target, setTarget] = useState<HTMLDivElement | null>(null);
+  return (
+    <>
+      <ExerciseDemonstration id={id} name="Exercise" infoTarget={target}>
+        Original diagram
+      </ExerciseDemonstration>
+      <details>
+        <summary>Details</summary>
+        <div ref={setTarget} />
+      </details>
+    </>
   );
+}
+
+function showExercise(id: string) {
+  return render(<ExerciseWithInfo id={id} />);
 }
 
 it('avoids external calls for an unmatched exercise', () => {
@@ -54,6 +66,11 @@ it('respects reduced motion and falls back through frames to the original diagra
   const video = await screen.findByLabelText('exerciseGuide.demo');
   expect(video).not.toHaveAttribute('autoplay');
   expect(video).toHaveAttribute('controls');
+  expect(screen.getByText('CC BY-SA 4.0')).not.toBeVisible();
+  expect(screen.queryByText('exerciseGuide.demoDetails')).toBeNull();
+  fireEvent.click(screen.getByText('Details'));
+  expect(screen.getByRole('link', { name: 'CrossFitOS' })).toBeVisible();
+  expect(screen.getByText('CC BY-SA 4.0')).toBeVisible();
   expect(screen.getByRole('status')).toHaveTextContent('common.loading');
   fireEvent.loadedData(video);
   expect(screen.queryByRole('status')).toBeNull();
@@ -181,10 +198,90 @@ it('requests only the selected demo and resets consent on exercise change', asyn
   expect(await screen.findByText('exerciseGuide.demoUnavailable')).toBeVisible();
   expect(screen.getByText('Original diagram')).toBeVisible();
   rerender(
-    <ExerciseDemonstration id="wger:458" name="Plank">
+    <ExerciseDemonstration infoTarget={null} id="wger:458" name="Plank">
       Plank diagram
     </ExerciseDemonstration>
   );
   expect(screen.getByRole('button', { name: 'exerciseGuide.loadDemo' })).toBeVisible();
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('offers a choice without automatically playing a different movement', async () => {
+  const item = { id: 'push-up', name: 'Push-Up', motion: 'rep' };
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json([item]))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  vi.stubGlobal('fetch', request);
+  render(
+    <ExerciseDemonstration
+      infoTarget={null}
+      id="wger:203"
+      name="Exercise"
+      searchName="Dumbbell Goblet Squat"
+    >
+      Diagram
+    </ExerciseDemonstration>
+  );
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.loadDemo' }));
+  const option = await screen.findByRole('button', { name: 'Push-Up' });
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request.mock.calls[0][0]).toContain('q=Dumbbell+Goblet+Squat');
+  fireEvent.click(option);
+  expect(await screen.findByText('exerciseGuide.demoUnavailable')).toBeVisible();
+  expect(request.mock.calls[1][0]).toContain('selected=push-up');
+  expect(screen.getByText('Diagram')).toBeVisible();
+});
+
+it('does not send a private name, search as you type or play an empty match', async () => {
+  const request = vi.fn().mockResolvedValue(Response.json([]));
+  vi.stubGlobal('fetch', request);
+  showExercise('custom:1');
+  fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.loadDemo' }));
+  const field = screen.getByRole('searchbox');
+  expect(field).toHaveValue('');
+  fireEvent.change(field, { target: { value: 'squat' } });
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.searchDemos' }));
+  expect(await screen.findByText('exerciseGuide.noDemoMatches')).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('exits loading when a request times out and allows a manual retry', async () => {
+  vi.useFakeTimers();
+  try {
+    const request = vi.fn().mockImplementation(() => new Promise(() => {}));
+    vi.stubGlobal('fetch', request);
+    showExercise('wger:1551');
+    fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.loadDemo' }));
+    act(() => vi.advanceTimersByTime(8000));
+    expect(screen.getByRole('status')).toHaveTextContent('exerciseGuide.demoUnavailable');
+    fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.retryDemo' }));
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('status')).toHaveTextContent('common.loading');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('loads the attached wger video only after consent and recovers on media errors', () => {
+  vi.stubGlobal('fetch', vi.fn());
+  const { container } = showExercise('wger:12');
+  expect(container.querySelector('video')).toBeNull();
+  const load = screen.getByRole('button', { name: 'exerciseGuide.loadDemo' });
+  expect(load).toHaveAccessibleDescription('exerciseGuide.wgerDemoNotice');
+  fireEvent.click(load);
+  const video = screen.getByLabelText('exerciseGuide.demo');
+  expect(video.getAttribute('src')).toMatch(/^https:\/\/wger.de\/media\/exercise-video\/12\//);
+  expect(video).not.toHaveAttribute('autoplay');
+  expect(screen.getByText(/wger · Goulart/)).not.toBeVisible();
+  expect(screen.queryByText('exerciseGuide.demoDetails')).toBeNull();
+  fireEvent.click(screen.getByText('Details'));
+  expect(screen.getByText(/wger · Goulart/)).toBeVisible();
+  fireEvent.error(video);
+  expect(screen.getByText('Original diagram')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.retryDemo' }));
+  expect(screen.getByLabelText('exerciseGuide.demo')).toBeVisible();
+  expect(fetch).not.toHaveBeenCalled();
 });

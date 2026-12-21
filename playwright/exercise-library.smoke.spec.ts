@@ -85,10 +85,18 @@ test.describe('exercise library smoke', () => {
       await card.press('Enter');
       const load = page.getByRole('button', { name: 'Load demo', exact: true });
       await expect(load).toHaveAccessibleDescription(/IP address with CrossFitOS/);
+      const dialog = page.getByRole('dialog');
+      const info = dialog.getByText('Exercise information', { exact: true });
+      const notice = dialog.getByText(/IP address with CrossFitOS/);
+      await expect(notice).toBeHidden();
+      await expect(load.locator('..')).toHaveText('Load demo');
+      await info.press('Enter');
+      await dialog.getByText('Details', { exact: true }).press('Enter');
+      await expect(notice).toBeVisible();
+      await info.press('Enter');
       await load.press('Enter');
       expect((await response).status()).toBe(204);
 
-      const dialog = page.getByRole('dialog');
       await expect(dialog.locator('ol li')).toHaveCount(3);
       await expect(dialog.locator('video')).toHaveCount(0);
       const more = dialog.getByText('Full instructions', { exact: true });
@@ -141,6 +149,61 @@ test.describe('exercise library smoke', () => {
       isMobile: async ({ browserName }, setMobile) => setMobile(browserName !== 'firefox'),
     });
 
+    test('loads the attached catalog video on demand without spending provider quota', async ({ page }) => {
+      const requests: string[] = [];
+      await page.route('**/api/exercise-demo**', (route) => {
+        requests.push('crossfitos');
+        return route.abort();
+      });
+      await page.route('https://wger.de/media/exercise-video/**', (route) => {
+        requests.push('wger');
+        return route.abort();
+      });
+      await openExercises(page);
+      const name = 'Seated Hip Adduction';
+      await page.getByRole('textbox', { name: /search exercise library/i }).fill(name);
+      await page.getByRole('button', { name: 'Open ' + name, exact: true }).first().tap();
+      const drawer = page.getByRole('dialog');
+      const load = drawer.getByRole('button', { name: 'Load demo' });
+      await expect(load).toHaveAccessibleDescription(/with wger/);
+      expect(requests).toEqual([]);
+      await load.tap();
+      await expect(drawer.getByRole('button', { name: 'Retry' })).toBeVisible();
+      expect(requests).toContain('wger');
+      expect(requests).not.toContain('crossfitos');
+      await expect(drawer.getByRole('heading', { name: 'How to perform' })).toBeVisible();
+    });
+
+    test('offers demo search on an unmatched exercise without autoplaying a result', async ({ page }) => {
+      const requests: string[] = [];
+      await page.route('**/api/exercise-demo**', (route) => {
+        const { searchParams } = new URL(route.request().url());
+        requests.push(searchParams.get('selected') ?? searchParams.get('q') ?? '');
+        if (searchParams.has('selected')) return route.fulfill({ status: 204 });
+        return route.fulfill({ json: [{ id: 'goblet-squat', name: 'Goblet Squat', motion: 'rep' }] });
+      });
+      await openExercises(page);
+      const name = 'Dumbbell Goblet Squat';
+      await page.getByRole('textbox', { name: /search exercise library/i }).fill(name);
+      await page.getByRole('button', { name: 'Open ' + name, exact: true }).first().tap();
+      const drawer = page.getByRole('dialog');
+      const load = drawer.getByRole('button', { name: 'Load demo' });
+      await expect(load).toBeVisible();
+      expect(requests).toEqual([]);
+      await load.tap();
+      await drawer.getByRole('button', { name: 'Next step' }).tap();
+      await expect(drawer.getByText('Step guide · 2 / 3')).toBeVisible();
+      const option = drawer.getByRole('button', { name: 'Goblet Squat', exact: true });
+      await expect(option).toBeVisible();
+      expect(requests).toEqual([name]);
+      await option.tap();
+      await expect(drawer.getByRole('button', { name: 'Retry' })).toBeVisible();
+      expect(requests).toEqual([name, 'goblet-squat']);
+      await expect(drawer.locator('ol li')).toHaveCount(3);
+      await drawer.getByRole('button', { name: 'Change' }).tap();
+      await expect(option).toBeVisible();
+    });
+
     test('keeps steps readable through a stalled demo and asks again on reopen', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       let capture!: (route: Route) => void;
@@ -176,7 +239,10 @@ test.describe('exercise library smoke', () => {
       await expect(page.getByRole('button', { name: /close exercise details/i })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'How to perform' })).toBeVisible();
       await page.getByText('Exercise information', { exact: true }).click();
-      await expect(page.getByText(/source and license/i)).toBeVisible();
+      const source = page.getByText(/source and license/i);
+      await expect(source).toBeHidden();
+      await page.getByText('Details', { exact: true }).click();
+      await expect(source).toBeVisible();
       await closeExerciseDetails(page);
     });
   });

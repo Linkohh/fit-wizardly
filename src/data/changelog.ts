@@ -31,7 +31,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12',
     highlights: {
       new: [
-        'Tap Load demo on supported exercises to watch a video or see the movement from different angles.',
+        'Tap Load demo for a video or pose. If no clip is attached, follow the step guide and explore related demos.',
         'Pause, replay or slow down a video to check your form.',
       ],
       improved: [

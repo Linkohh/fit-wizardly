@@ -91,8 +91,10 @@ export interface UserDataExportSources {
 // Describes the optional service even for people who have never requested a demo.
 const EXERCISE_DEMOS = {
     provider: 'CrossFitOS',
+    catalogVideoProvider: 'wger',
     activation: 'per-exercise',
     selectionStored: false,
+    sharedOnSearch: ['movementName'],
     sharedOnMediaLoad: ['exercise', 'ipAddress'],
 } as const;
 

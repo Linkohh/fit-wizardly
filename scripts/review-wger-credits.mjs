@@ -10,6 +10,9 @@ const snapshot = JSON.parse(
   await readFile('public/exercise-data/wger-snapshot.3b62c20f.json', 'utf8')
 );
 const records = new Map((await fetchAllExercises()).map((record) => [record.id, record]));
+const videos = JSON.parse(
+  await readFile('src/features/exercise-library/videoCredits.json', 'utf8')
+);
 const credits = {};
 const translations = {};
 function sourceLink(value) {
@@ -49,6 +52,23 @@ for (const record of snapshot.records) {
     throw new Error('Review changed exercise or license ' + record.id);
   }
   reviewTranslationCredits(record, current);
+  const clip = videos[record.id];
+  if (clip) {
+    const video = current.videos.find((item) => item.id === clip.id);
+    if (
+      !video ||
+      video.exercise !== record.sourceId ||
+      clip.name !== record.name ||
+      video.video !== `https://wger.de/media/exercise-video/${record.sourceId}/${clip.file}` ||
+      video.license !== 2 ||
+      video.license_author !== clip.author ||
+      video.license_object_url ||
+      video.license_author_url ||
+      video.license_derivative_source_url ||
+      video.license_title
+    )
+      throw new Error('Review changed video or credit ' + record.id);
+  }
   for (const url of record.imageUrls) {
     const image = current.images.find((item) => item.image === url);
     if (!image || ![1, 2, 3].includes(image.license) || !Number.isSafeInteger(image.id)) {

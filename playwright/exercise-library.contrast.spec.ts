@@ -308,10 +308,10 @@ for (const colorScheme of ['dark', 'light'] as const) {
       expect(await contrastProblems(page)).toEqual([]);
     });
 
-    test('the open "Data source" footer', async ({ page }) => {
+    test('the open library status footer', async ({ page }) => {
       await openExercises(page);
-      await page.getByText(/^data source/i).click();
-      await expect(page.getByText(/active source/i)).toBeVisible();
+      await page.getByText(/^library status/i).click();
+      await expect(page.getByText(/sync status/i)).toBeVisible();
       expect(await contrastProblems(page)).toEqual([]);
     });
 

@@ -1,4 +1,5 @@
-import { Lightbulb } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight, RotateCcw, Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import spanishCatalogGuides from '../spanishCatalogGuides.json';
 import { spanishVariationGuides } from '../spanishVariationGuides';
@@ -14,6 +15,9 @@ import {
 import type { ExerciseLibraryRecord } from '../types';
 
 const spanishCatalog = new Map(Object.entries(spanishCatalogGuides));
+
+const demoButton =
+  'grid size-11 place-items-center rounded-lg bg-violet-400/20 text-white disabled:opacity-40';
 
 const guides = new Map([
   ['wger:1748', ['setup', 'pressOut', 'return']],
@@ -85,15 +89,9 @@ function selectGuide(
 }
 
 const disclosure = 'cursor-pointer py-3 text-sm font-semibold text-white/90 marker:text-violet-300';
-export function ExerciseInstructions({
-  exercise,
-  locale,
-  description,
-}: {
-  exercise: ExerciseLibraryRecord;
-  locale: string;
-  description: string;
-}) {
+type GuideProps = { exercise: ExerciseLibraryRecord; locale: string; description: string };
+
+function useGuide({ exercise, locale, description }: GuideProps) {
   const { t } = useTranslation();
   const labels = guides.get(exercise.id);
   const prefix = 'exerciseGuide.' + exercise.id.slice('wger:'.length);
@@ -112,8 +110,86 @@ export function ExerciseInstructions({
           .map((text) => ({ text, label: '' }))
       : []);
   const prose = guide?.length === 1 ? guide[0] : undefined;
+  const source =
+    exercise.id === 'wger:12' ? description.replace(/sides\.b$/, 'sides.') : description;
   const { intro, steps } =
-    authoredSteps.length || prose ? { intro: '', steps: authoredSteps } : sourceGuide(description);
+    authoredSteps.length || prose ? { intro: '', steps: authoredSteps } : sourceGuide(source);
+  return {
+    t,
+    labels,
+    prefix,
+    variation,
+    fallback,
+    sourceInEnglish,
+    authoredSteps,
+    prose,
+    intro,
+    steps,
+  };
+}
+
+export function ExerciseWalkthrough(props: GuideProps) {
+  const { t, fallback, prose, steps } = useGuide(props);
+  const [index, setIndex] = useState(0);
+  const text = steps[index]?.text ?? prose ?? props.description;
+  if (!hasInstructions(text)) return null;
+  return (
+    <section className="border-b border-white/10 bg-violet-400/10 px-4 py-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-violet-200">
+          {t('exerciseGuide.walkthrough')} {steps.length > 1 && `· ${index + 1} / ${steps.length}`}
+        </h3>
+        {steps.length > 1 && (
+          <div className="flex gap-1">
+            <button
+              type="button"
+              className={demoButton}
+              disabled={index === 0}
+              aria-label={t('exerciseGuide.previousStep')}
+              onClick={() => setIndex(index - 1)}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              className={demoButton}
+              aria-label={t(
+                index === steps.length - 1 ? 'exerciseGuide.replay' : 'exerciseGuide.nextStep'
+              )}
+              onClick={() => setIndex((index + 1) % steps.length)}
+            >
+              {index === steps.length - 1 ? <RotateCcw size={18} /> : <ChevronRight size={18} />}
+            </button>
+          </div>
+        )}
+      </div>
+      <p
+        aria-live="polite"
+        aria-atomic="true"
+        lang={fallback ? 'en' : undefined}
+        className="mt-2 text-sm leading-relaxed text-white"
+      >
+        {steps[index]?.label && <strong className="block">{steps[index].label}</strong>}
+        {text}
+      </p>
+    </section>
+  );
+}
+
+export function ExerciseInstructions(props: GuideProps) {
+  const { description } = props;
+  const {
+    t,
+    labels,
+    prefix,
+    variation,
+    fallback,
+    sourceInEnglish,
+    authoredSteps,
+    prose,
+    intro,
+    steps,
+  } = useGuide(props);
   return (
     <section className="min-w-0 space-y-4 break-words text-[15px] leading-relaxed text-white/85">
       <h3 className="text-xl font-bold tracking-tight text-white">{t('exerciseGuide.how')}</h3>

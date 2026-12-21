@@ -112,10 +112,6 @@ function SourceDetails({
         </CardHeader>
         <CardContent className="space-y-4 text-sm text-muted-foreground">
           <div className="flex items-center justify-between">
-            <span>{t('exercises.library.status.active_source')}</span>
-            <span className="uppercase tracking-[0.18em] text-muted-foreground">{source}</span>
-          </div>
-          <div className="flex items-center justify-between">
             <span>{t('exercises.library.status.stale')}</span>
             <span>{isStale ? t('exercises.library.status.yes') : t('exercises.library.status.no')}</span>
           </div>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Heart, Link2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -14,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { resolveExerciseLibraryDisplayContent } from '../display';
 import type { ExerciseLibraryRecord } from '../types';
 import { ExerciseCredits } from './ExerciseCredits';
-import { ExerciseInstructions } from './ExerciseInstructions';
+import { ExerciseInstructions, ExerciseWalkthrough } from './ExerciseInstructions';
 import { ExerciseDemonstration } from './ExerciseDemonstration';
 import { ExerciseLibraryMedia } from './ExerciseLibraryMedia';
 
@@ -57,6 +58,7 @@ function DetailBody({
 }) {
   const { t } = useTranslation();
   const haptics = useHaptics();
+  const [demoInfo, setDemoInfo] = useState<HTMLDivElement | null>(null);
   const { isFavorite, toggleFavorite } = usePreferencesStore();
   const favorite = isFavorite(exercise.id);
   const displayContent = resolveExerciseLibraryDisplayContent(exercise, locale);
@@ -86,7 +88,19 @@ function DetailBody({
       ) : null}
       <ScrollArea className="min-h-0 flex-1">
         <ExerciseDemonstration
+          infoTarget={demoInfo}
           id={exercise.id}
+          guide={
+            <ExerciseWalkthrough
+              key={exercise.id + locale}
+              exercise={exercise}
+              locale={locale}
+              description={displayContent.description}
+            />
+          }
+          searchName={
+            exercise.source === 'wger' ? (exercise.localizedContent?.en?.name ?? exercise.name) : ''
+          }
           name={displayContent.name}
           mediaClassName={cn(
             'relative shrink-0 overflow-hidden border-b border-white/10',
@@ -231,7 +245,13 @@ function DetailBody({
                   )}
                 </div>
               </section>
-              <ExerciseCredits exercise={exercise} locale={locale} />
+              <details>
+                <summary className="cursor-pointer py-3 text-sm text-white/75 marker:text-violet-300">
+                  {t('exerciseGuide.moreDetails')}
+                </summary>
+                <div ref={setDemoInfo} className="space-y-2 px-5 pb-4 text-sm text-white/80" />
+                <ExerciseCredits exercise={exercise} locale={locale} />
+              </details>
             </details>
           </div>
           <aside>

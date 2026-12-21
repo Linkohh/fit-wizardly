@@ -1,6 +1,21 @@
 {
     "exerciseGuide": {
+        "moreDetails": "Details",
+        "searchPrivacy": "Datenschutz bei der Suche",
         "loadDemo": "Demo laden",
+        "wgerDemoNotice": "Beim Laden dieses Videos erhält wger die Übung und deine IP-Adresse.",
+        "walkthrough": "Anleitung",
+        "previousStep": "Vorheriger Schritt",
+        "nextStep": "Nächster Schritt",
+        "findDemo": "Öffne die Anleitung und suche auf CrossFitOS nach ähnlichen Übungen anhand des Namens.",
+        "demoSearchNotice": "Suche bei CrossFitOS nach einer Übung. Beim Abspielen erhält CrossFitOS deine IP-Adresse.",
+        "demoSearch": "Übungsname",
+        "searchDemos": "Suchen",
+        "chooseDemo": "Wähle eine ähnliche Übung. Geräte und Bewegung können von der Anleitung unten abweichen.",
+        "noDemoMatches": "Keine Treffer. Versuche einen kurzen englischen Namen wie „squat“.",
+        "changeDemo": "Ändern",
+        "retryDemo": "Erneut versuchen",
+        "invalidDemoSearch": "Gib nur den Übungsnamen mit 2 bis 80 Zeichen ein.",
         "demoNotice": "Beim Laden erhält CrossFitOS die gewählte Übung und deine IP-Adresse.",
         "demoUnavailable": "Die Demo ist nicht verfügbar. Die Anleitung findest du unten.",
         "textCredit": "Text",
@@ -502,20 +517,19 @@
                 "save": "Eigene Übung speichern"
             },
             "toast": {
-                "refreshed": "Übungsbibliothek von wger aktualisiert",
-                "refresh_failed": "Live-Aktualisierung fehlgeschlagen. Die aktuelle lokale Quelle bleibt erhalten.",
+                "refreshed": "Übungsbibliothek aktualisiert",
+                "refresh_failed": "Aktualisierung fehlgeschlagen. Gespeicherte Übungen bleiben verfügbar.",
                 "name_required": "Name der eigenen Übung ist erforderlich",
                 "saved": "Eigene Übung gespeichert"
             },
             "status": {
-                "summary": "Datenquelle",
-                "summary_refresh_unavailable": "Datenquelle (Aktualisierung nicht verfügbar)",
+                "summary": "Bibliotheksstatus",
+                "summary_refresh_unavailable": "Bibliotheksstatus (Update nicht verfügbar)",
                 "backup_title": "Backup-Start aktiv",
-                "backup_description": "Die Übungsbibliothek wurde aus einer lokalen Quelle gestartet und übernimmt Live-Daten erst nach erfolgreicher Prüfung.",
+                "backup_description": "Gespeicherte Übungen sind während der Aktualisierung verfügbar.",
                 "live_title": "Live-Katalog verfügbar",
-                "live_description": "Die Bibliothek nutzt verifizierte Live-Inhalte vom öffentlichen wger-Endpunkt.",
-                "source_title": "Katalogquelle",
-                "active_source": "Aktive Quelle",
+                "live_description": "Deine Bibliothek ist aktuell.",
+                "source_title": "Updates",
                 "stale": "Veraltet",
                 "yes": "Ja",
                 "no": "Nein",
@@ -524,7 +538,7 @@
                 "never": "Nie",
                 "refresh": "Katalog aktualisieren",
                 "error_title": "Live-Aktualisierung nicht verfügbar",
-                "error_description": "Der lokale Übungskatalog bleibt verfügbar. Live-Inhalte von wger werden genutzt, sobald eine Aktualisierung erfolgreich ist.",
+                "error_description": "Du kannst die gespeicherte Bibliothek nutzen. Versuche es später erneut.",
                 "issue_title": "Problem bei der Katalogaktualisierung",
                 "reason_http": "Der Übungsdienst hat mit einem Fehler geantwortet (HTTP {{code}}).",
                 "reason_timeout": "Der Übungsdienst hat zu lange für die Antwort gebraucht.",
@@ -537,10 +551,8 @@
                 "open": "{{name}} öffnen",
                 "favorite_add": "Zu Favoriten hinzufügen",
                 "favorite_remove": "Aus Favoriten entfernen",
-                "fallback_description": "Öffne diese Übung, um verifizierte Bewegungsdetails und Quellen-Metadaten zu sehen.",
-                "open_details": "Details öffnen",
-                "source_wger": "wger-Inhalt",
-                "source_local": "lokales Backup"
+                "fallback_description": "Öffne die Übung für die Anleitung.",
+                "open_details": "Details öffnen"
             }
         }
     },
@@ -603,12 +615,12 @@
     "legal": {
         "privacy": {
             "recipients": {
-                "crossfitos": "Du kannst die Anleitung ohne Demo lesen. Wenn du „Demo laden“ auswählst, erhält unser Server die Übungs-ID und kann die Demo bei CrossFitOS anfordern. Dein Gerät lädt das Video oder die Bilder direkt von CrossFitOS. Dabei erhält CrossFitOS deine IP-Adresse und die angeforderte Übung. Wir speichern deine Auswahl nicht."
+                "crossfitos": "Du kannst die Anleitung ohne Demo lesen. Mit „Demo laden“ kann unser Server eine Übung bei CrossFitOS anfordern oder nach ihrem Namen suchen. Auch deine Suchanfragen gehen an CrossFitOS. Beim Laden der Medien erhält CrossFitOS deine IP-Adresse und die angeforderte Übung. Wir speichern keine Demo-Einstellung. Videos sind optional. Beim Laden eines wger-Videos erhält wger die Übung und deine IP-Adresse."
             }
         },
         "terms": {
             "licence": {
-                "demos": "Die optionalen Demos stammen von CrossFitOS. Öffne den Quellenhinweis unter einer Demo, um die Quelle und die Lizenz CC BY-SA 4.0 zu sehen."
+                "demos": "Optionale Demos stammen von CrossFitOS und wger. Quelle und Lizenz CC BY-SA 4.0 findest du bei jeder Demo."
             }
         },
         "footer": {

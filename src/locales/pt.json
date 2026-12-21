@@ -1,6 +1,21 @@
 {
     "exerciseGuide": {
+        "moreDetails": "Detalhes",
+        "searchPrivacy": "Privacidade da pesquisa",
         "loadDemo": "Carregar demonstração",
+        "wgerDemoNotice": "Ao carregar este vídeo, você compartilha o exercício e seu endereço IP com o wger.",
+        "walkthrough": "Guia passo a passo",
+        "previousStep": "Passo anterior",
+        "nextStep": "Próximo passo",
+        "findDemo": "Abra o guia e busque demonstrações relacionadas no CrossFitOS pelo nome.",
+        "demoSearchNotice": "Busque pelo nome no CrossFitOS. Ao abrir a demonstração, seu endereço IP é compartilhado com o CrossFitOS.",
+        "demoSearch": "Nome do movimento",
+        "searchDemos": "Buscar",
+        "chooseDemo": "Escolha uma demonstração relacionada. O equipamento e o movimento podem diferir das instruções abaixo.",
+        "noDemoMatches": "Sem resultados. Tente um nome curto em inglês, como “squat”.",
+        "changeDemo": "Trocar",
+        "retryDemo": "Tentar novamente",
+        "invalidDemoSearch": "Use apenas o nome do movimento, com 2 a 80 caracteres.",
         "demoNotice": "Ao carregar a demonstração, você compartilha o exercício e seu endereço IP com a CrossFitOS.",
         "demoUnavailable": "Demonstração indisponível. Siga as instruções abaixo.",
         "textCredit": "Texto",
@@ -454,12 +469,12 @@
     "legal": {
         "privacy": {
             "recipients": {
-                "crossfitos": "Você pode ler as instruções sem ver a demonstração. Sempre que você seleciona Carregar demonstração, nosso servidor recebe o identificador do exercício e pode solicitar a demonstração ao CrossFitOS. Seu dispositivo carrega o vídeo ou as imagens diretamente do CrossFitOS, que recebe seu endereço IP e o exercício solicitado. Não salvamos sua escolha."
+                "crossfitos": "Você pode ler os passos sem demonstração. Ao selecionar Carregar demonstração, nosso servidor pode solicitar um exercício ou buscá-lo pelo nome no CrossFitOS. As buscas enviadas também vão para o CrossFitOS. Seu dispositivo carrega a mídia diretamente do CrossFitOS, que recebe seu endereço IP e o movimento solicitado. Não salvamos sua preferência. Os vídeos são opcionais. Ao carregar um vídeo do wger, você compartilha o exercício e seu endereço IP com o wger."
             }
         },
         "terms": {
             "licence": {
-                "demos": "As demonstrações opcionais são do CrossFitOS. Abra os créditos abaixo da demonstração para consultar a fonte e a licença CC BY-SA 4.0."
+                "demos": "As demonstrações opcionais são do CrossFitOS e do wger. Consulte a fonte e a licença CC BY-SA 4.0 em cada demonstração."
             }
         },
         "footer": {
@@ -571,20 +586,19 @@
                 "save": "Salvar exercício personalizado"
             },
             "toast": {
-                "refreshed": "Biblioteca de exercícios atualizada pela wger",
-                "refresh_failed": "Falha na atualização online. Mantendo a fonte local atual.",
+                "refreshed": "Biblioteca atualizada",
+                "refresh_failed": "Falha ao atualizar. Seus exercícios continuam disponíveis.",
                 "name_required": "O nome do exercício personalizado é obrigatório",
                 "saved": "Exercício personalizado salvo"
             },
             "status": {
-                "summary": "Fonte de dados",
-                "summary_refresh_unavailable": "Fonte de dados (atualização indisponível)",
+                "summary": "Estado da biblioteca",
+                "summary_refresh_unavailable": "Estado da biblioteca (atualização indisponível)",
                 "backup_title": "Inicialização de backup ativa",
-                "backup_description": "A biblioteca de exercícios iniciou a partir de uma fonte local e só usará dados online depois que a validação for bem-sucedida.",
+                "backup_description": "Você pode usar os exercícios salvos durante a atualização.",
                 "live_title": "Catálogo online disponível",
-                "live_description": "A biblioteca está usando conteúdo online verificado do endpoint público da wger.",
-                "source_title": "Fonte do catálogo",
-                "active_source": "Fonte ativa",
+                "live_description": "Sua biblioteca está atualizada.",
+                "source_title": "Atualizações",
                 "stale": "Desatualizado",
                 "yes": "Sim",
                 "no": "Não",
@@ -593,7 +607,7 @@
                 "never": "Nunca",
                 "refresh": "Atualizar catálogo",
                 "error_title": "Atualização online indisponível",
-                "error_description": "O catálogo local de exercícios continua disponível. O conteúdo online da wger será usado quando uma atualização for bem-sucedida.",
+                "error_description": "Você pode usar a biblioteca salva. Tente novamente mais tarde.",
                 "issue_title": "Problema na atualização do catálogo",
                 "reason_http": "O serviço de exercícios respondeu com um erro (HTTP {{code}}).",
                 "reason_timeout": "O serviço de exercícios demorou demais para responder.",
@@ -606,10 +620,8 @@
                 "open": "Abrir {{name}}",
                 "favorite_add": "Adicionar aos favoritos",
                 "favorite_remove": "Remover dos favoritos",
-                "fallback_description": "Abra este exercício para ver os detalhes verificados do movimento e os metadados da fonte.",
-                "open_details": "Abrir detalhes",
-                "source_wger": "conteúdo da wger",
-                "source_local": "backup local"
+                "fallback_description": "Abra o exercício para ver as instruções.",
+                "open_details": "Abrir detalhes"
             }
         }
     },
