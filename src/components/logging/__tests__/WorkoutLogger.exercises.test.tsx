@@ -217,4 +217,15 @@ describe('WorkoutLogger across exercises', () => {
         expect(screen.getByText('Workout summary')).toBeInTheDocument();
         expect(store.startWorkout).not.toHaveBeenCalled();
     });
+
+    it('can finish when the only completed sets belong to a swapped-out exercise', () => {
+        store.set({
+            ...freshWorkout(),
+            priorSets: [{ exerciseId: 'dip', sets: [{ setNumber: 1, completed: true }] }],
+        });
+
+        renderLogger();
+
+        expect(screen.getByRole('button', { name: 'Finish workout' })).toBeEnabled();
+    });
 });

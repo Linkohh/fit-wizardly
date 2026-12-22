@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { confirmHealthSyncConsent } from '@/lib/healthConsent';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { clearLocalUserData } from '@/lib/storage/clearLocalUserData';
 import { translate } from '@/lib/translate';
@@ -26,7 +27,7 @@ function isOffline(): boolean {
 export async function prepareSignOut(userId: string): Promise<{ pending: number }> {
   if (isSupabaseConfigured() && !isOffline()) {
     try {
-      await syncAll(userId);
+      if (await confirmHealthSyncConsent()) await syncAll(userId);
     } catch (error) {
       console.error('[FitWizard] Sync before sign-out failed.', error);
     }

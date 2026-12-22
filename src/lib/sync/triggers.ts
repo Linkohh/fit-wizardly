@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { confirmHealthSyncConsent } from '@/lib/healthConsent';
 import { appStorage } from '@/lib/storage/appStorage';
 import { isNativeApp } from '@/lib/platform';
 import { translate } from '@/lib/translate';
@@ -64,7 +65,7 @@ export function startSync(userId: string, options: StartSyncOptions = {}): () =>
   const cleanups: Array<() => void> = [];
 
   const runOnce = async (): Promise<SyncResult | null> => {
-    if (stopped || isOffline()) return null;
+    if (stopped || isOffline() || !(await confirmHealthSyncConsent()) || stopped) return null;
     return syncAll(userId, { client: options.client });
   };
 
@@ -104,7 +105,9 @@ export function startSync(userId: string, options: StartSyncOptions = {}): () =>
     running = true;
     let result: SyncResult | null = null;
     try {
-      result = stopped || isOffline() ? null : await syncAll(userId, { client: options.client, uploadLocalOnly: true });
+      if (!stopped && !isOffline() && (await confirmHealthSyncConsent()) && !stopped) {
+        result = await syncAll(userId, { client: options.client, uploadLocalOnly: true });
+      }
     } finally {
       running = false;
     }
@@ -184,6 +187,7 @@ export function stopSync(): void {
 }
 
 /** Runs a sync now for the signed-in user, for the Profile Retry button. */
-export function retrySync(userId: string): Promise<SyncResult> {
+export async function retrySync(userId: string): Promise<SyncResult> {
+  if (!(await confirmHealthSyncConsent())) return { pulled: 0, pushed: 0, failed: 0 };
   return syncAll(userId);
 }

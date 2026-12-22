@@ -38,6 +38,7 @@ import { AccountDeletionSection } from '@/components/account/AccountDeletionSect
 import { toast } from 'sonner';
 import { BodyTracker } from '@/components/measurements/BodyTracker';
 import { requestConsentModal } from '@/lib/consent';
+import { StopCloudBackupRow } from '@/components/legal/StopCloudBackupRow';
 import { AboutSupportCard } from '@/components/about/AboutSupportCard';
 import { SyncStatusRow } from '@/components/sync/SyncStatusRow';
 import { WorkoutRemindersCard } from '@/components/notifications/WorkoutRemindersCard';
@@ -462,6 +463,8 @@ export function Profile() {
                                     </span>
                                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
                                 </Button>
+
+                                <StopCloudBackupRow />
 
                                 <RefreshExerciseDataRow />
 

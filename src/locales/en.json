@@ -995,14 +995,14 @@
             "title": "Medical Disclaimer",
             "warning_title": "Critical Warning",
             "warning_text": "FitWizard is NOT a doctor. The generated workouts are for educational purposes only.",
-            "content_p1": "The content provided by FitWizard, including workout plans, nutritional suggestions, and chat responses, is for educational and entertainment purposes only and is not intended as medical advice.",
+            "content_p1": "The content provided by FitWizard, including workout plans, nutrition estimates and exercise demonstrations, is for educational and informational purposes only and is not medical advice.",
             "content_p2": "Always consult a qualified healthcare professional before starting any new exercise program, especially if you have pre-existing health conditions, injuries, or concerns.",
             "content_p3": "By using FitWizard, you acknowledge that you are responsible for your own health decisions and that the creators of this application are not liable for any injuries or health issues that may result from following generated workout plans."
         },
         "draft": {
             "title": "Draft for review",
             "text": "These documents are pending legal review and may change before publication. The effective date has not been set.",
-            "dates": "Last revised December 21, 2026"
+            "dates": "Last revised December 22, 2026"
         },
         "privacy": {
             "title": "Privacy Policy",
@@ -1010,7 +1010,7 @@
             "summary": {
                 "title": "Scope and key privacy choices",
                 "p1": "This Privacy Policy explains how FitWizard handles personal information on the web and in its mobile apps. You can plan and record workouts without an account. In guest mode, your training records remain on your device.",
-                "p2": "Signing in enables cloud synchronization. This can upload records you created as a guest, including nutrition entries, body measurements and recovery assessments.",
+                "p2": "Signing in enables cloud synchronization. Health and fitness records, including ones you created as a guest, such as nutrition entries, body measurements and recovery assessments, are uploaded only after you also agree on a separate screen.",
                 "p3": "Crash reporting, usage analytics and third-party food searches are optional and off by default. You control each separately. We do not sell personal information, display ads or track you across other apps or websites."
             },
             "collect": {
@@ -1024,17 +1024,19 @@
                 "account": "Account data, if you sign in: your email address and a profile with a display name (taken from your email address) and your timezone. To sign in, we email you a link and a 6-digit code. The code is used once and is not stored by the app.",
                 "settings": "Preferences include your privacy choices, language and theme. Synchronization metadata identifies changed records and the time of each change, separately from the records’ contents.",
                 "technical": "Our hosting provider receives your IP address and details about your browser or device when it handles a request.",
-                "not_collected": "FitWizard does not access your location, contacts, camera, photos, or health records from other apps."
+                "not_collected": "FitWizard does not access your location, contacts, camera, photos, or health records from other apps.",
+                "notes": "Notes and other text: anything you type into notes, names of custom exercises or foods, or search boxes. Please do not enter information you do not want stored.",
+                "motion": "Device motion: on phones, the welcome screen can use the motion sensor for a tilt effect, after any permission your device requires. Motion readings are not stored or sent anywhere."
             },
             "storage": {
                 "title": "Storage and synchronization",
                 "device": "On your device: in the app's own storage (IndexedDB in a browser, app storage files on iPhone and Android) and, for small settings, in browser storage. FitWizard adds no encryption of its own; your device's protections, such as a screen lock, apply.",
                 "session": "Your sign-in: when you sign in, a sign-in token from our authentication provider (Supabase) is saved on your device so you stay signed in after you close the app or browser. In a browser it's kept in this site's local storage; in the iPhone and Android apps it's kept in the app's private preferences. It identifies your session only and holds no workout or health data. Signing out deletes it from your device.",
-                "cloud": "When you sign in, Supabase stores your synchronized records in a cloud database. Access rules restrict each account to its own records. The hosting region is pending confirmation.",
-                "sync": "What syncs: your plans, workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises and favourite exercises. The app syncs when you sign in, when your device comes back online, when you return to the app, and shortly after each change. Nothing is sent while you are offline or signed out; changes made while signed out are sent the next time you sign in.",
+                "cloud": "When you sign in, Supabase stores your synchronized records in a cloud database. Access rules restrict each account to its own records. Health and fitness records reach that database only after you agree on the separate consent screen. You may ask us which region hosts the database.",
+                "sync": "The timing below applies to health and fitness records once you have agreed to back them up. What syncs: your plans, workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises and favourite exercises. The app syncs when you sign in, when your device comes back online, when you return to the app, and shortly after each change. Nothing is sent while you are offline or signed out; changes made while signed out are sent the next time you sign in.",
                 "first_sign_in": "The first time you sign in on a device, the app keeps your account's copy of any record that exists in both places, and uploads only the records that exist only on that device.",
                 "sign_out": "Signing out: the app syncs one last time, warns you if any changes haven't been backed up yet, and then erases your training data from the device. Your account keeps the synced copy.",
-                "transfers": "Supabase, Vercel, Sentry and PostHog are based in the United States. Your information may be processed outside your country of residence. The applicable transfer safeguards for data leaving the European Economic Area or the United Kingdom are under review."
+                "transfers": "Our service providers include companies based in the United States, and FitWizard is operated from the United States. If you use it from another country, your information is processed in the United States and possibly other countries, whose data protection laws may differ from yours. You may ask us what safeguards apply to a particular provider."
             },
             "recipients": {
                 "title": "Service providers and disclosures",
@@ -1049,12 +1051,13 @@
                 "posthog": "If you enable “Share anonymous usage statistics,” PostHog EU Cloud (Frankfurt, Germany) receives screen and feature events. These may include your goal type, training frequency, exercise count, session length and platform. Events exclude names, email addresses, account IDs, measurements, weights, repetitions, recovery answers and meal contents. We remove query strings, identifiers and invitation codes from page paths. PostHog receives your IP address during transmission. A random device identifier groups events until you disable analytics. Session recording, automatic click tracking and surveys are disabled.",
                 "app_stores": "Apple and Google distribute the app and collect their own data under their own policies. Workout reminders and rest-timer alerts in the iPhone and Android apps are local notifications: the app schedules them on your device, only after you allow notifications, and nothing about them leaves your device. Your reminder settings stay on the device and are not synced.",
                 "off_features": "Social circles and the coach portal are switched off and collect nothing. We will update this policy before turning either on.",
-                "no_sale": "We do not sell or rent your data, and we do not share it for advertising."
+                "no_sale": "We do not sell or rent your data, and we do not share it for advertising.",
+                "github": "Android test builds downloaded from GitHub ask GitHub whether a newer version exists and download updates from it. GitHub receives your IP address and request details."
             },
             "purposes": {
                 "title": "Purposes of processing",
                 "features": "We use the information you enter to generate plans, record workouts and meals, and display your progress. These functions run on your device in guest mode.",
-                "sync": "When you sign in, we synchronize your records across devices. These records may include sensitive health information. The legal bases for processing, including the conditions for synchronizing health information, remain under review.",
+                "sync": "Synchronization keeps your records across devices. When you sign in, your account details, favourite exercises, library settings and viewed exercises are stored in your account. Health and fitness records are synchronized only after you give explicit consent on a separate screen.",
                 "sign_in": "We use your email address and session information to authenticate you and secure your account.",
                 "lookups": "We process exercise searches and requests for demonstrations. With your permission, we also send food searches to Open Food Facts.",
                 "crashes": "With your permission, we use diagnostic reports to identify and correct errors.",
@@ -1064,17 +1067,17 @@
             "retention": {
                 "title": "Data retention",
                 "device": "On your device: until you delete it in the app, use Erase data on this device, clear the app's or the browser's data, or uninstall the app.",
-                "cloud": "Your account retains synchronized records until you delete them or close the account. Your device keeps the latest 20 plans, but older plans may remain in your account. To propagate deletions across devices, the service uses a deletion marker containing a record ID or log date and the deletion time. The timing of permanent server removal is under review.",
+                "cloud": "Your account retains synchronized records until you delete them or close the account. Your device keeps the latest 20 plans, but older plans may remain in your account. So that deletions reach your other devices, the service keeps a deletion marker containing a record ID or log date and the deletion time, which may remain until you delete your account.",
                 "account": "Your email address, your profile and the record of which exercises you viewed are kept until you delete your account.",
                 "code": "Sign-in codes work once and expire after a short time.",
                 "session": "The sign-in token on your device: until you sign out, delete your account, or clear the app's or the browser's data.",
                 "ip": "To limit each address to 60 requests a minute, our server functions keep your IP address in memory with a request count. They never write it to disk, log it or share it, but it can stay in memory until that server instance shuts down. Vercel's own request logs follow Vercel's policy.",
-                "third_parties": "Retention periods for Sentry reports, PostHog events and Vercel Web Analytics statistics are pending confirmation, as are Sentry and PostHog IP retention settings and the Sentry and Vercel processing regions. Open Food Facts, wger, CrossFitOS and API Ninjas apply their own retention policies."
+                "third_parties": "Crash reports, usage events and web analytics statistics are kept by Sentry, PostHog and Vercel for the periods set by our plan and settings with each provider, and no longer than needed to fix errors and understand usage. You may ask us for the current periods. Open Food Facts, wger, CrossFitOS, API Ninjas and GitHub apply their own retention policies."
             },
             "choices": {
                 "title": "Your rights and controls",
-                "consent": "Open Profile → Details → Privacy Settings to enable or disable crash reporting, usage statistics and food lookup independently. All three are off by default. Disabling an option stops future sharing for that feature immediately.",
-                "export": "Export: Profile → Details → Export Data (JSON) saves a file, in a common machine-readable format, with what the app keeps about you: plans (including a workout in progress), workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises, exercise favourites and collections, your wizard and onboarding answers, the date you agreed to these terms and your usage-statistics and food-lookup choices, and, if you are signed in, your account email and profile.",
+                "consent": "Open Profile → Details → Privacy Settings to enable or disable crash reporting, usage statistics and food lookup independently. All three are off by default. Disabling an option stops future sharing for that feature immediately. While signed in, you can withdraw your consent to cloud storage with Profile → Details → Stop cloud backup; this stops synchronization and signs you out. Delete your account to remove the copy already stored.",
+                "export": "Export: Profile → Details → Export Data (JSON) saves a file, in a common machine-readable format, with what the app keeps about you: plans (including a workout in progress), workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises, exercise favourites and collections, your wizard and onboarding answers, the date you agreed to these terms and your crash-report, usage-statistics and food-lookup choices, and, if you are signed in, your account email and profile.",
                 "delete_items": "You can delete plans, meals, custom foods, saved meals and body measurements in the app. When signed in, changes are synchronized with your account and other devices.",
                 "guest": "No account: use FitWizard without signing in, and your training data stays on your device. To remove it, use Profile → Details → Erase data on this device.",
                 "rights": "Depending on applicable law, you may request access, correction, deletion, portability or restriction of processing, object to processing, or lodge a complaint with your local data protection authority. Where processing relies on consent, you can withdraw it at any time without affecting prior lawful processing. Use the controls described here or contact the operator for assistance. We respond to privacy requests within one month."
@@ -1087,7 +1090,8 @@
                 "by_email": "If you cannot sign in, you may request deletion by email from the address associated with your account using the subject “Delete my account.” We will verify your address and delete the account within 30 days. This option requires a support address, which has not yet been published.",
                 "circles": "If you created a circle or challenge, it stays for its other members, with you removed as its creator.",
                 "other_devices": "Other devices where you were signed in keep their copy on the device until you sign out there, or uninstall the app.",
-                "what_may_remain": "Copies may remain in routine database backups until those backups expire. The backup retention period is pending confirmation. Providers may retain information already received under their own policies."
+                "what_may_remain": "Copies may remain in routine database backups until our database provider overwrites or deletes them on its normal schedule. Providers may retain information already received under their own policies, and we may keep what the law requires us to keep.",
+                "by_email_filled": "If you cannot sign in, you may request deletion by emailing {{email}} from the address associated with your account, with the subject “Delete my account.” We will verify your address and delete the account within 30 days."
             },
             "security": {
                 "title": "Information security",
@@ -1095,22 +1099,42 @@
             },
             "children": {
                 "title": "Children’s privacy",
-                "p1": "FitWizard is not directed to children. The minimum age for use is pending confirmation. If you believe a child has provided personal information, contact the operator to request review and deletion."
+                "p1": "FitWizard is for people aged 18 or older and is not directed to children. If you believe someone under 18 has provided personal information, contact the operator to request review and deletion."
             },
             "contact": {
                 "title": "Data controller and privacy requests",
-                "p1": "The operator responsible for processing personal information will publish its legal name, mailing address and privacy contact email before this policy takes effect."
+                "p1": "The operator responsible for processing personal information will publish its legal name, mailing address and privacy contact email before this policy takes effect.",
+                "p1_filled": "{{legalName}}, {{address}}, is responsible for processing your personal information. Send privacy requests to {{email}}."
             },
             "changes": {
                 "title": "Changes to this policy",
-                "p1": "We will revise this policy as our data practices change and update the revision date. We will notify you in the app before material changes take effect."
+                "p1": "We will revise this policy as our data practices change and update the revision date. Before a material change takes effect, the app will ask you to review and accept the updated documents. Where the law requires your consent for a change, we will ask for it."
+            },
+            "disclosures": {
+                "title": "Legal and other disclosures",
+                "law": "We may disclose information if the law, a court order or another valid legal process requires it, or if we believe in good faith that it is necessary to protect the safety of a person, to investigate fraud or abuse, or to establish or defend legal claims.",
+                "transfer": "If FitWizard is reorganized, transferred or sold, information may pass to the new operator, who must honor this policy for it. We will notify you in the app, and we will obtain any consent the law requires before health data is transferred.",
+                "breach": "If a security incident affects your information, we will notify you and the authorities as applicable law requires."
+            },
+            "health": {
+                "title": "Consumer health data",
+                "intro": "This section applies to information about your physical or mental health, including under laws such as Washington’s My Health My Data Act and Nevada’s consumer health data law.",
+                "what": "Categories and sources: body measurements, readiness check-ins, nutrition records, training records and physical limitations, all entered by you or calculated from what you enter.",
+                "use": "Purposes: to provide the features you ask for and, with your consent, to back up and synchronize your records. We do not use this data for advertising.",
+                "share": "Sharing: Supabase processes synchronized records for us. If you turn on usage statistics, PostHog receives limited training details such as goal type and exercise count. We never sell consumer health data.",
+                "rights": "Your rights: you may ask to confirm, access and delete consumer health data, to get a list of those who received it, and to withdraw consent, using the in-app controls or the contact email in this policy."
+            },
+            "states": {
+                "title": "United States privacy rights",
+                "p1": "Depending on the state you live in, you may have the right to know, access, correct, delete and receive a copy of your personal information, and to opt out of its sale, targeted advertising or certain profiling. We do not sell personal information, use it for targeted advertising or profile you in ways that produce legal or similarly significant effects. We will not discriminate against you for using your rights.",
+                "p2": "To make a request, email the contact address in this policy. We may need to verify your identity. If we decline a request, you may appeal by replying with the subject “Privacy appeal.” We will answer appeals within 45 days, and you may also contact your state attorney general."
             }
         },
         "terms": {
             "title": "Terms of Service",
             "acceptance": {
                 "title": "Acceptance and scope",
-                "p1": "These Terms of Service govern your use of the FitWizard website and mobile applications (“FitWizard”). By selecting “I Agree & Continue,” you accept these Terms and acknowledge the Privacy Policy. If you do not agree, do not use FitWizard. Optional data sharing is a separate choice."
+                "p1": "These Terms of Service govern your use of the FitWizard website and mobile applications (“FitWizard”). By selecting “I Agree & Continue,” you accept these Terms and acknowledge the Privacy Policy. If you do not agree, do not use FitWizard. Optional data sharing is a separate choice. You must be 18 or older to use FitWizard."
             },
             "not_medical": {
                 "title": "Fitness information and medical advice",
@@ -1146,24 +1170,62 @@
             },
             "liability": {
                 "title": "Limitation of liability",
-                "p1": "To the extent permitted by applicable law, we disclaim liability for injury, loss or damage arising from your use of FitWizard or its plans. Nothing in these Terms excludes or limits liability or consumer rights that cannot lawfully be excluded or limited."
+                "p1": "To the extent permitted by applicable law, we disclaim liability for injury, loss or damage arising from your use of FitWizard or its plans. Nothing in these Terms excludes or limits liability or consumer rights that cannot lawfully be excluded or limited.",
+                "cap": "TO THE EXTENT THE LAW ALLOWS, WE ARE NOT LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOST DATA OR PROFITS, AND OUR TOTAL LIABILITY FOR ALL CLAIMS IS LIMITED TO THE GREATER OF WHAT YOU PAID US FOR FITWIZARD IN THE PREVIOUS 12 MONTHS OR 50 US DOLLARS."
             },
             "changes": {
                 "title": "Changes, suspension and termination",
-                "p1": "We may revise these Terms and will update the revision date when we do. We will notify you of material changes in the app. You may stop using FitWizard at any time. We may suspend access for misuse of the service."
+                "p1": "We may revise these Terms and will update the revision date when we do. For material changes, the app will ask you to review and accept the new version; if you do not agree, stop using FitWizard. You may stop at any time. We may suspend or end access to the service, including for misuse, and may change or discontinue any feature."
             },
             "law": {
                 "title": "Governing law",
-                "p1": "These Terms do not affect any mandatory protections you have under the laws that apply where you live. The governing jurisdiction is pending confirmation."
+                "p1": "These Terms do not affect any mandatory protections you have under the laws that apply where you live. The governing jurisdiction is pending confirmation.",
+                "p1_filled": "These Terms are governed by the laws of {{governingLaw}}. They do not affect any mandatory protections you have under the laws that apply where you live."
             },
             "contact": {
                 "title": "Service provider and contact",
-                "p1": "The operator’s legal name, mailing address and contact email will be provided before these Terms take effect."
+                "p1": "The operator’s legal name, mailing address and contact email will be provided before these Terms take effect.",
+                "p1_filled": "FitWizard is provided by {{legalName}}, {{address}}. Contact us at {{email}}."
+            },
+            "risk": {
+                "title": "Assumption of risk",
+                "p1": "EXERCISE CARRIES RISKS, INCLUDING MUSCLE AND JOINT INJURY, HEART PROBLEMS, FAINTING, PERMANENT DISABILITY AND DEATH. BY USING FITWIZARD YOU CHOOSE TO TAKE PART VOLUNTARILY AND, TO THE EXTENT THE LAW ALLOWS, YOU ACCEPT THOSE RISKS. FitWizard does not supervise your training, check your form or inspect your equipment. Stop and seek medical help if you feel unwell. In an emergency, call your local emergency number."
+            },
+            "estimates": {
+                "title": "Estimates and no guaranteed results",
+                "p1": "Calories, macros, targets, suggested weights, records and recovery scores are estimates that can be wrong. Injury and equipment filters may miss things. Check that every exercise and food is appropriate for you, including for allergies and medical diets. We do not promise any fitness, health or body result."
+            },
+            "content": {
+                "title": "Ownership and your content",
+                "p1": "The FitWizard name, design, software and original content belong to the operator or its licensors. Open-source and third-party material remains under its own license. These Terms give you a limited, revocable, non-exclusive, non-transferable right to use the service.",
+                "p2": "You keep your rights in what you enter. You allow us to store and process it only to provide and secure the service. If you send us feedback, we may use it without obligation to you. If you believe content in FitWizard infringes your rights, email the contact address with enough detail to find and assess it."
+            },
+            "third_party": {
+                "title": "Third-party services",
+                "p1": "FitWizard relies on and links to services we do not control. Their terms apply to them, and we are not responsible for their content, availability or conduct."
+            },
+            "indemnity": {
+                "title": "Indemnity",
+                "p1": "To the extent the law allows, you will defend and compensate the operator against third-party claims, losses and reasonable costs arising from your breach of these Terms, your unlawful use of the service or your violation of another person’s rights. This does not cover losses caused by our own wrongdoing."
+            },
+            "disputes": {
+                "title": "Resolving disputes",
+                "p1": "Before filing a claim, each side will describe it in writing and allow 30 days to resolve it informally. Claims that are not resolved will be brought in the state or federal courts of the place named under Governing law, and both sides accept those courts. Either side may use small claims court, and nothing here removes a right to sue where you live that the law does not allow you to waive."
+            },
+            "stores": {
+                "title": "App stores",
+                "p1": "If you got the app from Apple or Google, these Terms are between you and the operator, not the store. The store has no duty to provide maintenance or support and is not responsible for claims about the app, including product liability, legal compliance or intellectual property claims. For the Apple version, your license is for Apple devices you own or control under Apple’s usage rules, Apple may refund the purchase price if the app fails to meet a warranty, and Apple and its subsidiaries may enforce these Terms as third-party beneficiaries.",
+                "p2": "You confirm that you are not in a country under a United States embargo or on a United States government list of restricted parties."
+            },
+            "general": {
+                "title": "General terms",
+                "p1": "If part of these Terms cannot be enforced, the rest remains in effect. Not enforcing a term is not a waiver. You may not transfer your rights under these Terms; the operator may transfer them with the service. We are not responsible for delays or failures beyond our reasonable control. Sections that by their nature should continue, including risk, warranties, liability, indemnity and disputes, survive termination. These Terms and the Privacy Policy are the whole agreement about FitWizard. The English version controls if translations differ, unless the law where you live requires otherwise."
             }
         },
         "footer": {
             "guidance": "Plans are general fitness guidance, not medical advice. Check with a healthcare professional before starting a new program."
-        }
+        },
+        "effective": "Effective {{date}}"
     },
     "recovery": {
         "title": "Today's Readiness",
@@ -1312,17 +1374,17 @@
             "cancel": "Cancel",
             "template_saved": "Template saved"
         },
-            "energyBalance": {
-                "title": "Energy Balance",
-                "subtitle": "Calories eaten against body weight",
-                "window_label": "Days shown",
-                "empty": "Log meals and weigh-ins to see how your intake and weight move together",
-                "avg_intake": "Average intake: {{value}} kcal/day",
-                "weight_change": "Weight change: {{value}} {{unit}}",
-                "need_weigh_ins": "Add two weigh-ins in this period to see your weight trend",
-                "intake_series": "Calories",
-                "weight_series": "Weight ({{unit}})"
-            }
+        "energyBalance": {
+            "title": "Energy Balance",
+            "subtitle": "Calories eaten against body weight",
+            "window_label": "Days shown",
+            "empty": "Log meals and weigh-ins to see how your intake and weight move together",
+            "avg_intake": "Average intake: {{value}} kcal/day",
+            "weight_change": "Weight change: {{value}} {{unit}}",
+            "need_weigh_ins": "Add two weigh-ins in this period to see your weight trend",
+            "intake_series": "Calories",
+            "weight_series": "Weight ({{unit}})"
+        }
     },
     "weeklyGoal": {
         "remaining_one": "Just 1 more workout to go!",
@@ -1402,7 +1464,17 @@
         "crash_reports_description": "When the app hits an error, send the error details, app version, browser and device type to Sentry so we can fix it.",
         "analytics_label": "Share anonymous usage statistics",
         "analytics_description": "Send which screens you open and which features you use (for example, that a plan was made) to PostHog (EU) and Vercel Web Analytics, with no name or email.",
-        "change_later": "Change these at any time in Profile → Details → Privacy Settings."
+        "change_later": "Change these at any time in Profile → Details → Privacy Settings.",
+        "welcome_badge": "Welcome Flow",
+        "welcome_title": "Welcome to FitWizard",
+        "agree_heading": "Before we start, please agree:",
+        "medical": "I understand this is <strong>not medical advice</strong>.",
+        "consult": "I will consult a doctor before starting new exercises.",
+        "local": "My data stays <strong>on this device</strong> unless I sign in to sync it.",
+        "food_label": "Third-party food search",
+        "food_description": "Allow Open Food Facts lookups when you search foods. Your search text or barcode and your IP address are sent to their servers to fetch results.",
+        "age": "I am 18 or older.",
+        "risk": "I exercise at my own risk."
     },
     "auth": {
         "unavailable_title": "Account features unavailable",
@@ -1470,5 +1542,15 @@
             "try_again": "Try again",
             "go_home": "Go home"
         }
+    },
+    "healthConsent": {
+        "title": "Back up your health and fitness data?",
+        "body": "Signing in can copy your workouts, body measurements, readiness check-ins, nutrition and achievements to your account, stored with our database provider Supabase. Your Privacy Policy explains how it is used.",
+        "agree": "I am 18 or older and I agree that FitWizard stores this health and fitness data in my account.",
+        "continue": "Turn on backup",
+        "not_now": "Not now",
+        "failed": "That choice could not be saved. Check your connection and try again.",
+        "stop": "Stop cloud backup",
+        "stopped": "Cloud backup stopped and you are signed out. Your data stays on this device."
     }
 }

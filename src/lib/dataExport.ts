@@ -26,8 +26,10 @@ import { useAuthStore } from '@/stores/authStore';
 import {
     ANALYTICS_CONSENT_STORAGE_KEY,
     CONSENT_STORAGE_KEY,
+    CRASH_REPORTS_CONSENT_STORAGE_KEY,
     NUTRITION_LOOKUP_CONSENT_STORAGE_KEY,
 } from '@/lib/consent';
+import { healthSyncConsent } from '@/lib/healthConsent';
 import { shareNative } from '@/hooks/useShare';
 import { isNativeApp } from '@/lib/platform';
 
@@ -53,6 +55,9 @@ export interface ConsentExport {
     consentGivenAt: string | null;
     analytics: boolean;
     nutritionLookup: boolean;
+    crashReports: boolean;
+    /** When the person agreed to store health data in their account, or null. */
+    healthSyncGivenAt: string | null;
 }
 
 export interface TrainingPreferencesExport {
@@ -164,6 +169,8 @@ export function buildUserDataExport(
             consentGivenAt: sources.consent.consentGivenAt,
             analytics: sources.consent.analytics,
             nutritionLookup: sources.consent.nutritionLookup,
+            crashReports: sources.consent.crashReports,
+            healthSyncGivenAt: sources.consent.healthSyncGivenAt,
         },
         account: {
             email: sources.account.email,
@@ -234,6 +241,8 @@ export function collectUserDataExportSources(): UserDataExportSources {
             consentGivenAt: readLocalStorage(CONSENT_STORAGE_KEY),
             analytics: readLocalStorage(ANALYTICS_CONSENT_STORAGE_KEY) === 'true',
             nutritionLookup: readLocalStorage(NUTRITION_LOOKUP_CONSENT_STORAGE_KEY) === 'true',
+            crashReports: readLocalStorage(CRASH_REPORTS_CONSENT_STORAGE_KEY) === 'true',
+            healthSyncGivenAt: healthSyncConsent(useAuthStore.getState().user)?.givenAt ?? null,
         },
         account: {
             email: auth.user?.email ?? null,

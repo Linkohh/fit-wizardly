@@ -1,5 +1,5 @@
 import { matchesSetup, movementId } from '@/lib/equipmentRules';
-import { replacePrescription, swapInSession } from '@/lib/workoutSwap';
+import { replacePrescription, swapInSession, usedMovements } from '@/lib/workoutSwap';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { toast } from 'sonner';
@@ -217,11 +217,7 @@ export const usePlanStore = create<PlanState>()(
         )
           return;
         if (
-          day.exercises.some(
-            (item, i) =>
-              movementId(item.exercise) === movementId(next) ||
-              live?.replacements?.[i]?.exercise.id === next.id
-          )
+          usedMovements(day.exercises, live?.replacements).includes(movementId(next))
         )
           return;
         const replacement = replacePrescription(day.exercises[index], next, plan.selections);

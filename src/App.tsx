@@ -23,6 +23,8 @@ import { OfflineBanner } from "@/components/ui/offline-banner";
 import { useGlobalClickFeedback } from "@/hooks/useGlobalClickFeedback";
 import { Footer } from "@/components/Footer";
 import { ConsentModal } from "@/components/legal/ConsentModal";
+import { HealthConsentDialog } from '@/components/legal/HealthConsentDialog';
+import { healthSyncConsent } from '@/lib/healthConsent';
 import { InstallCoachHost } from "@/components/install/InstallCoachHost";
 import { BrandLoadingScreen } from "@/components/brand/BrandLoadingScreen";
 import { cn } from "@/lib/utils";
@@ -395,7 +397,8 @@ const App = () => {
   // Cloud sync for training data (Lane E Day 6): runs on sign-in, coming back
   // online, returning to the app, and 2 s after a change. Loaded lazily so the
   // sync engine and collections stay out of the startup bundle.
-  const signedInUserId = !isLoading && user ? user.id : null;
+  // Health data uploads only after explicit consent (HealthConsentDialog).
+  const signedInUserId = !isLoading && user && healthSyncConsent(user) ? user.id : null;
   useEffect(() => {
     if (!signedInUserId || !isSupabaseConfigured()) {
       return;
@@ -439,6 +442,7 @@ const App = () => {
                 <Header />
                 <EdgeSwipeBack />
                 <ConsentModal />
+                <HealthConsentDialog />
                 <InstallCoachHost />
                 {import.meta.env.VITE_ANDROID_PREVIEW_UPDATES === 'true' && isAndroid && (
                   <Suspense fallback={null}>

@@ -2,12 +2,22 @@
 
 > **Draft for review (L9).** The English and Spanish texts are pending legal review. No effective date has been set. This checklist is internal.
 
-- Last revised December 21, 2026
+- Last revised December 22, 2026
 - The welcome reader and Legal page share the ordering in `src/components/legal/policyData.ts` and the text in `src/locales/en.json` and `src/locales/es.json`.
 - Confirm the operator, jurisdiction, contact details, age policy and processing arrangements before release. Verify the deletion mailbox and response commitments before offering deletion by email.
 - **Account-deletion page for Google Play:** `/legal?tab=privacy#delete-account` on the production web origin.
 - **Source:** [`docs/store/DATA_INVENTORY.md`](store/DATA_INVENTORY.md), current through #100 (crash-report and analytics consent split, #98; PostHog, #75; deleted-item wipe, #96 and #97; local notifications, #89).
 - **GDPR pre-review:** [`docs/store/GDPR_PRE_REVIEW.md`](store/GDPR_PRE_REVIEW.md). The clean copy for the reviewer is [`docs/store/PRIVACY_FOR_REVIEW.md`](store/PRIVACY_FOR_REVIEW.md).
+
+## Where to fill in the operator facts
+
+`src/lib/operator.ts` holds the legal name, address, support email, governing law, effective date and the reviewed flag. Both documents pick them up in English and Spanish, and the draft notice is removed only when every one is set. The other rows below are still edited in the locale files.
+
+Decided 2026-12-22: the minimum age is **18**, and the health-data consent screen (DEBT-155) is built. The agreement is stored in the account's Supabase user metadata, so it needs no migration.
+
+## Promises the text now makes (keep them true)
+
+Set provider retention so data is not kept longer than needed; answer privacy requests within one month and appeals within 45 days; delete accounts requested by email within 30 days; answer questions about hosting region, retention periods and transfer safeguards; notify people of security incidents as law requires; have processor agreements in place.
 
 ## Values still to fill in
 
@@ -19,11 +29,11 @@ These internal review items are not approved policy language. Once verified, upd
 | `region` | [Lincoln confirms: Supabase project region] | Lincoln, from the Supabase dashboard |
 | `email` | [Lincoln confirms: public support email] | Lincoln (not a personal address) |
 | `jurisdiction` | [Lincoln confirms: governing law] | Lincoln, with the lawyer |
-| `age` | 13 [Lincoln confirms: minimum age; 16 recommended for the EU] | Lincoln (see the pre-review, Art. 8) |
+| `age` | 18 (decided; stated in the Terms, Policy and welcome screen) | Done |
 | `backup` | [Lincoln confirms: Supabase backup period] | Lincoln, from the Supabase plan |
 | `transfers` | [Lincoln confirms: each DPA accepted, and the transfer mechanism per provider] | Lincoln (pre-review, Art. 28 and Arts. 44–49) |
 | `basis` | [lawyer confirms] | The reviewer (each legal basis is a proposal) |
-| `syncConsent` | [Lincoln confirms: the explicit-consent step at first sign-in is built before launch] | Lincoln; not built yet (pre-review, Art. 9) |
+| `syncConsent` | Built (`HealthConsentDialog`); the lawyer confirms the wording | The reviewer |
 | `wipe` | [Lincoln confirms: live once migration 009 is applied to production] | Lincoln, at L2 step 5 |
 | `sentryRegion`, `sentryRetention`, `sentryIp` | EU (Frankfurt) or US; 90 days; the IP setting | Lincoln at L6 |
 | `posthogIp`, `posthogRetention` | "Discard client IP data"; the plan default | Lincoln at L6 |
@@ -34,7 +44,7 @@ These internal review items are not approved policy language. Once verified, upd
 
 # Privacy Policy
 
-**Draft for review** · Last revised December 21, 2026
+**Draft for review** · Last revised December 22, 2026
 
 These documents are pending legal review and may change before publication. The effective date has not been set.
 
@@ -190,7 +200,7 @@ We will revise this policy as our data practices change and update the revision 
 
 # Terms of Service
 
-**Draft for review** · Last revised December 21, 2026
+**Draft for review** · Last revised December 22, 2026
 
 These documents are pending legal review and may change before publication. The effective date has not been set.
 

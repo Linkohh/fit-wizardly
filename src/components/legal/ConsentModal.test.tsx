@@ -1,5 +1,5 @@
 import '@/lib/i18n';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ANDROID_BACK_EVENT } from '@/lib/androidBack';
@@ -12,6 +12,7 @@ import {
   CRASH_REPORTS_CONSENT_STORAGE_KEY,
   NUTRITION_LOOKUP_CONSENT_STORAGE_KEY,
 } from '@/lib/consent';
+import { OPERATOR } from '@/lib/operator';
 
 const CRASH_LABEL = /Send crash reports/i;
 const ANALYTICS_LABEL = /Share anonymous usage statistics/i;
@@ -152,6 +153,34 @@ describe('ConsentModal', () => {
     expect(screen.getByTestId('consent-tray')).toBeInTheDocument();
     expect(screen.getByText('Welcome to FitWizard')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /I Agree & Continue/i })).toBeInTheDocument();
+  });
+
+  it('asks again once newer published documents take effect, keeping earlier choices', () => {
+    const blank = { ...OPERATOR };
+    Object.assign(OPERATOR, {
+      legalName: 'A', address: 'B', email: 'c@example.com', governingLaw: 'D',
+      effectiveDate: '2027-02-01', legallyReviewed: true,
+    });
+    localStorage.setItem(CONSENT_STORAGE_KEY, '2027-01-01T00:00:00.000Z');
+    localStorage.setItem(CRASH_REPORTS_CONSENT_STORAGE_KEY, 'true');
+
+    renderConsentModal();
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+
+    expect(screen.getByTestId('consent-tray')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: CRASH_LABEL })).toBeChecked();
+    // Accepting once is enough, even though the effective date is still ahead.
+    fireEvent.click(screen.getByRole('button', { name: /I Agree & Continue/i }));
+    expect(localStorage.getItem('fitwizard_policy_version')).toBe('2027-02-01');
+    cleanup();
+    renderConsentModal();
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.queryByTestId('consent-tray')).not.toBeInTheDocument();
+    Object.assign(OPERATOR, blank);
   });
 
   it('stays hidden when consent was already stored', () => {

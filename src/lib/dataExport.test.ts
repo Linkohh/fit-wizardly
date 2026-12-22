@@ -19,6 +19,7 @@ import { useOnboardingStore } from '@/stores/onboardingStore';
 import { useAuthStore } from '@/stores/authStore';
 import {
     ANALYTICS_CONSENT_STORAGE_KEY,
+    CRASH_REPORTS_CONSENT_STORAGE_KEY,
     CONSENT_STORAGE_KEY,
     NUTRITION_LOOKUP_CONSENT_STORAGE_KEY,
 } from '@/lib/consent';
@@ -51,7 +52,7 @@ const sources: UserDataExportSources = {
     },
     wizardDraft: { currentStepIndex: 1 },
     onboarding: { isComplete: true },
-    consent: { consentGivenAt: '2026-11-01T00:00:00.000Z', analytics: false, nutritionLookup: true },
+    consent: { consentGivenAt: '2026-11-01T00:00:00.000Z', analytics: false, nutritionLookup: true, crashReports: false, healthSyncGivenAt: null },
     account: { email: 'a@example.com', profile: { id: 'user-a', display_name: 'A' } },
 };
 
@@ -179,12 +180,15 @@ describe('export covers every persisted user-data store', () => {
     it('includes the consent flags', () => {
         window.localStorage.setItem(CONSENT_STORAGE_KEY, '2026-11-01T00:00:00.000Z');
         window.localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, 'true');
+        window.localStorage.setItem(CRASH_REPORTS_CONSENT_STORAGE_KEY, 'true');
         window.localStorage.setItem(NUTRITION_LOOKUP_CONSENT_STORAGE_KEY, 'false');
 
         expect(collectUserDataExportSources().consent).toEqual({
             consentGivenAt: '2026-11-01T00:00:00.000Z',
             analytics: true,
             nutritionLookup: false,
+            crashReports: true,
+            healthSyncGivenAt: null,
         });
     });
 
