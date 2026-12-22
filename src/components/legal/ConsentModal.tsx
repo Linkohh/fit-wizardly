@@ -11,6 +11,7 @@ import {
   SheetHeader,
 } from '@/components/ui/sheet';
 import {
+  ACCEPTED_VERSION_STORAGE_KEY,
   ANALYTICS_CONSENT_STORAGE_KEY,
   CONSENT_REQUEST_EVENT,
   CONSENT_RESOLVED_EVENT,
@@ -18,6 +19,7 @@ import {
   CRASH_REPORTS_CONSENT_STORAGE_KEY,
   NUTRITION_LOOKUP_CONSENT_STORAGE_KEY,
 } from '@/lib/consent';
+import { OPERATOR, isPolicyPublished } from '@/lib/operator';
 import { PolicyReader, type PolicyKind } from './PolicyReader';
 
 /** Stores an opt-in as 'true', or removes the key for "no". */
@@ -27,6 +29,11 @@ function writeOptIn(key: string, optedIn: boolean): void {
   } else {
     localStorage.removeItem(key);
   }
+}
+
+/** True until this person has accepted the documents that are now published. */
+function needsReacceptance(): boolean {
+  return isPolicyPublished() && localStorage.getItem(ACCEPTED_VERSION_STORAGE_KEY) !== OPERATOR.effectiveDate;
 }
 
 export function ConsentModal() {
@@ -72,7 +79,11 @@ export function ConsentModal() {
   useEffect(() => {
     const hasConsented = localStorage.getItem(CONSENT_STORAGE_KEY);
 
-    if (!hasConsented) {
+    if (!hasConsented || needsReacceptance()) {
+      // Returning users keep the choices they made before.
+      setCrashReportsOptIn(localStorage.getItem(CRASH_REPORTS_CONSENT_STORAGE_KEY) === 'true');
+      setAnalyticsOptIn(localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY) === 'true');
+      setNutritionLookupOptIn(localStorage.getItem(NUTRITION_LOOKUP_CONSENT_STORAGE_KEY) === 'true');
       const timer = setTimeout(() => setOpen(true), 500);
       return () => clearTimeout(timer);
     }
@@ -102,6 +113,7 @@ export function ConsentModal() {
     // goes last. Turning a toggle off stops that tool at once: Sentry.close(),
     // posthog.opt_out_capturing() and unmounting Vercel Analytics all run from it.
     localStorage.setItem(CONSENT_STORAGE_KEY, new Date().toISOString());
+    if (isPolicyPublished()) localStorage.setItem(ACCEPTED_VERSION_STORAGE_KEY, OPERATOR.effectiveDate);
     writeOptIn(CRASH_REPORTS_CONSENT_STORAGE_KEY, crashReportsOptIn);
     writeOptIn(ANALYTICS_CONSENT_STORAGE_KEY, analyticsOptIn);
     writeOptIn(NUTRITION_LOOKUP_CONSENT_STORAGE_KEY, nutritionLookupOptIn);
@@ -117,7 +129,7 @@ export function ConsentModal() {
       return;
     }
 
-    if (localStorage.getItem(CONSENT_STORAGE_KEY)) {
+    if (localStorage.getItem(CONSENT_STORAGE_KEY) && !needsReacceptance()) {
       setOpen(false);
     }
   };
@@ -184,6 +196,10 @@ export function ConsentModal() {
                 <li className="flex items-start gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/80" />
                   <span>{t('consent.age', 'I am 18 or older.')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/80" />
+                  <span>{t('consent.risk', 'I exercise at my own risk.')}</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/80" />

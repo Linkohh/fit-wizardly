@@ -15,6 +15,10 @@
 
 Decided 2026-12-22: the minimum age is **18**, and the health-data consent screen (DEBT-155) is built. The agreement is stored in the account's Supabase user metadata, so it needs no migration.
 
+## Promises the text now makes (keep them true)
+
+Set provider retention so data is not kept longer than needed; answer privacy requests within one month and appeals within 45 days; delete accounts requested by email within 30 days; answer questions about hosting region, retention periods and transfer safeguards; notify people of security incidents as law requires; have processor agreements in place.
+
 ## Values still to fill in
 
 These internal review items are not approved policy language. Once verified, update both launch languages and refresh the review copies.

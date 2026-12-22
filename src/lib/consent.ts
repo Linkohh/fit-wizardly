@@ -1,4 +1,6 @@
 export const CONSENT_STORAGE_KEY = 'fitwizard_consent_v1';
+/** The effective date of the published documents this person accepted. */
+export const ACCEPTED_VERSION_STORAGE_KEY = 'fitwizard_policy_version';
 export const CONSENT_RESOLVED_EVENT = 'fitwizard:consent-resolved';
 export const CONSENT_REQUEST_EVENT = 'fitwizard:consent-request';
 /** Product analytics opt-in: PostHog and Vercel Web Analytics. */

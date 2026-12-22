@@ -38,6 +38,8 @@ export const PRIVACY_SECTIONS: readonly PolicySection[] = [
             ['legal.privacy.collect.account'],
             ['legal.privacy.collect.settings'],
             ['legal.privacy.collect.technical'],
+            ['legal.privacy.collect.notes'],
+            ['legal.privacy.collect.motion'],
         ],
         closing: [['legal.privacy.collect.not_collected']],
     },
@@ -67,11 +69,21 @@ export const PRIVACY_SECTIONS: readonly PolicySection[] = [
             ['legal.privacy.recipients.api_ninjas', 'https://api-ninjas.com'],
             ['legal.privacy.recipients.sentry', 'https://sentry.io/privacy/'],
             ['legal.privacy.recipients.posthog', 'https://posthog.com/privacy'],
+            ['legal.privacy.recipients.github', 'https://docs.github.com/site-policy/privacy-policies/github-privacy-statement'],
         ],
         closing: [
             ['legal.privacy.recipients.app_stores'],
             ['legal.privacy.recipients.off_features'],
             ['legal.privacy.recipients.no_sale'],
+        ],
+    },
+    {
+        id: 'disclosures',
+        title: ['legal.privacy.disclosures.title'],
+        items: [
+            ['legal.privacy.disclosures.law'],
+            ['legal.privacy.disclosures.transfer'],
+            ['legal.privacy.disclosures.breach'],
         ],
     },
     {
@@ -125,6 +137,22 @@ export const PRIVACY_SECTIONS: readonly PolicySection[] = [
         ],
     },
     {
+        id: 'consumer-health-data',
+        title: ['legal.privacy.health.title'],
+        paragraphs: [['legal.privacy.health.intro']],
+        items: [
+            ['legal.privacy.health.what'],
+            ['legal.privacy.health.use'],
+            ['legal.privacy.health.share'],
+            ['legal.privacy.health.rights'],
+        ],
+    },
+    {
+        id: 'us-state-rights',
+        title: ['legal.privacy.states.title'],
+        paragraphs: [['legal.privacy.states.p1'], ['legal.privacy.states.p2']],
+    },
+    {
         id: 'security',
         title: ['legal.privacy.security.title'],
         paragraphs: [['legal.privacy.security.p1']],
@@ -168,6 +196,16 @@ export const TERMS_SECTIONS: readonly PolicySection[] = [
         ],
     },
     {
+        id: 'terms-assumption-of-risk',
+        title: ['legal.terms.risk.title'],
+        paragraphs: [['legal.terms.risk.p1']],
+    },
+    {
+        id: 'terms-estimates',
+        title: ['legal.terms.estimates.title'],
+        paragraphs: [['legal.terms.estimates.p1']],
+    },
+    {
         id: 'terms-accounts',
         title: ['legal.terms.accounts.title'],
         paragraphs: [['legal.terms.accounts.p1']],
@@ -192,6 +230,16 @@ export const TERMS_SECTIONS: readonly PolicySection[] = [
         ],
     },
     {
+        id: 'terms-ownership',
+        title: ['legal.terms.content.title'],
+        paragraphs: [['legal.terms.content.p1'], ['legal.terms.content.p2']],
+    },
+    {
+        id: 'terms-third-party',
+        title: ['legal.terms.third_party.title'],
+        paragraphs: [['legal.terms.third_party.p1']],
+    },
+    {
         id: 'terms-no-warranty',
         title: ['legal.terms.warranty.title'],
         paragraphs: [['legal.terms.warranty.p1']],
@@ -199,7 +247,12 @@ export const TERMS_SECTIONS: readonly PolicySection[] = [
     {
         id: 'terms-liability',
         title: ['legal.terms.liability.title'],
-        paragraphs: [['legal.terms.liability.p1']],
+        paragraphs: [['legal.terms.liability.p1'], ['legal.terms.liability.cap']],
+    },
+    {
+        id: 'terms-indemnity',
+        title: ['legal.terms.indemnity.title'],
+        paragraphs: [['legal.terms.indemnity.p1']],
     },
     {
         id: 'terms-changes',
@@ -210,6 +263,21 @@ export const TERMS_SECTIONS: readonly PolicySection[] = [
         id: 'terms-governing-law',
         title: ['legal.terms.law.title'],
         paragraphs: [['legal.terms.law.p1']],
+    },
+    {
+        id: 'terms-disputes',
+        title: ['legal.terms.disputes.title'],
+        paragraphs: [['legal.terms.disputes.p1']],
+    },
+    {
+        id: 'terms-app-stores',
+        title: ['legal.terms.stores.title'],
+        paragraphs: [['legal.terms.stores.p1'], ['legal.terms.stores.p2']],
+    },
+    {
+        id: 'terms-general',
+        title: ['legal.terms.general.title'],
+        paragraphs: [['legal.terms.general.p1']],
     },
     {
         id: 'terms-contact',

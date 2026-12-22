@@ -6,13 +6,13 @@
  */
 export const OPERATOR = {
   /** Legal name of the person or company responsible. */
-  legalName: '',
+  legalName: 'Lincoln Ogden',
   /** Postal address. */
-  address: '',
+  address: 'Remote',
   /** Public support and privacy email, not a personal one. */
-  email: '',
+  email: 'patch.linc@dotmail.com',
   /** For example "the State of California, United States". */
-  governingLaw: '',
+  governingLaw: 'the Commonwealth of Virginia, United States',
   /** The day the documents take effect, as YYYY-MM-DD. */
   effectiveDate: '',
   /** Set to true only after a professional has reviewed both documents. */

@@ -85,8 +85,9 @@ describe('LegalPage account-deletion anchor (Google Play web deletion URL)', () 
     expect(recipients).toHaveTextContent('PostHog EU Cloud (Frankfurt, Germany)');
     expect(recipients).not.toHaveTextContent(/PostHog \(planned\)|not switched on yet|coming soon/i);
     expect(document.getElementById('how-long-we-keep-it')).toHaveTextContent('deletion marker');
-    // Disclose open questions without exposing internal editing instructions.
-    expect(document.body).toHaveTextContent('pending confirmation');
+    // No unfinished statements or internal editing instructions reach readers.
+    expect(document.body).not.toHaveTextContent(/pending confirmation|under review/i);
+    expect(document.getElementById('consumer-health-data')).toHaveTextContent('We never sell consumer health data');
     expect(document.body).not.toHaveTextContent(/Lincoln confirms|lawyer confirms/);
     expect(document.body.textContent).not.toMatch(/\{\{\w+\}\}/);
   });
