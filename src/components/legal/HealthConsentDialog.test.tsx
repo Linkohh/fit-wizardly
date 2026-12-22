@@ -32,6 +32,15 @@ describe('HealthConsentDialog', () => {
     expect(healthSyncConsent(useAuthStore.getState().user)).not.toBeNull();
   });
 
+  it('shows the privacy policy without leaving or agreeing', () => {
+    render(<HealthConsentDialog />);
+    fireEvent.click(screen.getByRole('button', { name: 'Privacy Policy' }));
+    expect(screen.getByText('Scope and key privacy choices')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('button', { name: 'Turn on backup' })).toBeDisabled();
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+
   it('signs out without saving anything on "Not now"', async () => {
     render(<HealthConsentDialog />);
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));

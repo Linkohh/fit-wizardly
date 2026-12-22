@@ -13,7 +13,10 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   prefsQueue: [] as unknown[],
   prefsSync: vi.fn(),
+  consented: vi.fn(async () => true),
 }));
+
+vi.mock('@/lib/healthConsent', () => ({ confirmHealthSyncConsent: mocks.consented }));
 
 vi.mock('@/lib/supabase', () => ({ isSupabaseConfigured: () => mocks.configured }));
 vi.mock('@/lib/sync/engine', () => ({ syncAll: mocks.syncAll, waitForRunningSync: mocks.waitForRunningSync }));
@@ -48,6 +51,13 @@ describe('safe sign-out', () => {
     mocks.pending = 3;
     await expect(prepareSignOut('user-1')).resolves.toEqual({ pending: 3 });
     expect(mocks.syncAll).toHaveBeenCalledWith('user-1');
+  });
+
+  it("doesn't upload on sign-out when consent was withdrawn elsewhere", async () => {
+    mocks.consented.mockResolvedValueOnce(false);
+    mocks.pending = 2;
+    await expect(prepareSignOut('user-1')).resolves.toEqual({ pending: 2 });
+    expect(mocks.syncAll).not.toHaveBeenCalled();
   });
 
   it('also sends and counts queued exercise-favourite changes', async () => {

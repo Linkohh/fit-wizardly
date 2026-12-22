@@ -29,6 +29,24 @@ async function save(value: HealthSyncConsent | null): Promise<void> {
   useAuthStore.setState({ user: data.user });
 }
 
+/**
+ * Asks the server before an upload, because consent may have been withdrawn on
+ * another device while this one still holds the old account details. When it was,
+ * the store is updated so sync stops here too. If the server can't answer, nothing
+ * is uploaded this time.
+ */
+export async function confirmHealthSyncConsent(): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return false;
+    if (healthSyncConsent(data.user)) return true;
+    useAuthStore.setState({ user: data.user });
+  } catch (error) {
+    console.error('[FitWizard] Could not check the backup consent.', error);
+  }
+  return false;
+}
+
 export function grantHealthSyncConsent(): Promise<void> {
   return save({ version: HEALTH_CONSENT_VERSION, givenAt: new Date().toISOString() });
 }

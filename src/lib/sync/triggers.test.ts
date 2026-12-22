@@ -7,7 +7,10 @@ const mocks = vi.hoisted(() => ({
   startSyncCollections: vi.fn(async () => () => undefined),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
+  consented: vi.fn(async () => true),
 }));
+
+vi.mock('@/lib/healthConsent', () => ({ confirmHealthSyncConsent: mocks.consented }));
 
 vi.mock('@/lib/sync/engine', () => ({ syncAll: mocks.syncAll }));
 vi.mock('@/lib/sync/collections', () => ({
@@ -40,6 +43,7 @@ describe('sync triggers', () => {
     mocks.startSyncCollections.mockClear();
     mocks.toastSuccess.mockClear();
     mocks.toastError.mockClear();
+    mocks.consented.mockReset().mockResolvedValue(true);
     const { appStorage } = await import('@/lib/storage/appStorage');
     await appStorage.removeItem('fitwizard-sync-first-upload');
     await appStorage.removeItem('fitwizard-sync-outbox');
@@ -75,6 +79,17 @@ describe('sync triggers', () => {
     stop = sync.startSync('user-2');
     await settle();
     expect(mocks.syncAll).toHaveBeenLastCalledWith('user-2', { client: undefined, uploadLocalOnly: true });
+  });
+
+  it('uploads nothing once consent is withdrawn on another device', async () => {
+    mocks.consented.mockResolvedValue(false);
+    const sync = await load();
+    stop = sync.startSync('user-1', { debounceMs: 0 });
+    await settle();
+    window.dispatchEvent(new Event('online'));
+    await settle();
+    await sync.retrySync('user-1');
+    expect(mocks.syncAll).not.toHaveBeenCalled();
   });
 
   it("doesn't announce a backup when the device had nothing of its own to upload", async () => {
@@ -116,7 +131,8 @@ describe('sync triggers', () => {
     sync.markDirty('workout_logs', 'c');
     expect(mocks.syncAll).not.toHaveBeenCalled();
 
-    vi.advanceTimersByTime(2000);
+    // Async: each run first confirms consent.
+    await vi.advanceTimersByTimeAsync(2000);
     expect(mocks.syncAll).toHaveBeenCalledTimes(1);
   });
 
