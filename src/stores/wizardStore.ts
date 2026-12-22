@@ -1,3 +1,4 @@
+import { missingSetup } from '@/lib/equipmentRules';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { isFeatureEnabled } from '@/lib/featureFlags';
@@ -199,8 +200,8 @@ export const useWizardStore = create<WizardState>()(
             return { valid: !!selections.goal && !!selections.experienceLevel };
           case 'equipment':
             return {
-              valid: selections.equipment.length > 0,
-              message: selections.equipment.length === 0 ? 'Select at least one equipment option' : undefined
+              valid: selections.equipment.length > 0 && !missingSetup(selections.equipment),
+              message: selections.equipment.length === 0 ? 'Select at least one equipment option' : undefined,
             };
           case 'anatomy':
             return {

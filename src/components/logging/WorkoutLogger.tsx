@@ -1,3 +1,8 @@
+import { toast } from 'sonner';
+import { checkedExercise } from '@/lib/equipmentRules';
+import { ExerciseSetup } from '@/components/plan/ExerciseSetup';
+import { ExerciseSwapModal } from '@/components/plan/ExerciseSwapModal';
+import { movementId } from '@/lib/equipmentRules';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -33,7 +38,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from '@/components/ui/alert-dialog';
 import { useTranslation } from 'react-i18next';
 import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { useWorkoutTimer } from '@/hooks/useWorkoutTimer';
@@ -44,6 +49,7 @@ import type { ReadinessEntry } from '@/types/readiness';
 
 export function WorkoutLogger() {
     const { t, i18n } = useTranslation();
+    const [swapping, setSwapping] = useState(false);
     const { planId, dayIndex } = useParams();
     const navigate = useNavigate();
     const haptics = useHaptics();
@@ -56,6 +62,7 @@ export function WorkoutLogger() {
         cancelWorkout,
         logSet,
         skipExercise,
+        swapExercise,
         completeWorkout,
         preferredWeightUnit,
         getLastPerformance,
@@ -154,15 +161,21 @@ export function WorkoutLogger() {
                             {t(
                                 'workoutResume.body',
                                 '{{unfinished}} is still in progress. Resume it, or discard it and start {{requested}}.',
-                                { unfinished: unfinishedWorkout.dayName, requested: requestedDayName },
+                                { unfinished: unfinishedWorkout.dayName, requested: requestedDayName }
                             )}
                         </p>
                         <div className="flex flex-col gap-2 sm:flex-row">
                             <Button
                                 className="flex-1 min-h-[44px]"
-                                onClick={() => navigate(`/workout/${unfinishedWorkout.planId}/${unfinishedWorkout.dayIndex}`)}
+                                onClick={() =>
+                                    navigate(
+                                        `/workout/${unfinishedWorkout.planId}/${unfinishedWorkout.dayIndex}`
+                                    )
+                                }
                             >
-                                {t('workoutResume.resume', 'Resume {{unfinished}}', { unfinished: unfinishedWorkout.dayName })}
+                                {t('workoutResume.resume', 'Resume {{unfinished}}', {
+                                    unfinished: unfinishedWorkout.dayName,
+                                })}
                             </Button>
                             <Button
                                 variant="outline"
@@ -180,23 +193,12 @@ export function WorkoutLogger() {
 
     // Before the !activeWorkout branch: finishing clears activeWorkout.
     if (showSummary && completedLog) {
-        return (
-            <WorkoutSummary
-                log={completedLog}
-                plan={plan}
-                onClose={() => navigate('/plan')}
-            />
-        );
+        return <WorkoutSummary log={completedLog} plan={plan} onClose={() => navigate('/plan')} />;
     }
 
     if (!activeWorkout) {
         if (showReadinessCheck) {
-            return (
-                <ReadinessCheck
-                    onComplete={handleReadinessComplete}
-                    onSkip={handleReadinessSkip}
-                />
-            );
+            return <ReadinessCheck onComplete={handleReadinessComplete} onSkip={handleReadinessSkip} />;
         }
 
         return (
@@ -219,11 +221,12 @@ export function WorkoutLogger() {
 
     const workoutDay = plan.workoutDays[dayIndexNum];
     const currentExercise = activeWorkout.exercises[currentExerciseIndex];
-    const prescription = workoutDay.exercises[currentExerciseIndex];
+    const prescription =
+        activeWorkout.replacements?.[currentExerciseIndex] ?? workoutDay.exercises[currentExerciseIndex];
 
     const totalExercises = activeWorkout.exercises.length;
     const completedExercises = activeWorkout.exercises.filter(
-        e => e.skipped || e.sets.every(s => s.completed)
+        (e) => e.skipped || e.sets.every((s) => s.completed)
     ).length;
 
     const handleSetComplete = (setLog: SetLog) => {
@@ -233,8 +236,8 @@ export function WorkoutLogger() {
         if (prescription.supersetGroup) {
             // Find all indices in this superset group
             const groupIndices = workoutDay.exercises
-                .map((e, i) => e.supersetGroup === prescription.supersetGroup ? i : -1)
-                .filter(i => i !== -1);
+                .map((e, i) => (e.supersetGroup === prescription.supersetGroup ? i : -1))
+                .filter((i) => i !== -1);
 
             if (groupIndices.length > 1) {
                 // Determine next exercise in the loop (A -> B -> A)
@@ -245,14 +248,14 @@ export function WorkoutLogger() {
                 // Only jump if the target has incomplete sets
                 // (Prevents jumping to a fully completed exercise if sets are mismatched)
                 const targetExercise = activeWorkout.exercises[targetExerciseIndex];
-                const hasIncompleteSets = targetExercise.sets.some(s => !s.completed);
+                const hasIncompleteSets = targetExercise.sets.some((s) => !s.completed);
 
                 if (hasIncompleteSets) {
                     setCurrentExerciseIndex(targetExerciseIndex);
 
                     // If moving forward in the superset (A -> B), we typically assume minimal rest.
                     // If looping back (B -> A), we might want the rest timer from B.
-                    // For now, let's respect the rest timer of the *just completed* exercise 
+                    // For now, let's respect the rest timer of the *just completed* exercise
                     // only if we are looping back (completing a full round).
                     if (nextGroupIndex > currentGroupIndex) {
                         return; // Skip rest timer for A -> B transition
@@ -263,7 +266,8 @@ export function WorkoutLogger() {
 
         // Start rest timer if needed
         // Logic: specific rest timer logic for non-superset or end-of-round
-        const isLastSet = currentExerciseIndex === totalExercises - 1 &&
+        const isLastSet =
+            currentExerciseIndex === totalExercises - 1 &&
             currentExercise.sets.every((s, i) => i === setLog.setNumber - 1 || s.completed);
 
         // Don't start timer if it's the very last set of the workout
@@ -294,8 +298,6 @@ export function WorkoutLogger() {
         }
     };
 
-
-
     const handleFinishWorkout = (difficulty?: PerceivedDifficulty) => {
         if (!difficulty) {
             haptics.impact('medium');
@@ -314,10 +316,12 @@ export function WorkoutLogger() {
         navigate('/plan');
     };
 
-    const allSetsCompleted = currentExercise?.sets.every(s => s.completed) || currentExercise?.skipped;
+    const allSetsCompleted = currentExercise?.sets.every((s) => s.completed) || currentExercise?.skipped;
     const isLastExercise = currentExerciseIndex === totalExercises - 1;
     const allExercisesCompleted = completedExercises === totalExercises;
-    const hasLoggedSet = activeWorkout.exercises.some(exercise => exercise.sets.some(set => set.completed));
+    const hasLoggedSet = activeWorkout.exercises.some((exercise) =>
+        exercise.sets.some((set) => set.completed)
+    );
     const lastPerformance = getLastPerformance(currentExercise.exerciseId);
 
     return (
@@ -378,7 +382,7 @@ export function WorkoutLogger() {
                 {/* Warm-Up Sets (only for first compound exercise) */}
                 {currentExerciseIndex === 0 && lastPerformance && (
                     <WarmUpSets
-                        workingWeight={Math.max(...lastPerformance.sets.map(s => s.weight || 0))}
+                        workingWeight={Math.max(...lastPerformance.sets.map((s) => s.weight || 0))}
                         weightUnit={preferredWeightUnit}
                         exerciseName={getExerciseDisplayName(prescription.exercise, i18n.language)}
                     />
@@ -398,7 +402,9 @@ export function WorkoutLogger() {
                     </Button>
 
                     <div className="text-center">
-                        <h2 className="text-xl font-bold">{getExerciseDisplayName(prescription.exercise, i18n.language)}</h2>
+                        <h2 className="text-xl font-bold">
+                            {getExerciseDisplayName(prescription.exercise, i18n.language)}
+                        </h2>
                         <p className="text-sm text-muted-foreground">
                             {currentExerciseIndex + 1} of {totalExercises}
                         </p>
@@ -415,22 +421,76 @@ export function WorkoutLogger() {
                     </Button>
                 </div>
 
+                <div className="mb-4 rounded-xl border p-3">
+                    <ExerciseSetup
+                        exercise={prescription.exercise}
+                        selections={plan.selections}
+                        excluded={activeWorkout.excluded}
+                    />
+                    {currentExercise.sets.some((set) => !set.completed) && (
+                        <Button variant="outline" onClick={() => setSwapping(true)}>
+                            {t('gear.busy')}
+                        </Button>
+                    )}
+                </div>
+                {swapping && (
+                    <ExerciseSwapModal
+                        session
+                        isOpen
+                        onClose={() => setSwapping(false)}
+                        currentExercise={{
+                            ...prescription,
+                            exercise: checkedExercise(prescription.exercise),
+                        }}
+                        selections={{
+                            ...plan.selections,
+                            equipment: plan.selections.equipment.filter(
+                                (tool) => !activeWorkout.excluded?.includes(tool)
+                            ),
+                        }}
+                        used={workoutDay.exercises.flatMap((item, i) => [
+                            movementId(item.exercise),
+                            activeWorkout.exercises[i].exerciseId,
+                        ])}
+                        allowedEquipment={plan.selections.equipment}
+                        onConfirmSetup={(next, excluded, permanent) => {
+                            const undo = swapExercise(dayIndexNum, currentExerciseIndex, next, {
+                                planId: plan.id,
+                                session: true,
+                                excluded,
+                                permanent,
+                            });
+                            if (!undo) {
+                                toast.error(t('gear.failed'));
+                                return;
+                            }
+                            toast.success(t('gear.changed'), {
+                                action: {
+                                    label: t('gear.undo'),
+                                    onClick: () => {
+                                        if (!undo()) toast.error(t('gear.undoExpired'));
+                                    },
+                                },
+                            });
+                        }}
+                    />
+                )}
                 {/* Set Logger */}
                 <div className="space-y-4">
                     {currentExercise.sets.map((set, idx) => (
                         <SetLogger
-                            key={idx}
+                            key={currentExercise.exerciseId + ':' + idx}
                             setNumber={set.setNumber}
                             targetReps={prescription.reps}
                             targetRIR={prescription.rir}
-                            previousSet={
-                                idx > 0 ? currentExercise.sets[idx - 1] : undefined
-                            }
+                            previousSet={idx > 0 ? currentExercise.sets[idx - 1] : undefined}
                             loggedSet={set}
                             lastPerformance={lastPerformance?.sets[idx]}
                             defaultWeightUnit={preferredWeightUnit}
                             onComplete={handleSetComplete}
-                            isActive={!set.completed && currentExercise.sets.slice(0, idx).every(s => s.completed)}
+                            isActive={
+                                !set.completed && currentExercise.sets.slice(0, idx).every((s) => s.completed)
+                            }
                         />
                     ))}
                 </div>
@@ -469,13 +529,14 @@ export function WorkoutLogger() {
                     <AlertDialogContent>
                         <AlertDialogHeader>
                             <AlertDialogTitle>{t('workout.cancel_dialog_title')}</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                {t('workout.cancel_dialog_desc')}
-                            </AlertDialogDescription>
+                            <AlertDialogDescription>{t('workout.cancel_dialog_desc')}</AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                             <AlertDialogCancel>{t('workout.cancel_dialog_continue')}</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleCancel} className="bg-destructive text-destructive-foreground">
+                            <AlertDialogAction
+                                onClick={handleCancel}
+                                className="bg-destructive text-destructive-foreground"
+                            >
                                 {t('workout.cancel_dialog_confirm')}
                             </AlertDialogAction>
                         </AlertDialogFooter>
@@ -486,22 +547,40 @@ export function WorkoutLogger() {
                 <AlertDialog open={showDifficultyDialog} onOpenChange={setShowDifficultyDialog}>
                     <AlertDialogContent className="max-w-md">
                         <AlertDialogHeader>
-                            <AlertDialogTitle>{t('workout.difficulty_title', 'How was the workout?')}</AlertDialogTitle>
+                            <AlertDialogTitle>
+                                {t('workout.difficulty_title', 'How was the workout?')}
+                            </AlertDialogTitle>
                             <AlertDialogDescription>
                                 {t('workout.difficulty_desc', 'Rate the overall perceived difficulty.')}
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <div className="grid gap-2 py-4">
                             {[
-                                { value: 'too_easy', label: 'Too Easy', color: 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-600' },
-                                { value: 'just_right', label: 'Just Right', color: 'bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-600' },
-                                { value: 'challenging', label: 'Challenging', color: 'bg-orange-500/10 hover:bg-orange-500/20 text-orange-600' },
-                                { value: 'too_hard', label: 'Too Hard', color: 'bg-red-500/10 hover:bg-red-500/20 text-red-600' },
+                                {
+                                    value: 'too_easy',
+                                    label: 'Too Easy',
+                                    color: 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-600',
+                                },
+                                {
+                                    value: 'just_right',
+                                    label: 'Just Right',
+                                    color: 'bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-600',
+                                },
+                                {
+                                    value: 'challenging',
+                                    label: 'Challenging',
+                                    color: 'bg-orange-500/10 hover:bg-orange-500/20 text-orange-600',
+                                },
+                                {
+                                    value: 'too_hard',
+                                    label: 'Too Hard',
+                                    color: 'bg-red-500/10 hover:bg-red-500/20 text-red-600',
+                                },
                             ].map((option) => (
                                 <Button
                                     key={option.value}
                                     variant="ghost"
-                                    className={cn("w-full justify-between h-12", option.color)}
+                                    className={cn('w-full justify-between h-12', option.color)}
                                     onClick={() => handleFinishWorkout(option.value as PerceivedDifficulty)}
                                 >
                                     <span>{option.label}</span>
@@ -513,12 +592,11 @@ export function WorkoutLogger() {
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
-
             </main>
 
             {/* Rest Timer Overlay */}
             <RestTimer />
-        </div >
+        </div>
     );
 }
 

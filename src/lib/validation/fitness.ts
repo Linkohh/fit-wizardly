@@ -1,3 +1,4 @@
+import { extras } from '@/lib/equipmentRules';
 import { z } from 'zod';
 
 // ============================================================================
@@ -8,8 +9,21 @@ export const GoalSchema = z.enum(['strength', 'hypertrophy', 'general']);
 export const ExperienceLevelSchema = z.enum(['beginner', 'intermediate', 'advanced']);
 
 export const EquipmentSchema = z.enum([
-    'bodyweight', 'dumbbells', 'barbell', 'kettlebells', 'cables',
-    'machines', 'pullup_bar', 'bench', 'squat_rack', 'resistance_bands'
+    'bodyweight',
+    'dumbbells',
+    'barbell',
+    'kettlebells',
+    'cables',
+    ...extras,
+    'ab_wheel',
+    'mini_band',
+    'stability_ball',
+    'band',
+    'machines',
+    'pullup_bar',
+    'bench',
+    'squat_rack',
+    'resistance_bands',
 ]);
 
 export const MuscleGroupSchema = z.enum([
@@ -20,8 +34,18 @@ export const MuscleGroupSchema = z.enum([
 ]);
 
 export const ConstraintSchema = z.enum([
-    'no_overhead', 'no_heavy_spinal_load', 'no_impact', 'no_rotation',
-    'shoulder_injury', 'back_injury', 'knee_injury', 'wrist_injury'
+    'no_jumping',
+    'balance_issues',
+    'pregnancy',
+    'neck_injury',
+    'no_overhead',
+    'no_heavy_spinal_load',
+    'no_impact',
+    'no_rotation',
+    'shoulder_injury',
+    'back_injury',
+    'knee_injury',
+    'wrist_injury',
 ]);
 
 export const MovementPatternSchema = z.enum([

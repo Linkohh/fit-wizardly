@@ -1,3 +1,4 @@
+import { applyEquipmentRules } from './equipmentRules';
 import { useEffect, useSyncExternalStore } from 'react';
 import type { Exercise } from '@/types/fitness';
 import {
@@ -31,7 +32,7 @@ const EMPTY_STATE: ExerciseRepositoryState = {
 };
 
 let currentState = hydrateState(
-  adaptExerciseLibraryRecordsToExercises(getExerciseLibraryState().records),
+  adaptExerciseLibraryRecordsToExercises(getExerciseLibraryState().records).map(applyEquipmentRules),
   'library'
 );
 let loadPromise: Promise<ExerciseCatalogIndex> | null = null;
@@ -122,10 +123,7 @@ function enrichFromCuratedTwin(exercise: Exercise, twin: Exercise): Exercise {
   };
 }
 
-function mergePlannerExercises(
-  primaryExercises: Exercise[],
-  legacyExercises: Exercise[]
-) {
+function mergePlannerExercises(primaryExercises: Exercise[], legacyExercises: Exercise[]) {
   const curatedByName = new Map<string, Exercise>();
   legacyExercises.forEach((exercise) => {
     const key = buildNameKey(exercise);
@@ -140,7 +138,7 @@ function mergePlannerExercises(
 
   withLegacySource(legacyExercises).forEach((exercise) => {
     const signature = buildExerciseSignature(exercise);
-    if (signatures.has(signature)) {
+    if (signatures.has(signature) && applyEquipmentRules(exercise).needsReview) {
       return;
     }
 
@@ -148,7 +146,8 @@ function mergePlannerExercises(
     merged.push(exercise);
   });
 
-  return merged;
+  // Keep source IDs available for history. Only reviewed setups enter recommendations.
+  return merged.map(applyEquipmentRules);
 }
 
 async function loadLegacyPlannerExercises() {

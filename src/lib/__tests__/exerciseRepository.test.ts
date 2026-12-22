@@ -1,3 +1,4 @@
+import { applyEquipmentRules } from '@/lib/equipmentRules';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -210,7 +211,7 @@ describe('exerciseRepository production asset coverage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps core planner muscle coverage at least at the legacy baseline', async () => {
+  it('preserves core coverage after applying the same corrected muscle labels to both catalogs', async () => {
     const legacyExercises = readExerciseAsset<Exercise[]>(LEGACY_EXERCISES_FILE);
     const wgerSnapshot = readExerciseAsset<unknown>(WGER_SNAPSHOT_FILE);
 
@@ -242,16 +243,15 @@ describe('exerciseRepository production asset coverage', () => {
       'abs',
     ];
 
+    const reviewedLegacy = legacyExercises.map(applyEquipmentRules);
     coreMuscles.forEach((muscle) => {
       expect(
         countPlannerCandidates(mergedExercises, muscle),
         `${muscle} planner coverage`
-      ).toBeGreaterThanOrEqual(countPlannerCandidates(legacyExercises, muscle));
+      ).toBeGreaterThanOrEqual(countPlannerCandidates(reviewedLegacy, muscle));
     });
 
-    expect(
-      mergedExercises.some((exercise) => exercise.primaryMuscles.includes('upper_back'))
-    ).toBe(true);
+    expect(mergedExercises.some((exercise) => exercise.primaryMuscles.includes('upper_back'))).toBe(true);
   });
 
 });

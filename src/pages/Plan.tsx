@@ -1,3 +1,5 @@
+import { checkedExercise } from '@/lib/equipmentRules';
+import { movementId } from '@/lib/equipmentRules';
 import { useState, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
@@ -10,7 +12,17 @@ import { type ExercisePrescription } from '@/types/fitness';
 import { Calendar, Clock, Target, Download, ShieldAlert, Calculator, Save } from 'lucide-react';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { OneRepMaxCalculator } from '@/components/tools/OneRepMaxCalculator';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { ExerciseSwapModal } from '@/components/plan/ExerciseSwapModal';
@@ -43,7 +55,11 @@ export default function PlanPage() {
   const [redactSensitive, setRedactSensitive] = useState(true);
   const [swapModalOpen, setSwapModalOpen] = useState(false);
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
-  const [swapTarget, setSwapTarget] = useState<{ dayIndex: number; exerciseIndex: number; exercise: ExercisePrescription } | null>(null);
+  const [swapTarget, setSwapTarget] = useState<{
+    dayIndex: number;
+    exerciseIndex: number;
+    exercise: ExercisePrescription;
+  } | null>(null);
   const activePlan = currentPlan ?? planHistory[0] ?? null;
   // Coach UI only exists while the coach flag is on (contract #1).
   const isTrainerEnabled = isFeatureEnabled('coach') && isTrainerAuthorized && isTrainerMode;
@@ -104,17 +120,17 @@ export default function PlanPage() {
                 <Save className="h-4 w-4" />
                 Save as Template
               </Button>
-              <SaveTemplateDialog
-                open={saveTemplateOpen}
-                onOpenChange={setSaveTemplateOpen}
-              />
+              <SaveTemplateDialog open={saveTemplateOpen} onOpenChange={setSaveTemplateOpen} />
             </>
           )}
 
           {/* 1RM Calculator Modal */}
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="outline" className="gap-2 w-full sm:w-auto border-dashed border-primary/40 hover:border-primary">
+              <Button
+                variant="outline"
+                className="gap-2 w-full sm:w-auto border-dashed border-primary/40 hover:border-primary"
+              >
                 <Calculator className="h-4 w-4 text-primary" />
                 {t('plan.tools')}
               </Button>
@@ -140,13 +156,13 @@ export default function PlanPage() {
                   <AlertDialogTitle>{t('plan.export_dialog.title')}</AlertDialogTitle>
                 </div>
                 <AlertDialogDescription className="space-y-4 pt-2">
-                  <p>
-                    {t('plan.export_dialog.description')}
-                  </p>
+                  <p>{t('plan.export_dialog.description')}</p>
 
                   <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border">
                     <div className="flex flex-col gap-0.5">
-                      <Label htmlFor="redact-toggle" className="font-medium">{t('plan.export_dialog.privacy_mode')}</Label>
+                      <Label htmlFor="redact-toggle" className="font-medium">
+                        {t('plan.export_dialog.privacy_mode')}
+                      </Label>
                       <span className="text-xs text-muted-foreground">
                         {t('plan.export_dialog.privacy_mode_hint')}
                       </span>
@@ -159,7 +175,8 @@ export default function PlanPage() {
                   </div>
 
                   <p className="text-xs text-muted-foreground border-l-2 border-warning/50 pl-3">
-                    <strong>{t('plan.export_dialog.privacy_notice')}</strong> {t('plan.export_dialog.privacy_notice_text')}
+                    <strong>{t('plan.export_dialog.privacy_notice')}</strong>{' '}
+                    {t('plan.export_dialog.privacy_notice_text')}
                   </p>
                 </AlertDialogDescription>
               </AlertDialogHeader>
@@ -178,9 +195,28 @@ export default function PlanPage() {
       {/* Summary */}
       <Card className="mb-6 border-primary/20 bg-gradient-to-r from-primary/5 to-secondary/5">
         <CardContent className="p-6 flex flex-wrap gap-6">
-          <div className="flex items-center gap-2"><div className="p-2 rounded-full gradient-primary"><Calendar className="h-4 w-4 text-primary-foreground" /></div><span>{activePlan.selections.daysPerWeek} {t('plan.summary.days_week')}</span></div>
-          <div className="flex items-center gap-2"><div className="p-2 rounded-full gradient-primary"><Clock className="h-4 w-4 text-primary-foreground" /></div><span>{activePlan.selections.sessionDuration} {t('plan.summary.min_sessions')}</span></div>
-          <div className="flex items-center gap-2"><div className="p-2 rounded-full gradient-primary"><Target className="h-4 w-4 text-primary-foreground" /></div><span>{formatIdentifierLabel(activePlan.splitType)}</span></div>
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-full gradient-primary">
+              <Calendar className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span>
+              {activePlan.selections.daysPerWeek} {t('plan.summary.days_week')}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-full gradient-primary">
+              <Clock className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span>
+              {activePlan.selections.sessionDuration} {t('plan.summary.min_sessions')}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-full gradient-primary">
+              <Target className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span>{formatIdentifierLabel(activePlan.splitType)}</span>
+          </div>
         </CardContent>
       </Card>
 
@@ -193,7 +229,10 @@ export default function PlanPage() {
             <p className="font-semibold text-orange-200">{t('plan.mrv_warning')}</p>
             <p className="mt-1 text-orange-100/90">
               {mrvWarnings
-                .map((warning) => `${formatIdentifierLabel(warning.muscleGroup)}: ${warning.weeklySets} sets (MRV ${warning.mrv})`)
+                .map(
+                  (warning) =>
+                    `${formatIdentifierLabel(warning.muscleGroup)}: ${warning.weeklySets} sets (MRV ${warning.mrv})`
+                )
                 .join(' • ')}
             </p>
           </CardContent>
@@ -203,7 +242,10 @@ export default function PlanPage() {
       {splitSuggestion && (
         <Card className="mb-6 border-blue-500/30 bg-blue-500/10">
           <CardContent className="p-4 text-sm">
-            <p className="font-semibold text-blue-100">{t('plan.split_recommendation')}{formatIdentifierLabel(splitSuggestion.recommendedSplit)}</p>
+            <p className="font-semibold text-blue-100">
+              {t('plan.split_recommendation')}
+              {formatIdentifierLabel(splitSuggestion.recommendedSplit)}
+            </p>
             <p className="mt-1 text-blue-100/90">{splitSuggestion.rationale}</p>
           </CardContent>
         </Card>
@@ -232,6 +274,7 @@ export default function PlanPage() {
           >
             <WorkoutDayCard
               day={day}
+              selections={activePlan.selections}
               planId={activePlan.id}
               onSwap={(target) => {
                 setSwapTarget(target);
@@ -255,9 +298,30 @@ export default function PlanPage() {
             setSwapModalOpen(false);
             setSwapTarget(null);
           }}
-          currentExercise={swapTarget.exercise}
+          currentExercise={{
+            ...swapTarget.exercise,
+            exercise: checkedExercise(swapTarget.exercise.exercise),
+          }}
+          selections={activePlan.selections}
+          used={activePlan.workoutDays[swapTarget.dayIndex].exercises.map((item) =>
+            movementId(item.exercise)
+          )}
           onSwap={(newExercise) => {
-            swapExercise(swapTarget.dayIndex, swapTarget.exerciseIndex, newExercise);
+            const undo = swapExercise(swapTarget.dayIndex, swapTarget.exerciseIndex, newExercise, {
+              planId: activePlan.id,
+            });
+            if (!undo) {
+              toast.error(t('gear.failed'));
+              return;
+            }
+            toast.success(t('gear.changed'), {
+              action: {
+                label: t('gear.undo'),
+                onClick: () => {
+                  if (!undo()) toast.error(t('gear.undoExpired'));
+                },
+              },
+            });
           }}
           allowedEquipment={activePlan.selections.equipment}
         />

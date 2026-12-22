@@ -1,8 +1,9 @@
+import { matchesSetup, movementId } from './equipmentRules';
 import { normalizeSearchText } from '@/features/exercise-library/recordSearch';
 import type { Exercise } from '@/types/fitness';
 
 export interface SwapCandidateOptions {
-  /** Equipment the user has. Empty or missing means no restriction. */
+  /** Equipment the user has. Missing means no restriction. */
   allowedEquipment?: readonly string[];
   search?: string;
   limit?: number;
@@ -17,8 +18,7 @@ export function isEquipmentAvailable(
   exercise: Exercise,
   allowedEquipment: readonly string[] | undefined
 ): boolean {
-  if (!allowedEquipment || allowedEquipment.length === 0) return true;
-  return exercise.equipment.every((item) => item === 'bodyweight' || allowedEquipment.includes(item));
+  return matchesSetup(exercise, allowedEquipment);
 }
 
 // The same exercise objects are ranked on every keystroke; normalize their text once.
@@ -109,7 +109,7 @@ export function rankSwapCandidates(
   const scored: Array<{ exercise: Exercise; text: number; fit: number; order: number }> = [];
 
   database.forEach((exercise, order) => {
-    if (exercise.id === current.id) return;
+    if (movementId(exercise) === movementId(current)) return;
     if (!isEquipmentAvailable(exercise, allowedEquipment)) return;
 
     const name = nameOf(exercise);

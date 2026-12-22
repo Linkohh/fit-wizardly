@@ -1,3 +1,4 @@
+import { matchesSetup } from './equipmentRules';
 import type {
   Equipment,
   Exercise,
@@ -104,9 +105,7 @@ export function getRecommendedExercisesFromCatalog(
   const index = getIndex(exercises);
   const availableEquipment = new Set(['bodyweight', ...userProfile.equipment]);
 
-  let candidates = index.exercises.filter((exercise) =>
-    exercise.equipment.some((equipment) => availableEquipment.has(equipment))
-  );
+  let candidates = index.exercises.filter((exercise) => matchesSetup(exercise, [...availableEquipment]));
 
   if (userProfile.experienceLevel === 'beginner') {
     candidates = candidates.filter(

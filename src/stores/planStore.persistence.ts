@@ -1,4 +1,11 @@
-import type { PersonalRecord, Plan, WeightUnit, WorkoutLog } from '@/types/fitness';
+import type {
+  ExercisePrescription,
+  ExerciseLog,
+  PersonalRecord,
+  Plan,
+  WeightUnit,
+  WorkoutLog,
+} from '@/types/fitness';
 import type { ActiveWorkout } from '@/stores/planStore.types';
 import { isFiniteNumber, isRecord, sanitizeList, toValidDate } from '@/lib/storage/sanitize';
 
@@ -90,6 +97,44 @@ export function sanitizePersonalRecord(value: unknown): PersonalRecord | null {
   } as unknown as PersonalRecord;
 }
 
+function validSwap(value: unknown): value is ExercisePrescription {
+  if (!isRecord(value) || !isRecord(value.exercise)) return false;
+  const item = value.exercise;
+  return (
+    typeof item.id === 'string' &&
+    typeof item.name === 'string' &&
+    [
+      item.equipment,
+      item.primaryMuscles,
+      item.secondaryMuscles,
+      item.patterns,
+      item.contraindications,
+      item.cues,
+    ].every((field) => Array.isArray(field) && field.every((entry) => typeof entry === 'string')) &&
+    isFiniteNumber(value.sets) &&
+    typeof value.reps === 'string' &&
+    isFiniteNumber(value.restSeconds) &&
+    isFiniteNumber(value.rir)
+  );
+}
+
+function validPriorLog(value: unknown): value is ExerciseLog {
+  return (
+    isRecord(value) &&
+    typeof value.exerciseId === 'string' &&
+    typeof value.exerciseName === 'string' &&
+    Array.isArray(value.sets) &&
+    value.sets.every(
+      (set) =>
+        isRecord(set) &&
+        set.completed === true &&
+        isFiniteNumber(set.weight) &&
+        isFiniteNumber(set.reps) &&
+        isFiniteNumber(set.setNumber)
+    )
+  );
+}
+
 export function sanitizeActiveWorkout(value: unknown): ActiveWorkout | null {
   if (
     !isRecord(value) ||
@@ -107,6 +152,19 @@ export function sanitizeActiveWorkout(value: unknown): ActiveWorkout | null {
   }
 
   return {
+    ...(Array.isArray(value.excluded)
+      ? { excluded: value.excluded.filter((item) => typeof item === 'string') }
+      : {}),
+    ...(Array.isArray(value.priorSets) ? { priorSets: value.priorSets.filter(validPriorLog) } : {}),
+    ...(isRecord(value.replacements)
+      ? {
+          replacements: Object.fromEntries(
+            Object.entries(value.replacements).filter((pair): pair is [string, ExercisePrescription] =>
+              validSwap(pair[1])
+            )
+          ),
+        }
+      : {}),
     planId: value.planId,
     dayIndex: value.dayIndex,
     dayName: value.dayName,

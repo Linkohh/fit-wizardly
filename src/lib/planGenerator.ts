@@ -1,3 +1,4 @@
+import { matchesSetup, movementId, sameMovement } from './equipmentRules';
 import type {
   WizardSelections,
   Plan,
@@ -148,21 +149,16 @@ function getWorkoutDayStructure(splitType: SplitType, daysPerWeek: number): { na
 function filterAvailableExercises(
   exercises: Exercise[],
   equipment: Equipment[],
-  constraints: Constraint[]
+  constraints: Constraint[],
+  level: WizardSelections['experienceLevel']
 ): Exercise[] {
-  return exercises.filter(exercise => {
-    // Must have all required equipment
-    const hasEquipment = exercise.equipment.every(eq => equipment.includes(eq));
-    if (!hasEquipment) return false;
-
-    // Must not have any contraindications that match constraints
-    const hasContraindication = exercise.contraindications.some(
-      contra => constraints.includes(contra)
-    );
-    if (hasContraindication) return false;
-
-    return true;
-  });
+  const unique = new Map<string, Exercise>();
+  for (const exercise of exercises) {
+    if (!matchesSetup(exercise, equipment, constraints, level)) continue;
+    const key = movementId(exercise);
+    if (!unique.has(key) || key === exercise.id) unique.set(key, exercise);
+  }
+  return [...unique.values()];
 }
 
 // Find a matching exercise for superset/contrast
@@ -174,12 +170,13 @@ function findPairExercise(
   usedIds: Set<string>
 ): Exercise | undefined {
   // Look for same muscle group but specific characteristics
-  return available.find(e =>
-    e.id !== primaryExercise.id &&
-    !usedIds.has(e.id) &&
-    e.primaryMuscles.some(m => primaryExercise.primaryMuscles.includes(m)) &&
-    (!requiredType || e.type === requiredType) &&
-    (!requiredStability || e.stabilityLevel === requiredStability)
+  return available.find(
+    (e) =>
+      e.id !== primaryExercise.id &&
+      !usedIds.has(e.id) &&
+      sameMovement(primaryExercise, e) &&
+      (!requiredType || e.type === requiredType) &&
+      (!requiredStability || e.stabilityLevel === requiredStability)
   );
 }
 
@@ -458,7 +455,7 @@ export function generatePlanFromExercises(
   const dayStructures = getWorkoutDayStructure(splitType, daysPerWeek);
 
   // Filter available exercises
-  const availableExercises = filterAvailableExercises(exercises, equipment, constraints);
+  const availableExercises = filterAvailableExercises(exercises, equipment, constraints, experienceLevel);
 
   // Get rep range for goal
   // Get rep range for goal (Legacy support but Phase logic overrides)
@@ -553,7 +550,17 @@ export function generatePlanFromExercises(
     dayMuscles.forEach(muscle => allocate(muscle, Infinity));
 
     // Keep each muscle's exercises together, in the day's muscle order.
-    const exercises = dayMuscles.flatMap(muscle => exercisesByMuscle.get(muscle) ?? []);
+    const exercises = dayMuscles.flatMap((muscle) => {
+      const group = exercisesByMuscle.get(muscle) ?? [];
+      if (group.some((item) => item.supersetGroup != null)) return group;
+      // Keep compound lifts first and only group accessories within a muscle.
+      const compounds = group.filter((item) => !item.exercise.patterns.includes('isolation'));
+      const accessories = group.filter((item) => item.exercise.patterns.includes('isolation'));
+      return [
+        ...compounds,
+        ...accessories.sort((a, b) => a.exercise.equipment.join().localeCompare(b.exercise.equipment.join())),
+      ];
+    });
 
     // Estimate duration (3 min per set average)
     const estimatedDuration = Math.round(totalSets * 3);
