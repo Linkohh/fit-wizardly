@@ -1,5 +1,10 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import type {
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+  TouchEvent as ReactTouchEvent,
+} from 'react';
 import { motion } from 'framer-motion';
 import { Download, Smartphone, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +15,10 @@ import { Switch } from '@/components/ui/switch';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { ThemeModePill } from '@/components/theme/ThemeModePill';
 import { AnimatedMenuIcon } from '@/components/ui/animated-menu-icon';
+import { BrandTicker } from '@/components/brand/BrandTicker';
+import { DrawerQuickLinks } from '@/components/header/DrawerQuickLinks';
+import { getNativePlatform, isNativeApp } from '@/lib/platform';
+import { isFeatureEnabled } from '@/lib/featureFlags';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,12 +32,14 @@ import { useThemeStore } from '@/stores/themeStore';
 import { usePreferencesStore } from '@/hooks/useUserPreferences';
 import { useMotionPreferences } from '@/hooks/use-motion-preferences';
 import { useMotionTiltStatus } from '@/hooks/use-motion-tilt-status';
+import { useScrolledPastTop } from '@/hooks/use-scrolled-past-top';
 import { cn, debounce } from '@/lib/utils';
 import { useInstallCoachStore } from '@/stores/installCoachStore';
 import {
   buildDrawerProfileViewModel,
   buildMobileNavItems,
   isMobileNavPathActive,
+  type MobileNavItem,
 } from '@/components/header/mobile-drawer-model';
 
 const mobileNavVariants = {
@@ -36,28 +47,63 @@ const mobileNavVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.12,
+      staggerChildren: 0.022,
+      delayChildren: 0.11,
     },
   },
 };
 
 const mobileNavItemVariants = {
-  hidden: { opacity: 0, x: -24, scale: 0.96, filter: 'blur(4px)' },
+  hidden: { opacity: 0, x: -12 },
   visible: {
     opacity: 1,
     x: 0,
-    scale: 1,
-    filter: 'blur(0px)',
-    transition: { type: 'spring', stiffness: 400, damping: 28 },
+    transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] },
   },
 };
 
+const reducedMotionMobileNavVariants = {
+  hidden: { opacity: 1 },
+  visible: { opacity: 1, transition: { duration: 0 } },
+};
+
+const reducedMotionMobileNavItemVariants = {
+  hidden: { opacity: 1, x: 0 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0 } },
+};
+
+const MotionButton = motion.create(Button);
+const MOBILE_DRAWER_DRAG_SELECT_DELAY_MS = 280;
+const MOBILE_DRAWER_SUPPRESS_CLICK_MS = 350;
+const DESKTOP_NAV_QUERY = '(min-width: 80rem)'; // Matches xl:hidden on the menu trigger.
+
+const mobileDrawerCloseButtonClassName = [
+  'aetheric-drawer__close-button',
+  'border-white/70',
+  'bg-white/75',
+  'text-foreground/70',
+  'shadow-[0_10px_28px_rgba(72,46,118,0.18),inset_0_1px_0_rgba(255,255,255,0.84)]',
+  'backdrop-blur-xl',
+  'hover:bg-white/90',
+  'hover:text-foreground',
+  'dark:border-white/10',
+  'dark:bg-white/10',
+  'dark:text-white/80',
+  'dark:shadow-[0_12px_30px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.08)]',
+  'dark:hover:bg-white/20',
+  'dark:hover:text-white',
+].join(' ');
+
 export function Header() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isDragSelecting, setIsDragSelecting] = useState(false);
+  const [dragPreviewPath, setDragPreviewPath] = useState<string | null>(null);
+  const [dragOriginPath, setDragOriginPath] = useState<string | null>(null);
   const isWizardRoute = location.pathname.startsWith('/wizard');
+  const isScrolledPastTop = useScrolledPastTop();
 
   const user = useAuthStore((state) => state.user);
   const profile = useAuthStore((state) => state.profile);
@@ -65,12 +111,13 @@ export function Header() {
   const isTrainerMode = useTrainerStore((state) => state.isTrainerMode);
   const setTrainerMode = useTrainerStore((state) => state.setTrainerMode);
   const mode = useThemeStore((state) => state.mode);
+  const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
   const setMode = useThemeStore((state) => state.setMode);
-  const getEffectiveTheme = useThemeStore((state) => state.getEffectiveTheme);
   const { shouldReduceMotion } = useMotionPreferences();
+  const platform = getNativePlatform();
+  const showDrawerImmediately = platform === 'android' || shouldReduceMotion;
   const motionTiltEnabled = usePreferencesStore((state) => state.settings.motionTilt !== false);
   const installCoachPlatform = useInstallCoachStore((state) => state.platform);
-  const installCoachHasSeen = useInstallCoachStore((state) => state.hasSeenCoach);
   const installCoachInstalled = useInstallCoachStore((state) => state.installed);
   const installCoachStandalone = useInstallCoachStore((state) => state.isStandalone);
   const installCoachOpen = useInstallCoachStore((state) => state.isOpen);
@@ -84,14 +131,33 @@ export function Header() {
 
   const navRef = useRef<HTMLElement>(null);
   const navItemRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
+  const dragSelectTimerRef = useRef<number | null>(null);
+  const dragSelectPointerIdRef = useRef<number | null>(null);
+  const dragPreviewPathRef = useRef<string | null>(null);
+  const dragSuppressNextClickRef = useRef(false);
   const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => getEffectiveTheme());
-  const isTrainerAuthorized = profile?.is_trainer === true;
-  const isTrainerEnabled = isTrainerAuthorized && isTrainerMode;
+  // Build-time flag; read on render so tests can stub the env per case.
+  const coachFeatureEnabled = isFeatureEnabled('coach');
+  const isTrainerAuthorized = !user || profile?.is_trainer === true;
+  const isTrainerEnabled = coachFeatureEnabled && isTrainerAuthorized && isTrainerMode;
+  const translate = useCallback(
+    (key: string, fallback?: string) => (fallback === undefined ? t(key) : t(key, fallback)),
+    [t],
+  );
+  const drawerUser = useMemo(
+    () =>
+      user
+        ? {
+            ...user,
+            email: user.email ?? null,
+          }
+        : null,
+    [user],
+  );
 
   const navItems = useMemo(
-    () => buildMobileNavItems({ isTrainerMode: isTrainerEnabled, t }),
-    [isTrainerEnabled, t],
+    () => buildMobileNavItems({ isTrainerMode: isTrainerEnabled, t: translate }),
+    [isTrainerEnabled, translate],
   );
 
   const drawerProfile = useMemo(
@@ -100,10 +166,10 @@ export function Header() {
         isTrainerMode: isTrainerEnabled,
         onboarding: onboardingUserData,
         profile,
-        t,
-        user,
+        t: translate,
+        user: drawerUser,
       }),
-    [isTrainerEnabled, onboardingUserData, profile, t, user],
+    [drawerUser, isTrainerEnabled, onboardingUserData, profile, translate],
   );
 
   const activeNavPath = useMemo(
@@ -167,9 +233,7 @@ export function Header() {
       : t('profile.motion_tilt_enable', 'Enable');
 
   const showInstallCoachEntry =
-    location.pathname === '/' &&
     installCoachHydrated &&
-    installCoachHasSeen &&
     installCoachPlatform !== 'unsupported' &&
     !installCoachInstalled &&
     !installCoachStandalone &&
@@ -185,38 +249,158 @@ export function Header() {
     [location.pathname],
   );
 
-  useEffect(() => {
-    const applyResolvedTheme = () => {
-      setResolvedTheme(getEffectiveTheme());
-    };
+  const setDragPreviewPathValue = useCallback((path: string | null) => {
+    dragPreviewPathRef.current = path;
+    setDragPreviewPath(path);
+  }, []);
 
-    applyResolvedTheme();
-
-    if (typeof window === 'undefined') {
-      return undefined;
+  const clearDragSelectTimer = useCallback(() => {
+    if (dragSelectTimerRef.current === null) {
+      return;
     }
 
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleThemeChange = () => {
-      if (mode === 'system') {
-        applyResolvedTheme();
-      }
-    };
+    window.clearTimeout(dragSelectTimerRef.current);
+    dragSelectTimerRef.current = null;
+  }, []);
 
-    if ('addEventListener' in mediaQuery) {
-      mediaQuery.addEventListener('change', handleThemeChange);
-    } else {
-      mediaQuery.addListener(handleThemeChange);
+  const resetDragSelection = useCallback(() => {
+    clearDragSelectTimer();
+    dragSelectPointerIdRef.current = null;
+    setIsDragSelecting(false);
+    setDragPreviewPathValue(null);
+    setDragOriginPath(null);
+  }, [clearDragSelectTimer, setDragPreviewPathValue]);
+
+  const getMobileNavPathFromPoint = useCallback((clientX: number, clientY: number) => {
+    const target = document.elementFromPoint?.(clientX, clientY);
+
+    if (!(target instanceof Element)) {
+      return null;
     }
 
-    return () => {
-      if ('removeEventListener' in mediaQuery) {
-        mediaQuery.removeEventListener('change', handleThemeChange);
-      } else {
-        mediaQuery.removeListener(handleThemeChange);
+    return target.closest<HTMLElement>('[data-mobile-drawer-nav-path]')?.dataset.mobileDrawerNavPath ?? null;
+  }, []);
+
+  const handleMobileNavPointerDown = useCallback(
+    (path: string, event: ReactPointerEvent<HTMLAnchorElement>) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) {
+        return;
       }
-    };
-  }, [getEffectiveTheme, mode]);
+
+      clearDragSelectTimer();
+      dragSelectPointerIdRef.current = event.pointerId;
+      dragPreviewPathRef.current = path;
+      setDragOriginPath(path);
+      dragSelectTimerRef.current = window.setTimeout(() => {
+        dragSelectTimerRef.current = null;
+        setIsDragSelecting(true);
+        setDragPreviewPathValue(path);
+      }, MOBILE_DRAWER_DRAG_SELECT_DELAY_MS);
+    },
+    [clearDragSelectTimer, setDragPreviewPathValue],
+  );
+
+  const handleMobileNavPointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      if (!isDragSelecting || dragSelectPointerIdRef.current !== event.pointerId) {
+        return;
+      }
+
+      event.preventDefault();
+      setDragPreviewPathValue(getMobileNavPathFromPoint(event.clientX, event.clientY));
+    },
+    [getMobileNavPathFromPoint, isDragSelecting, setDragPreviewPathValue],
+  );
+
+  const handleMobileNavPointerUp = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      if (dragSelectPointerIdRef.current !== event.pointerId) {
+        return;
+      }
+
+      clearDragSelectTimer();
+
+      if (!isDragSelecting) {
+        dragSelectPointerIdRef.current = null;
+        return;
+      }
+
+      event.preventDefault();
+      dragSuppressNextClickRef.current = true;
+      window.setTimeout(() => {
+        dragSuppressNextClickRef.current = false;
+      }, MOBILE_DRAWER_SUPPRESS_CLICK_MS);
+      const targetPath = dragPreviewPathRef.current;
+      resetDragSelection();
+
+      if (!targetPath) {
+        return;
+      }
+
+      navigate(targetPath);
+      setMobileOpen(false);
+    },
+    [clearDragSelectTimer, isDragSelecting, navigate, resetDragSelection],
+  );
+
+  const handleMobileNavTouchMove = useCallback(
+    (event: ReactTouchEvent<HTMLElement>) => {
+      if (!isDragSelecting) {
+        return;
+      }
+
+      const touch = event.touches[0];
+
+      if (!touch) {
+        return;
+      }
+
+      event.preventDefault();
+      setDragPreviewPathValue(getMobileNavPathFromPoint(touch.clientX, touch.clientY));
+    },
+    [getMobileNavPathFromPoint, isDragSelecting, setDragPreviewPathValue],
+  );
+
+  const handleMobileNavTouchEnd = useCallback(
+    (event: ReactTouchEvent<HTMLElement>) => {
+      if (!isDragSelecting) {
+        return;
+      }
+
+      event.preventDefault();
+      dragSuppressNextClickRef.current = true;
+      window.setTimeout(() => {
+        dragSuppressNextClickRef.current = false;
+      }, MOBILE_DRAWER_SUPPRESS_CLICK_MS);
+      const targetPath = dragPreviewPathRef.current;
+      resetDragSelection();
+
+      if (!targetPath) {
+        return;
+      }
+
+      navigate(targetPath);
+      setMobileOpen(false);
+    },
+    [isDragSelecting, navigate, resetDragSelection],
+  );
+
+  const handleMobileNavPointerCancel = useCallback(() => {
+    resetDragSelection();
+  }, [resetDragSelection]);
+
+  const handleMobileNavClick = useCallback(
+    (event: ReactMouseEvent<HTMLAnchorElement>) => {
+      if (!dragSuppressNextClickRef.current && !isDragSelecting) {
+        setMobileOpen(false);
+        return;
+      }
+
+      event.preventDefault();
+      dragSuppressNextClickRef.current = false;
+    },
+    [isDragSelecting],
+  );
 
   useEffect(() => {
     const updateIndicator = () => {
@@ -252,6 +436,33 @@ export function Header() {
     };
   }, [activeNavPath]);
 
+  useEffect(() => () => clearDragSelectTimer(), [clearDragSelectTimer]);
+
+  useEffect(() => {
+    if (!mobileOpen || !window.matchMedia) return;
+    const desktop = window.matchMedia(DESKTOP_NAV_QUERY);
+    const dismissAtDesktopWidth = () => {
+      if (desktop.matches) setMobileOpen(false);
+    };
+    dismissAtDesktopWidth();
+    desktop.addEventListener('change', dismissAtDesktopWidth);
+    return () => desktop.removeEventListener('change', dismissAtDesktopWidth);
+  }, [mobileOpen]);
+
+  // Lets CSS pause the living background while the menu is open (see living-background.module.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (mobileOpen) root.setAttribute('data-menu-open', '');
+    else root.removeAttribute('data-menu-open');
+    return () => root.removeAttribute('data-menu-open');
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) {
+      resetDragSelection();
+    }
+  }, [mobileOpen, resetDragSelection]);
+
   const handleMotionTiltRequest = () => {
     usePreferencesStore.getState().setMotionTiltActivatedThisSession(false);
 
@@ -280,27 +491,86 @@ export function Header() {
     return <span className={fallbackClassName}>{drawerProfile.initials}</span>;
   };
 
-  return (
-    <header
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 safe-area-top",
-        isWizardRoute && "border-white/5 bg-background/85 supports-[backdrop-filter]:bg-background/75",
-      )}
-    >
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-[100] px-4 py-2 bg-background border border-primary text-primary rounded-md shadow-lg"
+  const renderMobileNavItem = (item: MobileNavItem) => {
+    const active = isActive(item.path);
+    const isDragPreview = dragPreviewPath === item.path;
+    const isDragOrigin = isDragSelecting && dragOriginPath === item.path && !active && !isDragPreview;
+    const Icon = item.icon;
+
+    return (
+      <motion.div
+        key={item.path}
+        variants={shouldReduceMotion ? reducedMotionMobileNavItemVariants : mobileNavItemVariants}
+        whileTap={shouldReduceMotion || isDragSelecting ? undefined : { scale: 0.99, x: -1 }}
+        whileHover={shouldReduceMotion || isDragSelecting ? undefined : { x: 2 }}
+        className="relative"
       >
-        {t('a11y.skip_to_content', 'Skip to content')}
-      </a>
-      <div className="container app-shell-header-height flex items-center justify-between px-4">
+        {active ? (
+          <motion.div
+            layoutId="mobile-nav-indicator"
+            className="nav-indicator absolute left-0 top-1/2 z-10 h-11 w-1 -translate-y-1/2 rounded-full"
+            transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 30 }}
+          />
+        ) : null}
+        {isDragPreview && !active ? (
+          <motion.div
+            className="aetheric-drawer__drag-indicator absolute left-0 top-1/2 z-10 h-9 w-1 -translate-y-1/2 rounded-full"
+            initial={shouldReduceMotion ? false : { opacity: 0, scaleY: 0.8 }}
+            animate={{ opacity: 1, scaleY: 1 }}
+            transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 34 }}
+          />
+        ) : null}
+        <Link
+          to={item.path}
+          aria-current={active ? 'page' : undefined}
+          className={cn(
+            'aetheric-drawer__nav-link',
+            active && 'is-active',
+            isDragPreview && 'is-drag-preview',
+            isDragOrigin && 'is-drag-origin',
+          )}
+          data-click-feedback-event="navigation"
+          data-drag-origin={isDragOrigin ? 'true' : undefined}
+          data-drag-preview={isDragPreview ? 'true' : undefined}
+          data-mobile-drawer-nav-path={item.path}
+          onClick={handleMobileNavClick}
+          onPointerDown={(event) => handleMobileNavPointerDown(item.path, event)}
+        >
+          <span className={cn('aetheric-drawer__nav-icon', active && 'is-active')}>
+            <Icon className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="aetheric-drawer__nav-label">{item.label}</span>
+          </span>
+        </Link>
+      </motion.div>
+    );
+  };
+
+  return (
+    <header className="header-capsule-wrapper">
+      {/* Notch-safe top-fade overlay strictly behind status bar */}
+      <div className="fixed top-0 left-0 right-0 z-30 pointer-events-none h-[calc(env(safe-area-inset-top,0px)+1.5rem)] bg-gradient-to-b from-background via-background/70 to-transparent" />
+      {/* Fades in on scroll so content dissolves around the capsule's edges instead of peeking past them */}
+      <div aria-hidden="true" data-scrolled={isScrolledPastTop} className="header-capsule-scrim" />
+
+      <div
+        data-scrolled={isScrolledPastTop}
+        className="header-capsule-inner flex items-center justify-between px-4 relative z-40"
+      >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-[calc(env(safe-area-inset-top,0px)+0.5rem)] focus:left-4 z-[100] px-4 py-2 bg-background border border-primary text-primary rounded-md shadow-lg pointer-events-auto"
+        >
+          {t('a11y.skip_to_content', 'Skip to content')}
+        </a>
         <Link
           to="/"
           className="flex items-center gap-3 touch-target group"
           data-click-feedback-event="brandHome"
         >
           <motion.div
-            className="app-shell-header-square flex shrink-0 items-center justify-center overflow-hidden"
+            className="app-shell-header-square flex shrink-0 items-center justify-center overflow-visible"
             whileHover={{ scale: 1.1, rotate: 0 }}
             whileTap={{ scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 400, damping: 15 }}
@@ -310,16 +580,14 @@ export function Header() {
               fetchPriority="high"
               width="64"
               height="64"
-              className="h-full w-full object-contain"
-              src="/lovable-uploads/85daa486-f2ec-4130-b122-65b217aecb1c.png"
+              className="h-full w-full object-contain scale-[1.22] origin-center"
+              src="/brand/logo-header.webp"
             />
           </motion.div>
-          {isWizardRoute ? (
+          {isWizardRoute && (
             <span className="hidden sm:inline text-xs font-semibold uppercase tracking-[0.32em] text-muted-foreground">
-              {t('header.intake_mode', 'Coach Intake')}
+              {t('header.intake_mode', 'Guided setup')}
             </span>
-          ) : (
-            <span className="text-3xl font-bold gradient-text hidden lg:inline">FitWizard</span>
           )}
         </Link>
 
@@ -342,6 +610,7 @@ export function Header() {
           </div>
         ) : (
           <>
+            <BrandTicker className="mx-2 sm:mx-4" paused={mobileOpen} />
             <nav
               ref={navRef}
               className="hidden xl:flex items-center gap-1 relative"
@@ -414,15 +683,17 @@ export function Header() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <div className="flex items-center justify-between px-2 py-2">
-                    <span className="text-sm font-medium">{t('header.trainer_mode', 'Trainer Mode')}</span>
-                    <Switch
-                      checked={isTrainerEnabled}
-                      aria-label={t('header.trainer_mode', 'Trainer Mode')}
-                      disabled={!isTrainerAuthorized}
-                      onCheckedChange={setTrainerMode}
-                    />
-                  </div>
+                  {coachFeatureEnabled ? (
+                    <div className="flex items-center justify-between px-2 py-2">
+                      <span className="text-sm font-medium">{t('header.trainer_mode', 'Coach Mode')}</span>
+                      <Switch
+                        checked={isTrainerEnabled}
+                        aria-label={t('header.trainer_mode', 'Coach Mode')}
+                        disabled={!isTrainerAuthorized}
+                        onCheckedChange={setTrainerMode}
+                      />
+                    </div>
+                  ) : null}
                   <DropdownMenuItem asChild>
                     <Link
                       to="/profile"
@@ -437,41 +708,48 @@ export function Header() {
             </div>
 
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger asChild className="xl:hidden">
-                <motion.div
-                  whileTap={{ scale: 0.92 }}
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+              <SheetTrigger asChild>
+                <MotionButton
+                  variant="ghost"
+                  size="icon"
+                  className="touch-target xl:hidden transition-colors active:scale-100"
+                  data-click-feedback-event="navigation"
+                  aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                  aria-expanded={mobileOpen}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 420, damping: 32, mass: 0.85 }
+                  }
                 >
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="touch-target"
-                    data-click-feedback-event="navigation"
-                    aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-                    aria-expanded={mobileOpen}
-                  >
-                    <AnimatedMenuIcon isOpen={mobileOpen} size={24} strokeWidth={2} />
-                  </Button>
-                </motion.div>
+                  <AnimatedMenuIcon isOpen={mobileOpen} size={24} strokeWidth={2} />
+                </MotionButton>
               </SheetTrigger>
               <SheetContent
                 side="right"
                 className="aetheric-drawer aetheric-drawer--scooped w-[20rem] max-w-[92vw] h-[100svh] supports-[height:100dvh]:h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden overflow-x-hidden p-0 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]"
                 data-theme-mode={mode}
                 data-resolved-theme={resolvedTheme}
+                data-platform={platform}
                 glassEffect
                 enableGestures
+                gestureMode="full-panel"
+                motionPreset="mobileDrawer"
                 showDragHandle
+                closeButtonClassName={mobileDrawerCloseButtonClassName}
+                title={t('header.mobile_drawer.title', 'FitWizard menu')}
+                description={t('header.mobile_drawer.description', 'Navigation and quick controls')}
                 onGestureClose={() => setMobileOpen(false)}
               >
-            <div className="aetheric-drawer__inner flex min-h-0 flex-1 flex-col px-4 pb-2 pt-5">
+            <div className="aetheric-drawer__inner flex min-h-0 flex-1 flex-col px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+1rem)]">
               <motion.section
                 data-testid="mobile-drawer-profile"
                 className="aetheric-drawer__profile shrink-0"
-                initial={{ opacity: 0, y: -10 }}
-                animate={mobileOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
-                transition={{ duration: 0.28, ease: 'easeOut' }}
+                initial={showDrawerImmediately ? false : { opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.08, duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
               >
                 <div className="aetheric-drawer__profile-layout flex items-start gap-3.5">
                   <div className="aetheric-drawer__avatar-shell shrink-0">
@@ -498,97 +776,38 @@ export function Header() {
               <ScrollArea
                 data-testid="mobile-drawer-scroll-area"
                 className="aetheric-drawer__scroll-area mt-1.5 flex-1 min-h-0 overflow-hidden"
+                type="scroll"
+                scrollHideDelay={3000}
               >
                 <motion.nav
                   data-testid="mobile-drawer-nav"
-                  className="aetheric-drawer__nav-region flex min-h-full flex-col overflow-x-hidden overscroll-contain pr-1.5"
+                  className={cn(
+                    'aetheric-drawer__nav-region flex min-h-full flex-col overflow-x-hidden overscroll-contain pr-1.5',
+                    isDragSelecting && 'is-drag-selecting',
+                  )}
                   role="navigation"
                   aria-label="Mobile navigation"
-                  initial="hidden"
-                  animate={mobileOpen ? 'visible' : 'hidden'}
-                  variants={mobileNavVariants}
+                  onPointerMove={handleMobileNavPointerMove}
+                  onPointerUp={handleMobileNavPointerUp}
+                  onPointerCancel={handleMobileNavPointerCancel}
+                  onTouchMove={handleMobileNavTouchMove}
+                  onTouchEnd={handleMobileNavTouchEnd}
+                  onTouchCancel={handleMobileNavPointerCancel}
+                  initial={showDrawerImmediately ? false : 'hidden'}
+                  animate="visible"
+                  variants={shouldReduceMotion ? reducedMotionMobileNavVariants : mobileNavVariants}
                 >
                   <div className="space-y-1.5 pb-3">
-                    {primaryNavItems.map((item) => {
-                      const active = isActive(item.path);
-                      const Icon = item.icon;
-
-                      return (
-                        <motion.div
-                          key={item.path}
-                          variants={mobileNavItemVariants}
-                          whileTap={{ scale: 0.985, x: -2 }}
-                          whileHover={{ x: 3 }}
-                          className="relative"
-                        >
-                          {active ? (
-                            <motion.div
-                              layoutId="mobile-nav-indicator"
-                              className="nav-indicator absolute left-0 top-1/2 z-10 h-11 w-1 -translate-y-1/2 rounded-full"
-                              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                            />
-                          ) : null}
-                          <Link
-                            to={item.path}
-                            aria-current={active ? 'page' : undefined}
-                            className={cn('aetheric-drawer__nav-link', active && 'is-active')}
-                            data-click-feedback-event="navigation"
-                            onClick={() => setMobileOpen(false)}
-                          >
-                            <span className={cn('aetheric-drawer__nav-icon', active && 'is-active')}>
-                              <Icon className="h-5 w-5" />
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="aetheric-drawer__nav-label">{item.label}</span>
-                            </span>
-                          </Link>
-                        </motion.div>
-                      );
-                    })}
+                    {primaryNavItems.map(renderMobileNavItem)}
 
                     {trainerNavItems.length > 0 ? (
-                      <motion.section className="pt-3" variants={mobileNavItemVariants}>
+                      <motion.section className="pt-3" variants={shouldReduceMotion ? reducedMotionMobileNavItemVariants : mobileNavItemVariants}>
                         <div className="aetheric-drawer__section-label">
                           <span className="aetheric-drawer__section-line" />
                           <span>{t('header.mobile_drawer.trainer_section', 'Coach Tools')}</span>
                         </div>
                         <div className="mt-2.5 space-y-1.5">
-                          {trainerNavItems.map((item) => {
-                            const active = isActive(item.path);
-                            const Icon = item.icon;
-
-                            return (
-                              <motion.div
-                                key={item.path}
-                                variants={mobileNavItemVariants}
-                                whileTap={{ scale: 0.985, x: -2 }}
-                                whileHover={{ x: 3 }}
-                                className="relative"
-                              >
-                                {active ? (
-                                  <motion.div
-                                    layoutId="mobile-nav-indicator"
-                                    className="nav-indicator absolute left-0 top-1/2 z-10 h-11 w-1 -translate-y-1/2 rounded-full"
-                                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                                  />
-                                ) : null}
-                                <Link
-                                  to={item.path}
-                                  aria-current={active ? 'page' : undefined}
-                                  className={cn('aetheric-drawer__nav-link', active && 'is-active')}
-                                  data-click-feedback-event="navigation"
-                                  onClick={() => setMobileOpen(false)}
-                                >
-                                  <span className={cn('aetheric-drawer__nav-icon', active && 'is-active')}>
-                                    <Icon className="h-5 w-5" />
-                                  </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span className="aetheric-drawer__nav-label">{item.label}</span>
-                                  </span>
-                                </Link>
-                              </motion.div>
-                            );
-                          })}
+                          {trainerNavItems.map(renderMobileNavItem)}
                         </div>
                       </motion.section>
                     ) : null}
@@ -599,9 +818,9 @@ export function Header() {
               <motion.div
                 data-testid="mobile-drawer-footer"
                 className="aetheric-drawer__footer sticky bottom-0 mt-auto shrink-0"
-                initial={{ opacity: 0, y: 10 }}
-                animate={mobileOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-                transition={{ delay: 0.08, duration: 0.24, ease: 'easeOut' }}
+                initial={showDrawerImmediately ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.12, duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
               >
                 <div className="aetheric-drawer__utility-card" data-testid="mobile-drawer-utility-card">
                   <div className="aetheric-drawer__utility-top-row" data-testid="mobile-drawer-utility-top-row">
@@ -621,21 +840,23 @@ export function Header() {
                         buttonClassName="aetheric-drawer__theme-button"
                         testId="mobile-drawer-theme-toggle"
                       />
-                      <div
-                        className="aetheric-drawer__trainer-switch-cluster"
-                        data-testid="mobile-drawer-trainer-cluster"
-                      >
-                        <Label className="aetheric-drawer__trainer-switch-label">
-                          {t('header.mobile_drawer.trainer_toggle_label', 'Coach Mode')}
-                        </Label>
-                        <Switch
-                          className="aetheric-drawer__trainer-switch"
-                          checked={isTrainerEnabled}
-                          aria-label={t('header.mobile_drawer.trainer_toggle_label', 'Coach Mode')}
-                          disabled={!isTrainerAuthorized}
-                          onCheckedChange={setTrainerMode}
-                        />
-                      </div>
+                      {coachFeatureEnabled ? (
+                        <div
+                          className="aetheric-drawer__trainer-switch-cluster"
+                          data-testid="mobile-drawer-trainer-cluster"
+                        >
+                          <Label className="aetheric-drawer__trainer-switch-label">
+                            {t('header.mobile_drawer.trainer_toggle_label', 'Coach Mode')}
+                          </Label>
+                          <Switch
+                            className="aetheric-drawer__trainer-switch"
+                            checked={isTrainerEnabled}
+                            aria-label={t('header.mobile_drawer.trainer_toggle_label', 'Coach Mode')}
+                            disabled={!isTrainerAuthorized}
+                            onCheckedChange={setTrainerMode}
+                          />
+                        </div>
+                      ) : null}
                     </div>
                   </div>
 
@@ -693,6 +914,9 @@ export function Header() {
                       {t('profile.title', 'Settings & Profile')}
                     </Link>
                   </Button>
+
+                  {/* Native only: the web footer already carries these links. */}
+                  {isNativeApp() && <DrawerQuickLinks onNavigate={() => setMobileOpen(false)} />}
                 </div>
               </motion.div>
             </div>

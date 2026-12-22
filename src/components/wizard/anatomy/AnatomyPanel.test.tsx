@@ -41,10 +41,6 @@ vi.mock('@/stores/themeStore', () => ({
     selector({ mode: 'dark' }),
 }));
 
-vi.mock('@/hooks/use-mobile', () => ({
-  useIsMobile: () => true,
-}));
-
 vi.mock('@/components/ui/form-error', () => ({
   FormError: () => null,
 }));
@@ -83,13 +79,29 @@ describe('AnatomyPanel sizing', () => {
     expect(mocks.muscleSelectorProps.at(-1)?.headerControlsMode).toBe('embedded');
   });
 
-  it('includes dvh-aware sizing classes for iOS viewport stability', () => {
+  it('enables the side view even on mobile', () => {
+    render(<AnatomyPanel />);
+
+    expect(mocks.muscleSelectorProps.at(-1)?.showSideView).toBe(true);
+  });
+
+  it('enables press-and-slide muscle previews in the wizard', () => {
+    render(<AnatomyPanel />);
+
+    expect(mocks.muscleSelectorProps.at(-1)?.enableTouchPreview).toBe(true);
+  });
+
+  it('lets the selected list grow below the map on every phone', () => {
+    render(<AnatomyPanel />);
+
+    expect(mocks.muscleSelectorProps.at(-1)?.mobileSelectionLayout).toBe('flow');
+  });
+
+  it('only fixes the shell height where the list becomes a side column', () => {
     render(<AnatomyPanel />);
 
     const shell = screen.getByTestId('anatomy-selector-shell');
-    expect(shell).toHaveClass('h-[min(62vh,560px)]');
-    expect(shell).toHaveClass('supports-[height:100dvh]:h-[min(62dvh,560px)]');
-    expect(shell).toHaveClass('sm:h-[600px]');
+    expect(shell).toHaveClass('h-auto', 'md:h-[600px]');
   });
 
   it('keeps supporting coach context below the selector instead of in a separate side rail', () => {

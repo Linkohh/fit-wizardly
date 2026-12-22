@@ -2,8 +2,15 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App.tsx";
+import { HydrationGate } from "./components/HydrationGate";
+import "./styles/fonts.css";
 import "./index.css";
 import "./lib/i18n"; // Initialize i18n
+import { startInstallPromptCapture } from "./lib/install-prompt-capture";
+import { initMonitoring } from "./lib/monitoring";
+
+// Catch the browser's install offer before React mounts; it fires once per load.
+startInstallPromptCapture();
 
 function applyInitialTheme() {
   if (typeof window === "undefined") {
@@ -59,8 +66,13 @@ if (import.meta.env.PROD) {
 
 applyInitialTheme();
 
+// Crash reporting: no-op without VITE_SENTRY_DSN and consent; the SDK loads lazily.
+initMonitoring();
+
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <App />
+    <HydrationGate>
+      <App />
+    </HydrationGate>
   </BrowserRouter>
 );

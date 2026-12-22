@@ -5,18 +5,25 @@ import { useWizardForm, anatomyStepSchema } from '@/hooks/useWizardForm';
 import { FormError } from '@/components/ui/form-error';
 import { MuscleSelector } from '@/features/mcl';
 import { formatIdentifierLabel } from '@/lib/displayText';
-import { mapLegacyToMcl, mapMclToLegacy } from '@/lib/muscleMapping';
+import { getMclIdsForLegacyGroup, mapLegacyToMcl, mapMclToLegacy, MCL_TO_LEGACY_MAP } from '@/lib/muscleMapping';
 import { useThemeStore } from '@/stores/themeStore';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation } from 'react-i18next';
 
 const EMPTY_TARGET_MUSCLES: string[] = [];
+
+// Phones stack the selected list under the map and let it grow, so the shell has no fixed height
+// below the 768px breakpoint where the list becomes a side column.
+const SHELL_HEIGHT = 'h-auto md:h-[600px]';
+
+function getCanvasSelectionIds(muscleId: string) {
+    const group = MCL_TO_LEGACY_MAP[muscleId];
+    return group ? getMclIdsForLegacyGroup(group) : undefined;
+}
 
 export function AnatomyPanel() {
     const { t } = useTranslation();
     const { selections, setTargetMuscles } = useWizardStore();
     const themeMode = useThemeStore((state) => state.mode);
-    const isMobile = useIsMobile();
 
     // React Hook Form integration with Zustand sync
     const { watch, setValue, formState: { errors }, trigger } = useWizardForm({
@@ -63,15 +70,18 @@ export function AnatomyPanel() {
             <div className="mx-auto w-full max-w-[1120px]">
                 <div
                     data-testid="anatomy-selector-shell"
-                    className="w-full h-[min(62vh,560px)] supports-[height:100dvh]:h-[min(62dvh,560px)] sm:h-[600px] rounded-[1.75rem] overflow-hidden surface-premium-strong surface-premium-stroke"
+                    className={`w-full ${SHELL_HEIGHT} rounded-[1.75rem] overflow-hidden surface-premium-strong surface-premium-stroke`}
                 >
                     <MuscleSelector
                         selectedMuscles={selectedMclIds}
                         onSelectionChange={handleSelectionChange}
+                        getCanvasSelectionIds={getCanvasSelectionIds}
                         showPresets={true}
                         showInfoPanel={true}
                         showSelectionSidebar={true}
-                        showSideView={!isMobile}
+                        showSideView
+                        enableTouchPreview
+                        mobileSelectionLayout="flow"
                         showLegend={false}
                         headerControlsMode="embedded"
                         theme={themeMode}

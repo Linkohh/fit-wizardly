@@ -1,5 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createUserDataStorage } from '@/lib/storage/appStorage';
+import { markHydrated, registerHydration } from '@/lib/storage/hydration';
+import { isFiniteNumber, isRecord, sanitizeStringList } from '@/lib/storage/sanitize';
 
 export type BadgeId =
   | 'first_plan'
@@ -27,15 +30,15 @@ export type BadgeId =
   | 'tonnage_king'
   | 'pr_machine'
   // Wisdom badges
-  | 'exercise_scientist'
-  | 'programming_nerd'
-  | 'wisdom_master'
   | 'concept_collector'
   // Circle badges
   | 'circle_founder'
   | 'team_player'
   | 'circle_champion'
-  | 'social_butterfly';
+  | 'social_butterfly'
+  // Recovery badges
+  | 'recovery_streak_3'
+  | 'recovery_streak_7';
 
 export interface Badge {
   id: BadgeId;
@@ -84,8 +87,8 @@ export const BADGES: Record<BadgeId, Omit<Badge, 'unlockedAt'>> = {
   },
   trainer_activated: {
     id: 'trainer_activated',
-    name: 'Trainer Mode',
-    description: 'Activated trainer mode',
+    name: 'Coach Mode',
+    description: 'Activated coach mode',
     icon: '🎓',
     tier: 'bronze',
   },
@@ -209,28 +212,9 @@ export const BADGES: Record<BadgeId, Omit<Badge, 'unlockedAt'>> = {
     icon: '🏆',
     tier: 'gold',
   },
-  // Wisdom badges
-  exercise_scientist: {
-    id: 'exercise_scientist',
-    name: 'Exercise Scientist',
-    description: 'Asked 10 questions to Wisdom AI',
-    icon: '🔬',
-    tier: 'bronze',
-  },
-  programming_nerd: {
-    id: 'programming_nerd',
-    name: 'Programming Nerd',
-    description: 'Asked 25 questions to Wisdom AI',
-    icon: '🧠',
-    tier: 'silver',
-  },
-  wisdom_master: {
-    id: 'wisdom_master',
-    name: 'Wisdom Master',
-    description: 'Asked 50 questions to Wisdom AI',
-    icon: '🎓',
-    tier: 'gold',
-  },
+  // The three "Wisdom AI" question badges were removed (DEBT-046): the Wisdom
+  // chat isn't part of the app, so they could never be earned. Saved data that
+  // still lists them is cleaned by sanitizeAchievementState (unknown ids dropped).
   concept_collector: {
     id: 'concept_collector',
     name: 'Concept Collector',
@@ -267,6 +251,21 @@ export const BADGES: Record<BadgeId, Omit<Badge, 'unlockedAt'>> = {
     icon: '🦋',
     tier: 'silver',
   },
+  // Recovery badges
+  recovery_streak_3: {
+    id: 'recovery_streak_3',
+    name: 'Body Aware',
+    description: 'Logged readiness 3 days in a row',
+    icon: '🌡️',
+    tier: 'bronze',
+  },
+  recovery_streak_7: {
+    id: 'recovery_streak_7',
+    name: 'In Tune',
+    description: 'Logged readiness 7 days in a row',
+    icon: '🧘',
+    tier: 'silver',
+  },
 };
 
 interface AchievementState {
@@ -277,6 +276,8 @@ interface AchievementState {
   lastActivityDate: string | null;
   weeklyGoal: number;
   weeklyProgress: number;
+  /** Monday (YYYY-MM-DD, local time) of the week weeklyProgress belongs to. */
+  weekStart: string | null;
   userName: string;
 
   // Badges
@@ -291,13 +292,68 @@ interface AchievementState {
   setWeeklyGoal: (goal: number) => void;
   incrementWeeklyProgress: () => void;
   resetWeeklyProgress: () => void;
+  /** Starts a fresh week count when the calendar week has changed. */
+  rollWeekIfNeeded: () => void;
   setUserName: (name: string) => void;
   getBadge: (badgeId: BadgeId) => Badge | undefined;
   getUnlockedBadges: () => Badge[];
 }
 
+export const ACHIEVEMENTS_STORE_NAME = 'fitwizard-achievements';
+
+export type PersistedAchievementState = Pick<
+  AchievementState,
+  | 'totalPlansGenerated'
+  | 'currentStreak'
+  | 'longestStreak'
+  | 'lastActivityDate'
+  | 'weeklyGoal'
+  | 'weeklyProgress'
+  | 'weekStart'
+  | 'userName'
+  | 'unlockedBadges'
+  | 'newBadges'
+>;
+
+function sanitizeBadgeIds(value: unknown): BadgeId[] {
+  return [...new Set(sanitizeStringList(value))].filter((id): id is BadgeId => id in BADGES);
+}
+
+function nonNegativeInteger(value: unknown, fallback: number): number {
+  return isFiniteNumber(value) && value >= 0 ? Math.floor(value) : fallback;
+}
+
+/** Checks saved achievements read back from storage. Unknown badges are dropped. */
+export function sanitizeAchievementState(state: unknown): PersistedAchievementState {
+  const source = isRecord(state) ? state : {};
+  return {
+    totalPlansGenerated: nonNegativeInteger(source.totalPlansGenerated, 0),
+    currentStreak: nonNegativeInteger(source.currentStreak, 0),
+    longestStreak: nonNegativeInteger(source.longestStreak, 0),
+    lastActivityDate: typeof source.lastActivityDate === 'string' ? source.lastActivityDate : null,
+    weeklyGoal: Math.max(1, nonNegativeInteger(source.weeklyGoal, 5)),
+    weeklyProgress: nonNegativeInteger(source.weeklyProgress, 0),
+    weekStart: typeof source.weekStart === 'string' ? source.weekStart : null,
+    userName: typeof source.userName === 'string' ? source.userName : '',
+    unlockedBadges: sanitizeBadgeIds(source.unlockedBadges),
+    newBadges: sanitizeBadgeIds(source.newBadges),
+  };
+}
+
+registerHydration(ACHIEVEMENTS_STORE_NAME);
+
+/** Monday of the given date's week, as YYYY-MM-DD in local time. */
+export function getWeekStart(date: Date = new Date()): string {
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const daysSinceMonday = (monday.getDay() + 6) % 7;
+  monday.setDate(monday.getDate() - daysSinceMonday);
+  const month = String(monday.getMonth() + 1).padStart(2, '0');
+  const day = String(monday.getDate()).padStart(2, '0');
+  return `${monday.getFullYear()}-${month}-${day}`;
+}
+
 export const useAchievementStore = create<AchievementState>()(
-  persist(
+  persist<AchievementState, [], [], PersistedAchievementState>(
     (set, get) => ({
       totalPlansGenerated: 0,
       currentStreak: 0,
@@ -305,6 +361,7 @@ export const useAchievementStore = create<AchievementState>()(
       lastActivityDate: null,
       weeklyGoal: 5,
       weeklyProgress: 0,
+      weekStart: null,
       userName: '',
       unlockedBadges: [],
       newBadges: [],
@@ -332,9 +389,9 @@ export const useAchievementStore = create<AchievementState>()(
             newBadges.push('plans_100');
           }
 
+          // Weekly progress counts finished workouts, not generated plans.
           return {
             totalPlansGenerated: newTotal,
-            weeklyProgress: state.weeklyProgress + 1,
             unlockedBadges: [...state.unlockedBadges, ...newBadges],
             newBadges: [...state.newBadges, ...newBadges],
           };
@@ -409,11 +466,19 @@ export const useAchievementStore = create<AchievementState>()(
 
       setWeeklyGoal: (goal) => set({ weeklyGoal: goal }),
 
-      incrementWeeklyProgress: () => set((state) => ({
-        weeklyProgress: state.weeklyProgress + 1,
-      })),
+      incrementWeeklyProgress: () => {
+        get().rollWeekIfNeeded();
+        set((state) => ({ weeklyProgress: state.weeklyProgress + 1 }));
+      },
 
-      resetWeeklyProgress: () => set({ weeklyProgress: 0 }),
+      resetWeeklyProgress: () => set({ weeklyProgress: 0, weekStart: getWeekStart() }),
+
+      rollWeekIfNeeded: () => {
+        const thisWeek = getWeekStart();
+        if (get().weekStart !== thisWeek) {
+          set({ weeklyProgress: 0, weekStart: thisWeek });
+        }
+      },
 
       setUserName: (name) => set({ userName: name }),
 
@@ -434,7 +499,34 @@ export const useAchievementStore = create<AchievementState>()(
       },
     }),
     {
-      name: 'fitwizard-achievements',
+      name: ACHIEVEMENTS_STORE_NAME,
+      version: 1,
+      storage: createUserDataStorage<PersistedAchievementState>(),
+      partialize: (state) => ({
+        totalPlansGenerated: state.totalPlansGenerated,
+        currentStreak: state.currentStreak,
+        longestStreak: state.longestStreak,
+        lastActivityDate: state.lastActivityDate,
+        weeklyGoal: state.weeklyGoal,
+        weeklyProgress: state.weeklyProgress,
+        weekStart: state.weekStart,
+        userName: state.userName,
+        unlockedBadges: state.unlockedBadges,
+        newBadges: state.newBadges,
+      }),
+      migrate: (persistedState) => persistedState as PersistedAchievementState,
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...sanitizeAchievementState(persistedState),
+      }),
+      onRehydrateStorage: () => (state, error) => {
+        if (error) {
+          console.error(`[FitWizard] Could not load "${ACHIEVEMENTS_STORE_NAME}" from device storage.`, error);
+        }
+        // A new week starts at zero, even if the app wasn't opened when it began.
+        state?.rollWeekIfNeeded();
+        markHydrated(ACHIEVEMENTS_STORE_NAME);
+      },
     }
   )
 );

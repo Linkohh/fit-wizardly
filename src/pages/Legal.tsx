@@ -1,29 +1,65 @@
-import type { SVGProps } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { DraftNotice, PolicySections } from "@/components/legal/PolicySections";
+import { DELETE_ACCOUNT_SECTION_ID, PRIVACY_SECTIONS, TERMS_SECTIONS } from "@/components/legal/policyData";
+import { BackButton } from "@/components/navigation/BackButton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ShieldAlert, Scale, Lock, FileText, Shield, Heart } from "lucide-react";
+import { ShieldAlert, Scale, Lock, Shield, Heart } from "lucide-react";
+
+const LEGAL_TABS = ['disclaimer', 'privacy', 'terms'] as const;
+type LegalTab = (typeof LEGAL_TABS)[number];
+
+function isLegalTab(value: string | null): value is LegalTab {
+    return value !== null && (LEGAL_TABS as readonly string[]).includes(value);
+}
+
+/** The tab to show: the `?tab=` value, else privacy for its deletion anchor, else the disclaimer. */
+function resolveTab(requestedTab: string | null, hashTarget: string): LegalTab {
+    if (isLegalTab(requestedTab)) return requestedTab;
+    return hashTarget === DELETE_ACCOUNT_SECTION_ID ? 'privacy' : 'disclaimer';
+}
 
 export default function LegalPage() {
     const { t } = useTranslation();
+    // `?tab=privacy|terms|disclaimer` deep-links to a section (footer, shared links);
+    // `#delete-account` scrolls to the deletion section (Google Play's account-deletion URL).
+    const [searchParams, setSearchParams] = useSearchParams();
+    const { hash } = useLocation();
+    const hashTarget = decodeURIComponent(hash.replace(/^#/, ''));
+    const activeTab = resolveTab(searchParams.get('tab'), hashTarget);
+
+    useEffect(() => {
+        if (!hashTarget) return;
+        document.getElementById(hashTarget)?.scrollIntoView?.({ block: 'start' });
+    }, [activeTab, hashTarget]);
+
+    const handleTabChange = (value: string) => {
+        if (isLegalTab(value)) {
+            setSearchParams({ tab: value }, { replace: true });
+        }
+    };
+
+    const triggerClassName = "py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/20 data-[state=active]:to-secondary/10 data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg gap-1";
 
     return (
         <div className="container max-w-4xl mx-auto px-4 py-8 min-h-screen">
+            <BackButton className="mb-2" />
             <h1 className="text-3xl font-bold mb-6 gradient-text">{t('legal.page_title')}</h1>
 
-            <Tabs defaultValue="disclaimer" className="w-full">
+            <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
                 <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 h-auto glass-card border border-primary/15 p-1">
-                    <TabsTrigger value="disclaimer" className="py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/20 data-[state=active]:to-secondary/10 data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg gap-1">
+                    <TabsTrigger value="disclaimer" className={triggerClassName}>
                         <ShieldAlert className="w-4 h-4 mr-2" />
                         {t('legal.tabs.medical')}
                     </TabsTrigger>
-                    <TabsTrigger value="privacy" className="py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/20 data-[state=active]:to-secondary/10 data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg gap-1">
+                    <TabsTrigger value="privacy" className={triggerClassName}>
                         <Lock className="w-4 h-4 mr-2" />
                         {t('legal.tabs.privacy')}
                     </TabsTrigger>
-                    <TabsTrigger value="terms" className="py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/20 data-[state=active]:to-secondary/10 data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg gap-1">
+                    <TabsTrigger value="terms" className={triggerClassName}>
                         <Scale className="w-4 h-4 mr-2" />
                         {t('legal.tabs.terms')}
                     </TabsTrigger>
@@ -72,29 +108,12 @@ export default function LegalPage() {
                             <CardHeader>
                                 <CardTitle className="flex items-center text-primary font-display">
                                     <Lock className="w-6 h-6 mr-2 text-secondary" />
-                                    {t('legal.privacy.title')}
+                                    {t('legal.privacy.title', 'Privacy Policy')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                <Alert>
-                                    <DatabaseIcon className="h-4 w-4" />
-                                    <AlertTitle>{t('legal.privacy.data_stays_title')}</AlertTitle>
-                                    <AlertDescription>
-                                        {t('legal.privacy.data_stays_text')}
-                                    </AlertDescription>
-                                </Alert>
-
-                                <div className="prose dark:prose-invert max-w-none">
-                                    <h3>{t('legal.privacy.what_we_store')}</h3>
-                                    <p>
-                                        {t('legal.privacy.what_we_store_text')}
-                                    </p>
-
-                                    <h3>{t('legal.privacy.analytics')}</h3>
-                                    <p>
-                                        {t('legal.privacy.analytics_text')}
-                                    </p>
-                                </div>
+                                <DraftNotice />
+                                <PolicySections sections={PRIVACY_SECTIONS} />
                             </CardContent>
                         </Card>
                         </div>
@@ -107,21 +126,12 @@ export default function LegalPage() {
                             <CardHeader>
                                 <CardTitle className="flex items-center font-display">
                                     <Shield className="w-6 h-6 mr-2 text-primary" />
-                                    {t('legal.terms.title')}
+                                    {t('legal.terms.title', 'Terms of Service')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                <div className="prose dark:prose-invert max-w-none">
-                                    <h3>{t('legal.terms.acceptance')}</h3>
-                                    <p>
-                                        {t('legal.terms.acceptance_text')}
-                                    </p>
-
-                                    <h3>{t('legal.terms.use')}</h3>
-                                    <p>
-                                        {t('legal.terms.use_text')}
-                                    </p>
-                                </div>
+                                <DraftNotice />
+                                <PolicySections sections={TERMS_SECTIONS} />
                             </CardContent>
                         </Card>
                         </div>
@@ -129,31 +139,10 @@ export default function LegalPage() {
                 </div>
             </Tabs>
 
-            <div className="mt-12 text-center text-sm text-muted-foreground pb-8">
-                <p>© {new Date().getFullYear()} {t('legal.footer.copyright')}</p>
-                <p>{t('legal.footer.educational')}</p>
-            </div>
+            {/* Liability note for generated plans; the site footer carries the copyright. */}
+            <p className="mx-auto mt-12 max-w-md pb-8 text-center text-sm text-muted-foreground">
+                {t('legal.footer.guidance')}
+            </p>
         </div>
-    );
-}
-
-function DatabaseIcon(props: SVGProps<SVGSVGElement>) {
-    return (
-        <svg
-            {...props}
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <ellipse cx="12" cy="5" rx="9" ry="3" />
-            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-        </svg>
     );
 }

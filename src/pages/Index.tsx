@@ -4,29 +4,15 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { useAchievementStore } from '@/stores/achievementStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useTrainerStore } from '@/stores/trainerStore';
-import { Suspense, lazy, useCallback, useEffect, useRef, useMemo, useState } from 'react';
+import { isFeatureEnabled } from '@/lib/featureFlags';
+import { Suspense, lazy, useEffect, useRef, useMemo, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { Footer } from '@/components/Footer';
 import { FeatureCard, type FeatureCardFeature } from '@/components/landing/FeatureCard';
 import type { Feature } from '@/components/landing/FeatureDetailModal';
 import { useTranslation, Trans } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { isNativeApp } from '@/lib/platform';
-import { InstallCoachSheet } from '@/components/install/InstallCoachSheet';
-import { useInstallCoachAutoPromptReady } from '@/hooks/use-install-coach-auto-prompt-ready';
-
-function HeroPaintSignal({ onReady }: { onReady: () => void }) {
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      onReady();
-    });
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-    };
-  }, [onReady]);
-
-  return null;
-}
+import { getNativePlatform, isNativeApp } from '@/lib/platform';
 
 const PeriodizationTimeline = lazy(() =>
   import('@/components/analytics/PeriodizationTimeline').then((module) => ({
@@ -64,6 +50,12 @@ const GoalVisualization = lazy(() =>
   }))
 );
 
+const ReadinessCard = lazy(() =>
+  import('@/components/recovery/ReadinessCard').then((module) => ({
+    default: module.ReadinessCard,
+  }))
+);
+
 const FeatureDetailModal = lazy(() =>
   import('@/components/landing/FeatureDetailModal').then((module) => ({
     default: module.FeatureDetailModal,
@@ -75,15 +67,14 @@ export default function Index() {
   const { t } = useTranslation();
   const { totalPlansGenerated } = useAchievementStore();
   const { isTrainerMode } = useTrainerStore();
-  const isTrainerAuthorized = useAuthStore((state) => state.profile?.is_trainer === true);
+  const isTrainerAuthorized = useAuthStore((state) => !state.user || state.profile?.is_trainer === true);
   const nativeApp = isNativeApp();
   const hasActivity = totalPlansGenerated > 0;
-  const isTrainerEnabled = isTrainerAuthorized && isTrainerMode;
+  // Coach UI only exists while the coach flag is on (contract #1).
+  const isTrainerEnabled = isFeatureEnabled('coach') && isTrainerAuthorized && isTrainerMode;
 
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
   const [quoteReady, setQuoteReady] = useState(false);
-  const [heroReady, setHeroReady] = useState(false);
-  const installCoachAutoPromptReady = useInstallCoachAutoPromptReady({ heroReady });
 
   const features: FeatureCardFeature[] = useMemo(() => [
     { key: 'smart_goals', icon: Target, title: t('features.smart_goals.title'), description: t('features.smart_goals.description'), variant: 'strength' as const, gradient: 'from-orange-500 to-red-500' },
@@ -97,11 +88,13 @@ export default function Index() {
   const trainerRef = useRef(null);
   const featuresRef = useRef(null);
   const quoteRef = useRef(null);
+  const readinessRef = useRef(null);
 
   const quoteInView = useInView(quoteRef, { once: true, margin: "0px 0px -20% 0px" });
   const statsInView = useInView(statsRef, { once: true, margin: "-100px" });
   const trainerInView = useInView(trainerRef, { once: true, margin: "-100px" });
   const featuresInView = useInView(featuresRef, { once: true, margin: "-100px" });
+  const readinessInView = useInView(readinessRef, { once: true, margin: "-50px" });
 
   useEffect(() => {
     if (!quoteInView) {
@@ -115,18 +108,12 @@ export default function Index() {
     return () => window.clearTimeout(timer);
   }, [quoteInView]);
 
-  const handleHeroReady = useCallback(() => {
-    setHeroReady(true);
-  }, []);
-
   return (
     <main>
       {/* Hero */}
       <Suspense fallback={<div className="min-h-[62dvh]" />}>
         <WelcomeHero />
-        <HeroPaintSignal onReady={handleHeroReady} />
       </Suspense>
-      <InstallCoachSheet enableAutoPrompt={installCoachAutoPromptReady} />
 
       {/* Domain Intelligence: Periodization Timeline */}
       <Suspense fallback={<div className={cn("container-content", nativeApp ? "pt-10" : "pt-8")}>
@@ -244,6 +231,21 @@ export default function Index() {
             )}
           </Suspense>
         </div>
+
+        {/* Readiness Check-In */}
+        <motion.div
+          ref={readinessRef}
+          initial={{ opacity: 0, y: 20 }}
+          animate={readinessInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="px-responsive mb-8"
+        >
+          <div className="container-content">
+            <Suspense fallback={<div className="h-16 rounded-3xl bg-muted/20 animate-pulse" />}>
+              <ReadinessCard />
+            </Suspense>
+          </div>
+        </motion.div>
 
         {/* Stats Section */}
         {hasActivity && (
@@ -404,6 +406,9 @@ export default function Index() {
             </motion.div>
           </div>
         </motion.section>
+
+        {/* Keep the footer inside the same scrolling content as the Android home CTA. */}
+        {getNativePlatform() === 'android' && <Footer />}
       </div>
     </main>
   );

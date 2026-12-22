@@ -1,7 +1,9 @@
+import { matchesSetup, movementId } from './equipmentRules';
 import type { Equipment, Exercise, MuscleGroup } from '@/types/fitness';
 import { getCachedExerciseDatabase } from '@/lib/exerciseRepository';
 
 export interface SuggestionOptions {
+  constraints?: Exercise['contraindications'];
   muscles: MuscleGroup[];
   equipment: Equipment[];
   limit?: number;
@@ -40,12 +42,7 @@ function getTargetDifficulty(
 
 export function suggestExercisesFromExercises(
   exercises: Exercise[],
-  {
-    muscles,
-    equipment,
-    limit = 5,
-    experienceLevel = 'intermediate',
-  }: SuggestionOptions
+  { muscles, equipment, constraints = [], limit = 5, experienceLevel = 'intermediate' }: SuggestionOptions
 ): Exercise[] {
   if (muscles.length === 0 || equipment.length === 0 || exercises.length === 0) {
     return [];
@@ -53,31 +50,21 @@ export function suggestExercisesFromExercises(
 
   const targetDifficulty = getTargetDifficulty(experienceLevel);
 
+  const seen = new Set<string>();
   return exercises
     .filter((exercise) => {
       const matchesMuscle = muscles.some(
-        (muscle) =>
-          exercise.primaryMuscles.includes(muscle) ||
-          exercise.secondaryMuscles.includes(muscle)
+        (muscle) => exercise.primaryMuscles.includes(muscle) || exercise.secondaryMuscles.includes(muscle)
       );
-      const matchesEquipment = exercise.equipment.some(
-        (item) => equipment.includes(item) || item === 'bodyweight'
-      );
+      const matchesEquipment = matchesSetup(exercise, equipment, constraints, experienceLevel);
 
       return matchesMuscle && matchesEquipment;
     })
     .map((exercise) => {
-      const primaryMatches = muscles.filter((muscle) =>
-        exercise.primaryMuscles.includes(muscle)
-      ).length;
-      const secondaryMatches = muscles.filter((muscle) =>
-        exercise.secondaryMuscles.includes(muscle)
-      ).length;
-      const exerciseDifficulty =
-        DIFFICULTY_MAP[exercise.difficulty || 'Intermediate'] || 2;
-      const isCompound = exercise.patterns?.some((pattern) =>
-        COMPOUND_PATTERNS.includes(pattern)
-      );
+      const primaryMatches = muscles.filter((muscle) => exercise.primaryMuscles.includes(muscle)).length;
+      const secondaryMatches = muscles.filter((muscle) => exercise.secondaryMuscles.includes(muscle)).length;
+      const exerciseDifficulty = DIFFICULTY_MAP[exercise.difficulty || 'Intermediate'] || 2;
+      const isCompound = exercise.patterns?.some((pattern) => COMPOUND_PATTERNS.includes(pattern));
 
       let score = primaryMatches * 10;
       score += secondaryMatches * 3;
@@ -95,6 +82,12 @@ export function suggestExercisesFromExercises(
       return { exercise, score };
     })
     .sort((left, right) => right.score - left.score)
+    .filter(({ exercise }) => {
+      const id = movementId(exercise);
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    })
     .slice(0, limit)
     .map((entry) => entry.exercise);
 }
@@ -122,24 +115,16 @@ export function getExercisePreviewFromExercises(
   muscles.forEach((muscle) => {
     byMuscle[muscle] = exercises.filter(
       (exercise) =>
-        (exercise.primaryMuscles.includes(muscle) ||
-          exercise.secondaryMuscles.includes(muscle)) &&
-        exercise.equipment.some(
-          (item) => equipment.includes(item) || item === 'bodyweight'
-        )
+        (exercise.primaryMuscles.includes(muscle) || exercise.secondaryMuscles.includes(muscle)) &&
+        matchesSetup(exercise, equipment)
     ).length;
   });
 
   const totalAvailable = exercises.filter(
     (exercise) =>
       muscles.some(
-        (muscle) =>
-          exercise.primaryMuscles.includes(muscle) ||
-          exercise.secondaryMuscles.includes(muscle)
-      ) &&
-      exercise.equipment.some(
-        (item) => equipment.includes(item) || item === 'bodyweight'
-      )
+        (muscle) => exercise.primaryMuscles.includes(muscle) || exercise.secondaryMuscles.includes(muscle)
+      ) && matchesSetup(exercise, equipment)
   ).length;
 
   return {

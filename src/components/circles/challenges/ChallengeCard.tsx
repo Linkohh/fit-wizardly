@@ -4,6 +4,7 @@
  * Displays a challenge with progress bar and participant info.
  */
 
+import { endOfDay, parseISO, differenceInCalendarDays } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -22,8 +23,8 @@ interface ChallengeCardProps {
 
 function getChallengeStatus(challenge: CircleChallenge): 'upcoming' | 'active' | 'completed' {
     const now = new Date();
-    const startDate = new Date(challenge.start_date);
-    const endDate = new Date(challenge.end_date);
+    const startDate = parseISO(challenge.start_date);
+    const endDate = endOfDay(parseISO(challenge.end_date));
 
     if (now < startDate) return 'upcoming';
     if (now > endDate) return 'completed';
@@ -31,15 +32,12 @@ function getChallengeStatus(challenge: CircleChallenge): 'upcoming' | 'active' |
 }
 
 function getDaysRemaining(endDate: string): number {
-    const now = new Date();
-    const end = new Date(endDate);
-    const diff = end.getTime() - now.getTime();
-    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+    return Math.max(0, differenceInCalendarDays(parseISO(endDate), new Date()));
 }
 
 function formatDateRange(start: string, end: string): string {
-    const startDate = new Date(start);
-    const endDate = new Date(end);
+    const startDate = parseISO(start);
+    const endDate = parseISO(end);
     const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
     return `${startDate.toLocaleDateString('en-US', options)} - ${endDate.toLocaleDateString('en-US', options)}`;
 }

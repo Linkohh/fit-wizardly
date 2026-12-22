@@ -1,5 +1,8 @@
 # Design & UI/UX Context
 
+> **Partly out of date (2026-11-17).** Some files, versions and variables named here don't exist.
+> The accurate sources are `README.md` and `docs/LAUNCH_ROADMAP.md`. This doc is corrected when its area is worked on.
+
 > **Lens Purpose**: This document defines the visual language, component patterns, animation standards, and accessibility requirements. Read this before implementing any UI feature.
 
 ---
@@ -402,6 +405,21 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 ```
 
 ---
+
+## Brand Ticker ("Holo Ticker")
+
+`src/components/brand/BrandTicker.tsx`, styles in `src/index.css` (`.brand-ticker*`). An endless, slow ticker of the app name **FitWizard** in the header capsule (and the loading screen).
+
+| Rule | Detail |
+|---|---|
+| Sizing | The lane is a CSS container. Type is `clamp(11px, 5.2cqw, 19px)`, so folded phone is about 11px and unfolded phone or desktop about 19px, in the same ratio. Do not use fixed pixel sizes. |
+| Colour | Gradient of `--primary` → `--secondary` → `--accent` in dark mode. Light mode uses darker fixed stops (`--ticker-a/b/c`) for contrast. Star separators use the accent. |
+| Speed | Constant 28 px/s, measured from the real text width, so it feels the same at every size. |
+| Reduced motion | `useMotionPreferences().shouldReduceMotion` renders still, centred text. |
+| Battery | Pauses while the page is hidden (`useDocumentVisible`) or the menu drawer is open (`paused`). |
+| No room | Below 120px lane width the text hides itself (container query) instead of cramming. |
+| Accessibility | One `sr-only` label; the moving copy is `aria-hidden`. |
+| Not used | The Wizard intake header (it shows "Guided setup"). |
 
 ## Responsive Design
 

@@ -29,6 +29,7 @@ const mocks = vi.hoisted(() => ({
     mode: 'light' as 'light' | 'dark' | 'system',
     resolvedTheme: 'light' as 'light' | 'dark',
     getEffectiveTheme: () => mocks.themeState.resolvedTheme,
+    syncSystemTheme: vi.fn(),
   },
   planState: {
     syncWithBackend: vi.fn(),
@@ -44,7 +45,7 @@ const mocks = vi.hoisted(() => ({
     hasConsented: false,
   },
   platformState: {
-    nativeApp: false,
+    platform: 'web' as 'web' | 'android' | 'ios',
   },
 }));
 
@@ -57,6 +58,7 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('framer-motion', () => ({
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  MotionConfig: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   motion: {
     button: ({
       animate: _animate,
@@ -139,6 +141,10 @@ vi.mock('@/components/Footer', () => ({
   Footer: () => <div>Footer</div>,
 }));
 
+vi.mock('@/components/navigation/EdgeSwipeBack', () => ({
+  EdgeSwipeBack: () => null,
+}));
+
 vi.mock('@/components/auth/AuthModal', () => ({
   AuthModal: () => null,
 }));
@@ -155,8 +161,8 @@ vi.mock('@/components/ui/offline-banner', () => ({
   OfflineBanner: () => null,
 }));
 
-vi.mock('@/components/ui/loading-screen', () => ({
-  LoadingScreen: () => <div>Loading Screen</div>,
+vi.mock('@/components/brand/BrandLoadingScreen', () => ({
+  BrandLoadingScreen: () => <div>Loading Screen</div>,
 }));
 
 vi.mock('@/components/ui/page-transition', () => ({
@@ -179,8 +185,10 @@ vi.mock('@/hooks/useGlobalClickFeedback', () => ({
   useGlobalClickFeedback: () => undefined,
 }));
 
-vi.mock('@/lib/platform', () => ({
-  isNativeApp: () => mocks.platformState.nativeApp,
+vi.mock('@/lib/platform', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/platform')>()),
+  isNativeApp: () => mocks.platformState.platform !== 'web',
+  getNativePlatform: () => mocks.platformState.platform,
 }));
 
 vi.mock('./components/TrainerGuard', () => ({
@@ -302,12 +310,8 @@ vi.mock('@/components/landing/FeatureCard', () => ({
   FeatureCard: ({ feature }: { feature: { title: string } }) => <div>{feature.title}</div>,
 }));
 
-vi.mock('@/components/install/InstallCoachSheet', () => ({
-  InstallCoachSheet: () => null,
-}));
-
-vi.mock('@/hooks/use-install-coach-auto-prompt-ready', () => ({
-  useInstallCoachAutoPromptReady: () => false,
+vi.mock('@/components/install/InstallCoachHost', () => ({
+  InstallCoachHost: () => null,
 }));
 
 vi.mock('@/components/analytics/PeriodizationTimeline', () => ({
@@ -353,6 +357,7 @@ function renderAt(pathname: string) {
 describe('App home-route regression', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.platformState.platform = 'web';
 
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
@@ -373,7 +378,30 @@ describe('App home-route regression', () => {
     renderAt('/');
 
     expect(await screen.findByText('Home Hero', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getAllByText('Footer')).toHaveLength(1);
     expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
+  });
+
+  it('keeps the iOS home route free of the web footer', async () => {
+    mocks.platformState.platform = 'ios';
+    renderAt('/');
+
+    expect(await screen.findByText('Home Hero')).toBeInTheDocument();
+    expect(screen.queryByText('Footer')).not.toBeInTheDocument();
+  });
+
+  it('shows the shared footer on Android home after leaving onboarding', async () => {
+    mocks.platformState.platform = 'android';
+    renderAt('/onboarding');
+
+    const skip = await screen.findByRole('button', { name: 'Skip for now' });
+    expect(screen.queryByText('Footer')).not.toBeInTheDocument();
+    fireEvent.click(skip);
+    expect(await screen.findByText('Home Hero')).toBeInTheDocument();
+    const footer = screen.getByText('Footer');
+    const callToAction = screen.getByText('features.no_credit_card');
+    expect(screen.getByRole('main')).toContainElement(footer);
+    expect(callToAction.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('reaches the home route from onboarding skip without hitting the global error boundary', async () => {

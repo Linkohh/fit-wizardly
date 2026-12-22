@@ -15,17 +15,18 @@ import {
   Dumbbell,
   User,
   BookOpen,
-  Settings,
+  Info,
   LogOut,
   Home,
-  Trophy,
   Target,
   Calendar
 } from 'lucide-react';
 import { usePlanStore } from '@/stores/planStore';
 import { useCircleStore } from '@/stores/circleStore';
 import { useAuthStore } from '@/stores/authStore';
+import { useSafeSignOut } from '@/components/sync/SignOutDialog';
 import { useTranslation } from 'react-i18next';
+import { isFeatureEnabled } from '@/lib/featureFlags';
 
 export function CommandPalette() {
   const { t } = useTranslation();
@@ -33,7 +34,11 @@ export function CommandPalette() {
   const navigate = useNavigate();
   const { currentPlan } = usePlanStore();
   const { circles } = useCircleStore();
-  const { user, signOut } = useAuthStore();
+  const { user, setShowAuthModal } = useAuthStore();
+  // Signing out syncs first and erases this device's training data (Lane E Day 7, DEBT-045).
+  const { requestSignOut, dialog: signOutDialog } = useSafeSignOut();
+  // Build-time flag; read on render so tests can stub the env per case.
+  const circlesEnabled = isFeatureEnabled('circles');
 
   // Keyboard shortcut: Cmd/Ctrl+K
   useEffect(() => {
@@ -54,6 +59,7 @@ export function CommandPalette() {
   };
 
   return (
+    <>
     <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput placeholder={t('commands.placeholder')} />
       <CommandList>
@@ -81,15 +87,17 @@ export function CommandPalette() {
             </kbd>
           </CommandItem>
 
-          <CommandItem
-            onSelect={() => handleCommand(() => navigate('/circles'))}
-          >
-            <Users className="mr-2 h-4 w-4" />
-            <span>{t('commands.circles')}</span>
-            <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-              <span className="text-xs">⌘</span>C
-            </kbd>
-          </CommandItem>
+          {circlesEnabled && (
+            <CommandItem
+              onSelect={() => handleCommand(() => navigate('/circles'))}
+            >
+              <Users className="mr-2 h-4 w-4" />
+              <span>{t('commands.circles')}</span>
+              <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
+                <span className="text-xs">⌘</span>C
+              </kbd>
+            </CommandItem>
+          )}
 
           <CommandItem
             onSelect={() => handleCommand(() => navigate('/exercises'))}
@@ -99,13 +107,6 @@ export function CommandPalette() {
             <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
               <span className="text-xs">⌘</span>E
             </kbd>
-          </CommandItem>
-
-          <CommandItem
-            onSelect={() => handleCommand(() => navigate('/achievements'))}
-          >
-            <Trophy className="mr-2 h-4 w-4" />
-            <span>{t('commands.achievements')}</span>
           </CommandItem>
         </CommandGroup>
 
@@ -138,7 +139,7 @@ export function CommandPalette() {
         )}
 
         {/* Circles Commands */}
-        {circles.length > 0 && (
+        {circlesEnabled && circles.length > 0 && (
           <>
             <CommandGroup heading={t('commands.circles_heading')}>
               {circles.slice(0, 3).map((circle) => (
@@ -171,14 +172,7 @@ export function CommandPalette() {
               </CommandItem>
 
               <CommandItem
-                onSelect={() => handleCommand(() => navigate('/settings'))}
-              >
-                <Settings className="mr-2 h-4 w-4" />
-                <span>{t('commands.settings')}</span>
-              </CommandItem>
-
-              <CommandItem
-                onSelect={() => handleCommand(() => signOut())}
+                onSelect={() => handleCommand(() => requestSignOut())}
                 className="text-destructive"
               >
                 <LogOut className="mr-2 h-4 w-4" />
@@ -187,7 +181,7 @@ export function CommandPalette() {
             </>
           ) : (
             <CommandItem
-              onSelect={() => handleCommand(() => navigate('/auth'))}
+              onSelect={() => handleCommand(() => setShowAuthModal(true))}
             >
               <User className="mr-2 h-4 w-4" />
               <span>{t('commands.sign_in')}</span>
@@ -200,7 +194,7 @@ export function CommandPalette() {
         {/* Help & Resources */}
         <CommandGroup heading={t('commands.help_heading')}>
           <CommandItem
-            onSelect={() => handleCommand(() => window.open('https://docs.fitwizardly.com', '_blank'))}
+            onSelect={() => handleCommand(() => navigate('/guide'))}
           >
             <BookOpen className="mr-2 h-4 w-4" />
             <span>{t('commands.documentation')}</span>
@@ -212,8 +206,17 @@ export function CommandPalette() {
             <Dumbbell className="mr-2 h-4 w-4" />
             <span>{t('commands.browse_exercises')}</span>
           </CommandItem>
+
+          <CommandItem
+            onSelect={() => handleCommand(() => navigate('/about'))}
+          >
+            <Info className="mr-2 h-4 w-4" />
+            <span>{t('commands.about')}</span>
+          </CommandItem>
         </CommandGroup>
       </CommandList>
     </CommandDialog>
+    {signOutDialog}
+    </>
   );
 }

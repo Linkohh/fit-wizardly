@@ -1,3 +1,4 @@
+import { matchesSetup, movementId, sameMovement } from './equipmentRules';
 import type {
   WizardSelections,
   Plan,
@@ -148,21 +149,16 @@ function getWorkoutDayStructure(splitType: SplitType, daysPerWeek: number): { na
 function filterAvailableExercises(
   exercises: Exercise[],
   equipment: Equipment[],
-  constraints: Constraint[]
+  constraints: Constraint[],
+  level: WizardSelections['experienceLevel']
 ): Exercise[] {
-  return exercises.filter(exercise => {
-    // Must have all required equipment
-    const hasEquipment = exercise.equipment.every(eq => equipment.includes(eq));
-    if (!hasEquipment) return false;
-
-    // Must not have any contraindications that match constraints
-    const hasContraindication = exercise.contraindications.some(
-      contra => constraints.includes(contra)
-    );
-    if (hasContraindication) return false;
-
-    return true;
-  });
+  const unique = new Map<string, Exercise>();
+  for (const exercise of exercises) {
+    if (!matchesSetup(exercise, equipment, constraints, level)) continue;
+    const key = movementId(exercise);
+    if (!unique.has(key) || key === exercise.id) unique.set(key, exercise);
+  }
+  return [...unique.values()];
 }
 
 // Find a matching exercise for superset/contrast
@@ -174,12 +170,13 @@ function findPairExercise(
   usedIds: Set<string>
 ): Exercise | undefined {
   // Look for same muscle group but specific characteristics
-  return available.find(e =>
-    e.id !== primaryExercise.id &&
-    !usedIds.has(e.id) &&
-    e.primaryMuscles.some(m => primaryExercise.primaryMuscles.includes(m)) &&
-    (!requiredType || e.type === requiredType) &&
-    (!requiredStability || e.stabilityLevel === requiredStability)
+  return available.find(
+    (e) =>
+      e.id !== primaryExercise.id &&
+      !usedIds.has(e.id) &&
+      sameMovement(primaryExercise, e) &&
+      (!requiredType || e.type === requiredType) &&
+      (!requiredStability || e.stabilityLevel === requiredStability)
   );
 }
 
@@ -189,7 +186,8 @@ function selectExercisesForMuscle(
   availableExercises: Exercise[],
   targetSets: number,
   usedExerciseIds: Set<string>,
-  phase: OptPhase // NEW argument
+  phase: OptPhase, // NEW argument
+  weeklyUsage: ReadonlyMap<string, number> = new Map()
 ): { exercises: ExercisePrescription[]; setsAssigned: number } {
   const settings = getPhaseVariables(phase);
 
@@ -216,12 +214,14 @@ function selectExercisesForMuscle(
   let setsAssigned = 0;
   let supersetCounter = 1;
 
-  // Sort by priority (Compound > Isolation)
+  // Sort by priority (Compound > Isolation), then by how rarely the exercise
+  // has been used this week, so each day rotates through the catalog.
   // For Phase 5, we specifically need Strength first, then Power
   const sortedExercises = [...muscleExercises].sort((a, b) => {
     const aIsCompound = a.patterns.includes('isolation') ? 1 : 0;
     const bIsCompound = b.patterns.includes('isolation') ? 1 : 0;
-    return aIsCompound - bIsCompound;
+    if (aIsCompound !== bIsCompound) return aIsCompound - bIsCompound;
+    return (weeklyUsage.get(a.id) ?? 0) - (weeklyUsage.get(b.id) ?? 0);
   });
 
   for (let i = 0; i < sortedExercises.length; i++) {
@@ -455,7 +455,7 @@ export function generatePlanFromExercises(
   const dayStructures = getWorkoutDayStructure(splitType, daysPerWeek);
 
   // Filter available exercises
-  const availableExercises = filterAvailableExercises(exercises, equipment, constraints);
+  const availableExercises = filterAvailableExercises(exercises, equipment, constraints, experienceLevel);
 
   // Get rep range for goal
   // Get rep range for goal (Legacy support but Phase logic overrides)
@@ -471,51 +471,96 @@ export function generatePlanFromExercises(
   const weeklyVolumeTracker: Record<MuscleGroup, number> = {} as Record<MuscleGroup, number>;
   targetMuscles.forEach(m => { weeklyVolumeTracker[m] = 0; });
 
+  // Muscles trained on each day, and how many days a week each muscle is trained.
+  // The weekly cap is spread over the days that actually train the muscle, so a
+  // full body plan doesn't spend the whole cap on its first days and leave the
+  // last one empty.
+  const musclesByDay = dayStructures.map(dayStructure =>
+    getMusclesForDay(dayStructure.focusTags, targetMuscles, splitType)
+  );
+  const trainingDaysPerMuscle = new Map<MuscleGroup, number>();
+  musclesByDay.forEach(dayMuscles => {
+    dayMuscles.forEach(muscle => {
+      trainingDaysPerMuscle.set(muscle, (trainingDaysPerMuscle.get(muscle) ?? 0) + 1);
+    });
+  });
+
+  // How often each exercise has been used this week, so later days rotate to
+  // exercises the earlier days didn't use, when the catalog has them.
+  const weeklyExerciseUsage = new Map<string, number>();
+
   // Generate workout days
   const workoutDays: WorkoutDay[] = dayStructures.map((dayStructure, dayIndex) => {
-    const dayMuscles = getMusclesForDay(dayStructure.focusTags, targetMuscles, splitType);
+    const dayMuscles = musclesByDay[dayIndex];
     const usedExerciseIds = new Set<string>();
-    const exercises: ExercisePrescription[] = [];
+    const exercisesByMuscle = new Map<MuscleGroup, ExercisePrescription[]>();
+    const setsToday = new Map<MuscleGroup, number>();
     const setBudget = Math.max(1, Math.floor(sessionDuration / 3));
     let totalSets = 0;
+    let supersetOffset = 0;
 
-    // Allocate exercises per muscle
-    for (const muscle of dayMuscles) {
-      if (totalSets >= setBudget) break;
-
+    // Give one muscle up to `maxSets` more sets today, within its weekly cap,
+    // its per-day share and the session budget.
+    const allocate = (muscle: MuscleGroup, maxSets: number) => {
       const cap = volumeCaps[muscle] || 10;
-      const currentVolume = weeklyVolumeTracker[muscle] || 0;
-      const remainingCap = cap - currentVolume;
-
-      if (remainingCap <= 0) continue;
-
-      const targetSetsForDay = Math.min(
-        Math.ceil(cap / Math.max(1, Math.ceil(daysPerWeek / 2))),
+      const remainingCap = cap - (weeklyVolumeTracker[muscle] || 0);
+      const perDayTarget = Math.ceil(cap / Math.max(1, trainingDaysPerMuscle.get(muscle) ?? 1));
+      const targetSets = Math.min(
+        maxSets,
+        perDayTarget - (setsToday.get(muscle) ?? 0),
         remainingCap,
         setBudget - totalSets
       );
-
-      if (targetSetsForDay <= 0) break;
+      if (targetSets <= 0) return;
 
       const { exercises: muscleExercises, setsAssigned } = selectExercisesForMuscle(
         muscle,
         availableExercises,
-        targetSetsForDay,
+        targetSets,
         usedExerciseIds,
-        currentPhase // pass phase
+        currentPhase,
+        weeklyExerciseUsage
       );
 
-      // Update rep ranges and rest based on goal
-      // Update rep ranges and rest based on goal (LEGACY OVERRIDE CHECK)
-      // We rely on selectExercisesForMuscle to set these now via getPhaseVariables, 
-      // so we largely skip this or just ensure nothing is wildly off.
-      // muscleExercises.forEach(ex => { ... }); 
-      // Actually we should just leave them be as selectExercises... does it better now.
+      // Each call numbers its supersets from 1; offset them so two calls never
+      // share a group number and render as one superset.
+      let highestGroup = 0;
+      const numbered = muscleExercises.map(prescription => {
+        if (prescription.supersetGroup === undefined) return prescription;
+        highestGroup = Math.max(highestGroup, prescription.supersetGroup);
+        return { ...prescription, supersetGroup: prescription.supersetGroup + supersetOffset };
+      });
+      supersetOffset += highestGroup;
 
-      exercises.push(...muscleExercises);
+      exercisesByMuscle.set(muscle, [...(exercisesByMuscle.get(muscle) ?? []), ...numbered]);
+      numbered.forEach(prescription => {
+        const id = prescription.exercise.id;
+        weeklyExerciseUsage.set(id, (weeklyExerciseUsage.get(id) ?? 0) + 1);
+      });
+      setsToday.set(muscle, (setsToday.get(muscle) ?? 0) + setsAssigned);
       weeklyVolumeTracker[muscle] = (weeklyVolumeTracker[muscle] || 0) + setsAssigned;
       totalSets += setsAssigned;
-    }
+    };
+
+    // Pass 1: an equal share of the session for every muscle trained today, so
+    // the first muscle in the list can't take the whole budget.
+    const fairShare = Math.max(1, Math.floor(setBudget / Math.max(1, dayMuscles.length)));
+    dayMuscles.forEach(muscle => allocate(muscle, fairShare));
+    // Pass 2: top muscles up toward their per-day target with what's left.
+    dayMuscles.forEach(muscle => allocate(muscle, Infinity));
+
+    // Keep each muscle's exercises together, in the day's muscle order.
+    const exercises = dayMuscles.flatMap((muscle) => {
+      const group = exercisesByMuscle.get(muscle) ?? [];
+      if (group.some((item) => item.supersetGroup != null)) return group;
+      // Keep compound lifts first and only group accessories within a muscle.
+      const compounds = group.filter((item) => !item.exercise.patterns.includes('isolation'));
+      const accessories = group.filter((item) => item.exercise.patterns.includes('isolation'));
+      return [
+        ...compounds,
+        ...accessories.sort((a, b) => a.exercise.equipment.join().localeCompare(b.exercise.equipment.join())),
+      ];
+    });
 
     // Estimate duration (3 min per set average)
     const estimatedDuration = Math.round(totalSets * 3);

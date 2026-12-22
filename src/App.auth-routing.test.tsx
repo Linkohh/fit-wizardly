@@ -1,7 +1,8 @@
 import { MemoryRouter, Outlet } from 'react-router-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { ANALYTICS_CONSENT_STORAGE_KEY, CONSENT_RESOLVED_EVENT } from '@/lib/consent';
 
 type Selector<TState, TResult> = ((state: TState) => TResult) | undefined;
 
@@ -47,12 +48,20 @@ const mocks = vi.hoisted(() => {
     setTrainerMode: vi.fn((enabled: boolean) => {
       trainerState.isTrainerMode = enabled;
     }),
+    clearTrainerSession: vi.fn(() => {
+      trainerState.isTrainerMode = false;
+    }),
   };
 
   const themeState = {
     mode: 'light' as 'light' | 'dark' | 'system',
     resolvedTheme: 'light' as 'light' | 'dark',
     getEffectiveTheme: () => themeState.resolvedTheme,
+    syncSystemTheme: vi.fn((matches: boolean) => {
+      if (themeState.mode === 'system') {
+        themeState.resolvedTheme = matches ? 'dark' : 'light';
+      }
+    }),
   };
 
   const analyticsState = {
@@ -141,8 +150,8 @@ vi.mock('@/components/ui/living-background', () => ({
   LivingBackground: () => <div data-testid="living-background" />,
 }));
 
-vi.mock('@/components/ui/loading-screen', () => ({
-  LoadingScreen: () => <div>Loading Screen</div>,
+vi.mock('@/components/brand/BrandLoadingScreen', () => ({
+  BrandLoadingScreen: () => <div>Loading Screen</div>,
 }));
 
 vi.mock('@/components/ui/page-transition', () => ({
@@ -161,24 +170,36 @@ vi.mock('@/components/ui/tooltip', () => ({
   TooltipProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-vi.mock('@vercel/analytics/react', () => ({
-  Analytics: () => <div data-testid="vercel-analytics" />,
+const vercelAnalyticsProps = vi.hoisted(() => ({
+  beforeSend: undefined as
+    | ((event: { type: 'pageview' | 'event'; url: string }) => { type: 'pageview' | 'event'; url: string } | null)
+    | undefined,
 }));
+
+vi.mock('@vercel/analytics/react', () => ({
+  Analytics: ({ beforeSend }: { beforeSend?: typeof vercelAnalyticsProps.beforeSend }) => {
+    vercelAnalyticsProps.beforeSend = beforeSend;
+    return <div data-testid="vercel-analytics" />;
+  },
+}));
+
+/** Read through a function so TypeScript doesn't narrow the captured prop to `undefined`. */
+function capturedVercelBeforeSend() {
+  return vercelAnalyticsProps.beforeSend;
+}
 
 vi.mock('./components/OnboardingGuard', () => ({
   OnboardingGuard: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
-vi.mock('@/hooks/useNetworkStatus', () => ({
-  useNetworkStatus: () => undefined,
 }));
 
 vi.mock('@/hooks/useGlobalClickFeedback', () => ({
   useGlobalClickFeedback: () => undefined,
 }));
 
-vi.mock('@/lib/platform', () => ({
+vi.mock('@/lib/platform', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/platform')>()),
   isNativeApp: () => mocks.platformState.nativeApp,
+  getNativePlatform: () => (mocks.platformState.nativeApp ? 'ios' : 'web'),
 }));
 
 vi.mock('./pages/Index', () => ({
@@ -261,8 +282,9 @@ vi.mock('./components/circles/JoinCircleHandler', () => ({
   JoinCircleHandler: () => <div>Join Circle Handler</div>,
 }));
 
+// App.tsx lazy-loads the named `CircleLayout` export, so the mock must provide it.
 vi.mock('./components/circles/CircleLayout', () => ({
-  default: () => (
+  CircleLayout: () => (
     <div>
       Circle Layout
       <Outlet />
@@ -301,6 +323,9 @@ function resetState() {
   mocks.analyticsState.hasConsented = false;
   mocks.platformState.nativeApp = false;
   mocks.mediaQueryListeners.clear();
+  document.documentElement.classList.remove('dark');
+  document.documentElement.removeAttribute('data-theme-transition');
+  document.documentElement.removeAttribute('data-theme-transition-context');
   window.sessionStorage.clear();
   vi.unstubAllEnvs();
   vi.clearAllMocks();
@@ -309,6 +334,9 @@ function resetState() {
 describe('App auth routing', () => {
   beforeEach(() => {
     resetState();
+    // The guarded Circles and coach routes only exist while their flags are on.
+    vi.stubEnv('VITE_FEATURE_CIRCLES', 'true');
+    vi.stubEnv('VITE_FEATURE_COACH', 'true');
     vi.useRealTimers();
 
     Object.defineProperty(window, 'matchMedia', {
@@ -339,6 +367,10 @@ describe('App auth routing', () => {
     });
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('keeps demo routes available to guests', async () => {
     renderAt('/plan');
 
@@ -357,12 +389,78 @@ describe('App auth routing', () => {
   });
 
   it('mounts Vercel Analytics once at the app root', async () => {
-    mocks.analyticsState.hasConsented = true;
+    // App reads the single consent key (DEBT-061), not the analyticsStore copy.
+    localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, 'true');
 
+    try {
+      renderAt('/onboarding');
+
+      expect(await screen.findByText('Onboarding Page')).toBeInTheDocument();
+      expect(screen.getAllByTestId('vercel-analytics')).toHaveLength(1);
+    } finally {
+      localStorage.removeItem(ANALYTICS_CONSENT_STORAGE_KEY);
+    }
+  });
+
+  it('gives Vercel Analytics a beforeSend that masks invite codes, ids and query strings', async () => {
+    vercelAnalyticsProps.beforeSend = undefined;
+    localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, 'true');
+
+    try {
+      renderAt('/onboarding');
+      expect(await screen.findByTestId('vercel-analytics')).toBeInTheDocument();
+
+      const beforeSend = capturedVercelBeforeSend();
+      expect(beforeSend).toBeTypeOf('function');
+      expect(
+        beforeSend?.({
+          type: 'pageview',
+          url: 'https://fitwizard.app/circles/join/SECRET42?utm_source=chat#welcome',
+        }),
+      ).toEqual({ type: 'pageview', url: 'https://fitwizard.app/circles/join/:code' });
+    } finally {
+      localStorage.removeItem(ANALYTICS_CONSENT_STORAGE_KEY);
+    }
+  });
+
+  it('unmounts Vercel Analytics without a reload when consent is withdrawn', async () => {
+    localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, 'true');
+
+    try {
+      renderAt('/onboarding');
+      expect(await screen.findByTestId('vercel-analytics')).toBeInTheDocument();
+
+      // What ConsentModal does when "Share anonymous usage statistics" is turned off.
+      act(() => {
+        localStorage.removeItem(ANALYTICS_CONSENT_STORAGE_KEY);
+        window.dispatchEvent(new Event(CONSENT_RESOLVED_EVENT));
+      });
+
+      expect(screen.queryByTestId('vercel-analytics')).not.toBeInTheDocument();
+    } finally {
+      localStorage.removeItem(ANALYTICS_CONSENT_STORAGE_KEY);
+    }
+  });
+
+  it('does not mount Vercel Analytics without consent', async () => {
     renderAt('/onboarding');
 
     expect(await screen.findByText('Onboarding Page')).toBeInTheDocument();
-    expect(screen.getAllByTestId('vercel-analytics')).toHaveLength(1);
+    expect(screen.queryByTestId('vercel-analytics')).not.toBeInTheDocument();
+  });
+
+  it('does not mount Vercel Analytics inside the native apps, even with consent (DEBT-127)', async () => {
+    mocks.platformState.nativeApp = true;
+    localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, 'true');
+
+    try {
+      renderAt('/onboarding');
+
+      expect(await screen.findByText('Onboarding Page')).toBeInTheDocument();
+      expect(screen.queryByTestId('vercel-analytics')).not.toBeInTheDocument();
+    } finally {
+      localStorage.removeItem(ANALYTICS_CONSENT_STORAGE_KEY);
+    }
   });
 
   it('uses the native shell offset contract when running inside the app shell', async () => {
@@ -395,20 +493,54 @@ describe('App auth routing', () => {
     requestAnimationFrameSpy.mockRestore();
   });
 
-  it('applies a temporary theme transition hook when the effective theme changes', async () => {
-    vi.useFakeTimers();
-    mocks.themeState.mode = 'system';
+  it('applies resolved theme changes to the root class without transition attributes', async () => {
+    mocks.themeState.mode = 'light';
     mocks.themeState.resolvedTheme = 'light';
 
-    render(
+    const { rerender } = render(
       <MemoryRouter initialEntries={['/onboarding']}>
         <App />
       </MemoryRouter>
     );
 
+    expect(document.documentElement).not.toHaveClass('dark');
     expect(document.documentElement).not.toHaveAttribute('data-theme-transition');
+    expect(screen.getByTestId('app-shell')).not.toHaveAttribute('data-theme-transition');
 
+    mocks.themeState.mode = 'dark';
     mocks.themeState.resolvedTheme = 'dark';
+
+    rerender(
+      <MemoryRouter initialEntries={['/onboarding']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(document.documentElement).toHaveClass('dark');
+    expect(document.documentElement).not.toHaveAttribute('data-theme-transition');
+    expect(screen.getByTestId('app-shell')).not.toHaveAttribute('data-theme-transition');
+  });
+
+  it('updates system theme through the shared store listener without root view transitions', async () => {
+    const startViewTransition = vi.fn((callback: () => void) => {
+      callback();
+      return { finished: Promise.resolve() };
+    });
+
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: startViewTransition,
+    });
+
+    mocks.themeState.mode = 'system';
+    mocks.themeState.resolvedTheme = 'light';
+
+    const { rerender } = render(
+      <MemoryRouter initialEntries={['/onboarding']}>
+        <App />
+      </MemoryRouter>
+    );
+
     const listeners = mocks.mediaQueryListeners.get('(prefers-color-scheme: dark)');
     expect(listeners?.size).toBeGreaterThan(0);
     act(() => {
@@ -420,123 +552,20 @@ describe('App auth routing', () => {
       );
     });
 
-    expect(document.documentElement).toHaveAttribute('data-theme-transition', 'to-dark');
-    expect(screen.getByTestId('app-shell')).toHaveAttribute('data-theme-transition', 'to-dark');
-
-    act(() => {
-      vi.advanceTimersByTime(920);
-    });
-
-    expect(document.documentElement).not.toHaveAttribute('data-theme-transition');
-    expect(screen.getByTestId('app-shell')).not.toHaveAttribute('data-theme-transition');
-  });
-
-  it('uses the root view-transition path when available and no drawer is open', async () => {
-    const finished = new Promise<void>(() => {});
-    const startViewTransition = vi.fn((callback: () => void) => {
-      callback();
-      return { finished };
-    });
-
-    Object.defineProperty(document, 'startViewTransition', {
-      configurable: true,
-      value: startViewTransition,
-    });
-
-    mocks.themeState.mode = 'system';
-    mocks.themeState.resolvedTheme = 'light';
-
-    render(
+    rerender(
       <MemoryRouter initialEntries={['/onboarding']}>
         <App />
       </MemoryRouter>
     );
 
-    mocks.themeState.resolvedTheme = 'dark';
-    const listeners = mocks.mediaQueryListeners.get('(prefers-color-scheme: dark)');
-    act(() => {
-      listeners?.forEach((listener) =>
-        listener({
-          matches: true,
-          media: '(prefers-color-scheme: dark)',
-        } as MediaQueryListEvent),
-      );
-    });
-
-    expect(startViewTransition).toHaveBeenCalledTimes(1);
-    expect(document.documentElement).toHaveAttribute('data-theme-transition', 'to-dark');
+    expect(mocks.themeState.syncSystemTheme).toHaveBeenCalledWith(true);
+    expect(document.documentElement).toHaveClass('dark');
+    expect(startViewTransition).not.toHaveBeenCalled();
+    expect(document.documentElement).not.toHaveAttribute('data-theme-transition');
     expect(document.documentElement).not.toHaveAttribute('data-theme-transition-context');
   });
 
-  it('keeps newer root theme transitions active when an older completion resolves late', async () => {
-    const resolveFinishedTransitions: Array<() => void> = [];
-    const startViewTransition = vi.fn((callback: () => void) => {
-      callback();
-      return {
-        finished: new Promise<void>((resolve) => {
-          resolveFinishedTransitions.push(resolve);
-        }),
-      };
-    });
-
-    Object.defineProperty(document, 'startViewTransition', {
-      configurable: true,
-      value: startViewTransition,
-    });
-
-    mocks.themeState.mode = 'light';
-    mocks.themeState.resolvedTheme = 'light';
-
-    const { rerender } = render(
-      <MemoryRouter initialEntries={['/onboarding']}>
-        <App />
-      </MemoryRouter>
-    );
-
-    mocks.themeState.mode = 'dark';
-    mocks.themeState.resolvedTheme = 'dark';
-
-    rerender(
-      <MemoryRouter initialEntries={['/onboarding']}>
-        <App />
-      </MemoryRouter>
-    );
-
-    expect(document.documentElement).toHaveAttribute('data-theme-transition', 'to-dark');
-
-    mocks.themeState.mode = 'light';
-    mocks.themeState.resolvedTheme = 'light';
-
-    rerender(
-      <MemoryRouter initialEntries={['/onboarding']}>
-        <App />
-      </MemoryRouter>
-    );
-
-    expect(startViewTransition).toHaveBeenCalledTimes(2);
-    expect(document.documentElement).toHaveAttribute('data-theme-transition', 'to-light');
-
-    await act(async () => {
-      resolveFinishedTransitions[0]?.();
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    expect(document.documentElement).toHaveAttribute('data-theme-transition', 'to-light');
-
-    await act(async () => {
-      resolveFinishedTransitions[1]?.();
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    await waitFor(() => {
-      expect(document.documentElement).not.toHaveAttribute('data-theme-transition');
-    });
-  });
-
-  it('switches to drawer-open transition context and skips root view transitions when the drawer is open', async () => {
-    vi.useFakeTimers();
+  it('keeps drawer-open theme changes synchronous and transition-free', async () => {
     const startViewTransition = vi.fn((callback: () => void) => {
       callback();
       return { finished: Promise.resolve() };
@@ -555,7 +584,7 @@ describe('App auth routing', () => {
     mocks.themeState.mode = 'system';
     mocks.themeState.resolvedTheme = 'light';
 
-    render(
+    const { rerender } = render(
       <MemoryRouter initialEntries={['/onboarding']}>
         <App />
       </MemoryRouter>
@@ -572,71 +601,22 @@ describe('App auth routing', () => {
       );
     });
 
+    rerender(
+      <MemoryRouter initialEntries={['/onboarding']}>
+        <App />
+      </MemoryRouter>
+    );
+
+    expect(document.documentElement).toHaveClass('dark');
     expect(startViewTransition).not.toHaveBeenCalled();
-    expect(document.documentElement).toHaveAttribute('data-theme-transition-context', 'drawer-open');
-    expect(screen.getByTestId('app-shell')).toHaveAttribute('data-theme-transition-context', 'drawer-open');
-
-    act(() => {
-      vi.advanceTimersByTime(920);
-    });
-
+    expect(document.documentElement).not.toHaveAttribute('data-theme-transition');
     expect(document.documentElement).not.toHaveAttribute('data-theme-transition-context');
     expect(screen.getByTestId('app-shell')).not.toHaveAttribute('data-theme-transition-context');
 
     drawer.remove();
   });
 
-  it('clears the drawer-open transition context as soon as the drawer unmounts', async () => {
-    const startViewTransition = vi.fn((callback: () => void) => {
-      callback();
-      return { finished: Promise.resolve() };
-    });
-
-    Object.defineProperty(document, 'startViewTransition', {
-      configurable: true,
-      value: startViewTransition,
-    });
-
-    const drawer = document.createElement('div');
-    drawer.className = 'aetheric-drawer';
-    drawer.setAttribute('data-state', 'open');
-    document.body.appendChild(drawer);
-
-    mocks.themeState.mode = 'system';
-    mocks.themeState.resolvedTheme = 'light';
-
-    render(
-      <MemoryRouter initialEntries={['/onboarding']}>
-        <App />
-      </MemoryRouter>
-    );
-
-    mocks.themeState.resolvedTheme = 'dark';
-    const listeners = mocks.mediaQueryListeners.get('(prefers-color-scheme: dark)');
-    act(() => {
-      listeners?.forEach((listener) =>
-        listener({
-          matches: true,
-          media: '(prefers-color-scheme: dark)',
-        } as MediaQueryListEvent),
-      );
-    });
-
-    expect(document.documentElement).toHaveAttribute('data-theme-transition-context', 'drawer-open');
-
-    act(() => {
-      drawer.remove();
-    });
-
-    await waitFor(() => {
-      expect(document.documentElement).not.toHaveAttribute('data-theme-transition-context');
-      expect(screen.getByTestId('app-shell')).not.toHaveAttribute('data-theme-transition-context');
-    });
-
-    expect(startViewTransition).not.toHaveBeenCalled();
-  });
-
-  it('skips the global transition hook when system mode resolves to the same effective theme', async () => {
+  it('skips root class changes when system mode resolves to the same effective theme', async () => {
     mocks.themeState.mode = 'system';
     mocks.themeState.resolvedTheme = 'light';
 
@@ -659,8 +639,7 @@ describe('App auth routing', () => {
     expect(screen.getByTestId('app-shell')).not.toHaveAttribute('data-theme-transition');
   });
 
-  it('respects reduced motion by disabling the animated theme transition hook', async () => {
-    vi.useFakeTimers();
+  it('does not add animated transition hooks for reduced motion users', async () => {
     mocks.themeState.mode = 'light';
     mocks.themeState.resolvedTheme = 'light';
 
@@ -695,6 +674,7 @@ describe('App auth routing', () => {
       </MemoryRouter>
     );
 
+    expect(document.documentElement).toHaveClass('dark');
     expect(document.documentElement).not.toHaveAttribute('data-theme-transition');
     expect(screen.getByTestId('app-shell')).not.toHaveAttribute('data-theme-transition');
   });
@@ -767,7 +747,7 @@ describe('App auth routing', () => {
 
     renderAt('/clients');
 
-    expect(await screen.findByText('Trainer Mode Required')).toBeInTheDocument();
+    expect(await screen.findByText('Coach Mode Required')).toBeInTheDocument();
     expect(screen.queryByText('Clients Page')).not.toBeInTheDocument();
     expect(screen.queryByText('Auth Modal Open')).not.toBeInTheDocument();
   });
@@ -790,7 +770,7 @@ describe('App auth routing', () => {
 
     renderAt('/clients');
 
-    expect(await screen.findByText('Trainer Access Restricted')).toBeInTheDocument();
+    expect(await screen.findByText('Coach Access Restricted')).toBeInTheDocument();
     expect(screen.queryByText('Clients Page')).not.toBeInTheDocument();
     expect(screen.queryByText('Auth Modal Open')).not.toBeInTheDocument();
   });
@@ -815,5 +795,41 @@ describe('App auth routing', () => {
 
     expect(await screen.findByText('Index Page')).toBeInTheDocument();
     expect(mocks.trainerState.setTrainerMode).toHaveBeenCalledWith(false);
+  });
+
+  it('clears in-memory trainer session data when an auth session is cleared', async () => {
+    mocks.authState.user = { id: 'trainer-1' };
+    mocks.authState.session = { access_token: 'token-1' };
+    mocks.authState.profile = {
+      id: 'trainer-1',
+      display_name: 'Coach Alex',
+      username: 'coach-alex',
+      avatar_url: null,
+      experience_level: null,
+      primary_goal: null,
+      timezone: 'America/New_York',
+      created_at: null,
+      role: 'trainer',
+      is_trainer: true,
+    };
+    mocks.trainerState.isTrainerMode = true;
+
+    const view = renderAt('/');
+    expect(await screen.findByText('Index Page')).toBeInTheDocument();
+
+    act(() => {
+      mocks.authState.user = null;
+      mocks.authState.session = null;
+      mocks.authState.profile = null;
+      view.rerender(
+        <MemoryRouter initialEntries={['/']}>
+          <App />
+        </MemoryRouter>
+      );
+    });
+
+    await waitFor(() => {
+      expect(mocks.trainerState.clearTrainerSession).toHaveBeenCalledTimes(1);
+    });
   });
 });

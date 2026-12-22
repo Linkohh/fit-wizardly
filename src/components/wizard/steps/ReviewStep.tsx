@@ -1,3 +1,4 @@
+import { extras } from '@/lib/equipmentRules';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,9 +58,15 @@ export function ReviewStep() {
         ? t('wizard.schedule.split_upper_lower')
         : t('wizard.schedule.split_ppl');
 
-  const equipmentLabels = selections.equipment.map((equipment) =>
-    EQUIPMENT_OPTIONS.find((option) => option.id === equipment)?.name ?? formatIdentifierLabel(equipment),
-  );
+  const equipmentLabels = selections.equipment
+    .filter((equipment) => !extras.some((extra) => extra === equipment))
+    .map((equipment) =>
+      t('gear.' + equipment, {
+        defaultValue:
+          EQUIPMENT_OPTIONS.find((option) => option.id === equipment)?.name ??
+          formatIdentifierLabel(equipment),
+      })
+    );
   const constraintLabels = selections.constraints.map((constraint) =>
     CONSTRAINT_OPTIONS.find((option) => option.id === constraint)?.name ?? formatIdentifierLabel(constraint),
   );
@@ -69,13 +76,13 @@ export function ReviewStep() {
     <div className="space-y-6">
       <div className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary/70">
-          {t('wizard.review.coach_summary', 'Coach summary')}
+          {t('wizard.review.coach_summary', 'Plan summary')}
         </p>
         <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {t('wizard.review.title')}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {t('wizard.review.coach_summary_copy', 'Scan the prescription like a coach would: confirm the goal, weekly commitment, equipment, muscle focus, and any guardrails before the plan is generated.')}
+          {t('wizard.review.coach_summary_copy', 'Check the goal, weekly commitment, equipment, muscle focus, and any guardrails before the plan is generated.')}
         </p>
       </div>
 

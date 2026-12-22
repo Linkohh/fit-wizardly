@@ -7,10 +7,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/supabase';
-
-type RemoteUrlValidationOptions = {
-  allowRelative?: boolean;
-};
+import { createAuthSessionStorage, getAuthStorageKey } from '@/lib/authSessionStorage';
 
 function isLoopbackHost(hostname: string) {
   const normalized = hostname.replace(/^\[/, '').replace(/\]$/, '');
@@ -22,17 +19,9 @@ function isLoopbackHost(hostname: string) {
   );
 }
 
-export function validateRemoteEndpoint(
-  value: string | undefined,
-  label: string,
-  options: RemoteUrlValidationOptions = {}
-) {
+export function validateRemoteEndpoint(value: string | undefined, label: string) {
   if (!value) {
     return null;
-  }
-
-  if (options.allowRelative && value.startsWith('/') && !value.startsWith('//')) {
-    return value.length > 1 ? value.replace(/\/$/, '') : value;
   }
 
   let parsed: URL;
@@ -61,16 +50,22 @@ if (!supabaseUrl || !supabaseAnonKey) {
   );
 }
 
+const resolvedSupabaseUrl = supabaseUrl || 'https://placeholder.supabase.co';
+const authStorageKey = getAuthStorageKey(resolvedSupabaseUrl);
+
 export const supabase = createClient<Database>(
-  supabaseUrl || 'https://placeholder.supabase.co',
+  resolvedSupabaseUrl,
   supabaseAnonKey || 'placeholder-key',
   {
     auth: {
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: true,
-      // Use sessionStorage instead of localStorage to prevent JWT theft via XSS.
-      storage: typeof window !== 'undefined' ? window.sessionStorage : undefined,
+      // Sessions last across restarts (ADR 12): @capacitor/preferences on
+      // native, localStorage on the web. Sessions saved in sessionStorage by
+      // older versions are moved over once.
+      storageKey: authStorageKey,
+      storage: typeof window !== 'undefined' ? createAuthSessionStorage(authStorageKey) : undefined,
     },
   }
 );

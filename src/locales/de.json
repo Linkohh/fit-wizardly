@@ -1,7 +1,212 @@
 {
+    "gear": {
+        "choose": "Wähle Geräte oder Kabelzubehör unter der Karte.",
+        "stations": "Verfügbare Optionen wählen",
+        "low_pulley": "Tiefer Zug",
+        "high_pulley": "Hoher Zug",
+        "dual_pulley": "Doppelzug",
+        "row_seat": "Rudersitz + Griff",
+        "rope_handle": "Seilgriff",
+        "single_handle": "Griffe",
+        "bar_handle": "Gerade Stange",
+        "incline_bench_support": "Neigung verstellbar",
+        "mini_band": "Miniband",
+        "ab_wheel": "Bauchroller",
+        "stability_ball": "Gymnastikball",
+        "leg_press_station": "Beinpresse",
+        "leg_curl_station": "Beinbeuger sitzend",
+        "lying_curl_station": "Beinbeuger liegend",
+        "leg_extension_station": "Beinstrecker",
+        "chest_press_station": "Brustpresse",
+        "lat_station": "Latzug",
+        "smith_station": "Multipresse",
+        "calf_station": "Wadenmaschine sitzend",
+        "shoulder_station": "Schulterpresse",
+        "pec_station": "Butterfly",
+        "row_station": "Rudermaschine",
+        "bodyweight": "Körpergewicht",
+        "cables": "Kabelzug",
+        "machines": "Geräte",
+        "band": "Widerstandsband",
+        "bench": "Bank",
+        "pullup_bar": "Klimmzugstange",
+        "barbell": "Langhantel",
+        "squat_rack": "Rack",
+        "dumbbells": "Kurzhanteln",
+        "kettlebells": "Kettlebell",
+        "checklist": "Geräteliste",
+        "noMatch": "Keine passende Übung für Teile des Plans. Prüfe Geräte oder Muskelauswahl.",
+        "unverified": "Geräte ungeprüft. Anleitung prüfen oder Übung wechseln.",
+        "unavailable": "Passt nicht zur Auswahl. Vor dem Start wechseln.",
+        "broader": "Andere Übungen für dieselben Muskeln anzeigen",
+        "sameMuscle": "Gleicher Zielmuskel. Bewegung oder Gerät kann abweichen.",
+        "sameMovement": "Ähnliche Bewegung mit ähnlichen Geräten",
+        "exclude": "{{tool}} für den Rest der Einheit meiden",
+        "permanent": "Auch meinen Plan ändern",
+        "failed": "Wechsel fehlgeschlagen. Training prüfen.",
+        "changed": "Übung gewechselt",
+        "undo": "Rückgängig",
+        "undoExpired": "Training geändert. Bitte erneut wechseln.",
+        "busy": "Gerät besetzt? Übung wechseln",
+        "prepare": "{{tools}} bereitlegen.",
+        "bench_press_setup": "Flachbank mit Langhantelablage",
+        "seated_cable_row_setup": "Tiefer Kabelzug, Ruderbank und enger Griff",
+        "face_pull_setup": "Verstellbarer Kabelzug mit Seil",
+        "cable_shrugs_setup": "Tiefer Kabelzug mit gerader Stange",
+        "incline_dumbbell_press_setup": "Schrägbank und Kurzhanteln"
+    },
+    "exerciseGuide": {
+        "moreDetails": "Details",
+        "searchPrivacy": "Datenschutz bei der Suche",
+        "loadDemo": "Demo laden",
+        "wgerDemoNotice": "Beim Laden dieses Videos erhält wger die Übung und deine IP-Adresse.",
+        "walkthrough": "Anleitung",
+        "previousStep": "Vorheriger Schritt",
+        "nextStep": "Nächster Schritt",
+        "findDemo": "Öffne die Anleitung und suche auf CrossFitOS nach ähnlichen Übungen anhand des Namens.",
+        "demoSearchNotice": "Suche bei CrossFitOS nach einer Übung. Beim Abspielen erhält CrossFitOS deine IP-Adresse.",
+        "demoSearch": "Übungsname",
+        "searchDemos": "Suchen",
+        "chooseDemo": "Wähle eine ähnliche Übung. Geräte und Bewegung können von der Anleitung unten abweichen.",
+        "noDemoMatches": "Keine Treffer. Versuche einen kurzen englischen Namen wie „squat“.",
+        "changeDemo": "Ändern",
+        "retryDemo": "Erneut versuchen",
+        "invalidDemoSearch": "Gib nur den Übungsnamen mit 2 bis 80 Zeichen ein.",
+        "demoNotice": "Beim Laden erhält CrossFitOS die gewählte Übung und deine IP-Adresse.",
+        "demoUnavailable": "Die Demo ist nicht verfügbar. Die Anleitung findest du unten.",
+        "textCredit": "Text",
+        "creditsource": "Quelle",
+        "creditcreator": "Urheber",
+        "creditoriginal": "Originalwerk",
+        "englishFallback": "Anleitung auf Englisch",
+        "primary": "Hauptmuskeln",
+        "secondary": "Nebenmuskeln",
+        "unspecified": "Keine Angabe",
+        "aliases": "Auch bekannt als",
+        "equipment": "Ausrüstung",
+        "noEquipment": "Keine Angaben zur Ausrüstung",
+        "noRelated": "Diese Bibliothek enthält keine ähnlichen Übungen.",
+        "closeDetails": "Übungsdetails schließen",
+        "removeFavorite": "Aus Favoriten entfernen",
+        "addFavorite": "Zu Favoriten hinzufügen",
+        "anatomy": "Muskelkarte",
+        "brand": "Ersatzansicht",
+        "wger": "Bild",
+        "override": "Auswahl",
+        "front": "Vorne",
+        "back": "Hinten",
+        "showFront": "Muskelkarte von vorne anzeigen",
+        "showBack": "Muskelkarte von hinten anzeigen",
+        "credits": "Quelle und Lizenz",
+        "imageCredit": "Bild",
+        "localSource": "Lokaler Ersatzdatensatz",
+        "synced": "Zuletzt synchronisiert",
+        "adaptation": "Fit Wizardly formatiert und bearbeitet Übungstexte. Für die Bearbeitungen gilt die unten verlinkte Originallizenz.",
+        "sourceCredits": "Mitwirkende sind in der Quelle aufgeführt.",
+        "unknownLicense": "Keine Lizenzangaben verfügbar.",
+        "left": "Links",
+        "center": "Mitte",
+        "right": "Rechts",
+        "speed": "Tempo",
+        "replay": "Wiederholen",
+        "previousImage": "Vorheriges Bild",
+        "nextImage": "Nächstes Bild",
+        "imageCount": "Bild {{current}} von {{total}}",
+        "positions": "Positionen",
+        "video": "Video",
+        "angle": "Kamerawinkel",
+        "source": "Originalbeschreibung",
+        "how": "Ausführung",
+        "tip": "Techniktipp",
+        "more": "Vollständige Anleitung",
+        "missing": "Für diese Übung gibt es keine Anleitung.",
+        "demo": "{{name}} vorgeführt",
+        "start": "Start",
+        "peak": "Endposition",
+        "muscles": "Beanspruchte Muskeln",
+        "info": "Übungsinformationen",
+        "related": "Ähnliche Übungen",
+        "mistakes": "Häufige Fehler",
+        "setup": "Ausgangsposition",
+        "lower": "Absenken",
+        "return": "Zurückkehren",
+        "open": "Öffnen",
+        "close": "Schließen",
+        "drive": "Ein Knie vorziehen",
+        "switch": "Seite wechseln",
+        "pushup": "Liegestütz",
+        "jump": "Hochspringen",
+        "liftHips": "Hüfte anheben",
+        "pressOut": "Nach außen drücken",
+        "1748a": "Lehne dich an die Rückenlehne und stelle die Füße auf die Stützen. Die Polster liegen außen an den Oberschenkeln an.",
+        "1748b": "Drücke die Beine langsam so weit auseinander, wie es angenehm ist. Halte kurz inne.",
+        "1748c": "Führe die Beine kontrolliert wieder zusammen.",
+        "1748tip": "Halte Hüfte und Rücken am Sitz.",
+        "1748error": "Mit dem Oberkörper Schwung holen oder das Gewicht fallen lassen.",
+        "132a": "Gehe aus dem Stand in die Hocke und setze die Hände auf den Boden.",
+        "132b": "Springe mit den Füßen zurück in den Stütz. Senke die Brust und drücke dich wieder hoch.",
+        "132c": "Bringe die Füße wieder zu den Händen und springe nach oben.",
+        "132tip": "Lande weich mit leicht gebeugten Knien.",
+        "132error": "Die Hüfte im Liegestütz durchhängen lassen.",
+        "265a": "Lege dich auf den Rücken und stelle die Füße mit gebeugten Knien auf.",
+        "265b": "Drücke die Füße in den Boden und hebe die Hüfte, bis Knie, Hüfte und Schultern eine Linie bilden.",
+        "265c": "Senke die Hüfte langsam zum Boden.",
+        "265tip": "Lasse beide Füße während der Bewegung fest auf dem Boden.",
+        "265error": "Den unteren Rücken überstrecken, um höher zu kommen.",
+        "713a": "Stelle dich vor eine Wand und stütze die Hände auf Schulterhöhe ab.",
+        "713b": "Beuge die Ellenbogen und bewege die Brust zur Wand.",
+        "713c": "Drücke dich von der Wand ab und strecke die Arme.",
+        "713tip": "Bewege Schultern und Hüfte gemeinsam.",
+        "713error": "Das Kinn nach vorne schieben.",
+        "203a": "Halte die Kurzhantel vor der Brust und stelle die Füße schulterbreit auf.",
+        "203b": "Beuge die Knie und schiebe die Hüfte nach hinten in die Kniebeuge.",
+        "203c": "Richte dich auf und lasse die Knie leicht gebeugt.",
+        "203tip": "Halte den Rücken gerade und schaue nach vorn.",
+        "203error": "Die Hantel zu weit von der Brust entfernen.",
+        "73a": "Lege dich mit den Augen unter die Stange und stelle die Füße fest auf.",
+        "73b": "Greife etwas breiter als schulterbreit und senke die Stange langsam zur Brust.",
+        "73c": "Drücke die Stange kontrolliert nach oben.",
+        "73tip": "Lass dich bei schweren Gewichten von einer zweiten Person sichern.",
+        "73error": "Die Stange auf der Brust abfedern lassen.",
+        "1551a": "Beginne im hohen Stütz mit den Händen etwas weiter als schulterbreit.",
+        "1551b": "Beuge die Ellenbogen und senke die Brust zum Boden.",
+        "1551c": "Drücke dich mit den Händen zurück in den Stütz.",
+        "1551tip": "Halte Kopf und Fersen in einer Linie.",
+        "1551error": "Die Hüfte durchhängen lassen oder vor der Brust anheben.",
+        "320a": "Stehe mit geschlossenen Füßen und den Armen seitlich am Körper.",
+        "320b": "Springe mit den Füßen auseinander und hebe die Arme über den Kopf.",
+        "320c": "Springe zurück und senke die Arme.",
+        "320tip": "Bewege Arme und Beine gleichzeitig.",
+        "320error": "Mit durchgestreckten Knien landen.",
+        "996a": "Beginne im hohen Stütz mit den Händen unter den Schultern.",
+        "996b": "Ziehe ein Knie zur Brust.",
+        "996c": "Strecke das Bein zurück und ziehe das andere Knie vor.",
+        "996tip": "Halte die Schultern über den Händen.",
+        "996error": "Beim Beinwechsel die Hüfte anheben."
+    },
+    "android_update": {
+        "check": "Nach Updates suchen",
+        "checking": "Suche nach Updates…",
+        "current": "FitWizard ist auf dem neuesten Stand.",
+        "failed": "Die Suche nach Updates ist fehlgeschlagen. Prüfe deine Verbindung und versuche es in ein paar Minuten erneut.",
+        "title": "FitWizard-Update verfügbar",
+        "description": "Die Testversion {{build}} ist bereit. Lade die APK herunter und öffne sie, um das Update zu installieren.",
+        "later": "Später",
+        "update": "Jetzt aktualisieren"
+    },
+    "analytics": {
+        "header": {
+            "title": "Analyse-Zentrale",
+            "subtitle": "Trainingssignale: was sich geändert hat, was zählt und dein nächster sinnvoller Schritt."
+        },
+        "weekly_notes": {
+            "title": "Wochennotizen",
+            "description": "Ein Wochenüberblick in klarer Sprache."
+        }
+    },
     "app": {
         "name": "FitWizard",
-        "tagline": "Dein KI-gestützter Trainingsbegleiter"
+        "tagline": "Wissenschaftlich fundierte Trainingspläne, auf dich zugeschnitten."
     },
     "nav": {
         "home": "Startseite",
@@ -11,8 +216,19 @@
         "clients": "Kunden"
     },
     "plan": {
+        "export_not_saved": "PDF nicht gespeichert. Versuche es erneut und wähle einen Speicherort.",
+        "exercise_swap": {
+            "best_title": "Beste Alternativen",
+            "search_results": "Suchergebnisse",
+            "browse_all": "Alle Alternativen anzeigen",
+            "show_best_only": "Nur die besten zeigen",
+            "loading": "Übungen werden geladen...",
+            "load_error": "Die Übungsliste konnte nicht geladen werden. Bitte versuche es gleich noch einmal."
+        },
         "title": "Dein Trainingsplan",
         "export": "PDF exportieren",
+        "mrv_warning": "Volumenwarnung: Sie liegen diese Woche möglicherweise über dem MRV.",
+        "split_recommendation": "Empfehlung zur Aufteilung: ",
         "noplan": {
             "title": "Noch kein Plan erstellt",
             "description": "Erstelle deinen personalisierten Trainingsplan mit dem Assistenten.",
@@ -110,7 +326,7 @@
             }
         },
         "trainer_mode": {
-            "title": "Trainer-Modus",
+            "title": "Coach-Modus",
             "description": "Verwalte Kunden und weise individuelle Pläne zu",
             "detail": {
                 "benefits": [
@@ -118,7 +334,7 @@
                     "Erstelle und weise individuelle Pläne in Minuten zu",
                     "Verfolge den Kundenfortschritt und die Trainingseinhaltung"
                 ],
-                "how_it_works": "Wechsle in den Trainer-Modus, um das Coach-Dashboard freizuschalten. Füge Kunden hinzu, erstelle personalisierte Pläne basierend auf ihren individuellen Zielen und Ausrüstung, und überwache ihre Trainingsabschlüsse. Füge private Notizen hinzu, die nur du sehen kannst.",
+                "how_it_works": "Wechsle in den Coach-Modus, um das Coach-Dashboard freizuschalten. Füge Kunden hinzu, erstelle personalisierte Pläne basierend auf ihren individuellen Zielen und Ausrüstung, und überwache ihre Trainingsabschlüsse. Füge private Notizen hinzu, die nur du sehen kannst.",
                 "example": "10 Kunden verwalten? Erstelle einzigartige Programme für jeden basierend auf ihren Zielen — Kraft für Alex, Muskelaufbau für Sam, allgemeine Fitness für Jordan — alles von einer intuitiven Oberfläche."
             }
         },
@@ -131,6 +347,9 @@
         },
         "cta": "Kostenlos starten",
         "no_credit_card": "Keine Kreditkarte erforderlich • Erstelle deinen Plan in Sekunden"
+    },
+    "hero": {
+        "tagline": "Wissenschaftlich fundierte Trainingspläne, auf dich zugeschnitten."
     },
     "wizard": {
         "title": "Erstelle deinen Trainingsplan",
@@ -146,6 +365,16 @@
             "back": "Zurück",
             "next": "Weiter",
             "generate": "Plan erstellen"
+        },
+        "start_over": {
+            "button": "Neu beginnen",
+            "title": "Neu beginnen?",
+            "description": "Dadurch werden alle aktuellen Auswahlen (Ziel, Ausrüstung, Muskeln) gelöscht und du kehrst zum Anfang zurück.",
+            "question": "Möchtest du wirklich fortfahren?",
+            "cancel": "Abbrechen",
+            "confirm": "Ja, neu beginnen",
+            "toast_title": "Assistent zurückgesetzt",
+            "toast_description": "Bereit für einen Neustart! 🚀"
         },
         "progress": "{{percent}}% abgeschlossen",
         "goal": {
@@ -177,6 +406,13 @@
                     "description": "Umfangreiche Trainingserfahrung (3+ Jahre)"
                 }
             }
+        },
+        "anatomy": {
+            "auto_pick": "Lass FitWizard wählen",
+            "auto_pick_hint": "Wählt einen ausgewogenen Ganzkörper-Fokus. Du kannst ihn auf der Karte ändern."
+        },
+        "constraints": {
+            "no_injuries_continue": "Keine Verletzungen, weiter"
         },
         "schedule": {
             "title": "Trainingsplan festlegen",
@@ -257,7 +493,16 @@
         }
     },
     "footer": {
-        "how_to_use": "Wie benutzen"
+        "how_to_use": "Wie benutzen",
+        "about": "Über uns",
+        "copyright_short": "© {{year}} FitWizard",
+        "made_with_before": "Mit",
+        "made_with_after": "für Athleten gemacht",
+        "love": "Liebe",
+        "privacy_short": "Datenschutz",
+        "terms_short": "AGB",
+        "guide_short": "Anleitung",
+        "disclaimer_short": "Hinweis"
     },
     "common": {
         "loading": "Wird geladen...",
@@ -265,5 +510,603 @@
         "save": "Speichern",
         "cancel": "Abbrechen",
         "confirm": "Bestätigen"
+    },
+    "exercises": {
+        "library": {
+            "title": "Übungsbibliothek",
+            "subtitle": "Suche nach Name, Muskel oder Ausrüstung. Deine Favoriten und Übungen, die zu deinem Equipment passen, stehen zuerst.",
+            "showing": "{{shown}} von {{total}} Übungen angezeigt",
+            "search": {
+                "placeholder": "Übungen oder Muskeln suchen",
+                "label": "Übungsbibliothek durchsuchen"
+            },
+            "filters": {
+                "title": "Übungen finden",
+                "muscle_label": "Nach Muskel filtern",
+                "muscle_placeholder": "Muskel",
+                "all_muscles": "Alle Muskeln",
+                "equipment_label": "Nach Ausrüstung filtern",
+                "equipment_placeholder": "Ausrüstung",
+                "all_equipment": "Alle Ausrüstung",
+                "category_label": "Nach Kategorie filtern",
+                "category_placeholder": "Kategorie",
+                "all_categories": "Alle Kategorien",
+                "favorites": "Favoriten",
+                "fits_setup": "Passt zu mir",
+                "more": "Mehr Filter",
+                "fewer": "Weniger Filter",
+                "clear": "Löschen",
+                "clear_label": "Filter der Übungsbibliothek löschen"
+            },
+            "list": {
+                "heading": "Übungen",
+                "show_more": "Mehr Übungen anzeigen",
+                "empty_title": "Keine passenden Übungen",
+                "empty_description": "Versuch ein anderes Wort oder entferne einen Filter.",
+                "no_favorites_title": "Noch keine Favoriten",
+                "no_favorites_description": "Tippe auf das Herz einer Übung, um sie hier zu speichern."
+            },
+            "online": {
+                "title": "Auch online gefunden",
+                "subtitle": "Diese sind noch nicht in der integrierten Bibliothek.",
+                "searching": "Online wird gesucht..."
+            },
+            "mine": {
+                "title": "Meine Übungen",
+                "description": "Deine eigenen Übungen bleiben auf diesem Gerät und funktionieren offline.",
+                "add": "Eigene Übung hinzufügen",
+                "close": "Editor schließen",
+                "empty": "Du hast noch keine eigenen Übungen erstellt.",
+                "no_match": "Noch keine eigenen Übungen passen zu den aktuellen Filtern.",
+                "name_label": "Name der Übung",
+                "name_placeholder": "Kettlebell-Anti-Rotations-Rudern",
+                "description_label": "Beschreibung",
+                "description_placeholder": "Kurzer Coaching-Hinweis",
+                "muscle_label": "Hauptmuskel",
+                "muscle_placeholder": "Muskel auswählen",
+                "equipment_label": "Ausrüstung",
+                "equipment_placeholder": "Ausrüstung auswählen",
+                "cues_label": "Hinweise",
+                "cues_placeholder": "Rumpf anspannen, Ellbogen eng halten",
+                "local_note": "Eigene Übungen bleiben auf diesem Gerät und sind auch verfügbar, wenn der Live-Katalog nicht erreichbar ist.",
+                "default_cue": "Eigene Bewegung",
+                "save": "Eigene Übung speichern"
+            },
+            "toast": {
+                "refreshed": "Übungsbibliothek aktualisiert",
+                "refresh_failed": "Aktualisierung fehlgeschlagen. Gespeicherte Übungen bleiben verfügbar.",
+                "name_required": "Name der eigenen Übung ist erforderlich",
+                "saved": "Eigene Übung gespeichert"
+            },
+            "status": {
+                "summary": "Bibliotheksstatus",
+                "summary_refresh_unavailable": "Bibliotheksstatus (Update nicht verfügbar)",
+                "backup_title": "Backup-Start aktiv",
+                "backup_description": "Gespeicherte Übungen sind während der Aktualisierung verfügbar.",
+                "live_title": "Live-Katalog verfügbar",
+                "live_description": "Deine Bibliothek ist aktuell.",
+                "source_title": "Updates",
+                "stale": "Veraltet",
+                "yes": "Ja",
+                "no": "Nein",
+                "sync_status": "Sync-Status",
+                "last_synced": "Zuletzt synchronisiert",
+                "never": "Nie",
+                "refresh": "Katalog aktualisieren",
+                "error_title": "Live-Aktualisierung nicht verfügbar",
+                "error_description": "Du kannst die gespeicherte Bibliothek nutzen. Versuche es später erneut.",
+                "issue_title": "Problem bei der Katalogaktualisierung",
+                "reason_http": "Der Übungsdienst hat mit einem Fehler geantwortet (HTTP {{code}}).",
+                "reason_timeout": "Der Übungsdienst hat zu lange für die Antwort gebraucht.",
+                "reason_network": "Der Übungsdienst ist nicht erreichbar. Prüfe deine Verbindung.",
+                "reason_incomplete": "Die Übungsliste ist unvollständig angekommen.",
+                "reason_invalid": "Der Übungsdienst hat Daten gesendet, die nicht stimmig aussahen.",
+                "reason_unknown": "Die Aktualisierung wurde nicht abgeschlossen."
+            },
+            "card": {
+                "open": "{{name}} öffnen",
+                "favorite_add": "Zu Favoriten hinzufügen",
+                "favorite_remove": "Aus Favoriten entfernen",
+                "fallback_description": "Öffne die Übung für die Anleitung.",
+                "open_details": "Details öffnen"
+            }
+        }
+    },
+    "recovery": {
+        "title": "Heutige Bereitschaft",
+        "check_in": "Einchecken",
+        "how_feeling": "Wie fühlst du dich?",
+        "log_readiness": "Bereitschaft speichern",
+        "sleep_quality": "Schlafqualität",
+        "muscle_soreness": "Muskelkater",
+        "energy_level": "Energieniveau",
+        "stress_level": "Stressniveau",
+        "band_ready": "Bereit",
+        "band_moderate": "Leichtes Training",
+        "band_rest": "Ruhetag",
+        "trend_title": "Bereitschaftstrend",
+        "days_7": "7T",
+        "days_14": "14T",
+        "days_30": "30T",
+        "no_data": "Noch keine Einträge. Checke täglich ein, um deinen Trend zu sehen.",
+        "tooltip_score": "Wert:",
+        "tooltip_status": "Status:"
+    },
+    "commands": {
+        "about": "Über FitWizard"
+    },
+    "profile": {
+        "export_not_saved": "Sicherung nicht gespeichert. Versuche es erneut und wähle einen Speicherort.",
+        "exercise_data": {
+            "button": "Übungsdaten aktualisieren",
+            "working": "Wird aktualisiert...",
+            "description": "Wenn Übungen veraltet wirken oder etwas nicht stimmt, lade die Liste neu herunter. Deine eigenen Übungen, Favoriten und Workouts bleiben unverändert.",
+            "offline": "Verbinde dich mit dem Internet, um die Übungsliste zu aktualisieren.",
+            "success": "Übungsdaten aktualisiert",
+            "failed": "Der Übungsdienst ist nicht erreichbar. Die integrierte Liste bleibt verfügbar."
+        },
+        "about_support": {
+            "title": "Info & Hilfe",
+            "about": "Über FitWizard",
+            "guide": "Anleitung",
+            "legal": "Rechtliches & Datenschutz",
+            "version": "Version"
+        }
+    },
+    "header": {
+        "intake_mode": "Geführte Einrichtung",
+        "quick_links": {
+            "label": "Info und Hilfe",
+            "about": "Über uns",
+            "help": "Hilfe",
+            "legal": "Rechtliches",
+            "new": "Neu"
+        }
+    },
+    "navigation": {
+        "back": "Zurück",
+        "back_home": "Zurück zur Startseite",
+        "swipe_back": "Wischen, um zurückzugehen"
+    },
+    "legal": {
+        "privacy": {
+            "recipients": {
+                "crossfitos": "Du kannst die Anleitung ohne Demo lesen. Mit „Demo laden“ kann unser Server eine Übung bei CrossFitOS anfordern oder nach ihrem Namen suchen. Auch deine Suchanfragen gehen an CrossFitOS. Beim Laden der Medien erhält CrossFitOS deine IP-Adresse und die angeforderte Übung. Wir speichern keine Demo-Einstellung. Videos sind optional. Beim Laden eines wger-Videos erhält wger die Übung und deine IP-Adresse.",
+                "title": "Dienstleister und Empfänger",
+                "intro": "Die folgenden Anbieter erhalten im Zusammenhang mit den beschriebenen Funktionen Daten.",
+                "supabase": "Supabase betreibt Konten, Anmelde-E-Mails und die Cloud-Datenbank. Es erhält bei der Anmeldung deine E-Mail-Adresse, dein Profil und deine synchronisierten Daten.",
+                "vercel": "Vercel Inc. hostet unsere Website und Serverfunktionen. Es erhält mit jeder Anfrage deine IP-Adresse und Gerätedaten. Wenn du im Web „Anonyme Nutzungsstatistiken teilen“ aktivierst, verarbeitet Vercel Web Analytics außerdem Seiten- und Verweisadressen, Browser, Betriebssystem, Gerätetyp und ungefähres Land. Besuche werden mit einer täglich wechselnden Kennung ohne Cookies gezählt. Diese Analyse läuft nicht in den nativen iOS- oder Android-Apps.",
+                "open_food_facts": "Open Food Facts stellt die Lebensmittelsuche bereit, nur wenn du sie aktivierst. Es erhält den Barcode oder Suchtext und deine IP-Adresse. Ohne die Lebensmittelsuche wird nichts gesendet.",
+                "wger": "Unsere Server laden den Übungskatalog von wger herunter. Gesucht wird auf deinem Gerät. Übungsbilder werden direkt von wger geladen, das dabei deine IP-Adresse erhält. Videos sind optional. Beim Laden eines wger-Videos erhält wger die Übung und deine IP-Adresse.",
+                "api_ninjas": "Bei wenigen lokalen Treffern können unsere Server deinen Suchtext an API Ninjas senden, um weitere Vorschläge zu erhalten. API Ninjas liefert auch tägliche Zitate.",
+                "sentry": "Wenn du „Absturzberichte senden“ aktivierst, erhält Sentry (Functional Software, Inc.) Fehlermeldungen, Stacktraces, den betroffenen Bildschirmbereich, App-Version, Browser, Betriebssystem und Seitenpfad ohne Abfrageparameter. Die Berichte enthalten keine Namen, E-Mail-Adressen, Konto-IDs, Cookies oder Fitness- und Ernährungsdaten. Sentry erhält bei der Übertragung deine IP-Adresse.",
+                "posthog": "Wenn du „Anonyme Nutzungsstatistiken teilen“ aktivierst, erhält PostHog EU Cloud (Frankfurt, Deutschland) Bildschirm- und Funktionsereignisse. Diese können deine Zielart, Trainingshäufigkeit, Übungsanzahl, Sitzungsdauer und Plattform enthalten. Ausgeschlossen sind Namen, E-Mail-Adressen, Konto-IDs, Maße, Gewichte, Wiederholungen, Erholungsangaben und Mahlzeiteninhalte. Abfragezeichenfolgen, Kennungen und Einladungscodes entfernen wir aus Seitenpfaden. PostHog erhält bei der Übertragung deine IP-Adresse. Eine zufällige Gerätekennung gruppiert Ereignisse, bis du die Analyse deaktivierst. Sitzungsaufzeichnung, automatische Klickverfolgung und Umfragen sind deaktiviert.",
+                "app_stores": "Apple und Google vertreiben die App und erheben eigene Daten nach ihren Richtlinien. Trainingserinnerungen und Pausentimer in den iPhone- und Android-Apps sind lokale Benachrichtigungen: Die App plant sie auf deinem Gerät, erst nachdem du Benachrichtigungen erlaubt hast, und nichts davon verlässt das Gerät. Deine Erinnerungseinstellungen bleiben auf dem Gerät und werden nicht synchronisiert.",
+                "off_features": "Soziale Kreise und das Coach-Portal sind abgeschaltet und erheben nichts. Wir aktualisieren diese Erklärung, bevor wir eine der Funktionen aktivieren.",
+                "no_sale": "Wir verkaufen oder vermieten deine Daten nicht und geben sie nicht zu Werbezwecken weiter.",
+                "github": "Von GitHub heruntergeladene Android-Testversionen fragen bei GitHub an, ob eine neuere Version vorliegt, und laden Updates von dort. GitHub erhält deine IP-Adresse und Anfragedaten."
+            },
+            "title": "Datenschutzerklärung",
+            "policy_link": "Datenschutzerklärung",
+            "summary": {
+                "title": "Geltungsbereich und wichtigste Wahlmöglichkeiten",
+                "p1": "Diese Datenschutzerklärung erläutert, wie FitWizard im Web und in den mobilen Apps mit personenbezogenen Daten umgeht. Du kannst ohne Konto Trainings planen und erfassen. Im Gastmodus bleiben deine Trainingsdaten auf deinem Gerät.",
+                "p2": "Die Anmeldung aktiviert die Cloud-Synchronisierung. Gesundheits- und Trainingsdaten, auch solche, die du als Gast angelegt hast, wie Ernährungseinträge, Körpermaße und Erholungsbewertungen, werden erst hochgeladen, wenn du zusätzlich auf einem eigenen Bildschirm zustimmst.",
+                "p3": "Absturzberichte, Nutzungsstatistiken und die Lebensmittelsuche bei Drittanbietern sind freiwillig und standardmäßig deaktiviert. Du steuerst jede Option einzeln. Wir verkaufen keine personenbezogenen Daten, zeigen keine Werbung und verfolgen dich nicht über andere Apps oder Websites hinweg."
+            },
+            "collect": {
+                "title": "Welche Daten wir erheben",
+                "intro": "Welche Daten FitWizard verarbeitet, hängt von deinem Kontostatus und den genutzten Funktionen ab.",
+                "training": "Trainingsdaten: Trainingspläne, Trainingsprotokolle (Sätze, Wiederholungen, Gewicht und Anstrengung), ein laufendes Training, persönliche Rekorde, deine aktuelle Woche und deine bevorzugte Gewichtseinheit.",
+                "nutrition": "Ernährungsdaten: erfasste Mahlzeiten und Lebensmittel mit Kalorien und Makros sowie dein Ernährungsprofil (Alter, Geschlecht, Größe, Gewicht, Aktivitätsniveau, Ziel und Trinkziel), Zielwerte, eigene und bevorzugte Lebensmittel und gespeicherte Mahlzeiten.",
+                "body": "Körper- und Erholungsdaten: Körpermaße (etwa Gewicht, Körperfettanteil und Umfänge) und tägliche Bereitschafts-Check-ins (Bewertungen zu Schlafqualität, Muskelkater, Energie und Stress).",
+                "progress": "Fortschritts- und Bibliotheksdaten: Erfolge, Abzeichen und Serien, eigene Übungen, Lieblingsübungen, Sammlungen, Filtervorlagen, zuletzt angesehene Übungen und Bibliothekseinstellungen. Wenn du angemeldet bist, erfassen wir auch, welche Übungen du ansiehst.",
+                "setup": "Einrichtungsangaben: deine Antworten im Plan-Assistenten (Ziel, Erfahrung, Ausrüstung, Muskeln, Zeitplan und Einschränkungen wie das Vermeiden von Überkopfübungen) und im Onboarding (Avatar, Rolle und Interessen).",
+                "account": "Kontodaten, falls du dich anmeldest: deine E-Mail-Adresse und ein Profil mit Anzeigenamen (aus der E-Mail-Adresse abgeleitet) und Zeitzone. Zur Anmeldung senden wir dir einen Link und einen 6-stelligen Code. Der Code wird einmal verwendet und nicht von der App gespeichert.",
+                "settings": "Einstellungen umfassen deine Datenschutzentscheidungen, Sprache und Darstellung. Synchronisierungsmetadaten kennzeichnen geänderte Datensätze und den Änderungszeitpunkt, getrennt vom Inhalt der Datensätze.",
+                "technical": "Unser Hosting-Anbieter erhält bei Anfragen deine IP-Adresse und Angaben zu Browser oder Gerät.",
+                "not_collected": "FitWizard greift nicht auf Standort, Kontakte, Kamera, Fotos oder Gesundheitsdaten anderer Apps zu.",
+                "notes": "Notizen und sonstige Texte: alles, was du in Notizen, Namen eigener Übungen oder Lebensmittel oder in Suchfelder eingibst. Bitte gib nichts ein, was nicht gespeichert werden soll.",
+                "motion": "Gerätebewegung: Auf Smartphones kann der Begrüßungsbildschirm den Bewegungssensor für einen Neigungseffekt nutzen, nach der gegebenenfalls erforderlichen Erlaubnis deines Geräts. Messwerte werden weder gespeichert noch versendet."
+            },
+            "storage": {
+                "title": "Speicherung und Synchronisierung",
+                "device": "Auf deinem Gerät: im eigenen Speicher der App (IndexedDB im Browser, App-Dateien auf iPhone und Android) und für kleine Einstellungen im Browserspeicher. FitWizard fügt keine eigene Verschlüsselung hinzu; es gelten die Schutzfunktionen deines Geräts, etwa die Bildschirmsperre.",
+                "session": "Deine Anmeldung: Wenn du dich anmeldest, wird ein Anmelde-Token unseres Authentifizierungsanbieters (Supabase) auf deinem Gerät gespeichert, damit du angemeldet bleibst. Im Browser liegt es im lokalen Speicher dieser Website, in den iPhone- und Android-Apps in den privaten Einstellungen der App. Es identifiziert nur deine Sitzung und enthält keine Trainings- oder Gesundheitsdaten. Beim Abmelden wird es vom Gerät gelöscht.",
+                "cloud": "Wenn du dich anmeldest, speichert Supabase deine synchronisierten Datensätze in einer Cloud-Datenbank. Zugriffsregeln beschränken jedes Konto auf seine eigenen Datensätze. Gesundheits- und Trainingsdaten gelangen erst in diese Datenbank, nachdem du auf dem separaten Einwilligungsbildschirm zugestimmt hast. Du kannst bei uns erfragen, in welcher Region die Datenbank liegt.",
+                "sync": "Die folgenden Zeitpunkte gelten für Gesundheits- und Trainingsdaten, sobald du der Sicherung zugestimmt hast. Synchronisiert werden: Pläne, Trainingsprotokolle, persönliche Rekorde, Ernährungsprotokolle und -einstellungen, Körpermaße, Bereitschafts-Check-ins, Erfolge, eigene Übungen und Lieblingsübungen. Die App synchronisiert bei der Anmeldung, wenn das Gerät wieder online ist, wenn du zur App zurückkehrst und kurz nach jeder Änderung. Offline oder abgemeldet wird nichts gesendet; währenddessen vorgenommene Änderungen werden bei der nächsten Anmeldung übertragen.",
+                "first_sign_in": "Bei der ersten Anmeldung auf einem Gerät behält die App bei doppelt vorhandenen Datensätzen die Fassung deines Kontos und lädt nur die Datensätze hoch, die ausschließlich auf diesem Gerät existieren.",
+                "sign_out": "Abmelden: Die App synchronisiert ein letztes Mal, warnt dich, falls Änderungen noch nicht gesichert sind, und löscht dann deine Trainingsdaten vom Gerät. Dein Konto behält die synchronisierte Kopie.",
+                "transfers": "Zu unseren Dienstleistern gehören Unternehmen mit Sitz in den USA, und FitWizard wird von den USA aus betrieben. Wenn du es aus einem anderen Land nutzt, werden deine Daten in den USA und möglicherweise in weiteren Ländern verarbeitet, deren Datenschutzrecht von deinem abweichen kann. Du kannst bei uns erfragen, welche Garantien für einen bestimmten Anbieter gelten."
+            },
+            "purposes": {
+                "title": "Zwecke der Verarbeitung",
+                "features": "Wir nutzen deine Angaben, um Pläne zu erstellen, Trainings und Mahlzeiten zu erfassen und deinen Fortschritt anzuzeigen. Im Gastmodus laufen diese Funktionen auf deinem Gerät.",
+                "sync": "Die Synchronisierung hält deine Datensätze geräteübergreifend aktuell. Bei der Anmeldung werden Kontodaten, Lieblingsübungen, Bibliothekseinstellungen und angesehene Übungen in deinem Konto gespeichert. Gesundheits- und Trainingsdaten werden erst synchronisiert, nachdem du auf einem eigenen Bildschirm ausdrücklich eingewilligt hast.",
+                "sign_in": "Wir nutzen deine E-Mail-Adresse und Sitzungsdaten, um dich zu authentifizieren und dein Konto zu schützen.",
+                "lookups": "Wir verarbeiten Übungssuchen und Anfragen nach Demonstrationen. Mit deiner Erlaubnis senden wir auch Lebensmittelsuchen an Open Food Facts.",
+                "crashes": "Mit deiner Erlaubnis nutzen wir Diagnoseberichte, um Fehler zu erkennen und zu beheben.",
+                "analytics": "Mit deiner Erlaubnis werten wir Nutzungsstatistiken aus, um zu verstehen, welche Funktionen genutzt werden, und den Dienst zu verbessern.",
+                "abuse": "Wir begrenzen Anfragen, um unsere Server vor Missbrauch zu schützen und den Dienst verfügbar zu halten."
+            },
+            "retention": {
+                "title": "Speicherdauer",
+                "device": "Auf deinem Gerät: bis du die Daten in der App löschst, „Daten auf diesem Gerät löschen“ verwendest, die App- oder Browserdaten entfernst oder die App deinstallierst.",
+                "cloud": "Dein Konto behält synchronisierte Datensätze, bis du sie löschst oder das Konto schließt. Dein Gerät behält die neuesten 20 Pläne, ältere Pläne können in deinem Konto bleiben. Damit Löschungen deine anderen Geräte erreichen, speichert der Dienst eine Löschmarkierung mit Datensatz-ID oder Protokolldatum und Löschzeitpunkt, die bis zur Kontolöschung bestehen kann.",
+                "account": "Deine E-Mail-Adresse, dein Profil und die Liste angesehener Übungen werden bis zur Löschung deines Kontos gespeichert.",
+                "code": "Anmeldecodes funktionieren einmal und verfallen nach kurzer Zeit.",
+                "session": "Das Anmelde-Token auf deinem Gerät: bis du dich abmeldest, dein Konto löschst oder die App- oder Browserdaten entfernst.",
+                "ip": "Um jede Adresse auf 60 Anfragen pro Minute zu begrenzen, halten unsere Serverfunktionen deine IP-Adresse mit einem Zähler im Arbeitsspeicher. Sie schreiben sie nie auf Datenträger, protokollieren oder teilen sie nicht; sie kann aber bis zum Beenden dieser Serverinstanz im Speicher bleiben. Für die eigenen Anfrageprotokolle von Vercel gilt die Richtlinie von Vercel.",
+                "third_parties": "Absturzberichte, Nutzungsereignisse und Web-Statistiken werden von Sentry, PostHog und Vercel für die Zeiträume gespeichert, die unser Tarif und unsere Einstellungen beim jeweiligen Anbieter festlegen, und nicht länger als zur Fehlerbehebung und zum Verständnis der Nutzung nötig. Die aktuellen Zeiträume kannst du bei uns erfragen. Open Food Facts, wger, CrossFitOS, API Ninjas und GitHub wenden eigene Aufbewahrungsregeln an."
+            },
+            "choices": {
+                "title": "Deine Rechte und Einstellungen",
+                "consent": "Unter Profil → Details → Privacy Settings kannst du Absturzberichte, Nutzungsstatistiken und Lebensmittelsuche einzeln aktivieren oder deaktivieren. Alle drei sind standardmäßig aus. Das Deaktivieren beendet die künftige Weitergabe sofort. Angemeldet kannst du deine Einwilligung in die Cloud-Speicherung unter Profil → Details → Cloud-Sicherung beenden widerrufen; dadurch endet die Synchronisierung und du wirst abgemeldet. Lösche dein Konto, um die bereits gespeicherte Kopie zu entfernen.",
+                "export": "Export: Profil → Details → Export Data (JSON) speichert eine Datei in einem gängigen maschinenlesbaren Format mit dem, was die App über dich speichert: Pläne (auch ein laufendes Training), Trainingsprotokolle, persönliche Rekorde, Ernährungsprotokolle und -einstellungen, Körpermaße, Bereitschafts-Check-ins, Erfolge, eigene Übungen, Lieblingsübungen und Sammlungen, deine Antworten aus Assistent und Onboarding, das Datum deiner Zustimmung zu diesen Bedingungen, deine Auswahl zu Absturzberichten, Nutzungsstatistiken und Lebensmittelsuche und, falls du angemeldet bist, deine Konto-E-Mail und dein Profil.",
+                "delete_items": "Du kannst Pläne, Mahlzeiten, eigene Lebensmittel, gespeicherte Mahlzeiten und Körpermaße in der App löschen. Wenn du angemeldet bist, werden Änderungen mit deinem Konto und anderen Geräten synchronisiert.",
+                "guest": "Ohne Konto: Nutze FitWizard ohne Anmeldung, dann bleiben deine Trainingsdaten auf deinem Gerät. Zum Entfernen dient Profil → Details → Daten auf diesem Gerät löschen.",
+                "rights": "Je nach anwendbarem Recht kannst du Auskunft, Berichtigung, Löschung, Datenübertragbarkeit oder Einschränkung der Verarbeitung verlangen, der Verarbeitung widersprechen oder dich bei deiner Datenschutzbehörde beschweren. Beruht die Verarbeitung auf einer Einwilligung, kannst du sie jederzeit widerrufen, ohne dass die Rechtmäßigkeit der bisherigen Verarbeitung berührt wird. Nutze die hier beschriebenen Einstellungen oder wende dich an den Betreiber. Wir beantworten Datenschutzanfragen innerhalb eines Monats."
+            },
+            "delete_account": {
+                "title": "Konto löschen",
+                "intro": "Die Kontolöschung ist endgültig. Sichere vorher eine Kopie deiner Daten über Profil → Details → Export Data (JSON).",
+                "in_app": "Öffne Profil → Details → Konto löschen, gib DELETE ein und bestätige. Damit werden Konto, E-Mail, Profil, Pläne, Trainingsverlauf, persönliche Rekorde, Ernährungsdaten und -einstellungen, Maße, Erholungsbewertungen, Erfolge, eigene Übungen, Favoriten, Sammlungen und der Übungsansichtsverlauf entfernt. Die App löscht auch ihre Daten auf dem aktuellen Gerät.",
+                "guest": "Nicht angemeldet? Deine Daten liegen nur auf deinem Gerät. Entferne sie über Profil → Details → Daten auf diesem Gerät löschen (zur Bestätigung DELETE eingeben) oder durch Deinstallieren der App bzw. Löschen der Website-Daten im Browser.",
+                "by_email": "Wenn du dich nicht anmelden kannst, kannst du die Löschung per E-Mail von der mit deinem Konto verknüpften Adresse mit dem Betreff „Delete my account“ verlangen. Wir prüfen die Adresse und löschen das Konto innerhalb von 30 Tagen. Dafür ist eine Support-Adresse nötig, die noch nicht veröffentlicht wurde.",
+                "by_email_filled": "Wenn du dich nicht anmelden kannst, kannst du die Löschung verlangen, indem du von der mit deinem Konto verknüpften Adresse an {{email}} mit dem Betreff „Delete my account“ schreibst. Wir prüfen die Adresse und löschen das Konto innerhalb von 30 Tagen.",
+                "circles": "Wenn du einen Kreis oder eine Challenge erstellt hast, bleibt diese für die anderen Mitglieder bestehen; du wirst als Ersteller entfernt.",
+                "other_devices": "Andere Geräte, auf denen du angemeldet warst, behalten ihre Kopie, bis du dich dort abmeldest oder die App deinstallierst.",
+                "what_may_remain": "Kopien können in routinemäßigen Datenbanksicherungen verbleiben, bis unser Datenbankanbieter sie nach seinem üblichen Zeitplan überschreibt oder löscht. Anbieter können bereits erhaltene Daten nach ihren eigenen Richtlinien aufbewahren, und wir können aufbewahren, was das Gesetz verlangt."
+            },
+            "security": {
+                "title": "Informationssicherheit",
+                "p1": "Wir verschlüsseln Daten bei der Übertragung mit HTTPS. Cloud-Zugriffsregeln beschränken Nutzer auf ihre eigenen Datensätze. Die Zugangsdaten zur Kontolöschung bleiben auf dem Server. Kein System ist vollkommen sicher. Schütze dein Gerät und E-Mail-Konto vor unbefugtem Zugriff."
+            },
+            "children": {
+                "title": "Datenschutz für Kinder",
+                "p1": "FitWizard ist für Personen ab 18 Jahren bestimmt und richtet sich nicht an Kinder. Wenn du glaubst, dass eine Person unter 18 Jahren personenbezogene Daten angegeben hat, wende dich an den Betreiber, um Prüfung und Löschung zu verlangen."
+            },
+            "contact": {
+                "title": "Verantwortlicher und Datenschutzanfragen",
+                "p1": "Der für die Verarbeitung Verantwortliche wird seinen Namen, seine Postanschrift und seine Datenschutz-E-Mail veröffentlichen, bevor diese Erklärung in Kraft tritt.",
+                "p1_filled": "{{legalName}}, {{address}}, ist für die Verarbeitung deiner personenbezogenen Daten verantwortlich. Datenschutzanfragen an {{email}}."
+            },
+            "changes": {
+                "title": "Änderungen dieser Erklärung",
+                "p1": "Wir überarbeiten diese Erklärung, wenn sich unsere Datenpraktiken ändern, und aktualisieren das Überarbeitungsdatum. Bevor eine wesentliche Änderung wirksam wird, bittet dich die App, die aktualisierten Dokumente zu prüfen und anzunehmen. Verlangt das Gesetz für eine Änderung deine Einwilligung, holen wir sie ein."
+            },
+            "disclosures": {
+                "title": "Gesetzliche und sonstige Offenlegungen",
+                "law": "Wir können Daten offenlegen, wenn Gesetz, Gerichtsbeschluss oder ein anderes wirksames rechtliches Verfahren dies verlangen oder wenn wir nach Treu und Glauben davon ausgehen, dass es zum Schutz der Sicherheit einer Person, zur Untersuchung von Betrug oder Missbrauch oder zur Geltendmachung oder Abwehr von Rechtsansprüchen nötig ist.",
+                "transfer": "Wird FitWizard umstrukturiert, übertragen oder verkauft, können Daten an den neuen Betreiber übergehen, der diese Erklärung für sie einhalten muss. Wir informieren dich in der App und holen vor der Übertragung von Gesundheitsdaten jede gesetzlich erforderliche Einwilligung ein.",
+                "breach": "Betrifft ein Sicherheitsvorfall deine Daten, benachrichtigen wir dich und die Behörden, soweit das anwendbare Recht dies verlangt."
+            },
+            "health": {
+                "title": "Gesundheitsdaten von Verbrauchern",
+                "intro": "Dieser Abschnitt gilt für Informationen über deine körperliche oder geistige Gesundheit, auch nach Gesetzen wie dem My Health My Data Act von Washington und dem Gesundheitsdatengesetz von Nevada.",
+                "what": "Kategorien und Quellen: Körpermaße, Bereitschafts-Check-ins, Ernährungs- und Trainingsdaten und körperliche Einschränkungen, alle von dir eingegeben oder daraus berechnet.",
+                "use": "Zwecke: die gewünschten Funktionen bereitstellen und mit deiner Einwilligung deine Daten sichern und synchronisieren. Wir nutzen diese Daten nicht für Werbung.",
+                "share": "Weitergabe: Supabase verarbeitet synchronisierte Datensätze in unserem Auftrag. Wenn du Nutzungsstatistiken aktivierst, erhält PostHog begrenzte Trainingsangaben wie Zielart und Übungsanzahl. Wir verkaufen niemals Gesundheitsdaten.",
+                "rights": "Deine Rechte: Du kannst Bestätigung, Auskunft und Löschung deiner Gesundheitsdaten sowie eine Liste der Empfänger verlangen und Einwilligungen widerrufen, über die Einstellungen in der App oder die Kontaktadresse in dieser Erklärung."
+            },
+            "states": {
+                "title": "Datenschutzrechte in den USA",
+                "p1": "Je nach Bundesstaat kannst du das Recht haben, deine personenbezogenen Daten zu erfahren, einzusehen, zu berichtigen, zu löschen und als Kopie zu erhalten sowie dem Verkauf, zielgerichteter Werbung oder bestimmtem Profiling zu widersprechen. Wir verkaufen keine personenbezogenen Daten, nutzen sie nicht für zielgerichtete Werbung und erstellen keine Profile mit rechtlichen oder ähnlich erheblichen Wirkungen. Wir benachteiligen dich nicht, weil du deine Rechte ausübst.",
+                "p2": "Für eine Anfrage schreibe an die Kontaktadresse in dieser Erklärung. Wir müssen eventuell deine Identität prüfen. Lehnen wir eine Anfrage ab, kannst du mit dem Betreff „Privacy appeal“ Einspruch einlegen. Wir beantworten Einsprüche innerhalb von 45 Tagen; du kannst dich auch an den Generalstaatsanwalt deines Bundesstaats wenden."
+            }
+        },
+        "terms": {
+            "licence": {
+                "demos": "Optionale Demos stammen von CrossFitOS und wger. Quelle und Lizenz CC BY-SA 4.0 findest du bei jeder Demo.",
+                "title": "Lizenz und Inhalte Dritter",
+                "p1": "Du darfst FitWizard für persönliche, nicht kommerzielle Zwecke nutzen. Übungs- und Lebensmittelinformationen von wger und Open Food Facts unterliegen den Lizenzen dieser Anbieter. Für Richtigkeit und Vollständigkeit von Inhalten Dritter können wir nicht garantieren."
+            },
+            "title": "Nutzungsbedingungen",
+            "acceptance": {
+                "title": "Zustimmung und Geltungsbereich",
+                "p1": "Diese Nutzungsbedingungen regeln die Nutzung der FitWizard-Website und -Apps („FitWizard“). Mit „Ich stimme zu und fahre fort“ nimmst du diese Bedingungen an und bestätigst die Kenntnisnahme der Datenschutzerklärung. Wenn du nicht zustimmst, nutze FitWizard nicht. Die optionale Datenweitergabe ist eine getrennte Entscheidung. Du musst mindestens 18 Jahre alt sein, um FitWizard zu nutzen."
+            },
+            "not_medical": {
+                "title": "Fitnessinformationen und medizinische Beratung",
+                "p1": "FitWizard bietet allgemeine Fitness- und Ernährungsinformationen. Pläne, Schätzungen und Übungsdemonstrationen sind keine medizinische Beratung, Diagnose oder Behandlung. Sie ersetzen keine Untersuchung durch qualifiziertes medizinisches Fachpersonal. Lies den medizinischen Hinweis, bevor du ein Programm beginnst."
+            },
+            "responsibility": {
+                "title": "Deine Pflichten",
+                "check": "Sprich mit medizinischem Fachpersonal, bevor du ein neues Programm beginnst, besonders bei Erkrankungen oder Verletzungen.",
+                "limits": "Trainiere innerhalb deiner Grenzen, mit sauberer Technik und geeigneter Ausrüstung, und höre bei Schmerzen, Schwindel oder Atemnot auf.",
+                "accuracy": "Mache zutreffende Angaben zu Zielen, Maßen und Einschränkungen. FitWizard erstellt daraus Pläne und Zielwerte.",
+                "security": "Schütze den Zugang zu Gerät, E-Mail-Konto und Anmeldecodes."
+            },
+            "accounts": {
+                "title": "Konten und Zugang",
+                "p1": "Du kannst FitWizard ohne Konto nutzen. Die Anmeldung erfordert Zugriff auf die E-Mail-Adresse deines Kontos und ermöglicht die Synchronisierung zwischen Geräten. Die Datenschutzerklärung erklärt, wie du Daten exportierst und dein Konto löschst."
+            },
+            "acceptable_use": {
+                "title": "Zulässige Nutzung",
+                "intro": "Bei der Nutzung von FitWizard ist Folgendes untersagt.",
+                "unlawful": "Den Dienst zu rechtswidrigen Zwecken zu nutzen.",
+                "access": "Unbefugt auf Konto oder Daten anderer zuzugreifen oder Sicherheitsmaßnahmen und Anfragelimits zu umgehen.",
+                "overload": "Den Dienst zu stören, seine Systeme zu überlasten oder Daten automatisiert auszulesen.",
+                "redistribute": "FitWizard zu kopieren, weiterzuverkaufen oder weiterzuverbreiten, soweit dies nicht durch geltende Lizenzen oder Gesetze erlaubt ist."
+            },
+            "warranty": {
+                "title": "Verfügbarkeit und Gewährleistung",
+                "p1": "Soweit gesetzlich zulässig, wird FitWizard „wie besehen“ und „wie verfügbar“ ohne ausdrückliche oder stillschweigende Gewährleistungen bereitgestellt. Wir garantieren weder ununterbrochenen Zugang noch Fehlerfreiheit oder den Erhalt jedes Datensatzes. Exportiere eine Kopie der Daten, die du behalten musst."
+            },
+            "liability": {
+                "title": "Haftungsbeschränkung",
+                "p1": "Soweit nach anwendbarem Recht zulässig, schließen wir die Haftung für Verletzungen, Verluste oder Schäden aus der Nutzung von FitWizard oder seinen Plänen aus. Nichts in diesen Bedingungen schließt Haftung oder Verbraucherrechte aus oder beschränkt sie, die rechtlich nicht ausgeschlossen oder beschränkt werden können.",
+                "cap": "SOWEIT GESETZLICH ZULÄSSIG, HAFTEN WIR NICHT FÜR MITTELBARE, BEILÄUFIG ENTSTANDENE, BESONDERE, FOLGE- ODER STRAFSCHÄDEN ODER FÜR VERLORENE DATEN ODER GEWINNE, UND UNSERE GESAMTHAFTUNG FÜR ALLE ANSPRÜCHE IST AUF DEN HÖHEREN DER BEIDEN BETRÄGE BEGRENZT: WAS DU UNS IN DEN LETZTEN 12 MONATEN FÜR FITWIZARD GEZAHLT HAST ODER 50 US-DOLLAR."
+            },
+            "changes": {
+                "title": "Änderungen, Sperrung und Beendigung",
+                "p1": "Wir können diese Bedingungen ändern und aktualisieren dann das Überarbeitungsdatum. Bei wesentlichen Änderungen bittet dich die App, die neue Fassung zu prüfen und anzunehmen; wenn du nicht zustimmst, beende die Nutzung. Du kannst jederzeit aufhören. Wir können den Zugang sperren oder beenden, auch bei Missbrauch, und Funktionen ändern oder einstellen."
+            },
+            "law": {
+                "title": "Anwendbares Recht",
+                "p1": "Diese Bedingungen berühren nicht die zwingenden Schutzrechte, die dir nach dem Recht deines Wohnorts zustehen. Die maßgebliche Rechtsordnung steht noch nicht fest.",
+                "p1_filled": "Für diese Bedingungen gilt das Recht von {{governingLaw}}. Zwingende Schutzrechte nach dem Recht deines Wohnorts bleiben unberührt."
+            },
+            "contact": {
+                "title": "Anbieter und Kontakt",
+                "p1": "Name, Postanschrift und Kontakt-E-Mail des Betreibers werden angegeben, bevor diese Bedingungen in Kraft treten.",
+                "p1_filled": "FitWizard wird von {{legalName}}, {{address}}, bereitgestellt. Kontakt: {{email}}."
+            },
+            "risk": {
+                "title": "Übernahme des Risikos",
+                "p1": "SPORT BIRGT RISIKEN, DARUNTER MUSKEL- UND GELENKVERLETZUNGEN, HERZPROBLEME, OHNMACHT, DAUERHAFTE BEHINDERUNG UND TOD. MIT DER NUTZUNG VON FITWIZARD NIMMST DU FREIWILLIG TEIL UND ÜBERNIMMST DIESE RISIKEN, SOWEIT GESETZLICH ZULÄSSIG. FitWizard beaufsichtigt dein Training nicht und prüft weder Technik noch Ausrüstung. Höre auf und hole medizinische Hilfe, wenn du dich unwohl fühlst. Rufe im Notfall den örtlichen Notruf."
+            },
+            "estimates": {
+                "title": "Schätzwerte und keine garantierten Ergebnisse",
+                "p1": "Kalorien, Makros, Zielwerte, empfohlene Gewichte, Rekorde und Erholungswerte sind Schätzungen, die falsch sein können. Verletzungs- und Ausrüstungsfilter können etwas übersehen. Prüfe, ob jede Übung und jedes Lebensmittel für dich geeignet ist, auch bei Allergien und medizinischen Diäten. Wir versprechen keine Fitness-, Gesundheits- oder Körperergebnisse."
+            },
+            "content": {
+                "title": "Eigentum und deine Inhalte",
+                "p1": "Name, Design, Software und eigene Inhalte von FitWizard gehören dem Betreiber oder seinen Lizenzgebern. Open-Source-Material und Material Dritter unterliegt eigenen Lizenzen. Diese Bedingungen geben dir ein beschränktes, widerrufliches, nicht ausschließliches und nicht übertragbares Nutzungsrecht.",
+                "p2": "Die Rechte an deinen Eingaben bleiben bei dir. Du erlaubst uns, sie nur zur Bereitstellung und Absicherung des Dienstes zu speichern und zu verarbeiten. Feedback dürfen wir ohne Verpflichtung dir gegenüber nutzen. Wenn du meinst, dass Inhalte in FitWizard deine Rechte verletzen, schreibe an die Kontaktadresse mit ausreichenden Angaben zur Prüfung."
+            },
+            "third_party": {
+                "title": "Dienste Dritter",
+                "p1": "FitWizard nutzt und verlinkt Dienste, die wir nicht kontrollieren. Für sie gelten deren Bedingungen; für ihre Inhalte, Verfügbarkeit oder ihr Verhalten sind wir nicht verantwortlich."
+            },
+            "indemnity": {
+                "title": "Freistellung",
+                "p1": "Soweit gesetzlich zulässig, verteidigst und entschädigst du den Betreiber bei Ansprüchen Dritter, Verlusten und angemessenen Kosten aus deinem Verstoß gegen diese Bedingungen, deiner rechtswidrigen Nutzung oder deiner Verletzung fremder Rechte. Durch unser eigenes Fehlverhalten verursachte Verluste sind ausgenommen."
+            },
+            "disputes": {
+                "title": "Streitbeilegung",
+                "p1": "Vor einer Klage schildert jede Seite ihren Anspruch schriftlich und räumt 30 Tage für eine gütliche Einigung ein. Nicht beigelegte Ansprüche werden vor den staatlichen oder Bundesgerichten des unter „Anwendbares Recht“ genannten Ortes geltend gemacht, die beide Seiten anerkennen. Jede Seite kann ein Gericht für Bagatellsachen anrufen, und nichts hier entzieht dir ein unverzichtbares Recht, an deinem Wohnort zu klagen."
+            },
+            "stores": {
+                "title": "App-Stores",
+                "p1": "Wenn du die App von Apple oder Google bezogen hast, gelten diese Bedingungen zwischen dir und dem Betreiber, nicht dem Store. Der Store muss weder Wartung noch Support leisten und haftet nicht für Ansprüche wegen der App, einschließlich Produkthaftung, Rechtskonformität oder Schutzrechten. Bei der Apple-Version gilt deine Lizenz für Apple-Geräte, die du besitzt oder kontrollierst, gemäß Apples Nutzungsregeln; Apple kann den Kaufpreis erstatten, wenn die App eine Gewährleistung nicht erfüllt, und Apple und seine Tochtergesellschaften können diese Bedingungen als Drittbegünstigte durchsetzen.",
+                "p2": "Du bestätigst, dass du dich nicht in einem Land unter US-Embargo befindest und auf keiner Liste beschränkter Parteien der US-Regierung stehst."
+            },
+            "general": {
+                "title": "Allgemeine Bestimmungen",
+                "p1": "Ist ein Teil dieser Bedingungen undurchsetzbar, bleibt der Rest wirksam. Die Nichtdurchsetzung einer Bestimmung ist kein Verzicht. Du darfst deine Rechte nicht übertragen; der Betreiber darf sie zusammen mit dem Dienst übertragen. Für Verzögerungen oder Ausfälle außerhalb unserer zumutbaren Kontrolle haften wir nicht. Bestimmungen, die ihrer Natur nach fortgelten sollen, etwa zu Risiko, Gewährleistung, Haftung, Freistellung und Streitbeilegung, gelten nach Beendigung weiter. Diese Bedingungen und die Datenschutzerklärung bilden die gesamte Vereinbarung über FitWizard. Bei Abweichungen zwischen Übersetzungen gilt die englische Fassung, sofern das Recht deines Wohnorts nichts anderes verlangt."
+            }
+        },
+        "footer": {
+            "guidance": "Die Pläne sind allgemeine Fitnessempfehlungen und keine medizinische Beratung. Sprich mit medizinischem Fachpersonal, bevor du ein neues Programm beginnst."
+        },
+        "page_title": "Rechtliches",
+        "tabs": {
+            "medical": "Medizinischer Hinweis",
+            "privacy": "Datenschutzerklärung",
+            "terms": "Nutzungsbedingungen"
+        },
+        "medical": {
+            "title": "Medizinischer Hinweis",
+            "warning_title": "Wichtige Warnung",
+            "warning_text": "FitWizard ist KEIN Arzt. Die erstellten Trainingspläne dienen nur Bildungszwecken.",
+            "content_p1": "Die Inhalte von FitWizard, darunter Trainingspläne, Ernährungsschätzungen und Übungsdemonstrationen, dienen ausschließlich Bildungs- und Informationszwecken und sind keine medizinische Beratung.",
+            "content_p2": "Sprich immer mit qualifiziertem medizinischem Fachpersonal, bevor du ein neues Trainingsprogramm beginnst, besonders bei Vorerkrankungen, Verletzungen oder Bedenken.",
+            "content_p3": "Mit der Nutzung von FitWizard erkennst du an, dass du für deine Gesundheitsentscheidungen selbst verantwortlich bist und dass die Ersteller dieser Anwendung nicht für Verletzungen oder Gesundheitsprobleme haften, die aus dem Befolgen erstellter Trainingspläne entstehen können."
+        },
+        "draft": {
+            "title": "Entwurf zur Prüfung",
+            "text": "Diese Dokumente werden noch rechtlich geprüft und können sich vor der Veröffentlichung ändern. Das Datum des Inkrafttretens steht noch nicht fest.",
+            "dates": "Zuletzt überarbeitet am 22. Dezember 2026"
+        },
+        "effective": "Gültig ab {{date}}"
+    },
+    "about": {
+        "version_label": "Version {{version}}",
+        "credits": {
+            "exercises": "FitWizard und wger bieten Übungsanleitungen an. Wähle bei unterstützten Übungen „Demo laden“, um ein Video oder eine Bildfolge von CrossFitOS zu sehen. API Ninjas liefert auf Wunsch weitere Vorschläge online."
+        },
+        "whats_new": {
+            "title": "Neuigkeiten",
+            "description": "Versionshinweise für jede FitWizard-Version",
+            "pill": "Neuigkeiten",
+            "on_version_prefix": "Du nutzt",
+            "current": "Aktuell",
+            "new": "Neu",
+            "improved": "Verbessert",
+            "fixed": "Behoben",
+            "pick_version": "Zu einer Version springen",
+            "unread": "Neue Versionshinweise"
+        }
+    },
+    "notifications": {
+        "rest_end_body": "Pause vorbei. Zeit für deinen nächsten Satz.",
+        "reminder_body": "Zeit zum Trainieren. Dein Workout ist bereit.",
+        "reminders_title": "Trainingserinnerungen",
+        "reminders_description": "Eine Erinnerung an deinen Trainingstagen, zur Uhrzeit deiner Wahl.",
+        "reminders_toggle": "An Trainingstagen erinnern",
+        "reminders_days": "Tage",
+        "reminders_no_days": "Wähle mindestens einen Tag für Erinnerungen.",
+        "reminders_time": "Uhrzeit",
+        "reminders_blocked": "Dein Handy blockiert die Benachrichtigungen von FitWizard, daher werden diese Erinnerungen nicht angezeigt.",
+        "reminders_allow": "Benachrichtigungen erlauben",
+        "permission_denied": "Mitteilungen für FitWizard sind aus. Schalte sie in den Einstellungen deines Telefons ein."
+    },
+    "nutrition": {
+        "shortcuts": {
+            "copy_yesterday": "Gestern kopieren",
+            "copy_yesterday_count": "Gestern kopieren ({{count}})",
+            "copy_yesterday_empty": "Gestern wurden keine Mahlzeiten erfasst",
+            "copied_toast": "Von gestern kopiert: {{count}}",
+            "save_template": "Als Vorlage speichern",
+            "template_name": "Name der Vorlage",
+            "save": "Speichern",
+            "cancel": "Abbrechen",
+            "template_saved": "Vorlage gespeichert"
+        },
+        "energyBalance": {
+            "title": "Energiebilanz",
+            "subtitle": "Aufgenommene Kalorien im Vergleich zum Körpergewicht",
+            "window_label": "Angezeigte Tage",
+            "empty": "Erfasse Mahlzeiten und Wiegungen, um zu sehen, wie sich Kalorienaufnahme und Gewicht gemeinsam entwickeln",
+            "avg_intake": "Durchschnittliche Aufnahme: {{value}} kcal/Tag",
+            "weight_change": "Gewichtsveränderung: {{value}} {{unit}}",
+            "need_weigh_ins": "Füge in diesem Zeitraum zwei Wiegungen hinzu, um deinen Gewichtstrend zu sehen",
+            "intake_series": "Kalorien",
+            "weight_series": "Gewicht ({{unit}})"
+        }
+    },
+    "weeklyGoal": {
+        "remaining_one": "Nur noch 1 Training!",
+        "remaining_other": "Noch {{count}} Trainings bis zu deinem Ziel",
+        "away_one": "Nur noch 1 Training bis zu deinem Wochenziel!",
+        "away_other": "Noch {{count}} Trainings bis zu deinem Wochenziel"
+    },
+    "account": {
+        "cancel": "Abbrechen",
+        "download_first": "Lade zuerst deine Daten herunter",
+        "retry": "Erneut versuchen",
+        "type_to_confirm": "Gib {{word}} ein, um zu bestätigen",
+        "delete": {
+            "button": "Konto löschen",
+            "title": "Dein Konto löschen?",
+            "body": "Dadurch werden dein FitWizard-Konto und alles, was damit synchronisiert ist, dauerhaft gelöscht: Pläne, Trainingsverlauf, persönliche Rekorde, Ernährung, Körpermaße, Bereitschafts-Check-ins, Erfolge und eigene Übungen. Die FitWizard-Daten auf diesem Gerät werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.",
+            "confirm": "Konto löschen",
+            "pending": "Wird gelöscht…",
+            "success": "Dein Konto und alle zugehörigen Daten wurden gelöscht.",
+            "error": "Dein Konto konnte nicht gelöscht werden. Prüfe deine Verbindung und versuche es erneut."
+        },
+        "erase": {
+            "button": "Daten auf diesem Gerät löschen",
+            "title": "Daten auf diesem Gerät löschen?",
+            "body": "Dadurch werden deine Pläne, dein Trainingsverlauf, persönliche Rekorde, Ernährung, Körpermaße, Bereitschafts-Check-ins, Erfolge, eigene Übungen und Lieblingsübungen von diesem Gerät entfernt. Du bist nicht angemeldet, daher gibt es keine Cloud-Kopie. Das lässt sich nicht rückgängig machen.",
+            "confirm": "Daten löschen",
+            "pending": "Wird gelöscht…",
+            "success": "Alle FitWizard-Daten auf diesem Gerät wurden gelöscht.",
+            "error": "Die Daten auf diesem Gerät konnten nicht gelöscht werden. Bitte versuche es erneut."
+        }
+    },
+    "achievements": {
+        "badge_unlocked": "Abzeichen freigeschaltet: {{name}}"
+    },
+    "workout": {
+        "loading": "Training wird geladen...",
+        "preparing": "Deine Einheit wird vorbereitet",
+        "cancel": "Abbrechen",
+        "cancel_dialog_title": "Training abbrechen?",
+        "cancel_dialog_desc": "Dein Fortschritt geht verloren. Möchtest du dieses Training wirklich abbrechen?",
+        "cancel_dialog_continue": "Weitermachen",
+        "cancel_dialog_confirm": "Training abbrechen",
+        "skip_exercise": "Übung überspringen",
+        "notes": "Trainingsnotizen",
+        "notes_placeholder": "Wie hat es sich angefühlt? Gab es Probleme?",
+        "difficulty_title": "Wie war das Training?",
+        "difficulty_desc": "Bewerte die insgesamt empfundene Anstrengung.",
+        "rest_timer": "Pause"
+    },
+    "workoutResume": {
+        "title": "Du hast ein unvollendetes Training",
+        "body": "{{unfinished}} läuft noch. Setze es fort oder verwirf es und starte {{requested}}.",
+        "resume": "{{unfinished}} fortsetzen",
+        "discard": "Verwerfen und dieses Training starten"
+    },
+    "storage": {
+        "kept_on_device": "Abgemeldet. Deine Trainingsdaten bleiben auf diesem Gerät."
+    },
+    "consent": {
+        "reader_agree": "Ich stimme zu und fahre fort",
+        "reader_back": "Zurück",
+        "reader_jump": "Zu einem Abschnitt springen",
+        "reader_top": "Nach oben",
+        "reader_terms": "Nutzungsbedingungen",
+        "reader_privacy": "Datenschutzerklärung",
+        "reader_intro": "Mit „Ich stimme zu“ akzeptierst du unsere",
+        "reader_and": "und unsere",
+        "welcome_description": "Dein Trainingsplaner ist bereit. Bevor wir beginnen, bestätige bitte diese Grundlagen.",
+        "diagnostics_heading": "Optionale Datenfreigabe",
+        "diagnostics_intro": "Beides ist aus, bis du es einschaltest. Keine der Optionen sendet jemals deine Trainings, Gewichte, Körpermaße oder Mahlzeiten.",
+        "crash_reports_label": "Absturzberichte senden",
+        "crash_reports_description": "Wenn in der App ein Fehler auftritt, werden Fehlerdetails, App-Version, Browser und Gerätetyp an Sentry gesendet, damit wir ihn beheben können.",
+        "analytics_label": "Anonyme Nutzungsstatistiken teilen",
+        "analytics_description": "Sendet, welche Bildschirme du öffnest und welche Funktionen du nutzt (zum Beispiel, dass ein Plan erstellt wurde), an PostHog (EU) und Vercel Web Analytics, ohne Name oder E-Mail.",
+        "change_later": "Du kannst das jederzeit unter Profil → Details → Datenschutzeinstellungen ändern.",
+        "welcome_badge": "Willkommen",
+        "welcome_title": "Willkommen bei FitWizard",
+        "agree_heading": "Bitte bestätige vor dem Start:",
+        "medical": "Mir ist bewusst, dass dies <strong>keine medizinische Beratung</strong> ist.",
+        "consult": "Ich werde vor neuen Übungen ärztlichen Rat einholen.",
+        "local": "Meine Daten bleiben <strong>auf diesem Gerät</strong>, sofern ich mich nicht zum Synchronisieren anmelde.",
+        "food_label": "Lebensmittelsuche bei Drittanbietern",
+        "food_description": "Abfragen bei Open Food Facts erlauben, wenn du nach Lebensmitteln suchst. Dein Suchtext oder Barcode und deine IP-Adresse werden an deren Server gesendet, um Ergebnisse abzurufen.",
+        "age": "Ich bin mindestens 18 Jahre alt.",
+        "risk": "Ich trainiere auf eigenes Risiko."
+    },
+    "auth": {
+        "unavailable_title": "Kontofunktionen nicht verfügbar",
+        "unavailable_description": "Anmeldung und Gruppen brauchen Supabase und ein eingerichtetes Backend. Diese Version läuft im Demomodus.",
+        "unavailable_dismiss": "Verstanden",
+        "title": "Melde dich an, um fortzufahren",
+        "description": "Synchronisiere deine Pläne und deinen Verlauf auf allen Geräten.",
+        "email_label": "E-Mail",
+        "email_placeholder": "du@beispiel.de",
+        "email_invalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
+        "send_code": "Code per E-Mail senden",
+        "sending": "Wird gesendet…",
+        "no_password": "Kein Passwort nötig. Wir schicken dir einen 6-stelligen Code per E-Mail.",
+        "code_title": "Sieh in deinen Posteingang",
+        "code_description_web": "Wir haben einen 6-stelligen Code an {{email}} geschickt. Gib ihn unten ein oder tippe auf den Link in der E-Mail.",
+        "code_description_native": "Wir haben einen 6-stelligen Code an {{email}} geschickt. Gib ihn unten ein.",
+        "code_label": "Anmeldecode",
+        "verifying": "Code wird geprüft…",
+        "code_wrong": "Dieser Code stimmt nicht.",
+        "code_expired": "Dieser Code ist abgelaufen. Fordere einen neuen an.",
+        "resend": "Code erneut senden",
+        "resend_in": "Code erneut senden in {{seconds}} s",
+        "resent": "Wir haben dir einen neuen Code geschickt.",
+        "different_email": "Andere E-Mail verwenden",
+        "close": "Schließen",
+        "send_error_rate_limit": "Zu viele Codes angefordert. Warte eine Minute und versuche es dann erneut.",
+        "send_error_invalid_email": "An diese Adresse können wir keinen Code senden. Prüfe sie und versuche es erneut.",
+        "send_error_offline": "Du bist offline. Verbinde dich mit dem Internet und versuche es erneut.",
+        "send_error_generic": "Der Code konnte nicht gesendet werden. Bitte versuche es erneut."
+    },
+    "pdfExport": {
+        "headers": {
+            "exercise": "ÜBUNG",
+            "sets": "SÄTZE",
+            "reps": "WDH.",
+            "rir": "RIR",
+            "rest": "PAUSE"
+        },
+        "failure": "VERSAGEN",
+        "dayLabel": "TAG {{number}}"
+    },
+    "errors": {
+        "route": {
+            "title": "Auf dieser Seite ist ein Problem aufgetreten.",
+            "description": "Der Rest der App funktioniert weiterhin. Versuche es erneut oder kehre zur Startseite zurück.",
+            "try_again": "Erneut versuchen",
+            "go_home": "Zur Startseite"
+        }
+    },
+    "healthConsent": {
+        "title": "Gesundheits- und Trainingsdaten sichern?",
+        "body": "Nach der Anmeldung können deine Workouts, Körpermaße, Bereitschafts-Check-ins, Ernährungsdaten und Erfolge in dein Konto kopiert werden, gespeichert bei unserem Datenbankanbieter Supabase. Die Datenschutzerklärung erklärt die Verwendung.",
+        "agree": "Ich bin mindestens 18 Jahre alt und willige ein, dass FitWizard diese Gesundheits- und Trainingsdaten in meinem Konto speichert.",
+        "continue": "Sicherung aktivieren",
+        "not_now": "Jetzt nicht",
+        "failed": "Die Auswahl konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.",
+        "stop": "Cloud-Sicherung beenden",
+        "stopped": "Die Cloud-Sicherung wurde beendet und du bist abgemeldet. Deine Daten bleiben auf diesem Gerät."
     }
 }

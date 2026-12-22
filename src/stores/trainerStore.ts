@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { Client, Assignment, Template, Plan, Message } from '@/types/fitness';
 import { useAuthStore } from '@/stores/authStore';
 import { useWizardStore } from '@/stores/wizardStore';
+import { isFeatureEnabled } from '@/lib/featureFlags';
 
 interface TrainerState {
   isTrainerMode: boolean;
@@ -15,6 +16,7 @@ interface TrainerState {
   // Mode actions
   toggleTrainerMode: () => void;
   setTrainerMode: (enabled: boolean) => void;
+  clearTrainerSession: () => void;
 
   // Client actions
   addClient: (name: string, notes?: string) => Client;
@@ -40,14 +42,29 @@ interface TrainerState {
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
-const sanitizeTrainerPersistedState = (state: Partial<TrainerState> | undefined) => ({
-  isTrainerMode: Boolean(state?.isTrainerMode),
+type PersistedTrainerState = Pick<TrainerState, 'isTrainerMode'>;
+
+/**
+ * Coach mode is part of the coach surface, which is off in v1 (contract #1).
+ * While the flag is off, `isTrainerMode` is always false: in the initial state,
+ * after rehydration and from every setter. The flag is read on each call so
+ * tests can stub it with `vi.stubEnv`.
+ */
+const isCoachFeatureEnabled = () => isFeatureEnabled('coach');
+
+const sanitizeTrainerPersistedState = (state: Partial<TrainerState> | undefined): PersistedTrainerState => ({
+  isTrainerMode: isCoachFeatureEnabled() && Boolean(state?.isTrainerMode),
 });
 
-const isTrainerAuthorized = () => useAuthStore.getState().profile?.is_trainer === true;
+const isTrainerAuthorized = () => {
+  if (!isCoachFeatureEnabled()) return false;
+  const { user, profile } = useAuthStore.getState();
+  if (!user) return true;
+  return profile?.is_trainer === true;
+};
 
 export const useTrainerStore = create<TrainerState>()(
-  persist(
+  persist<TrainerState, [], [], PersistedTrainerState>(
     (set, get) => ({
       isTrainerMode: false,
       clients: [],
@@ -73,6 +90,18 @@ export const useTrainerStore = create<TrainerState>()(
           selectedClientId: nextMode ? state.selectedClientId : null,
         };
       }),
+
+      clearTrainerSession: () => {
+        useWizardStore.getState().setIsTrainer(false);
+        set({
+          isTrainerMode: false,
+          clients: [],
+          selectedClientId: null,
+          assignments: [],
+          templates: [],
+          messages: [],
+        });
+      },
 
       addClient: (displayName, notes) => {
         const client: Client = {
@@ -162,7 +191,7 @@ export const useTrainerStore = create<TrainerState>()(
       partialize: sanitizeTrainerPersistedState,
       merge: (persistedState, currentState) => ({
         ...currentState,
-        ...sanitizeTrainerPersistedState(persistedState as Partial<TrainerState>),
+        ...sanitizeTrainerPersistedState(persistedState as Partial<TrainerState> | undefined),
       }),
     }
   )

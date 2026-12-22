@@ -14,6 +14,7 @@ import { shakeVariants } from '@/lib/formAnimations';
 import { cn } from '@/lib/utils';
 import { getExperienceLevels, getGoals } from '@/lib/wizardConstants';
 import { useTrainerStore } from '@/stores/trainerStore';
+import { isFeatureEnabled } from '@/lib/featureFlags';
 import { useWizardStore } from '@/stores/wizardStore';
 import type { ExperienceLevel, Goal } from '@/types/fitness';
 import { useTranslation } from 'react-i18next';
@@ -31,8 +32,10 @@ export function GoalStep() {
     setPersonalGoalNote,
   } = useWizardStore();
   const { isTrainerMode, setTrainerMode } = useTrainerStore();
-  const isTrainerAuthorized = useAuthStore((state) => state.profile?.is_trainer === true);
-  const isTrainerEnabled = isTrainerAuthorized && isTrainerMode;
+  const isTrainerAuthorized = useAuthStore((state) => !state.user || state.profile?.is_trainer === true);
+  // The trainer toggle and coach notes are part of the coach surface (off in v1).
+  const coachFeatureEnabled = isFeatureEnabled('coach');
+  const isTrainerEnabled = coachFeatureEnabled && isTrainerAuthorized && isTrainerMode;
   const goals = getGoals(t);
   const experienceLevels = getExperienceLevels(t);
   const shouldStartPersonalizedOpen = Boolean(
@@ -282,7 +285,7 @@ export function GoalStep() {
               <span className="text-sm font-medium">{t('wizard.goal.personalize_title', 'Make it personal')}</span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {t('wizard.goal.personalize_helper', 'Add your name, a short goal note, or coach notes without crowding the core training decisions.')}
+              {t('wizard.goal.personalize_helper', 'Add your name or a short goal note without crowding the core training decisions.')}
             </p>
           </div>
 
@@ -408,7 +411,8 @@ export function GoalStep() {
                   </div>
                 </div>
 
-                <div className="space-y-5 rounded-[1.5rem] border border-border/60 bg-background/20 p-5">
+                {coachFeatureEnabled && (
+                <div className="space-y-5 rounded-[1.5rem] border border-border/60 bg-background/20 p-5" data-testid="goal-step-trainer-section">
                   <Controller
                     name="isTrainer"
                     control={control}
@@ -504,6 +508,7 @@ export function GoalStep() {
                     )}
                   </AnimatePresence>
                 </div>
+                )}
               </div>
             </motion.div>
           )}

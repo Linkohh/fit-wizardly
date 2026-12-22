@@ -5,6 +5,7 @@
  * Displays high-level stats, active challenge progress, and quick actions.
  */
 
+import { endOfDay, parseISO } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -31,7 +32,7 @@ export function CircleDashboardTab() {
     // Get active challenge (if any)
     const activeChallenge = challenges.find(c => {
         const now = new Date();
-        return new Date(c.start_date) <= now && new Date(c.end_date) >= now;
+        return parseISO(c.start_date) <= now && endOfDay(parseISO(c.end_date)) >= now;
     });
 
     // Calculate generic stats (placeholder for now until we have aggregated stats)
@@ -112,7 +113,7 @@ export function CircleDashboardTab() {
                                     </span>
                                     <span className="text-xs text-muted-foreground flex items-center gap-1">
                                         <Calendar className="h-3 w-3" />
-                                        Ends {new Date(activeChallenge.end_date).toLocaleDateString()}
+                                        Ends {parseISO(activeChallenge.end_date).toLocaleDateString()}
                                     </span>
                                 </div>
                                 <CardTitle>{activeChallenge.title}</CardTitle>

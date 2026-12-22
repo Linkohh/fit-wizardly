@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => {
   return {
     isMobile: true,
     isAppleMobile: true,
+    selectedIds: [] as string[],
     muscle,
     emit: vi.fn(),
     toggleMuscle: vi.fn(),
@@ -63,7 +64,7 @@ vi.mock('../../hooks/useTheme', () => ({
 
 vi.mock('../../hooks/useMuscleSelection', () => ({
   useMuscleSelection: () => ({
-    selectedIds: [],
+    selectedIds: mocks.selectedIds,
     selectedMuscles: [],
     toggleMuscle: mocks.toggleMuscle,
     selectMuscle: mocks.selectMuscle,
@@ -87,8 +88,15 @@ vi.mock('./svg/MuscleCanvas', () => ({
 }));
 
 vi.mock('./ui/SelectionSidebar', () => ({
-  default: ({ mobileSheetMode }: { mobileSheetMode?: boolean }) => (
-    <div data-testid={mobileSheetMode ? 'selection-sidebar-sheet' : 'selection-sidebar-inline'} />
+  default: ({ mobileSheetMode, onViewInfo }: {
+    mobileSheetMode?: boolean;
+    onViewInfo?: (muscle: Muscle) => void;
+  }) => (
+    <div data-testid={mobileSheetMode ? 'selection-sidebar-sheet' : 'selection-sidebar-inline'}>
+      {mobileSheetMode && (
+        <button onClick={() => onViewInfo?.(mocks.muscle)}>Open selected muscle details</button>
+      )}
+    </div>
   ),
 }));
 
@@ -127,6 +135,10 @@ vi.mock('./ui/InfoPanel', () => ({
     isOpen ? <div data-testid="info-panel">{muscle?.name}</div> : null,
 }));
 
+vi.mock('./ui/SculptSlider', () => ({
+  default: () => <div data-testid="sculpt-slider-stub" />,
+}));
+
 vi.mock('./ui/ViewSwitcher', () => ({
   default: () => <div />,
 }));
@@ -153,6 +165,7 @@ describe('MuscleSelector iOS behavior', () => {
   beforeEach(() => {
     mocks.isMobile = true;
     mocks.isAppleMobile = true;
+    mocks.selectedIds = [];
     vi.clearAllMocks();
   });
 
@@ -168,6 +181,48 @@ describe('MuscleSelector iOS behavior', () => {
     );
   });
 
+  it('non-Apple mobile gives the inline sidebar a fixed share so the body map keeps its height', () => {
+    mocks.isAppleMobile = false;
+    render(<MuscleSelectorComponent showLegend={false} showSearch={false} />);
+
+    const wrapper = screen.getByTestId('muscle-selector-sidebar');
+    expect(wrapper).toContainElement(screen.getByTestId('selection-sidebar-inline'));
+    // Empty list: a smaller share, so the body map gets the room.
+    expect(wrapper).toHaveClass('h-[26%]', 'shrink-0', 'min-h-0', 'flex', 'flex-col');
+  });
+
+  it('non-Apple mobile grows the inline sidebar to 40% once muscles are selected', () => {
+    mocks.isAppleMobile = false;
+    mocks.selectedIds = ['biceps-left'];
+    render(<MuscleSelectorComponent showLegend={false} showSearch={false} />);
+
+    expect(screen.getByTestId('muscle-selector-sidebar')).toHaveClass('h-[40%]');
+  });
+
+  it.each([true, false])('flow layout stacks a growing list under a fixed-height map (Apple phone: %s)', (isAppleMobile) => {
+    mocks.isAppleMobile = isAppleMobile;
+    mocks.selectedIds = ['biceps-left'];
+    render(<MuscleSelectorComponent showLegend={false} showSearch={false} mobileSelectionLayout="flow" />);
+
+    expect(screen.queryByTestId('muscle-selector-sheet-trigger')).not.toBeInTheDocument();
+    const wrapper = screen.getByTestId('muscle-selector-sidebar');
+    expect(wrapper).toContainElement(screen.getByTestId('selection-sidebar-inline'));
+    expect(wrapper).not.toHaveClass('h-[40%]');
+    expect(wrapper).not.toHaveClass('h-[26%]');
+    const canvas = screen.getByTestId('muscle-selector-canvas-area');
+    expect(canvas).toHaveClass('h-[min(56vh,460px)]', 'shrink-0');
+    expect(canvas).not.toHaveClass('flex-1');
+  });
+
+  it('flow layout leaves the desktop side column alone', () => {
+    mocks.isMobile = false;
+    mocks.isAppleMobile = false;
+    render(<MuscleSelectorComponent showLegend={false} showSearch={false} mobileSelectionLayout="flow" />);
+
+    expect(screen.getByTestId('muscle-selector-canvas-area')).toHaveClass('flex-1');
+    expect(screen.getByTestId('muscle-selector-sidebar')).toHaveClass('md:w-72');
+  });
+
   it('opens the selection sheet from the mobile trigger and emits sheet open feedback', () => {
     render(<MuscleSelectorComponent showLegend={false} showSearch={false} />);
 
@@ -176,6 +231,18 @@ describe('MuscleSelector iOS behavior', () => {
     expect(screen.getByTestId('selection-drawer')).toHaveAttribute('data-open', 'true');
     expect(screen.getByTestId('selection-sidebar-sheet')).toBeInTheDocument();
     expect(mocks.emit).toHaveBeenCalledWith('sheetOpen');
+  });
+
+  it('closes the selection drawer before showing muscle details', () => {
+    render(<MuscleSelectorComponent showLegend={false} showSearch={false} />);
+
+    fireEvent.click(screen.getByTestId('muscle-selector-sheet-trigger'));
+    expect(screen.getByTestId('selection-drawer')).toHaveAttribute('data-open', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open selected muscle details' }));
+
+    expect(screen.getByTestId('selection-drawer')).toHaveAttribute('data-open', 'false');
+    expect(screen.getByTestId('info-panel')).toHaveTextContent('Pectoralis Major (Left)');
   });
 
   it('emits sheet snap feedback when active snap point changes', () => {

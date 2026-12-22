@@ -2,28 +2,37 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Muscle, ViewType, MuscleHighlight } from '../../../types';
 import { getMuscleGroupColor } from '../../../data/muscleGroups';
+import { getGhostOpacity, getMuscleOpacity, type SculptStyle } from '../../../lib/sculpt';
 import { getSpringTransition, getTimedTransition } from '@/lib/motion/tokens';
 
 interface MusclePathProps {
   muscle: Muscle;
+  /** Accessible name override; defaults to `muscle.name`. */
+  label?: string;
   view: ViewType;
   isSelected: boolean;
   isHovered: boolean;
   isDisabled: boolean;
+  /** Receded layer: drawn faint and fully non-interactive. */
+  isGhost?: boolean;
   highlight?: MuscleHighlight;
   colorByGroup: boolean;
   accentColor: string;
   animateHighlights?: boolean;
   hoverIntensity?: 'default' | 'strong';
+  sculpt: SculptStyle;
   highlightIndex?: number;
   enableTouchInfo?: boolean;
+  enableTouchPreview?: boolean;
   longPressMs?: number;
   reduceMotion?: boolean;
-  onMouseEnter: (muscle: Muscle, event: React.MouseEvent) => void;
-  onMouseLeave: () => void;
+  onPointerHover?: (muscle: Muscle | null, event: React.PointerEvent<SVGPathElement>) => void;
   onClick: (muscle: Muscle) => void;
   onLongPress?: (muscle: Muscle) => void;
 }
+
+// The receded layer is drawn in neutral grey, so colour always means "this is the layer you can pick from".
+const GHOST_FILL = '#9CA3AF';
 
 // Color mapping for highlight types
 const highlightColors: Record<MuscleHighlight['type'], { fill: string; glow: string }> = {
@@ -35,21 +44,24 @@ const highlightColors: Record<MuscleHighlight['type'], { fill: string; glow: str
 
 export const MusclePath: React.FC<MusclePathProps> = ({
   muscle,
+  label,
   view,
   isSelected,
   isHovered,
   isDisabled,
+  isGhost = false,
   highlight,
   colorByGroup,
   accentColor,
   animateHighlights = false,
   hoverIntensity = 'default',
+  sculpt,
   highlightIndex = 0,
   enableTouchInfo = false,
+  enableTouchPreview = false,
   longPressMs = 380,
   reduceMotion = false,
-  onMouseEnter,
-  onMouseLeave,
+  onPointerHover,
   onClick,
   onLongPress,
 }) => {
@@ -58,6 +70,7 @@ export const MusclePath: React.FC<MusclePathProps> = ({
   const longPressTriggeredRef = useRef(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchMoveTolerance = 10;
+  const canPreviewTouch = enableTouchPreview && !isDisabled && !isGhost;
 
   const groupColor = getMuscleGroupColor(muscle.group);
 
@@ -86,20 +99,28 @@ export const MusclePath: React.FC<MusclePathProps> = ({
 
   // Determine opacity based on state - improved unselected visibility
   const opacity = useMemo(() => {
+    // A ghost that is selected or highlighted stays readable on the other layer.
+    if (isGhost) return getGhostOpacity(isSelected || Boolean(highlight), sculpt);
     if (isDisabled) return 0.15;
     if (highlight) {
       const baseOpacity = highlight.intensity / 100;
       return Math.max(0.5, Math.min(1, baseOpacity * 0.5 + 0.5));
     }
-    if (isSelected) return 1;
-    if (isHovered) return hoverIntensity === 'strong' ? 1 : 0.95;
-    // Improved unselected visibility
-    return hoverIntensity === 'strong' ? 0.2 : 0.25;
-  }, [isSelected, isHovered, isDisabled, highlight, hoverIntensity]);
+    return getMuscleOpacity({ isSelected, isHovered, isDisabled }, sculpt, hoverIntensity);
+  }, [isGhost, isSelected, isHovered, isDisabled, highlight, hoverIntensity, sculpt]);
+
+  const isResting = !isGhost && !isSelected && !isHovered && !isDisabled && !highlight;
+  const scale = isGhost ? 1 : isHovered && !isDisabled ? (hoverIntensity === 'strong' ? 1.07 : 1.03) : isSelected ? 1.01 : 1;
+  const transition = reduceMotion
+    ? { duration: 0 }
+    : {
+        ...getTimedTransition('base', reduceMotion),
+        scale: getSpringTransition('snappy', reduceMotion),
+      };
 
   // Enhanced multi-layer glow effect for premium appearance
   const glowFilter = useMemo(() => {
-    if (isDisabled) return 'none';
+    if (isGhost || isDisabled) return 'none';
 
     if (highlight && highlight.intensity > 50) {
       const intensity = highlight.intensity / 100;
@@ -119,16 +140,12 @@ export const MusclePath: React.FC<MusclePathProps> = ({
     }
 
     return 'none';
-  }, [isSelected, isHovered, isDisabled, highlight, glowColor, hoverIntensity]);
+  }, [isGhost, isSelected, isHovered, isDisabled, highlight, glowColor, hoverIntensity]);
 
-  const handleMouseEnter = useCallback(
-    (e: React.MouseEvent) => {
-      if (!isDisabled) {
-        onMouseEnter(muscle, e);
-      }
-    },
-    [muscle, onMouseEnter, isDisabled]
-  );
+  const handlePointerHover = (event: React.PointerEvent<SVGPathElement>) => {
+    if (isDisabled || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
+    onPointerHover?.(event.type === 'pointerenter' ? muscle : null, event);
+  };
 
   const handleClick = useCallback(() => {
     if (longPressTriggeredRef.current) {
@@ -194,11 +211,11 @@ export const MusclePath: React.FC<MusclePathProps> = ({
   // Determine if this muscle should have the pulse animation
   const shouldPulse = useMemo(() => {
     if (reduceMotion) return false;
-    if (isDisabled) return false;
+    if (isGhost || isDisabled) return false;
     if (isSelected) return true;
     if (animateHighlights && highlight && highlight.intensity > 50) return true;
     return false;
-  }, [reduceMotion, isDisabled, isSelected, animateHighlights, highlight]);
+  }, [reduceMotion, isGhost, isDisabled, isSelected, animateHighlights, highlight]);
 
   // Calculate animation delay for staggered effect
   const animationDelay = useMemo(() => {
@@ -215,52 +232,84 @@ export const MusclePath: React.FC<MusclePathProps> = ({
 
   if (!pathData) return null;
 
+  if (isGhost) {
+    // Receded layer: no events, focus, roles or glow. A selected ghost keeps its stroke,
+    // and a highlighted one (search or region match on the other layer) takes the highlight colour.
+    const ghostHighlightColor = !isSelected && highlight ? highlightColors[highlight.type].fill : null;
+    return (
+      <motion.path
+        d={pathData}
+        className="muscle-path"
+        style={{ transformOrigin: 'center', pointerEvents: 'none', cursor: 'default' }}
+        fill={isSelected ? `url(#gradient-${muscle.group})` : ghostHighlightColor ?? GHOST_FILL}
+        stroke={isSelected ? glowColor : ghostHighlightColor ?? 'transparent'}
+        strokeWidth={isSelected ? 1.5 : ghostHighlightColor ? 1 : 0}
+        data-ghost-highlight={ghostHighlightColor ? 'true' : undefined}
+        initial={false}
+        animate={{ opacity, scale: 1, filter: 'none' }}
+        transition={transition}
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+    );
+  }
+
   return (
-    <motion.path
-      d={pathData}
-      className={`muscle-path ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'} ${shouldPulse ? 'muscle-pulse' : ''}`}
-      style={{
-        transformOrigin: 'center',
-        ...(animationDelay ? { animationDelay } : {}),
-      }}
-      fill={fillColor}
-      stroke={isSelected || isHovered ? glowColor : 'transparent'}
-      strokeWidth={isSelected ? 1.5 : isHovered ? (hoverIntensity === 'strong' ? 2.25 : 1) : 0}
-      initial={{ opacity: 0.25 }}
-      animate={{
-        opacity,
-        scale: isHovered && !isDisabled ? (hoverIntensity === 'strong' ? 1.07 : 1.03) : isSelected ? 1.01 : 1,
-        filter: glowFilter,
-      }}
-      transition={
-        reduceMotion
-          ? { duration: 0 }
-          : {
-              ...getTimedTransition('base', reduceMotion),
-              scale: getSpringTransition('snappy', reduceMotion),
-            }
-      }
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onClick={handleClick}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerEnd}
-      onPointerCancel={handlePointerEnd}
-      data-click-feedback="off"
-      data-interaction-feedback="explicit"
-      role="button"
-      aria-label={`${muscle.name}${isDisabled ? ' (disabled)' : ''}${highlight ? ` - ${highlight.label || highlight.type}` : ''}`}
-      aria-pressed={isSelected}
-      aria-disabled={isDisabled}
-      tabIndex={isDisabled ? -1 : 0}
-      onKeyDown={(e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && !isDisabled) {
-          e.preventDefault();
-          handleClick();
-        }
-      }}
-    />
+    <>
+      <motion.path
+        d={pathData}
+        className={`muscle-path ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'} ${shouldPulse ? 'muscle-pulse' : ''}`}
+        style={{
+          transformOrigin: 'center',
+          ...(animationDelay ? { animationDelay } : {}),
+          ...(canPreviewTouch ? { touchAction: 'none', WebkitTouchCallout: 'none' } : {}),
+        }}
+        fill={fillColor}
+        stroke={isSelected || isHovered ? glowColor : isResting ? 'currentColor' : 'transparent'}
+        strokeWidth={isSelected ? 1.5 : isHovered ? (hoverIntensity === 'strong' ? 2.25 : 1) : isResting ? 0.6 : 0}
+        strokeOpacity={isResting ? sculpt.edgeOpacity : undefined}
+        initial={{ opacity: 0.25 }}
+        animate={{
+          opacity,
+          scale,
+          filter: glowFilter,
+        }}
+        transition={transition}
+        onPointerEnter={handlePointerHover}
+        onPointerLeave={handlePointerHover}
+        onClick={handleClick}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        data-click-feedback="off"
+        data-interaction-feedback="explicit"
+        data-touch-preview-muscle={canPreviewTouch ? muscle.id : undefined}
+        role="button"
+        aria-label={`${label ?? muscle.name}${isDisabled ? ' (disabled)' : ''}${highlight ? ` - ${highlight.label || highlight.type}` : ''}`}
+        aria-pressed={isSelected}
+        aria-disabled={isDisabled}
+        tabIndex={isDisabled ? -1 : 0}
+        onKeyDown={(e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && !isDisabled) {
+            e.preventDefault();
+            handleClick();
+          }
+        }}
+      />
+      {isResting && sculpt.shadingOpacity > 0 && (
+        <motion.path
+          d={pathData}
+          fill="url(#muscle-shade)"
+          pointerEvents="none"
+          aria-hidden="true"
+          style={{ transformOrigin: 'center' }}
+          initial={false}
+          animate={{ opacity: sculpt.shadingOpacity * 0.35, scale }}
+          transition={transition}
+        />
+      )}
+    </>
   );
 };
 

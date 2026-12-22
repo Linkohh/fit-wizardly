@@ -1,25 +1,26 @@
+import { applyEquipmentRules } from './equipmentRules';
 import { useEffect, useSyncExternalStore } from 'react';
 import type { Exercise } from '@/types/fitness';
+import {
+  adaptExerciseLibraryRecordsToExercises,
+} from '@/features/exercise-library/exerciseAdapter';
+import {
+  getExerciseLibraryState,
+  loadExerciseLibrary,
+  subscribeToExerciseLibrary,
+} from '@/features/exercise-library/service';
+import { loadLegacyExercises } from '@/features/exercise-library/legacy';
 import {
   createExerciseCatalogIndex,
   type ExerciseCatalogIndex,
 } from '@/lib/exerciseCatalogIndex';
-
-const EXERCISE_ASSET_VERSION = 'v1';
-const EXERCISE_ASSET_PATH = `${import.meta.env.BASE_URL}exercise-data/legacy-exercises.${EXERCISE_ASSET_VERSION}.json`;
-const CACHE_KEY = `fitwizard:exercise-catalog:${EXERCISE_ASSET_VERSION}`;
-
-interface PersistedExerciseCatalog {
-  version: string;
-  exercises: Exercise[];
-}
 
 interface ExerciseRepositoryState {
   catalog: ExerciseCatalogIndex | null;
   error: string | null;
   exercises: Exercise[];
   isLoading: boolean;
-  source: 'asset' | 'empty' | 'memory' | 'storage';
+  source: 'empty' | 'library' | 'memory';
 }
 
 const EMPTY_STATE: ExerciseRepositoryState = {
@@ -30,68 +31,16 @@ const EMPTY_STATE: ExerciseRepositoryState = {
   source: 'empty',
 };
 
-let currentState = hydrateState(readPersistedExerciseCatalog(), 'storage');
+let currentState = hydrateState(
+  adaptExerciseLibraryRecordsToExercises(getExerciseLibraryState().records).map(applyEquipmentRules),
+  'library'
+);
 let loadPromise: Promise<ExerciseCatalogIndex> | null = null;
+let legacyExercisesCache: Exercise[] | null = null;
+/** What the current planner catalog was built from, so unchanged inputs are not rebuilt. */
+let lastAdaptedInputs: { records: unknown; legacy: unknown } | null = null;
+let unsubscribeLibrary: (() => void) | null = null;
 const listeners = new Set<() => void>();
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isExercise(value: unknown): value is Exercise {
-  if (!isRecord(value)) return false;
-
-  return (
-    typeof value.id === 'string' &&
-    typeof value.name === 'string' &&
-    Array.isArray(value.primaryMuscles) &&
-    Array.isArray(value.secondaryMuscles) &&
-    Array.isArray(value.equipment)
-  );
-}
-
-function isExerciseArray(value: unknown): value is Exercise[] {
-  return Array.isArray(value) && value.every(isExercise);
-}
-
-function getStorage() {
-  if (typeof window === 'undefined') return null;
-  return window.localStorage;
-}
-
-function readPersistedExerciseCatalog() {
-  const storage = getStorage();
-  if (!storage) return null;
-
-  const raw = storage.getItem(CACHE_KEY);
-  if (!raw) return null;
-
-  try {
-    const parsed = JSON.parse(raw) as PersistedExerciseCatalog;
-    if (
-      parsed.version !== EXERCISE_ASSET_VERSION ||
-      !isExerciseArray(parsed.exercises)
-    ) {
-      return null;
-    }
-
-    return parsed.exercises;
-  } catch {
-    return null;
-  }
-}
-
-function persistExerciseCatalog(exercises: Exercise[]) {
-  const storage = getStorage();
-  if (!storage) return;
-
-  const payload: PersistedExerciseCatalog = {
-    version: EXERCISE_ASSET_VERSION,
-    exercises,
-  };
-
-  storage.setItem(CACHE_KEY, JSON.stringify(payload));
-}
 
 function emitChange() {
   listeners.forEach((listener) => listener());
@@ -103,40 +52,162 @@ function setState(state: ExerciseRepositoryState) {
 }
 
 function hydrateState(
-  exercises: Exercise[] | null,
-  source: ExerciseRepositoryState['source']
+  exercises: Exercise[],
+  source: ExerciseRepositoryState['source'],
+  error: string | null = null
 ): ExerciseRepositoryState {
-  if (!exercises || exercises.length === 0) {
-    return source === 'storage' ? EMPTY_STATE : { ...EMPTY_STATE, source };
+  if (exercises.length === 0) {
+    return {
+      ...EMPTY_STATE,
+      error,
+      source,
+    };
   }
 
   return {
     catalog: createExerciseCatalogIndex(exercises),
-    error: null,
+    error,
     exercises,
     isLoading: false,
     source,
   };
 }
 
-async function fetchExerciseCatalogAsset() {
-  const response = await fetch(EXERCISE_ASSET_PATH, {
-    cache: 'force-cache',
-    headers: {
-      Accept: 'application/json',
-    },
+function normalizeSignaturePart(value: string) {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
+function buildExerciseSignature(exercise: Exercise) {
+  const muscles = [...exercise.primaryMuscles, ...exercise.secondaryMuscles]
+    .sort()
+    .join(',');
+  const equipment = [...exercise.equipment].sort().join(',');
+
+  return [
+    normalizeSignaturePart(exercise.name),
+    muscles,
+    equipment,
+  ].join('|');
+}
+
+function withLegacySource(exercises: Exercise[]) {
+  return exercises.map((exercise) => ({
+    ...exercise,
+    source: 'legacy' as const,
+  }));
+}
+
+function buildNameKey(exercise: Exercise) {
+  return normalizeSignaturePart(exercise.name);
+}
+
+/**
+ * The wger records carry no difficulty or safety data, but the curated list does
+ * for the exercises both lists contain. Where the same exercise (by name) is in
+ * both, keep the wger record and fill its gaps from the curated one. Nothing is
+ * invented: contraindications are only ever added, never guessed.
+ */
+function enrichFromCuratedTwin(exercise: Exercise, twin: Exercise): Exercise {
+  const hasOwnDifficulty = exercise.difficulty && exercise.difficulty !== 'All Levels';
+
+  return {
+    ...exercise,
+    contraindications: Array.from(
+      new Set([...exercise.contraindications, ...(twin.contraindications ?? [])])
+    ),
+    difficulty: hasOwnDifficulty ? exercise.difficulty : twin.difficulty ?? exercise.difficulty,
+    stabilityLevel: exercise.stabilityLevel ?? twin.stabilityLevel,
+    steps: exercise.steps?.length ? exercise.steps : twin.steps,
+    variations: exercise.variations?.length ? exercise.variations : twin.variations,
+    metabolic: exercise.metabolic ?? twin.metabolic,
+  };
+}
+
+function mergePlannerExercises(primaryExercises: Exercise[], legacyExercises: Exercise[]) {
+  const curatedByName = new Map<string, Exercise>();
+  legacyExercises.forEach((exercise) => {
+    const key = buildNameKey(exercise);
+    if (!curatedByName.has(key)) curatedByName.set(key, exercise);
   });
 
-  if (!response.ok) {
-    throw new Error(`Failed to load exercise catalog asset: HTTP ${response.status}`);
+  const merged = primaryExercises.map((exercise) => {
+    const twin = curatedByName.get(buildNameKey(exercise));
+    return twin ? enrichFromCuratedTwin(exercise, twin) : exercise;
+  });
+  const signatures = new Set(primaryExercises.map(buildExerciseSignature));
+
+  withLegacySource(legacyExercises).forEach((exercise) => {
+    const signature = buildExerciseSignature(exercise);
+    if (signatures.has(signature) && applyEquipmentRules(exercise).needsReview) {
+      return;
+    }
+
+    signatures.add(signature);
+    merged.push(exercise);
+  });
+
+  // Keep source IDs available for history. Only reviewed setups enter recommendations.
+  return merged.map(applyEquipmentRules);
+}
+
+async function loadLegacyPlannerExercises() {
+  if (legacyExercisesCache) {
+    return legacyExercisesCache;
   }
 
-  const payload = (await response.json()) as unknown;
-  if (!isExerciseArray(payload)) {
-    throw new Error('Exercise catalog asset did not match the expected shape');
+  try {
+    legacyExercisesCache = await loadLegacyExercises();
+    return legacyExercisesCache;
+  } catch {
+    legacyExercisesCache = [];
+    return legacyExercisesCache;
+  }
+}
+
+function syncFromExerciseLibraryState() {
+  const libraryState = getExerciseLibraryState();
+  const isLoading = libraryState.syncStatus === 'loading';
+
+  // The library also emits for status changes (refreshing, ready, error). When the
+  // records themselves are the same, re-adapting about 900 exercises and rebuilding
+  // the index would be wasted work and would reset memoized lists downstream.
+  if (
+    lastAdaptedInputs &&
+    lastAdaptedInputs.records === libraryState.records &&
+    lastAdaptedInputs.legacy === legacyExercisesCache &&
+    currentState.exercises.length > 0
+  ) {
+    if (currentState.error !== libraryState.error || currentState.isLoading !== isLoading) {
+      setState({ ...currentState, error: libraryState.error, isLoading });
+    }
+    return;
   }
 
-  return payload;
+  lastAdaptedInputs = { records: libraryState.records, legacy: legacyExercisesCache };
+  const exercises = mergePlannerExercises(
+    adaptExerciseLibraryRecordsToExercises(libraryState.records),
+    legacyExercisesCache ?? []
+  );
+
+  if (exercises.length === 0 && currentState.exercises.length > 0) {
+    setState({
+      ...currentState,
+      error: libraryState.error,
+      isLoading: libraryState.syncStatus === 'loading',
+    });
+    return;
+  }
+
+  setState({
+    ...hydrateState(exercises, 'library', libraryState.error),
+    isLoading: libraryState.syncStatus === 'loading',
+  });
+}
+
+function ensureLibrarySubscription() {
+  if (unsubscribeLibrary) return;
+
+  unsubscribeLibrary = subscribeToExerciseLibrary(syncFromExerciseLibraryState);
 }
 
 export async function loadExerciseCatalog(): Promise<ExerciseCatalogIndex> {
@@ -148,18 +219,32 @@ export async function loadExerciseCatalog(): Promise<ExerciseCatalogIndex> {
     return loadPromise;
   }
 
+  ensureLibrarySubscription();
+
   setState({
     ...currentState,
     error: null,
     isLoading: true,
   });
 
-  loadPromise = fetchExerciseCatalogAsset()
-    .then((exercises) => {
-      persistExerciseCatalog(exercises);
-      const nextState = hydrateState(exercises, 'asset');
+  loadPromise = Promise.all([
+    loadExerciseLibrary(),
+    loadLegacyPlannerExercises(),
+  ])
+    .then(([libraryState, legacyExercises]) => {
+      lastAdaptedInputs = { records: libraryState.records, legacy: legacyExercises };
+      const exercises = mergePlannerExercises(
+        adaptExerciseLibraryRecordsToExercises(libraryState.records),
+        legacyExercises
+      );
+      const nextState = hydrateState(exercises, 'library', libraryState.error);
       setState(nextState);
-      return nextState.catalog as ExerciseCatalogIndex;
+
+      if (!nextState.catalog) {
+        throw new Error('Exercise library did not provide any planner-compatible exercises');
+      }
+
+      return nextState.catalog;
     })
     .catch((error) => {
       const message =
@@ -203,6 +288,7 @@ export function getExerciseRepositoryState() {
 }
 
 export function subscribeToExerciseRepository(listener: () => void) {
+  ensureLibrarySubscription();
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -240,6 +326,9 @@ export function primeExerciseRepositoryForTests(exercises: Exercise[]) {
 export function resetExerciseRepositoryForTests() {
   currentState = EMPTY_STATE;
   loadPromise = null;
+  legacyExercisesCache = null;
+  lastAdaptedInputs = null;
+  unsubscribeLibrary?.();
+  unsubscribeLibrary = null;
   listeners.clear();
-  getStorage()?.removeItem(CACHE_KEY);
 }

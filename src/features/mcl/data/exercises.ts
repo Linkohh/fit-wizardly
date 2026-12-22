@@ -863,8 +863,8 @@ export const filterByEquipment = (
   availableEquipment: string[]
 ): Exercise[] => {
   const equipmentSet = new Set(availableEquipment);
-  return exerciseList.filter(e =>
-    e.equipment.some(eq => equipmentSet.has(eq))
+  return exerciseList.filter(
+    (e) => e.equipment.length > 0 && e.equipment.every((eq) => eq === 'bodyweight' || equipmentSet.has(eq))
   );
 };
 

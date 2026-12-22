@@ -1,5 +1,7 @@
+import { missingSetup } from '@/lib/equipmentRules';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { isFeatureEnabled } from '@/lib/featureFlags';
 import type { Goal, ExperienceLevel, Equipment, MuscleGroup, Constraint, WizardSelections } from '@/types/fitness';
 import { determineOptPhase } from '@/lib/phaseMapper';
 
@@ -55,7 +57,7 @@ const initialSelections: WizardSelections = {
   targetMuscles: [],
   constraints: [],
   daysPerWeek: 3,
-  sessionDuration: 60,
+  sessionDuration: 45, // first-plan default (Lane B Day 4): 3 days × 45 minutes
 };
 
 export const useWizardStore = create<WizardState>()(
@@ -198,8 +200,8 @@ export const useWizardStore = create<WizardState>()(
             return { valid: !!selections.goal && !!selections.experienceLevel };
           case 'equipment':
             return {
-              valid: selections.equipment.length > 0,
-              message: selections.equipment.length === 0 ? 'Select at least one equipment option' : undefined
+              valid: selections.equipment.length > 0 && !missingSetup(selections.equipment),
+              message: selections.equipment.length === 0 ? 'Select at least one equipment option' : undefined,
             };
           case 'anatomy':
             return {
@@ -227,6 +229,17 @@ export const useWizardStore = create<WizardState>()(
         currentStep: state.currentStep,
         currentStepIndex: state.currentStepIndex,
       }),
+      // A user who turned coach mode on before the coach flag existed may have
+      // isTrainer: true saved. With the flag off it loads as false (DEBT-065).
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<WizardState>;
+        const selections = { ...current.selections, ...(saved.selections ?? {}) };
+        return {
+          ...current,
+          ...saved,
+          selections: { ...selections, isTrainer: isFeatureEnabled('coach') && selections.isTrainer === true },
+        };
+      },
     }
   )
 );

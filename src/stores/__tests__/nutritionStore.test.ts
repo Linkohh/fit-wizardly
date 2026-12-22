@@ -67,7 +67,29 @@ describe('nutritionStore operations', () => {
         expect(saved.totalFats).toBe(15);
     });
 
-    it('persists only the selected date', () => {
+    it('copies meals from another date into the selected date', () => {
+        const store = useNutritionStore.getState();
+        store.changeDate('2026-02-18');
+        store.logMeal([buildMeal(), buildMeal({ id: 'meal-2', name: 'Chicken Bowl' })]);
+        store.changeDate('2026-02-19');
+
+        const added = useNutritionStore.getState().copyMealsFromDate('2026-02-18');
+
+        const today = useNutritionStore.getState().history['2026-02-19'].meals;
+        expect(added).toBe(2);
+        expect(today.map((meal) => meal.name)).toEqual(['Oatmeal', 'Chicken Bowl']);
+        expect(today.map((meal) => meal.id)).not.toContain('meal-1');
+        expect(useNutritionStore.getState().history['2026-02-18'].meals).toHaveLength(2);
+    });
+
+    it('creates no log entry when the source date has no meals', () => {
+        const added = useNutritionStore.getState().copyMealsFromDate('2026-02-18');
+
+        expect(added).toBe(0);
+        expect(useNutritionStore.getState().history['2026-02-19']).toBeUndefined();
+    });
+
+    it('never writes nutrition data to localStorage', async () => {
         const store = useNutritionStore.getState();
 
         store.setProfile(
@@ -83,15 +105,10 @@ describe('nutritionStore operations', () => {
             { calories: 2200, protein: 150, carbs: 180, fats: 70 }
         );
         store.logMeal(buildMeal());
+        await new Promise((resolve) => setTimeout(resolve, 20));
 
-        const persisted = JSON.parse(window.localStorage.getItem('fitwizard-nutrition-storage') ?? '{"state":{}}');
-
-        expect(persisted.state.selectedDate).toBe('2026-02-19');
-        expect(persisted.state.profile).toBeUndefined();
-        expect(persisted.state.targets).toBeUndefined();
-        expect(persisted.state.history).toBeUndefined();
-        expect(persisted.state.customFoods).toBeUndefined();
-        expect(persisted.state.favorites).toBeUndefined();
-        expect(persisted.state.savedMeals).toBeUndefined();
+        // Since ADR 11 nutrition data is saved to device storage (IndexedDB /
+        // app files), never localStorage. Round trips: nutritionStore.persistence.test.ts.
+        expect(window.localStorage.getItem('fitwizard-nutrition-storage')).toBeNull();
     });
 });

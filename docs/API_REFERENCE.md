@@ -1,700 +1,99 @@
-# API_REFERENCE.md - Complete API Documentation
+# API Reference
 
-> **Purpose**: Complete reference for all backend API endpoints.
-> **Audience**: Frontend developers, API consumers, AI assistants building features.
+> **Rewritten on Lane F Day 5 (2026-11-23).** The Express API in `server/` (`/plans`, `/health`) was retired (roadmap 1.7, decision D1). Plans and all other user data go straight to Supabase from the client, protected by row-level security. See `docs/SUPABASE_MIGRATIONS.md` and `docs/SECURITY.md`.
 
----
+FitWizard has two kinds of server code:
 
-## Table of Contents
+| Kind | Where | What |
+|---|---|---|
+| Vercel functions | `api/` | Exercise search (API Ninjas), motivation quotes, wger catalog proxy. Public, no sign-in |
+| Supabase Edge Function | `supabase/functions/delete-account/` | Account deletion (contract #4). See its `README.md` |
 
-1. [Overview](#overview)
-2. [Authentication](#authentication)
-3. [Rate Limiting](#rate-limiting)
-4. [Plans API](#plans-api)
-5. [Error Responses](#error-responses)
-6. [Request/Response Examples](#requestresponse-examples)
-7. [TypeScript Types](#typescript-types)
+Everything else (plans, workout logs, nutrition, measurements and so on) is read and written with the Supabase client (`src/lib/supabase.ts`, `src/lib/plans/supabasePlansRepo.ts`, `src/lib/sync/`).
 
 ---
 
-## Overview
+## Workout browsing and keys
 
-### Base URL
+Start with `npm run dev` and open `/exercises`. Leave `API_NINJAS_API_KEY` blank for the default setup.
 
-| Environment | URL |
-|-------------|-----|
-| Development | `http://localhost:3001` |
-| Production | `https://api.fitwizard.app` (configure via `VITE_API_URL`) |
+| Task | Data path | Vendor credential |
+|---|---|---|
+| Browse, filter and search | `ExerciseLibraryPage` searches device data and custom exercises. [The catalog service](../src/features/exercise-library/service.ts) checks IndexedDB, then the [bundled snapshot and curated library](../src/features/exercise-library/bundledCatalog.ts). | None |
+| Refresh the catalog | [`wgerCatalogClient.ts`](../src/features/exercise-library/wgerCatalogClient.ts) → `/api/proxy-wger` → [public wger exercise pages](https://github.com/wger-project/docs/blob/master/docs/api/api.rst). The server forwards pagination only. Images load directly from wger. | None |
+| Generate a workout | The wizard uses the local planner and `exerciseRepository.ts`. Signed-in plan storage uses Supabase separately. | No exercise API key |
+| Show extra suggestions | `useLiveTopUp` → `searchCache` → `/api/exercise-search-ninjas` → [API Ninjas Exercises](https://api-ninjas.com/api/exercises). Only the search text goes to the vendor from this UI. | Optional server key |
+| Get a quote | `/api/motivation-quote` asks API Ninjas for a category. Bundled quotes work offline. | Same optional key |
 
-### API Conventions
+### Enable or rotate the optional key
 
-- **Content-Type**: `application/json` for all requests/responses
-- **Authentication**: Bearer token in `Authorization` header
-- **Timestamps**: ISO 8601 format (`2024-01-15T10:30:00.000Z`)
-- **IDs**: UUID v4 format
-- **HTTP Methods**: REST semantics (GET=read, POST=create, PATCH=update, DELETE=remove)
+1. Check [API Ninjas usage rights](https://api-ninjas.com/pricing). The app caches search results in memory and stores a daily quote. The Free and Developer tiers exclude caching. Free also excludes commercial use. Leave the key unset unless your agreement covers the intended use and storage.
+2. Set `API_NINJAS_API_KEY` in ignored `.env.local` for development, or in the appropriate Vercel environment for a deployment. Give reviewers their own development credentials through a secret manager. Keep keys out of client code, `VITE_*`, URLs, screenshots and Git.
+3. Restart Vite or redeploy the affected environment. [The server client](../src/lib/services/api/apiNinjas.server.ts) reads the key and sends it in `X-Api-Key` to two fixed HTTPS endpoints. It refuses redirects. The browser and native app never send a vendor key.
+4. Verify with `GET /api/exercise-search-ninjas?name=bench+press` on the app origin. Check the response table below. When rotating, check both search and quotes before revoking the old credential. Remove the key and restart or redeploy to disable both.
 
-### CORS Configuration
+### Verify or update the catalog
 
-Allowed origins (configurable via `ALLOWED_ORIGINS` env var):
-- `http://localhost:8080` (Vite dev server)
-- `http://localhost:5173` (Vite alternative)
-- `http://localhost:3000` (Create React App)
+- Search for a common exercise with five or more matches. No online suggestion request should appear. With no other filters, a query of at least three characters and fewer than five matches including custom exercises can trigger a request after 400 ms. Suggestions never enter the generated plan.
+- A successful live catalog is fresh for seven days on the device. Stale data remains usable during refresh. A failed refresh keeps the current list. Use **Data source** on the library page to check status or retry.
+- Refresh the offline bundle before releases with `npm run sync:exercise-library`. Review changed IDs, author and license metadata, the generated filename, and the [snapshot report](exercise-library-wger.md). The sync checks page totals, IDs and the report template before publishing. A snapshot version change also invalidates the device cache.
+- Run `npm run test:run -- api/ scripts/ src/features/exercise-library src/lib/services src/lib/motivation`. These tests use fixtures and require no real credentials.
 
-Allowed methods: `GET`, `POST`, `PATCH`, `DELETE`, `OPTIONS`
-Allowed headers: `Content-Type`, `Authorization`
+## Calling the Vercel functions
 
----
+Keep public handlers in `api/*.ts`, shared helpers in `api/_lib/` and tests in `api/_tests/`. [Vercel excludes underscore-prefixed directories from routing](https://vercel.com/docs/functions/configuring-functions/advanced-configuration). Use `.js` extensions for relative imports throughout the Node dependency tree. Run `npm run typecheck` before pushing. CI checks the browser app and [Node functions](../api/tsconfig.json) separately because [Vercel's Node runtime](https://vercel.com/docs/functions/runtimes/node-js) does not support TypeScript project references.
 
-## Authentication
+- **Web:** call the path as-is (`/api/...`); it resolves against the page origin.
+- **Native (Capacitor):** wrap the path in `apiUrl()` from `src/lib/apiBase.ts` (contract #6). It prefixes `VITE_PUBLIC_APP_ORIGIN`, because the WebView origin has no `/api`.
+- **Local dev:** `npm run dev` serves the same paths from the Vite dev server (`vite.config.ts`, `devApiPlugin`), running the very same handlers as production (`src/lib/.../*Endpoint*.ts`, `wgerEndpoints.ts`), so timeouts, cache headers and error bodies match. The [Vite adapter](../scripts/devApi.ts) applies the shared guard per route, using the local socket address for rate limits. Use localhost or an IP address for the development host.
 
-All endpoints except `/health` require authentication.
+## Shared guard (`api/_lib/guard.ts`)
 
-### Token Format
+Every function calls `createApiGuard()` first.
 
-```
-Authorization: Bearer <supabase_access_token>
-```
+| Check | Behaviour |
+|---|---|
+| CORS | Origins allowed: `ALLOWED_ORIGINS` (comma-separated), the deployment's own Vercel URLs, and the native origins `capacitor://localhost` and `https://localhost`. Any other `Origin` gets `403 ORIGIN_NOT_ALLOWED`. Requests with no `Origin` are allowed |
+| Methods | `GET` and `OPTIONS` (preflight answers `204`). Anything else gets `405 METHOD_NOT_ALLOWED` |
+| Rate limit | 60 requests per minute per IP, in memory, per function instance (best-effort). Over the limit: `429 RATE_LIMITED` with `Retry-After` |
 
-### Token Verification
+Guard errors use `{ "error": string, "code": string }`. Handler errors use `{ "error": string }`.
 
-Tokens are verified against Supabase Auth API:
-```
-GET https://<project>.supabase.co/auth/v1/user
-```
+## Endpoints
 
-### Obtaining Tokens
+### `GET /api/exercise-search-ninjas`
 
-```typescript
-import { supabase } from '@/lib/supabase';
+Supply `name` and optionally `type`, `muscle`, `difficulty` and `equipments`. Each field may appear once and contain up to 200 characters. For example, request `GET /api/exercise-search-ninjas?name=row&muscle=middle_back` on the app origin. Responses are private and marked `no-store`.
 
-// After login
-const { data: { session } } = await supabase.auth.getSession();
-const token = session?.access_token;
-```
+| Status and body | Meaning | Client behavior |
+|---|---|---|
+| `200 { "results": [...] }` | Up to five normalized exercises | Reuse matches for ten minutes in memory |
+| `200 { "results": [] }` | Vendor confirmed zero matches | Remember only this query for 45 seconds |
+| `200 { "enabled": false, "results": [] }` | Server has no key | Pause all online suggestions in this app session for ten minutes, or reload to recheck |
+| `400` | Missing or blank name, repeated or oversized field | Correct the input |
+| `502` or `504` | Provider or response error, or five-second timeout | Keep local results and allow a retry without caching a miss |
 
-### Token Lifecycle
+Identical searches in progress share one request. Guard errors above also leave the local catalog available. See [search handler](../src/lib/services/api/apiNinjasExerciseEndpoint.ts) and [search policy](../src/lib/services/api/exerciseSearchPolicy.ts).
 
-| Event | Token Status |
-|-------|--------------|
-| Magic link clicked | New access token issued |
-| Session refresh | Token refreshed automatically |
-| Logout | Token invalidated |
-| Token expiry | 401 response, trigger refresh |
+### `GET /api/motivation-quote`
 
-### Authentication Errors
+Returns one motivation quote from API Ninjas. `200 { "quote": RemoteMotivationQuote | null }`; `null` when the key is missing or the upstream fails, and the app then shows a bundled quote. A real quote is sent with `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`; a `null` is never cached. Source: `src/lib/motivation/motivationQuoteEndpoint.ts`.
 
-| Status | Error | Cause |
-|--------|-------|-------|
-| 401 | Missing or invalid Authorization header | No Bearer token |
-| 401 | Invalid or expired token | Token verification failed |
-| 500 | Internal authentication error | Supabase API unavailable |
+### `GET /api/proxy-wger?url=<https://wger.de/...>`
 
----
+Accepts a single encoded HTTPS URL for `/api/v2/exerciseinfo/` on `wger.de` or `www.wger.de`. Only `limit` (1–100) and `offset` (0–2900) are accepted as optional pagination fields. To fetch the first page, request `GET /api/proxy-wger?url=https%3A%2F%2Fwger.de%2Fapi%2Fv2%2Fexerciseinfo%2F%3Flimit%3D100`.
 
-## Rate Limiting
+| Status | When |
+|---|---|
+| `200` | The upstream JSON, unchanged |
+| `400` | Missing, repeated or malformed URL, or invalid pagination |
+| `403` | Disallowed origin, path, credentials or fragment |
+| upstream status | wger answered with an error: `{ "error": "Wger API returned HTTP <status>" }` |
+| `502` | The upstream request failed (redirects are refused). Generic body, no details |
+| `504` | wger did not answer within 8 seconds |
 
-### Default Limits
+Success is sent with `Cache-Control: public, s-maxage=86400, stale-while-revalidate=604800`; errors are never cached. The client uses it for the full catalog sync, which needs the complete records. There is deliberately no wger *search* route: wger's list endpoints ignore every text-search parameter (`search`, `name__search`, `name__icontains` return the unfiltered catalog; only an exact `name=` filter works) and the old `exercise/search/` route answers 404 (checked against the live API, 2026-12-02). The app searches the downloaded catalog locally instead. Source: `src/lib/services/api/wgerEndpoints.ts`, entry point `api/proxy-wger.ts`.
 
-| Limit Type | Window | Max Requests |
-|------------|--------|--------------|
-| General | 15 minutes | 100 |
-| Auth-related | 15 minutes | 20 |
+## Delete account (Supabase Edge Function)
 
-### Rate Limit Headers
-
-```
-X-RateLimit-Limit: 100
-X-RateLimit-Remaining: 95
-X-RateLimit-Reset: 1705312800
-```
-
-### Rate Limit Exceeded
-
-```json
-{
-    "error": "Too many requests, please try again later"
-}
-```
-**Status**: `429 Too Many Requests`
-
----
-
-## Plans API
-
-### GET /health
-
-Health check endpoint (no authentication required).
-
-**Response**
-```json
-{
-    "status": "ok",
-    "timestamp": "2024-01-15T10:30:00.000Z"
-}
-```
-
----
-
-### POST /plans
-
-Create a new workout plan.
-
-**Authentication**: Required
-
-**Request Body**
-```json
-{
-    "selections": {
-        "goal": "hypertrophy",
-        "experienceLevel": "intermediate",
-        "equipment": ["barbell", "dumbbells", "bench"],
-        "daysPerWeek": 4,
-        "sessionDuration": 60,
-        "muscleTargets": {
-            "chest": 16,
-            "back": 16
-        }
-    },
-    "splitType": "upper_lower",
-    "workoutDays": [
-        {
-            "name": "Upper A",
-            "dayIndex": 0,
-            "exercises": [
-                {
-                    "exerciseId": "bench-press",
-                    "name": "Bench Press",
-                    "sets": [
-                        { "reps": 8, "weight": 135, "rir": 2 },
-                        { "reps": 8, "weight": 135, "rir": 2 },
-                        { "reps": 8, "weight": 135, "rir": 2 }
-                    ],
-                    "muscleGroup": "chest"
-                }
-            ]
-        }
-    ],
-    "weeklyVolume": [
-        { "muscleGroup": "chest", "sets": 16, "targetSets": 16 }
-    ],
-    "rirProgression": [
-        { "week": 1, "targetRir": 3 },
-        { "week": 2, "targetRir": 2 },
-        { "week": 3, "targetRir": 1 },
-        { "week": 4, "targetRir": 3 }
-    ],
-    "notes": []
-}
-```
-
-**Validation Rules**
-| Field | Constraint |
-|-------|------------|
-| `id` | Optional UUID (auto-generated if omitted) |
-| `splitType` | 1-50 characters |
-| `workoutDays` | 1-7 items |
-| `workoutDays[].name` | 1-100 characters |
-| `workoutDays[].exercises` | Max 50 items |
-| `exercises[].sets` | Max 20 items |
-| `exercises[].sets[].reps` | 0-1000 |
-| `exercises[].sets[].weight` | 0-10000 |
-| `weeklyVolume` | Max 50 items |
-| `rirProgression` | Max 52 items (1 year) |
-| `notes` | Max 100 items |
-
-**Success Response**
-```json
-{
-    "id": "550e8400-e29b-41d4-a716-446655440000",
-    "userId": "user-uuid",
-    "createdAt": "2024-01-15T10:30:00.000Z",
-    "updatedAt": "2024-01-15T10:30:00.000Z",
-    "selections": { /* ... */ },
-    "splitType": "upper_lower",
-    "workoutDays": [ /* ... */ ],
-    "weeklyVolume": [ /* ... */ ],
-    "rirProgression": [ /* ... */ ],
-    "notes": [],
-    "schemaVersion": 1
-}
-```
-**Status**: `201 Created`
-
-**Error Responses**
-| Status | Error | Cause |
-|--------|-------|-------|
-| 400 | Invalid input | Schema validation failed |
-| 403 | Cannot create plan for another user | userId mismatch |
-
----
-
-### GET /plans
-
-Get all plans for the authenticated user.
-
-**Authentication**: Required
-
-**Query Parameters**
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `userId` | UUID | Optional, must match authenticated user |
-
-**Success Response**
-```json
-[
-    {
-        "id": "550e8400-e29b-41d4-a716-446655440000",
-        "userId": "user-uuid",
-        "createdAt": "2024-01-15T10:30:00.000Z",
-        "updatedAt": "2024-01-15T10:30:00.000Z",
-        "selections": { /* ... */ },
-        "splitType": "upper_lower",
-        "workoutDays": [ /* ... */ ],
-        "weeklyVolume": [ /* ... */ ],
-        "rirProgression": [ /* ... */ ],
-        "notes": [],
-        "schemaVersion": 1
-    }
-]
-```
-**Status**: `200 OK`
-
-**Error Responses**
-| Status | Error | Cause |
-|--------|-------|-------|
-| 403 | Unauthorized to view these plans | userId query param doesn't match token |
-
----
-
-### GET /plans/:id
-
-Get a specific plan by ID.
-
-**Authentication**: Required
-
-**URL Parameters**
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `id` | UUID | Plan ID |
-
-**Success Response**
-```json
-{
-    "id": "550e8400-e29b-41d4-a716-446655440000",
-    "userId": "user-uuid",
-    "createdAt": "2024-01-15T10:30:00.000Z",
-    "updatedAt": "2024-01-15T10:30:00.000Z",
-    "selections": { /* ... */ },
-    "splitType": "upper_lower",
-    "workoutDays": [ /* ... */ ],
-    "weeklyVolume": [ /* ... */ ],
-    "rirProgression": [ /* ... */ ],
-    "notes": [],
-    "schemaVersion": 1
-}
-```
-**Status**: `200 OK`
-
-**Error Responses**
-| Status | Error | Cause |
-|--------|-------|-------|
-| 404 | Plan not found | No plan with given ID |
-| 403 | Unauthorized | Plan belongs to another user |
-
----
-
-### PATCH /plans/:id
-
-Update an existing plan.
-
-**Authentication**: Required
-
-**URL Parameters**
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `id` | UUID | Plan ID |
-
-**Request Body** (all fields optional)
-```json
-{
-    "workoutDays": [
-        {
-            "name": "Upper A - Updated",
-            "dayIndex": 0,
-            "exercises": [ /* ... */ ]
-        }
-    ],
-    "notes": [
-        {
-            "id": "note-uuid",
-            "content": "Increased bench press weight",
-            "createdAt": "2024-01-16T10:30:00.000Z"
-        }
-    ]
-}
-```
-
-**Success Response**
-```json
-{
-    "id": "550e8400-e29b-41d4-a716-446655440000",
-    "userId": "user-uuid",
-    "createdAt": "2024-01-15T10:30:00.000Z",
-    "updatedAt": "2024-01-16T10:30:00.000Z",
-    "selections": { /* ... */ },
-    "splitType": "upper_lower",
-    "workoutDays": [ /* updated */ ],
-    "weeklyVolume": [ /* ... */ ],
-    "rirProgression": [ /* ... */ ],
-    "notes": [ /* updated */ ],
-    "schemaVersion": 1
-}
-```
-**Status**: `200 OK`
-
-**Error Responses**
-| Status | Error | Cause |
-|--------|-------|-------|
-| 400 | Invalid input | Schema validation failed |
-| 404 | Plan not found | No plan with given ID |
-| 403 | Unauthorized | Plan belongs to another user |
-
----
-
-### DELETE /plans/:id
-
-Delete a plan.
-
-**Authentication**: Required
-
-**URL Parameters**
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `id` | UUID | Plan ID |
-
-**Success Response**
-
-No content returned.
-**Status**: `204 No Content`
-
-**Error Responses**
-| Status | Error | Cause |
-|--------|-------|-------|
-| 404 | Plan not found | No plan with given ID |
-| 403 | Unauthorized | Plan belongs to another user |
-
----
-
-## Error Responses
-
-### Error Format
-
-```json
-{
-    "error": "Human-readable error message",
-    "details": { /* Optional: Zod validation errors */ }
-}
-```
-
-### HTTP Status Codes
-
-| Code | Meaning | When Used |
-|------|---------|-----------|
-| 200 | OK | Successful GET, PATCH |
-| 201 | Created | Successful POST |
-| 204 | No Content | Successful DELETE |
-| 400 | Bad Request | Invalid input, schema validation failed |
-| 401 | Unauthorized | Missing/invalid authentication |
-| 403 | Forbidden | Accessing another user's resource |
-| 404 | Not Found | Resource doesn't exist |
-| 429 | Too Many Requests | Rate limit exceeded |
-| 500 | Internal Server Error | Unexpected server error |
-
-### Validation Error Details
-
-When schema validation fails, `details` contains Zod's formatted errors:
-
-```json
-{
-    "error": "Invalid input",
-    "details": {
-        "_errors": [],
-        "splitType": {
-            "_errors": ["String must contain at least 1 character(s)"]
-        },
-        "workoutDays": {
-            "_errors": ["Array must contain at least 1 element(s)"]
-        }
-    }
-}
-```
-
----
-
-## Request/Response Examples
-
-### Creating a Plan with cURL
-
-```bash
-curl -X POST http://localhost:3001/plans \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
-  -d '{
-    "selections": {
-      "goal": "hypertrophy",
-      "experienceLevel": "intermediate",
-      "equipment": ["barbell", "dumbbells"],
-      "daysPerWeek": 4,
-      "sessionDuration": 60
-    },
-    "splitType": "upper_lower",
-    "workoutDays": [{
-      "name": "Upper A",
-      "dayIndex": 0,
-      "exercises": [{
-        "exerciseId": "bench-press",
-        "name": "Bench Press",
-        "sets": [
-          {"reps": 8, "weight": 135, "rir": 2}
-        ]
-      }]
-    }]
-  }'
-```
-
-### Fetching Plans with Fetch API
-
-```typescript
-const response = await fetch('http://localhost:3001/plans', {
-    method: 'GET',
-    headers: {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-    },
-});
-
-if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error);
-}
-
-const plans = await response.json();
-```
-
-### Using with TanStack Query
-
-```typescript
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAuthStore } from '@/stores/authStore';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-
-// Query keys factory
-export const planKeys = {
-    all: ['plans'] as const,
-    detail: (id: string) => ['plans', id] as const,
-};
-
-// Fetch all plans
-export function usePlans() {
-    const { session } = useAuthStore();
-
-    return useQuery({
-        queryKey: planKeys.all,
-        queryFn: async () => {
-            const response = await fetch(`${API_URL}/plans`, {
-                headers: {
-                    'Authorization': `Bearer ${session?.access_token}`,
-                },
-            });
-            if (!response.ok) throw new Error('Failed to fetch plans');
-            return response.json();
-        },
-        enabled: !!session,
-    });
-}
-
-// Create plan mutation
-export function useCreatePlan() {
-    const queryClient = useQueryClient();
-    const { session } = useAuthStore();
-
-    return useMutation({
-        mutationFn: async (planData: CreatePlanInput) => {
-            const response = await fetch(`${API_URL}/plans`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${session?.access_token}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(planData),
-            });
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.error);
-            }
-            return response.json();
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: planKeys.all });
-        },
-    });
-}
-```
-
----
-
-## TypeScript Types
-
-### API Types
-
-```typescript
-// Plan as returned by API
-export interface ApiPlan {
-    id: string;
-    userId: string;
-    createdAt: string;
-    updatedAt: string;
-    selections: ApiSelections;
-    splitType: string;
-    workoutDays: ApiWorkoutDay[];
-    weeklyVolume: ApiWeeklyVolume[];
-    rirProgression: ApiRirProgression[];
-    notes: ApiPlanNote[];
-    schemaVersion: number;
-}
-
-export interface ApiSelections {
-    goal?: string;
-    experienceLevel?: string;
-    equipment?: string[];
-    daysPerWeek?: number;
-    sessionDuration?: number;
-    muscleTargets?: Record<string, number>;
-}
-
-export interface ApiWorkoutDay {
-    name: string;
-    dayIndex?: number;
-    exercises: ApiWorkoutExercise[];
-    notes?: string;
-}
-
-export interface ApiWorkoutExercise {
-    exerciseId: string;
-    name: string;
-    sets: ApiExerciseSet[];
-    notes?: string;
-    muscleGroup?: string;
-}
-
-export interface ApiExerciseSet {
-    reps: number;
-    weight?: number;
-    rir?: number;
-    completed?: boolean;
-}
-
-export interface ApiWeeklyVolume {
-    muscleGroup: string;
-    sets: number;
-    targetSets?: number;
-}
-
-export interface ApiRirProgression {
-    week: number;
-    targetRir: number;
-}
-
-export interface ApiPlanNote {
-    id?: string;
-    content: string;
-    createdAt?: string;
-}
-
-// Request types
-export interface CreatePlanRequest {
-    id?: string;
-    selections: ApiSelections;
-    splitType: string;
-    workoutDays: ApiWorkoutDay[];
-    weeklyVolume?: ApiWeeklyVolume[];
-    rirProgression?: ApiRirProgression[];
-    notes?: ApiPlanNote[];
-}
-
-export interface UpdatePlanRequest {
-    workoutDays?: ApiWorkoutDay[];
-    notes?: ApiPlanNote[];
-}
-
-// Error response
-export interface ApiError {
-    error: string;
-    details?: Record<string, unknown>;
-}
-```
-
----
-
-## API Client Helper
-
-A simple API client wrapper for consistent error handling:
-
-```typescript
-// src/lib/api.ts
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-
-export class ApiError extends Error {
-    constructor(
-        message: string,
-        public status: number,
-        public details?: unknown
-    ) {
-        super(message);
-        this.name = 'ApiError';
-    }
-}
-
-export async function apiRequest<T>(
-    endpoint: string,
-    options: RequestInit & { token?: string } = {}
-): Promise<T> {
-    const { token, ...fetchOptions } = options;
-
-    const headers: HeadersInit = {
-        'Content-Type': 'application/json',
-        ...options.headers,
-    };
-
-    if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    const response = await fetch(`${API_URL}${endpoint}`, {
-        ...fetchOptions,
-        headers,
-    });
-
-    if (!response.ok) {
-        const error = await response.json().catch(() => ({ error: 'Request failed' }));
-        throw new ApiError(error.error, response.status, error.details);
-    }
-
-    // Handle 204 No Content
-    if (response.status === 204) {
-        return undefined as T;
-    }
-
-    return response.json();
-}
-
-// Usage:
-// const plans = await apiRequest<ApiPlan[]>('/plans', { token });
-// await apiRequest('/plans', { method: 'POST', body: JSON.stringify(data), token });
-```
-
----
-
-*Last Updated: 2026-01-27*
+`POST {VITE_SUPABASE_URL}/functions/v1/delete-account` with the user's bearer token. `204` on success, `401` without a valid session, `500 { "error": "Deletion failed" }` otherwise. Full contract in `docs/project/CONTRACTS.md` (#4); deploy steps in `supabase/functions/delete-account/README.md`. The client wrapper is `src/lib/account/deleteAccount.ts`.

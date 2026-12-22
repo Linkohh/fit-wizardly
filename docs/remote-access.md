@@ -8,7 +8,6 @@ We configured Vite to **proxy** backend requests, so you only need to run **one*
 
 1.  **Install ngrok**: `winget install ngrok`
 2.  **Authenticate**: Run `ngrok config add-authtoken <YOUR_TOKEN>` (You have already done this).
-3.  **Optional tunnel config**: copy `ngrok.example.yml` to `ngrok.yml` and put your token in the copy. `ngrok.yml` is gitignored, so never commit it.
 
 ## Usage
 
@@ -19,10 +18,7 @@ npm run dev
 ```
 
 ### 2. Verify settings
-Ensure your `.env.local` has an empty API URL, so it uses the local proxy:
-```env
-VITE_API_URL=
-```
+No API URL setting is needed: the Express API and `VITE_API_URL` were removed in #80. `/api` calls go to the Vite dev server's own plugin.
 
 ### 3. Start the Tunnel
 In a **new terminal**, run:

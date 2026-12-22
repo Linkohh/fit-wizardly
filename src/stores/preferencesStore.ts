@@ -210,12 +210,19 @@ export const usePreferencesStore = create<PreferencesState>()(
 
         set({ isSyncing: true });
 
+        // Only the changes captured in this snapshot are acknowledged by a
+        // successful sync. Anything queued while the request is in flight stays
+        // queued so the next sync uploads it.
+        const snapshot = createCloudSnapshot(get());
+        const syncedIds = new Set(get().offlineQueue.map((action) => action.id));
+
         try {
-          await syncPreferencesRecord(user.id, createCloudSnapshot(get()));
-          set({
+          await syncPreferencesRecord(user.id, snapshot);
+          if (useAuthStore.getState().user?.id !== user.id) return;
+          set((state) => ({
             lastSyncedAt: new Date().toISOString(),
-            offlineQueue: [],
-          });
+            offlineQueue: state.offlineQueue.filter((action) => !syncedIds.has(action.id)),
+          }));
         } catch (error) {
           console.error('Failed to sync preferences:', error);
         } finally {
@@ -236,7 +243,9 @@ export const usePreferencesStore = create<PreferencesState>()(
 
         try {
           const data = await loadPreferencesRecord(user.id);
-          if (!data) {
+          // Signed out (or switched account) while the request was in flight: don't
+          // put the old account's favourites back on the device (review finding on #81).
+          if (!data || useAuthStore.getState().user?.id !== user.id) {
             return;
           }
 
@@ -281,7 +290,7 @@ export const usePreferencesStore = create<PreferencesState>()(
         }
 
         const existingSettings = isRecord(persistedState.settings)
-          ? (persistedState.settings as ExerciseSettings)
+          ? (persistedState.settings as unknown as ExerciseSettings)
           : null;
         const { settings } = normalizeSettings(existingSettings);
 

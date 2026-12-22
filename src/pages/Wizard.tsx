@@ -1,3 +1,4 @@
+import { missingSetup } from '@/lib/equipmentRules';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +15,9 @@ import { ReviewStep } from '@/components/wizard/steps/ReviewStep';
 import { useWizardStore } from '@/stores/wizardStore';
 import { usePlanStore } from '@/stores/planStore';
 import { generatePlanFromExercises } from '@/lib/planGenerator';
+import { ACHIEVEMENTS_STORE_NAME, useAchievementStore } from '@/stores/achievementStore';
+import { announceNewBadges } from '@/lib/achievements/announceBadges';
+import { waitForHydration } from '@/lib/storage/hydration';
 import { loadExerciseDatabase, useExerciseDatabase } from '@/lib/exerciseRepository';
 import { useToast } from '@/hooks/use-toast';
 import { createFunnelTracker, trackWizardComplete, trackPlanGenerated } from '@/lib/analytics';
@@ -129,12 +133,22 @@ export default function WizardPage() {
   const handleGenerate = useCallback(async () => {
     setIsGenerating(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 800));
-      const exercises =
-        cachedExercises.length > 0 ? cachedExercises : await loadExerciseDatabase();
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      const exercises = cachedExercises.length > 0 ? cachedExercises : await loadExerciseDatabase();
       const plan = generatePlanFromExercises(exercises, selections);
+      if (plan.workoutDays.some((day) => !day.exercises.length)) {
+        toast({ title: t('gear.noMatch'), variant: 'destructive' });
+        setStep('equipment');
+        return;
+      }
       setCurrentPlan(plan);
       savePlanToHistory(plan);
+
+      // Count the plan, and aim the weekly goal at the plan's training days.
+      await waitForHydration(useAchievementStore, ACHIEVEMENTS_STORE_NAME);
+      const achievements = useAchievementStore.getState();
+      announceNewBadges(achievements.incrementPlansGenerated());
+      achievements.setWeeklyGoal(Math.max(1, plan.workoutDays.length || selections.daysPerWeek));
 
       // Track completion
       trackWizardComplete();
@@ -143,7 +157,7 @@ export default function WizardPage() {
         experienceLevel: selections.experienceLevel,
         muscleCount: selections.targetMuscles.length,
         equipmentCount: selections.equipment.length,
-        daysPerWeek: selections.daysPerWeek
+        daysPerWeek: selections.daysPerWeek,
       });
 
       toast({
@@ -156,18 +170,37 @@ export default function WizardPage() {
       toast({
         title: t('wizard.toast.error_title'),
         description: t('wizard.toast.error_description'),
-        variant: "destructive"
+        variant: 'destructive',
       });
     } finally {
       setIsGenerating(false);
     }
-  }, [cachedExercises, navigate, savePlanToHistory, selections, setCurrentPlan, setIsGenerating, t, toast]);
+  }, [
+    cachedExercises,
+    navigate,
+    savePlanToHistory,
+    selections,
+    setStep,
+    setCurrentPlan,
+    setIsGenerating,
+    t,
+    toast,
+  ]);
 
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if focus is in an input field (allow native behavior)
-      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)) {
+      // A control already handled this key (the muscle canvas calls preventDefault on Enter).
+      if (e.defaultPrevented) return;
+      const target = e.target instanceof Element ? e.target : null;
+      // Form fields keep native behaviour for every key.
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      // Enter on a focused control (button, link, the muscle canvas) belongs to that control.
+      // Only Enter on the page background advances the wizard (DEBT-025).
+      if (
+        e.key === 'Enter' &&
+        target?.closest('button, a[href], [role="button"], svg, [data-wizard-keys="off"]')
+      ) {
         return;
       }
 
@@ -222,7 +255,7 @@ export default function WizardPage() {
       <div className="mb-8 space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-primary/80">
-            {t('wizard.eyebrow', 'Coach-built intake')}
+            {t('wizard.eyebrow', 'Guided setup')}
           </span>
           <span className="inline-flex items-center rounded-full border border-border/70 bg-background/24 px-3 py-1 text-sm text-muted-foreground backdrop-blur-md md:bg-background/40">
             {t('wizard.estimate', 'About 2 minutes')}
@@ -231,27 +264,32 @@ export default function WizardPage() {
 
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              {t('wizard.title')}
-            </h1>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('wizard.title')}</h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {t('wizard.subtitle', 'Answer six focused questions and we will shape a realistic training plan around your goals, schedule, equipment, and limitations.')}
+              {t(
+                'wizard.subtitle',
+                'Answer six focused questions and we will shape a realistic training plan around your goals, schedule, equipment, and limitations.'
+              )}
             </p>
           </div>
 
           <p className="text-sm font-medium text-muted-foreground">
-            {t('wizard.step_counter', 'Step {{current}} of {{total}}', { current: currentStepIndex + 1, total: totalSteps })}
+            {t('wizard.step_counter', 'Step {{current}} of {{total}}', {
+              current: currentStepIndex + 1,
+              total: totalSteps,
+            })}
           </p>
         </div>
       </div>
 
       <div className="md:hidden space-y-3">
         <div className="flex items-center justify-between text-sm">
-          <span className="font-medium text-foreground">
-            {stepNames[currentStep]}
-          </span>
+          <span className="font-medium text-foreground">{stepNames[currentStep]}</span>
           <span className="text-muted-foreground">
-            {t('wizard.step_counter', 'Step {{current}} of {{total}}', { current: currentStepIndex + 1, total: totalSteps })}
+            {t('wizard.step_counter', 'Step {{current}} of {{total}}', {
+              current: currentStepIndex + 1,
+              total: totalSteps,
+            })}
           </span>
         </div>
         <WizardProgressBar currentStepIndex={currentStepIndex} />
@@ -265,7 +303,11 @@ export default function WizardPage() {
         ref={stepContainerRef}
         tabIndex={-1}
         className="mt-8 min-h-[400px] pb-28 md:pb-0 outline-none"
-        style={currentStep === 'anatomy' ? { paddingBottom: 'calc(7rem + env(safe-area-inset-bottom, 0px))' } : undefined}
+        style={
+          currentStep === 'anatomy'
+            ? { paddingBottom: 'calc(7rem + env(safe-area-inset-bottom, 0px))' }
+            : undefined
+        }
         aria-label={`Step ${currentStepIndex + 1}: ${stepNames[currentStep]}`}
       >
         <AnimatePresence mode="popLayout" custom={direction}>
@@ -280,7 +322,7 @@ export default function WizardPage() {
             className={cn(
               currentStep === 'anatomy'
                 ? ''
-                : 'rounded-[2rem] border border-border/60 bg-background/24 p-4 shadow-[0_22px_60px_-32px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-6 md:bg-background/40 md:p-8',
+                : 'rounded-[2rem] border border-border/60 bg-background/24 p-4 shadow-[0_22px_60px_-32px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-6 md:bg-background/40 md:p-8'
             )}
           >
             {renderStep()}
@@ -294,11 +336,21 @@ export default function WizardPage() {
         canGoForward={validation.valid}
         isLastStep={currentStep === 'review'}
         isGenerating={isGenerating}
-        onBack={() => { setDirection(-1); prevStep(); }}
-        onNext={() => { setDirection(1); nextStep(); }}
+        onBack={() => {
+          setDirection(-1);
+          prevStep();
+        }}
+        onNext={() => {
+          setDirection(1);
+          nextStep();
+        }}
         onStartOver={resetWizard}
-        validationMessage={!validation.valid ? validation.message : undefined}
+        validationMessage={
+          currentStep === 'equipment' && missingSetup(selections.equipment)
+            ? t('gear.choose')
+            : validation.message
+        }
       />
-    </div >
+    </div>
   );
 }

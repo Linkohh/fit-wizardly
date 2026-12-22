@@ -1,28 +1,21 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+import { ASSET_BASES, publishExerciseAsset } from './exercise-data-assets.mjs';
 
 const API_URL = 'https://wger.de/api/v2/exerciseinfo/';
 const PAGE_SIZE = 100;
 const MAX_PAGE_COUNT = 30;
+const MINIMUM_RECORD_COUNT = 200;
+const PAGE_TIMEOUT_MS = 10_000;
 const SUPPORTED_LOCALES = ['en', 'es', 'pt', 'de'];
-const WGER_LANGUAGE_BY_LOCALE = {
+export const WGER_LANGUAGE_BY_LOCALE = {
   de: 1,
   en: 2,
   es: 4,
   pt: 7,
 };
-
-const ROOT_DIR = process.cwd();
-const SNAPSHOT_PATH = path.join(
-  ROOT_DIR,
-  'src/features/exercise-library/data/wger-snapshot.json'
-);
-const PUBLIC_SNAPSHOT_PATH = path.join(
-  ROOT_DIR,
-  'public/exercise-data/wger-snapshot.v1.json'
-);
-const REPORT_PATH = path.join(ROOT_DIR, 'docs/exercise-library-wger.md');
 
 function slugify(value) {
   return value
@@ -85,13 +78,12 @@ function getBestTranslation(translations) {
 
   return (
     translations.find(
-      (translation) =>
-        typeof translation.name === 'string' && translation.name.trim() !== ''
+      (translation) => typeof translation.name === 'string' && translation.name.trim() !== ''
     ) ?? null
   );
 }
 
-function getTranslationForLanguage(translations, languageId) {
+export function getTranslationForLanguage(translations, languageId) {
   const namedTranslation = translations.find(
     (translation) =>
       translation.language === languageId &&
@@ -101,32 +93,22 @@ function getTranslationForLanguage(translations, languageId) {
 
   if (namedTranslation) return namedTranslation;
 
-  return (
-    translations.find((translation) => translation.language === languageId) ??
-    null
-  );
+  return translations.find((translation) => translation.language === languageId) ?? null;
 }
 
 function normalizeAliases(translation) {
-  return unique(
-    (translation.aliases ?? []).map((alias) => alias.alias?.trim?.() ?? '')
-  );
+  return unique((translation.aliases ?? []).map((alias) => alias.alias?.trim?.() ?? ''));
 }
 
-function normalizeLocalizedContent(translations) {
+export function normalizeLocalizedContent(translations) {
   return Object.fromEntries(
     SUPPORTED_LOCALES.map((locale) => {
-      const translation = getTranslationForLanguage(
-        translations,
-        WGER_LANGUAGE_BY_LOCALE[locale]
-      );
+      const translation = getTranslationForLanguage(translations, WGER_LANGUAGE_BY_LOCALE[locale]);
 
       if (!translation) return null;
 
       const name = translation.name?.trim?.() ?? '';
-      const description = translation.description
-        ? stripHtml(translation.description)
-        : '';
+      const description = translation.description ? stripHtml(translation.description) : '';
 
       if (name === '' && description === '') return null;
 
@@ -144,26 +126,21 @@ function normalizeLocalizedContent(translations) {
 
 function normalizeRecord(record, generatedAt) {
   const translation = getBestTranslation(record.translations ?? []);
+  if (!translation) throw new Error(`wger exercise ${record.id} has no usable name`);
   const localizedContent = normalizeLocalizedContent(record.translations ?? []);
-  const aliases = unique(
-    Object.values(localizedContent).flatMap((entry) => entry.aliases ?? [])
-  );
-  const name = translation?.name?.trim() || `Exercise ${record.id}`;
-  const description = translation?.description ? stripHtml(translation.description) : '';
+  const aliases = unique(Object.values(localizedContent).flatMap((entry) => entry.aliases ?? []));
+  const name = translation.name.trim();
+  const description = translation.description ? stripHtml(translation.description) : '';
   const categoryName = record.category?.name?.trim() || 'Uncategorized';
   const primaryMuscles = unique(
-    (record.muscles ?? []).map((muscle) =>
-      formatLabel(muscle.name_en || muscle.name || '')
-    )
+    (record.muscles ?? []).map((muscle) => formatLabel(muscle.name_en || muscle.name || ''))
   );
   const secondaryMuscles = unique(
     (record.muscles_secondary ?? []).map((muscle) =>
       formatLabel(muscle.name_en || muscle.name || '')
     )
   );
-  const equipment = unique(
-    (record.equipment ?? []).map((item) => formatLabel(item.name || ''))
-  );
+  const equipment = unique((record.equipment ?? []).map((item) => formatLabel(item.name || '')));
   const imageUrls = unique(
     [...(record.images ?? [])]
       .sort((left, right) => Number(Boolean(right.is_main)) - Number(Boolean(left.is_main)))
@@ -221,152 +198,130 @@ function normalizeRecord(record, generatedAt) {
   };
 }
 
-async function fetchPage(url) {
-  const response = await fetch(url, {
-    headers: {
-      Accept: 'application/json',
-    },
+async function fetchPage(offset) {
+  // Always build our own request, even if a vendor pagination link changes.
+  const url = new URL(API_URL);
+  url.searchParams.set('limit', String(PAGE_SIZE));
+  if (offset) url.searchParams.set('offset', String(offset));
+  const response = await fetch(url.href, {
+    headers: { Accept: 'application/json' },
+    redirect: 'error',
+    signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
   });
 
-  if (!response.ok) {
-    throw new Error(`wger request failed: HTTP ${response.status}`);
-  }
-
+  if (!response.ok) throw new Error(`wger request failed: HTTP ${response.status}`);
   return response.json();
 }
 
-async function fetchAllExercises() {
+function validatePage(page, expectedCount) {
+  if (
+    !Number.isSafeInteger(page?.count) ||
+    page.count < MINIMUM_RECORD_COUNT ||
+    page.count > MAX_PAGE_COUNT * PAGE_SIZE ||
+    (expectedCount !== undefined && expectedCount !== page.count) ||
+    !Array.isArray(page.results) ||
+    !page.results.length ||
+    page.results.length > PAGE_SIZE
+  ) {
+    throw new Error('Invalid wger page or inconsistent catalog count');
+  }
+}
+
+function validateNextLink(next, offset) {
+  if (typeof next !== 'string') throw new Error('Incomplete wger catalog');
+  const url = new URL(next, API_URL);
+  const endpoint = new URL(API_URL);
+  if (
+    url.origin !== endpoint.origin ||
+    url.pathname !== endpoint.pathname ||
+    url.username ||
+    url.password ||
+    url.searchParams.get('offset') !== String(offset)
+  ) {
+    throw new Error('Unexpected wger pagination link');
+  }
+}
+
+export async function fetchAllExercises() {
   const records = [];
-  let url = `${API_URL}?limit=${PAGE_SIZE}`;
-  let expectedCount = null;
+  const ids = new Set();
+  let expectedCount;
 
-  for (let pageIndex = 0; pageIndex < MAX_PAGE_COUNT && url; pageIndex += 1) {
-    const page = await fetchPage(url);
-    if (!Array.isArray(page.results) || typeof page.count !== 'number') {
-      throw new Error('Unexpected wger response shape');
+  for (let pageIndex = 0; pageIndex < MAX_PAGE_COUNT; pageIndex += 1) {
+    const page = await fetchPage(records.length);
+    validatePage(page, expectedCount);
+    expectedCount = page.count;
+
+    for (const record of page.results) {
+      if (!Number.isSafeInteger(record?.id) || record.id <= 0 || ids.has(record.id)) {
+        throw new Error('Invalid or duplicate wger exercise ID');
+      }
+      ids.add(record.id);
+      records.push(record);
     }
 
-    if (expectedCount === null) {
-      expectedCount = page.count;
+    if (records.length === expectedCount && page.next === null) return records;
+    if (records.length >= expectedCount) throw new Error('Unexpected extra wger records');
+    validateNextLink(page.next, records.length);
+  }
+
+  throw new Error('wger pagination did not complete before the page limit');
+}
+
+function updateReport(report, { generatedAt, records }) {
+  const withImage = records.filter((record) => record.imageUrl).length;
+  // Only these four lines are generated. Fail before publishing if the template changed.
+  const fields = [
+    [/^Last generated: .+$/gm, `Last generated: ${generatedAt}`],
+    [/^- Normalized record count: \d+$/gm, `- Normalized record count: ${records.length}`],
+    [
+      /^- Records with at least one image: \d+$/gm,
+      `- Records with at least one image: ${withImage}`,
+    ],
+    [
+      /^- Records without an image: \d+$/gm,
+      `- Records without an image: ${records.length - withImage}`,
+    ],
+  ];
+
+  for (const [pattern, line] of fields) {
+    if (report.match(pattern)?.length !== 1) {
+      throw new Error(`Missing or ambiguous snapshot report field: ${line.split(':')[0]}`);
     }
-
-    records.push(...page.results);
-    url = page.next || '';
+    report = report.replace(pattern, line);
   }
-
-  if (url) {
-    throw new Error('wger pagination did not complete before the page limit');
-  }
-
-  if (typeof expectedCount === 'number' && records.length < expectedCount) {
-    throw new Error('wger pagination completed with fewer records than expected');
-  }
-
-  return records;
+  return report;
 }
 
-async function writeReport(recordCount, imageBackedCount) {
-  const report = `# wger Exercise Library Integration Report
-
-Last generated: ${new Date().toISOString()}
-
-## Endpoint verification
-- Public endpoint used at runtime: \`GET /api/v2/exerciseinfo/\`
-- Public verified backup-only endpoints: \`GET /api/v2/exerciseimage/\`, \`GET /api/v2/muscle/\`
-- Authentication required for read-only exercise content: No
-- Runtime source of truth: official public \`exerciseinfo\` endpoint with pagination
-- Exercise records already include image metadata: Yes
-- Secondary image endpoint required in v1: No
-
-## Verified live wrapper shape
-- \`count\`
-- \`next\`
-- \`previous\`
-- \`results\`
-
-## Verified \`exerciseinfo\` fields in use
-- \`id\`, \`uuid\`
-- \`category\`
-- \`muscles\`
-- \`muscles_secondary\`
-- \`equipment\`
-- \`license\`, \`license_author\`
-- \`images\`
-- \`translations\`
-- \`total_authors_history\`
-
-## Normalized internal model
-- \`id = "wger:{id}"\`
-- \`source = "wger"\`
-- \`sourceId\`, \`sourceUuid\`, \`slug\`
-- \`name\`, \`description\`
-- \`aliases\`, \`localizedContent\`
-- \`category = { id, name, slug }\`
-- \`primaryMuscles\`, \`secondaryMuscles\`
-- \`equipment\`
-- \`imageUrl\`, \`imageUrls\`
-- \`licenseInfo\`
-- \`searchText\`
-- \`lastSyncedAt\`
-
-## Snapshot summary
-- Normalized record count: ${recordCount}
-- Records with at least one image: ${imageBackedCount}
-- Records without an image: ${Math.max(recordCount - imageBackedCount, 0)}
-
-## Integration flow
-1. Boot from persisted last-known-good normalized cache when available
-2. Fall back to the bundled normalized wger snapshot when cache is unavailable
-3. Fall back to the adapted curated local dataset when snapshot is unavailable
-4. Start a background live sync only after the UI is already usable
-5. Promote live data only after pagination, normalization, and minimum-record validation succeed
-
-## Boot sequence
-1. Persisted last-known-good normalized cache
-2. Bundled normalized wger snapshot
-3. Adapted current curated local dataset
-4. Background live sync after UI is already usable
-
-## Risk notes
-- Licensing risk: exercise text and images must be reviewed per-record before commercial or closed-source launch
-- Schema drift risk: live sync is rejected when required fields or pagination shape are invalid
-- Missing-image risk: cards keep their media area and render the fallback heartbeat hero instead
-- Uptime risk: the library is local-first and does not require the live API to render
-
-## Licensing note
-- wger application code is AGPL
-- exercise content licensing is separate and must be reviewed per record metadata
-- this integration retains \`licenseInfo\` on normalized records
-- using the public API from a separate app does not, by itself, require this app's codebase to be open sourced
-`;
-
-  await fs.writeFile(REPORT_PATH, report, 'utf8');
-}
-
-async function main() {
-  const generatedAt = new Date().toISOString();
+export async function syncWgerSnapshot(rootDir = process.cwd()) {
+  const reportPath = path.join(rootDir, 'docs/exercise-library-wger.md');
   const rawRecords = await fetchAllExercises();
-  const normalizedRecords = rawRecords.map((record) => normalizeRecord(record, generatedAt));
+  const generatedAt = new Date().toISOString();
+  const records = rawRecords.map((record) => normalizeRecord(record, generatedAt));
+  const payload = { generatedAt, records };
+  const report = await fs.readFile(reportPath, 'utf8');
+  const updatedReport = updateReport(report, payload);
 
-  const payload = {
-    generatedAt,
-    records: normalizedRecords,
-  };
-
-  await fs.mkdir(path.dirname(PUBLIC_SNAPSHOT_PATH), { recursive: true });
-  await fs.writeFile(SNAPSHOT_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  await fs.writeFile(PUBLIC_SNAPSHOT_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  await writeReport(
-    normalizedRecords.length,
-    normalizedRecords.filter((record) => record.imageUrl).length
-  );
-
-  console.log(
-    `Generated wger snapshot with ${normalizedRecords.length} records at ${SNAPSHOT_PATH} and ${PUBLIC_SNAPSHOT_PATH}`
-  );
+  const snapshotFileName = await publishExerciseAsset({
+    rootDir,
+    base: ASSET_BASES.wgerSnapshot,
+    value: payload,
+  });
+  await fs.writeFile(reportPath, updatedReport, 'utf8');
+  return { snapshotFileName, recordCount: records.length };
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+const isDirectRun =
+  process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (isDirectRun) {
+  syncWgerSnapshot()
+    .then(({ recordCount, snapshotFileName }) => {
+      process.stdout.write(
+        `Generated wger snapshot with ${recordCount} records as public/exercise-data/${snapshotFileName}\n`
+      );
+    })
+    .catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    });
+}

@@ -1,5 +1,5 @@
-import { AnimatePresence } from "framer-motion";
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, MotionConfig } from "framer-motion";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,39 +7,56 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
+import { EdgeSwipeBack } from "@/components/navigation/EdgeSwipeBack";
+import { useAndroidBackButton } from "@/hooks/useAndroidBackButton";
+import { useStatusBarTheme } from "@/hooks/useStatusBarTheme";
+import { useReminderSync } from "@/hooks/useReminderSync";
 import { useThemeStore } from "@/stores/themeStore";
 import { PageTransition } from "@/components/ui/page-transition";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { TrainerGuard } from "./components/TrainerGuard";
+import { ErrorBoundary, type ErrorFallbackProps } from "@/components/ErrorBoundary";
+import { RouteErrorFallback } from "@/components/RouteErrorFallback";
 import { OnboardingGuard } from "./components/OnboardingGuard";
 import { useAuthStore } from "./stores/authStore";
 import { useTrainerStore } from "./stores/trainerStore";
 import { CommandPalette } from "@/components/CommandPalette";
 import { OfflineBanner } from "@/components/ui/offline-banner";
-import { RequireAuth } from "@/components/RequireAuth";
-import { usePlanStore } from "@/stores/planStore";
 import { useGlobalClickFeedback } from "@/hooks/useGlobalClickFeedback";
 import { Footer } from "@/components/Footer";
 import { ConsentModal } from "@/components/legal/ConsentModal";
-import { LoadingScreen } from "@/components/ui/loading-screen";
+import { HealthConsentDialog } from '@/components/legal/HealthConsentDialog';
+import { healthSyncConsent } from '@/lib/healthConsent';
+import { InstallCoachHost } from "@/components/install/InstallCoachHost";
+import { BrandLoadingScreen } from "@/components/brand/BrandLoadingScreen";
 import { cn } from "@/lib/utils";
-import { isNativeApp } from "@/lib/platform";
+import { getNativePlatform, isNativeApp } from "@/lib/platform";
 import { AuthModal } from "@/components/auth/AuthModal";
-import { useAnalyticsStore } from "@/stores/analyticsStore";
+import { useAnalyticsConsent } from "@/lib/analytics/useAnalyticsConsent";
+import { maskVercelAnalyticsEvent } from "@/lib/analytics/vercelAnalytics";
+import { usePageViews } from "@/lib/analytics/usePageViews";
+import { useScrollActivity } from "@/hooks/use-scroll-activity";
+import { NavigationDirectionProvider } from "@/contexts/navigation-direction-context";
+import { isFeatureEnabled } from "@/lib/featureFlags";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
+const AndroidUpdatePrompt = lazy(() => import("./components/install/AndroidUpdatePrompt"));
 const Index = lazy(() => import("./pages/Index"));
 const WizardPage = lazy(() => import("./pages/Wizard"));
 const PlanPage = lazy(() => import("./pages/Plan"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ClientsPage = lazy(() => import("./pages/Clients"));
 const ClientDetailsPage = lazy(() => import("./pages/ClientDetails"));
-const MCLIntegrationTest = lazy(() => import("./pages/MCLIntegrationTest"));
+// Dev-only integration test page. Vite replaces import.meta.env.DEV with `false`
+// in production builds, so this chunk is dropped from the bundle entirely.
+const MCLIntegrationTest = import.meta.env.DEV
+  ? lazy(() => import("./pages/MCLIntegrationTest"))
+  : null;
 const OnboardingPage = lazy(() => import("./pages/Onboarding"));
 const NutritionPage = lazy(() => import("./pages/Nutrition"));
 const HistoryPage = lazy(() => import("./pages/History"));
 const CirclesPage = lazy(() => import("./pages/Circles"));
 const UserGuide = lazy(() => import("./pages/UserGuide"));
 const LegalPage = lazy(() => import("./pages/Legal"));
+const AboutPage = lazy(() => import("./pages/About"));
 const TemplateLibrary = lazy(() => import("./pages/TemplateLibrary"));
 const Revenue = lazy(() => import("./pages/Revenue"));
 const Analytics = lazy(() => import("./pages/Analytics"));
@@ -64,6 +81,18 @@ const ExerciseLibraryPage = lazy(() =>
 const WorkoutLogger = lazy(() =>
   import("./components/logging/WorkoutLogger").then((module) => ({
     default: module.WorkoutLogger,
+  }))
+);
+// Coach and circle routes only exist while their feature flag is on (both default off),
+// so their guards are lazy too: they stay out of the startup bundle for the v1 release.
+const RequireAuth = lazy(() =>
+  import("@/components/RequireAuth").then((module) => ({
+    default: module.RequireAuth,
+  }))
+);
+const TrainerGuard = lazy(() =>
+  import("./components/TrainerGuard").then((module) => ({
+    default: module.TrainerGuard,
   }))
 );
 const CircleLayout = lazy(() =>
@@ -108,164 +137,30 @@ const CircleDashboardTab = lazy(() =>
 );
 
 const queryClient = new QueryClient();
-const THEME_TRANSITION_DURATION_MS = 920;
-type ThemeTransitionDocument = Document & {
-  startViewTransition?: (callback: () => void) => {
-    finished: Promise<void>;
-  };
-};
 
-const getSystemTheme = (mediaQuery: MediaQueryList): 'light' | 'dark' =>
-  mediaQuery.matches ? 'dark' : 'light';
-
-// Auth initialization wrapper
+// Theme sync wrapper
 function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const mode = useThemeStore((state) => state.mode);
-  const location = useLocation();
-  const previousEffectiveThemeRef = useRef<'light' | 'dark' | null>(null);
-  const transitionTimeoutRef = useRef<number | null>(null);
-  const activeTransitionIdRef = useRef(0);
-  const activeTransitionContextRef = useRef<'drawer-open' | null>(null);
+  const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
+  const syncSystemTheme = useThemeStore((state) => state.syncSystemTheme);
 
-  const getAppShell = useCallback(
-    () => document.querySelector<HTMLElement>('[data-testid="app-shell"]'),
-    [],
-  );
-
-  const isDrawerOpen = useCallback(
-    () => Boolean(document.querySelector('.aetheric-drawer[data-state="open"]')),
-    [],
-  );
-
-  const clearTransitionAttributes = useCallback(() => {
-    document.documentElement.removeAttribute('data-theme-transition');
-    document.documentElement.removeAttribute('data-theme-transition-context');
-    getAppShell()?.removeAttribute('data-theme-transition');
-    getAppShell()?.removeAttribute('data-theme-transition-context');
-  }, [getAppShell]);
-
-  const clearTransitionTimer = useCallback(() => {
-    if (transitionTimeoutRef.current !== null) {
-      window.clearTimeout(transitionTimeoutRef.current);
-      transitionTimeoutRef.current = null;
-    }
-  }, []);
-
-  const beginTransitionCycle = useCallback(() => {
-    clearTransitionTimer();
-    activeTransitionContextRef.current = null;
-    clearTransitionAttributes();
-    activeTransitionIdRef.current += 1;
-    return activeTransitionIdRef.current;
-  }, [clearTransitionAttributes, clearTransitionTimer]);
-
-  const clearPendingTransition = useCallback((transitionId?: number) => {
-    if (transitionId !== undefined && activeTransitionIdRef.current !== transitionId) {
-      return;
-    }
-
-    clearTransitionTimer();
-    activeTransitionContextRef.current = null;
-    clearTransitionAttributes();
-  }, [clearTransitionAttributes, clearTransitionTimer]);
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', resolvedTheme === 'dark');
+  }, [resolvedTheme]);
 
   useEffect(() => {
-    const root = document.documentElement;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    syncSystemTheme(mediaQuery.matches);
 
-    const applyTheme = (effectiveTheme: 'light' | 'dark') => {
-      const previousTheme = previousEffectiveThemeRef.current;
-      const shouldAnimate =
-        previousTheme !== null &&
-        previousTheme !== effectiveTheme &&
-        !prefersReducedMotion.matches;
-      const themeDocument = document as ThemeTransitionDocument;
-      const drawerOpen = isDrawerOpen();
-      const transitionId = beginTransitionCycle();
-      const commitTheme = () => {
-        root.classList.toggle('dark', effectiveTheme === 'dark');
-        previousEffectiveThemeRef.current = effectiveTheme;
-      };
-
-      if (shouldAnimate) {
-        const transitionValue = effectiveTheme === 'dark' ? 'to-dark' : 'to-light';
-        root.setAttribute('data-theme-transition', transitionValue);
-        getAppShell()?.setAttribute('data-theme-transition', transitionValue);
-
-        if (drawerOpen) {
-          root.setAttribute('data-theme-transition-context', 'drawer-open');
-          getAppShell()?.setAttribute('data-theme-transition-context', 'drawer-open');
-          activeTransitionContextRef.current = 'drawer-open';
-        }
-      }
-
-      if (shouldAnimate && themeDocument.startViewTransition && !drawerOpen) {
-        const transition = themeDocument.startViewTransition(() => {
-          commitTheme();
-        });
-        transition.finished.finally(() => {
-          clearPendingTransition(transitionId);
-        });
-      } else {
-        commitTheme();
-      }
-
-      if (shouldAnimate && (drawerOpen || !themeDocument.startViewTransition)) {
-        transitionTimeoutRef.current = window.setTimeout(() => {
-          clearPendingTransition(transitionId);
-        }, THEME_TRANSITION_DURATION_MS);
-      }
-    };
-
-    const resolveTheme = () => (mode === 'system' ? getSystemTheme(mediaQuery) : mode);
-
-    applyTheme(resolveTheme());
-
-    // Listen for system theme changes
     const handleChange = (event: MediaQueryListEvent) => {
-      if (mode === 'system') {
-        applyTheme(event.matches ? 'dark' : 'light');
-      }
+      syncSystemTheme(event.matches);
     };
 
     mediaQuery.addEventListener('change', handleChange);
+
     return () => {
-      clearPendingTransition(activeTransitionIdRef.current);
       mediaQuery.removeEventListener('change', handleChange);
     };
-  }, [beginTransitionCycle, clearPendingTransition, getAppShell, isDrawerOpen, mode]);
-
-  useEffect(() => {
-    if (activeTransitionContextRef.current !== 'drawer-open') {
-      return;
-    }
-
-    clearPendingTransition(activeTransitionIdRef.current);
-  }, [clearPendingTransition, location.key]);
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      if (activeTransitionContextRef.current !== 'drawer-open') {
-        return;
-      }
-
-      if (!isDrawerOpen()) {
-        clearPendingTransition(activeTransitionIdRef.current);
-      }
-    });
-
-    observer.observe(document.body, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ['data-state'],
-    });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [clearPendingTransition, isDrawerOpen]);
+  }, [syncSystemTheme]);
 
   return <>{children}</>;
 }
@@ -277,136 +172,185 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
   const profile = useAuthStore((state) => state.profile);
   const isTrainerMode = useTrainerStore((state) => state.isTrainerMode);
   const setTrainerMode = useTrainerStore((state) => state.setTrainerMode);
+  const clearTrainerSession = useTrainerStore((state) => state.clearTrainerSession);
+  const previousUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     initialize();
   }, [initialize]);
 
   useEffect(() => {
-    if (!isTrainerMode) {
+    const userId = user?.id ?? null;
+    const previousUserId = previousUserIdRef.current;
+    const didClearAuthenticatedSession = previousUserId !== null && userId === null;
+    const didSwitchAuthenticatedSession =
+      previousUserId !== null && userId !== null && previousUserId !== userId;
+
+    if (didClearAuthenticatedSession || didSwitchAuthenticatedSession) {
+      clearTrainerSession();
+      previousUserIdRef.current = userId;
       return;
     }
 
-    if (!user || profile?.is_trainer !== true) {
+    if (!isTrainerMode) {
+      previousUserIdRef.current = userId;
+      return;
+    }
+
+    if (user && profile?.is_trainer !== true) {
       setTrainerMode(false);
     }
-  }, [isTrainerMode, profile?.is_trainer, setTrainerMode, user]);
+
+    previousUserIdRef.current = userId;
+  }, [clearTrainerSession, isTrainerMode, profile?.is_trainer, setTrainerMode, user]);
 
   return <>{children}</>;
 }
 
+const renderRouteFallback = (props: ErrorFallbackProps) => <RouteErrorFallback {...props} />;
+
 function AnimatedRoutes() {
   const location = useLocation();
+  // Feature flags are build-time values. They are read on render (a cheap env lookup)
+  // rather than at module load so tests can stub them per case with vi.stubEnv.
+  // When a flag is off its routes are not registered, so the "*" route shows NotFound.
+  const coachEnabled = isFeatureEnabled("coach");
+  const circlesEnabled = isFeatureEnabled("circles");
 
   // Onboarding keeps the shared shell but manages its own page content layout.
   if (location.pathname === '/onboarding') {
     return (
-      <AnimatePresence mode="wait" initial={false}>
-        <PageTransition key={location.pathname}>
-          <Suspense fallback={<LoadingScreen />}>
-            <Routes location={location}>
-              <Route path="/onboarding" element={<OnboardingPage />} />
-            </Routes>
-          </Suspense>
-        </PageTransition>
-      </AnimatePresence>
+      <NavigationDirectionProvider>
+        <AnimatePresence mode="wait" initial={false}>
+          <PageTransition key={location.pathname}>
+            <ErrorBoundary key={location.pathname} renderFallback={renderRouteFallback}>
+              <Suspense fallback={<BrandLoadingScreen />}>
+                <Routes location={location}>
+                  <Route path="/onboarding" element={<OnboardingPage />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
+          </PageTransition>
+        </AnimatePresence>
+      </NavigationDirectionProvider>
     );
   }
 
   return (
-    <OnboardingGuard>
-      <AnimatePresence mode="wait" initial={false}>
-        <PageTransition key={location.pathname}>
-          <Suspense fallback={<LoadingScreen />}>
-            <Routes location={location}>
-              <Route path="/" element={<Index />} />
-              <Route path="/wizard" element={<WizardPage />} />
+    <NavigationDirectionProvider>
+      <OnboardingGuard>
+        <AnimatePresence mode="wait" initial={false}>
+          <PageTransition key={location.pathname}>
+            {/* Per-route boundary: a crash in one page leaves the header and shell working.
+                Keyed by pathname so navigating away clears the error. */}
+            <ErrorBoundary key={location.pathname} renderFallback={renderRouteFallback}>
+              <Suspense fallback={<BrandLoadingScreen />}>
+                <Routes location={location}>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/wizard" element={<WizardPage />} />
 
-              <Route path="/plan" element={<PlanPage />} />
-              <Route path="/workout/:planId/:dayIndex" element={<WorkoutLogger />} />
-              <Route path="/nutrition" element={<NutritionPage />} />
-              <Route path="/history" element={<HistoryPage />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/exercises" element={<ExerciseLibraryPage />} />
-
-              {/* Auth-backed trainer routes */}
-              <Route path="/clients">
-                <Route index element={
-                  <RequireAuth>
-                    <TrainerGuard>
-                      <ClientsPage />
-                    </TrainerGuard>
-                  </RequireAuth>
-                } />
-                <Route path=":clientId" element={
-                  <RequireAuth>
-                    <TrainerGuard>
-                      <ClientDetailsPage />
-                    </TrainerGuard>
-                  </RequireAuth>
-                } />
-              </Route>
-              <Route path="/templates" element={
-                <RequireAuth>
-                  <TrainerGuard>
-                    <TemplateLibrary />
-                  </TrainerGuard>
-                </RequireAuth>
-              } />
-              <Route path="/revenue" element={
-                <RequireAuth>
-                  <TrainerGuard>
-                    <Revenue />
-                  </TrainerGuard>
-                </RequireAuth>
-              } />
-
-              {/* Demo landing + auth-backed circle membership routes */}
-              <Route path="/circles">
-                <Route index element={<CirclesPage />} />
-
-                <Route path="join/:inviteCode" element={
-                  <JoinCircleHandler />
-                } />
-
-                <Route path=":circleId" element={
-                  <RequireAuth>
-                    <CircleLayout />
-                  </RequireAuth>
-                }>
-                  <Route index element={<CircleDashboardTab />} />
-                  <Route path="feed" element={<CircleFeedTab />} />
-                  <Route path="leaderboard" element={<CircleLeaderboardTab />} />
-                  <Route path="challenges" element={<CircleChallengesTab />} />
-                  <Route path="members" element={<CircleMembersTab />} />
-                  <Route path="settings" element={<CircleSettingsTab />} />
-                </Route>
-              </Route>
-
-              <Route path="/mcl" element={<MCLIntegrationTest />} />
-
-              <Route path="/legal" element={<LegalPage />} />
-              <Route path="/guide" element={<UserGuide />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </PageTransition>
-      </AnimatePresence>
-    </OnboardingGuard>
+                  <Route path="/plan" element={<PlanPage />} />
+                  <Route path="/workout/:planId/:dayIndex" element={<WorkoutLogger />} />
+                  <Route path="/nutrition" element={<NutritionPage />} />
+                  <Route path="/history" element={<HistoryPage />} />
+                  <Route path="/analytics" element={<Analytics />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/exercises" element={<ExerciseLibraryPage />} />
+  
+                  {/* Auth-backed trainer routes (coach feature flag) */}
+                  {coachEnabled && (
+                    <>
+                      <Route path="/clients">
+                        <Route index element={
+                          <RequireAuth>
+                            <TrainerGuard>
+                              <ClientsPage />
+                            </TrainerGuard>
+                          </RequireAuth>
+                        } />
+                        <Route path=":clientId" element={
+                          <RequireAuth>
+                            <TrainerGuard>
+                              <ClientDetailsPage />
+                            </TrainerGuard>
+                          </RequireAuth>
+                        } />
+                      </Route>
+                      <Route path="/templates" element={
+                        <RequireAuth>
+                          <TrainerGuard>
+                            <TemplateLibrary />
+                          </TrainerGuard>
+                        </RequireAuth>
+                      } />
+                      <Route path="/revenue" element={
+                        <RequireAuth>
+                          <TrainerGuard>
+                            <Revenue />
+                          </TrainerGuard>
+                        </RequireAuth>
+                      } />
+                    </>
+                  )}
+  
+                  {/* Demo landing + auth-backed circle membership routes (circles feature flag) */}
+                  {circlesEnabled && (
+                    <Route path="/circles">
+                      <Route index element={<CirclesPage />} />
+  
+                      <Route path="join/:inviteCode" element={
+                        <JoinCircleHandler />
+                      } />
+  
+                      <Route path=":circleId" element={
+                        <RequireAuth>
+                          <CircleLayout />
+                        </RequireAuth>
+                      }>
+                        <Route index element={<CircleDashboardTab />} />
+                        <Route path="feed" element={<CircleFeedTab />} />
+                        <Route path="leaderboard" element={<CircleLeaderboardTab />} />
+                        <Route path="challenges" element={<CircleChallengesTab />} />
+                        <Route path="members" element={<CircleMembersTab />} />
+                        <Route path="settings" element={<CircleSettingsTab />} />
+                      </Route>
+                    </Route>
+                  )}
+  
+                  {MCLIntegrationTest && (
+                    <Route path="/mcl" element={<MCLIntegrationTest />} />
+                  )}
+  
+                  <Route path="/legal" element={<LegalPage />} />
+                  <Route path="/guide" element={<UserGuide />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
+          </PageTransition>
+        </AnimatePresence>
+      </OnboardingGuard>
+    </NavigationDirectionProvider>
   );
 }
 
 const App = () => {
   // Network status handled by OfflineBanner component
   useGlobalClickFeedback();
+  useScrollActivity();
+  useAndroidBackButton();
+  useStatusBarTheme();
+  useReminderSync();
   const nativeApp = isNativeApp();
-  const hasAnalyticsConsent = useAnalyticsStore((state) => state.hasConsented);
+  const isAndroid = nativeApp && getNativePlatform() === 'android';
+  usePageViews();
+  // Usage statistics consent (fitwizard_analytics_consent) covers PostHog and Vercel Web Analytics.
+  const hasAnalyticsConsent = useAnalyticsConsent();
   const [shouldRenderLivingBackground, setShouldRenderLivingBackground] = useState(false);
 
   // Handle post-login redirects for invites
   const { user, isLoading } = useAuthStore();
-  const syncWithBackend = usePlanStore((state) => state.syncWithBackend);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -421,7 +365,14 @@ const App = () => {
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
+  const circlesEnabled = isFeatureEnabled("circles");
+
   useEffect(() => {
+    // Invite links only exist while Circles is on; leave any stored code untouched otherwise.
+    if (!circlesEnabled) {
+      return;
+    }
+
     if (!isLoading && user) {
       const pendingInvite = sessionStorage.getItem('pendingInviteCode');
       if (pendingInvite) {
@@ -429,26 +380,45 @@ const App = () => {
         navigate(`/circles/join/${pendingInvite}`);
       }
     }
-  }, [user, isLoading, navigate]);
+  }, [circlesEnabled, user, isLoading, navigate]);
 
+  // Track local changes from app start, signed in or not, so edits made while
+  // signed out are still sent after the next sign-in (review finding on #66).
+  // Only the network sync below waits for a signed-in user.
   useEffect(() => {
-    if (!isLoading && user) {
-      syncWithBackend(user.id);
+    if (!isSupabaseConfigured()) {
+      return;
     }
-  }, [user, isLoading, syncWithBackend]);
+    void import('@/lib/sync/collections')
+      .then(({ startSyncCollections }) => startSyncCollections())
+      .catch((error) => console.error('[FitWizard] Could not start change tracking.', error));
+  }, []);
 
+  // Cloud sync for training data (Lane E Day 6): runs on sign-in, coming back
+  // online, returning to the app, and 2 s after a change. Loaded lazily so the
+  // sync engine and collections stay out of the startup bundle.
+  // Health data uploads only after explicit consent (HealthConsentDialog).
+  const signedInUserId = !isLoading && user && healthSyncConsent(user) ? user.id : null;
   useEffect(() => {
-    const handleOnline = () => {
-      if (user) {
-        syncWithBackend(user.id);
-      }
+    if (!signedInUserId || !isSupabaseConfigured()) {
+      return;
+    }
+    let cancelled = false;
+    let stopSync: (() => void) | null = null;
+    void import('@/lib/sync/triggers')
+      .then(({ startSync }) => {
+        if (!cancelled) stopSync = startSync(signedInUserId);
+      })
+      .catch((error) => console.error('[FitWizard] Could not start sync.', error));
+    return () => {
+      cancelled = true;
+      stopSync?.();
     };
-
-    window.addEventListener('online', handleOnline);
-    return () => window.removeEventListener('online', handleOnline);
-  }, [user, syncWithBackend]);
+  }, [signedInUserId]);
 
   return (
+    // reducedMotion="user": every Framer Motion animation honours the OS "reduce motion" setting (roadmap 3.4).
+    <MotionConfig reducedMotion="user">
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
@@ -470,18 +440,28 @@ const App = () => {
                   {shouldRenderLivingBackground && <LivingBackground />}
                 </Suspense>
                 <Header />
+                <EdgeSwipeBack />
                 <ConsentModal />
+                <HealthConsentDialog />
+                <InstallCoachHost />
+                {import.meta.env.VITE_ANDROID_PREVIEW_UPDATES === 'true' && isAndroid && (
+                  <Suspense fallback={null}>
+                    <AndroidUpdatePrompt />
+                  </Suspense>
+                )}
                 <div id="main-content" className="flex-1 overflow-x-hidden">
                   <AnimatedRoutes />
                 </div>
-                <Footer />
+                {!nativeApp && <Footer />}
               </div>
-              {hasAnalyticsConsent && <VercelAnalytics />}
+              {/* Web only (DEBT-127): Vercel Analytics has no place inside the native apps. */}
+              {!nativeApp && hasAnalyticsConsent && <VercelAnalytics beforeSend={maskVercelAnalyticsEvent} />}
             </AuthProvider>
           </ThemeProvider>
         </TooltipProvider>
       </QueryClientProvider>
     </ErrorBoundary>
+    </MotionConfig>
   );
 };
 

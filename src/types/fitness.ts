@@ -5,6 +5,7 @@ export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
 export type SplitType = 'full_body' | 'upper_lower' | 'push_pull_legs';
 
 export type Equipment =
+  | (typeof import('@/lib/equipmentRules').extras)[number]
   | 'barbell'
   | 'dumbbells'
   | 'kettlebells'
@@ -144,6 +145,8 @@ export interface MetabolicInfo {
 }
 
 export interface Exercise {
+  canonicalId?: string;
+  needsReview?: boolean;
   id: string;
   name: string;
   primaryMuscles: MuscleGroup[];
@@ -153,7 +156,7 @@ export interface Exercise {
 
   // NASM Specifics
   stabilityLevel?: StabilityLevel; // 'stable' vs 'unstable'
-  type?: ExerciseType;             // 'strength' vs 'plyometric' vs 'power'
+  type?: ExerciseType; // 'strength' vs 'plyometric' vs 'power'
 
   contraindications: Constraint[];
   cues: string[]; // Key coaching cues
@@ -171,6 +174,10 @@ export interface Exercise {
   difficulty?: 'Beginner' | 'Intermediate' | 'Advanced' | 'Elite' | 'All Levels';
   category?: ExerciseCategory;
   subcategory?: string;
+  source?: 'wger' | 'legacy' | 'custom';
+  sourceId?: string;
+  /** Translated names where the source has them. `name` stays the English fallback. */
+  localizedNames?: Partial<Record<'en' | 'es' | 'de' | 'pt', string>>;
 }
 
 export interface ExercisePrescription {
@@ -346,32 +353,6 @@ export interface PersonalRecord {
   newValue: number;
   achievedAt: Date;
   workoutLogId: string;
-}
-
-// ============================================
-// WISDOM AI TYPES
-// ============================================
-
-export type WisdomMessageRole = 'user' | 'assistant';
-
-export interface WisdomMessage {
-  id: string;
-  role: WisdomMessageRole;
-  content: string;
-  timestamp: Date;
-}
-
-export interface WisdomResponse {
-  content: string;
-  suggestedFollowUps?: string[];
-  conceptsIntroduced?: string[];
-}
-
-export interface WisdomContext {
-  planId: string | null;
-  exerciseId: string | null;
-  weekNumber: number;
-  phase?: OptPhase;
 }
 
 // Muscle data for anatomy picker

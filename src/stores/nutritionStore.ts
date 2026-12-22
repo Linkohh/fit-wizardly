@@ -1,6 +1,18 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { UserNutritionProfile, MacroTargets, DailyNutritionLog, MealEntry, MealTemplate } from '@/types/nutrition';
+import { copyableMeals } from '@/lib/mealShortcuts';
+import { track } from '@/lib/analytics/track';
+import { createUserDataStorage } from '@/lib/storage/appStorage';
+import { hydrationTracking } from '@/lib/storage/hydration';
+import {
+    NUTRITION_STORE_NAME,
+    NUTRITION_STORE_VERSION,
+    pickPersistedNutritionState,
+    sanitizeNutritionPersistedState,
+    todayKey,
+    type PersistedNutritionState,
+} from '@/stores/nutritionStore.persistence';
 
 interface NutritionState {
     profile: UserNutritionProfile | null;
@@ -20,6 +32,8 @@ interface NutritionState {
     updateHydration: (amount: number) => void;
     logMeal: (meal: MealEntry | MealEntry[]) => void;
     removeMeal: (mealId: string) => void;
+    /** Copies the meals of `sourceDate` into the selected date. Returns how many were added. */
+    copyMealsFromDate: (sourceDate: string) => number;
     changeDate: (date: string) => void;
 
     // Power Feature Actions
@@ -37,17 +51,16 @@ interface NutritionState {
     getLastFullMeal: (type: string) => MealEntry[]; // New helper
 }
 
-const sanitizeNutritionPersistedState = (state: Partial<NutritionState> | undefined) => ({
-    selectedDate: typeof state?.selectedDate === 'string' ? state.selectedDate : new Date().toISOString().split('T')[0],
-});
+// What is saved on the device, and how it's checked on load, lives in
+// nutritionStore.persistence.ts (ADR 11: local-first user data).
 
 export const useNutritionStore = create<NutritionState>()(
-    persist(
+    persist<NutritionState, [], [], PersistedNutritionState>(
         (set, get) => ({
             profile: null,
             targets: null,
             history: {},
-            selectedDate: new Date().toISOString().split('T')[0],
+            selectedDate: todayKey(),
             customFoods: [],
             favorites: [],
             savedMeals: [],
@@ -91,7 +104,7 @@ export const useNutritionStore = create<NutritionState>()(
 
             setProfile: (profile, targets) => set((state) => {
                 // Update targets for the current day immediately if it exists, or it will be used for new days
-                const today = new Date().toISOString().split('T')[0];
+                const today = todayKey();
                 const currentHistory = { ...state.history };
 
                 // Update today's log targets if it exists
@@ -122,6 +135,7 @@ export const useNutritionStore = create<NutritionState>()(
             }),
 
             logMeal: (mealOrMeals) => set((state) => {
+                track('meal_logged'); // Lane C Day 4: no meal details, only that something was logged
                 const log = get().getCurrentLog();
                 const mealsToAdd = Array.isArray(mealOrMeals) ? mealOrMeals : [mealOrMeals];
                 const dateKey = get().selectedDate;
@@ -138,6 +152,14 @@ export const useNutritionStore = create<NutritionState>()(
                     }
                 };
             }),
+
+            copyMealsFromDate: (sourceDate) => {
+                const copies = copyableMeals(get().history, sourceDate);
+                if (copies.length === 0) return 0;
+
+                get().logMeal(copies);
+                return copies.length;
+            },
 
             removeMeal: (mealId) => set((state) => {
                 const log = get().getCurrentLog();
@@ -211,12 +233,17 @@ export const useNutritionStore = create<NutritionState>()(
             },
         }),
         {
-            name: 'fitwizard-nutrition-storage',
-            partialize: sanitizeNutritionPersistedState,
+            name: NUTRITION_STORE_NAME,
+            version: NUTRITION_STORE_VERSION,
+            storage: createUserDataStorage<PersistedNutritionState>(),
+            partialize: pickPersistedNutritionState,
+            // Older saved shapes are checked field by field in merge().
+            migrate: (persistedState) => persistedState as PersistedNutritionState,
             merge: (persistedState, currentState) => ({
                 ...currentState,
-                ...sanitizeNutritionPersistedState(persistedState as Partial<NutritionState> | undefined),
+                ...sanitizeNutritionPersistedState(persistedState),
             }),
+            ...hydrationTracking(NUTRITION_STORE_NAME),
         }
     )
 );

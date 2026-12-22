@@ -6,13 +6,19 @@ const mocks = vi.hoisted(() => ({
   onAuthStateChange: vi.fn(),
   from: vi.fn(),
   signInWithOtp: vi.fn(),
+  verifyOtp: vi.fn(),
   signOut: vi.fn(),
+}));
+
+const toastMocks = vi.hoisted(() => ({
+  info: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({
   toast: {
     error: vi.fn(),
     success: vi.fn(),
+    info: toastMocks.info,
   },
 }));
 
@@ -42,6 +48,7 @@ async function loadAuthStore({ configured = true }: { configured?: boolean } = {
         getSession: mocks.getSession,
         onAuthStateChange: mocks.onAuthStateChange,
         signInWithOtp: mocks.signInWithOtp,
+        verifyOtp: mocks.verifyOtp,
         signOut: mocks.signOut,
       },
       from: mocks.from,
@@ -152,9 +159,8 @@ describe('authStore.initialize', () => {
         user_metadata: { full_name: 'Coach Alex' },
       },
     };
-    let authStateChangeHandler:
-      | ((event: string, session: typeof fakeSession | null) => Promise<void> | void)
-      | null = null;
+    type TestAuthHandler = (event: string, session: typeof fakeSession | null) => Promise<void> | void;
+    let authStateChangeHandler: TestAuthHandler | null = null;
 
     mocks.getSession.mockResolvedValue({ data: { session: fakeSession }, error: null });
     mocks.onAuthStateChange.mockImplementation(
@@ -187,7 +193,11 @@ describe('authStore.initialize', () => {
     });
 
     await useAuthStore.getState().initialize();
-    await authStateChangeHandler?.('SIGNED_IN', fakeSession);
+    const registeredHandler = mocks.onAuthStateChange.mock.calls[0]?.[0] as TestAuthHandler | undefined;
+    if (!registeredHandler) {
+      throw new Error('Expected auth state change handler to be registered');
+    }
+    await registeredHandler('SIGNED_IN', fakeSession);
 
     expect(profileQuery.insert).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -208,9 +218,8 @@ describe('authStore.initialize', () => {
         user_metadata: {},
       },
     };
-    let authStateChangeHandler:
-      | ((event: string, session: typeof fakeSession | null) => Promise<void> | void)
-      | null = null;
+    type TestAuthHandler = (event: string, session: typeof fakeSession | null) => Promise<void> | void;
+    let authStateChangeHandler: TestAuthHandler | null = null;
 
     mocks.getSession.mockResolvedValue({ data: { session: fakeSession }, error: null });
     mocks.onAuthStateChange.mockImplementation(
@@ -241,7 +250,11 @@ describe('authStore.initialize', () => {
     });
 
     await useAuthStore.getState().initialize();
-    await authStateChangeHandler?.('SIGNED_IN', fakeSession);
+    const registeredHandler = mocks.onAuthStateChange.mock.calls[0]?.[0] as TestAuthHandler | undefined;
+    if (!registeredHandler) {
+      throw new Error('Expected auth state change handler to be registered');
+    }
+    await registeredHandler('SIGNED_IN', fakeSession);
 
     const insertPayload = profileQuery.insert.mock.calls[0]?.[0] as Profile | undefined;
     expect(insertPayload).toBeDefined();
@@ -285,6 +298,46 @@ describe('authStore.signInWithEmail', () => {
   });
 });
 
+describe('authStore.verifyEmailCode', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.clearAllMocks();
+  });
+
+  it('returns an error without calling Supabase when it is not configured', async () => {
+    const { useAuthStore } = await loadAuthStore({ configured: false });
+
+    const result = await useAuthStore.getState().verifyEmailCode('user@example.com', '123456');
+
+    expect(result.error?.message).toMatch(/not configured/i);
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it('calls verifyOtp with the trimmed code and type email', async () => {
+    mocks.verifyOtp.mockResolvedValue({ data: {}, error: null });
+    const { useAuthStore } = await loadAuthStore();
+
+    const result = await useAuthStore.getState().verifyEmailCode(' user@example.com ', ' 123456 ');
+
+    expect(result.error).toBeNull();
+    expect(mocks.verifyOtp).toHaveBeenCalledWith({
+      email: 'user@example.com',
+      token: '123456',
+      type: 'email',
+    });
+  });
+
+  it('returns the Supabase error for a wrong or expired code', async () => {
+    const supabaseError = Object.assign(new Error('Token has expired or is invalid'), { code: 'otp_expired' });
+    mocks.verifyOtp.mockResolvedValue({ data: {}, error: supabaseError });
+    const { useAuthStore } = await loadAuthStore();
+
+    const result = await useAuthStore.getState().verifyEmailCode('user@example.com', '000000');
+
+    expect(result.error).toBe(supabaseError);
+  });
+});
+
 describe('authStore.signOut', () => {
   beforeEach(() => {
     vi.resetModules();
@@ -320,11 +373,8 @@ describe('authStore.signOut', () => {
 
   it('clears legacy privacy-sensitive storage on sign out', async () => {
     window.localStorage.setItem('fitwizard-trainer', '1');
-    window.localStorage.setItem('fitwizard-plans', '1');
     window.localStorage.setItem('fitwizard-onboarding', '1');
     window.localStorage.setItem('fitwizard-wizard', '1');
-    window.localStorage.setItem('fitwizard-nutrition-storage', '1');
-    window.localStorage.setItem('measurements-storage', '1');
     window.localStorage.setItem('fitwizard-wisdom', '1');
 
     const { useAuthStore } = await loadAuthStore({ configured: false });
@@ -332,12 +382,55 @@ describe('authStore.signOut', () => {
     await useAuthStore.getState().signOut();
 
     expect(window.localStorage.getItem('fitwizard-trainer')).toBeNull();
-    expect(window.localStorage.getItem('fitwizard-plans')).toBeNull();
     expect(window.localStorage.getItem('fitwizard-onboarding')).toBeNull();
     expect(window.localStorage.getItem('fitwizard-wizard')).toBeNull();
-    expect(window.localStorage.getItem('fitwizard-nutrition-storage')).toBeNull();
-    expect(window.localStorage.getItem('measurements-storage')).toBeNull();
     expect(window.localStorage.getItem('fitwizard-wisdom')).toBeNull();
+  });
+
+  it('keeps training data on the device and says so (until cloud sync exists)', async () => {
+    // An older app version's copy that has not been moved to device storage yet.
+    window.localStorage.setItem('fitwizard-plans', '{"state":{"currentWeek":2}}');
+    window.localStorage.setItem('fitwizard-nutrition-storage', '{"state":{}}');
+
+    const { useAuthStore } = await loadAuthStore({ configured: false });
+
+    await useAuthStore.getState().signOut();
+
+    expect(window.localStorage.getItem('fitwizard-plans')).toBe('{"state":{"currentWeek":2}}');
+    expect(window.localStorage.getItem('fitwizard-nutrition-storage')).toBe('{"state":{}}');
+    expect(toastMocks.info).toHaveBeenCalledWith(
+      'Signed out. Your training data stays on this device.',
+      { id: 'fitwizard-data-kept-on-device' },
+    );
+  });
+
+  it('signOut({ quiet: true }) clears storage without the toast, including from SIGNED_OUT', async () => {
+    window.localStorage.setItem('fitwizard-wizard', '1');
+    let authHandler: ((event: string, session: null) => Promise<void>) | null = null;
+    mocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    mocks.onAuthStateChange.mockImplementation((handler: typeof authHandler) => {
+      authHandler = handler;
+      return { data: { subscription: { unsubscribe: vi.fn() } } };
+    });
+    // Supabase emits SIGNED_OUT while signOut() runs.
+    mocks.signOut.mockImplementation(async () => {
+      await authHandler?.('SIGNED_OUT', null);
+      return { error: null };
+    });
+
+    const { useAuthStore } = await loadAuthStore();
+    await useAuthStore.getState().initialize();
+    await useAuthStore.getState().signOut({ quiet: true });
+
+    expect(window.localStorage.getItem('fitwizard-wizard')).toBeNull();
+    expect(toastMocks.info).not.toHaveBeenCalled();
+
+    // The next ordinary sign-out shows it again (signOut and SIGNED_OUT share one toast id).
+    await useAuthStore.getState().signOut();
+    expect(toastMocks.info).toHaveBeenCalledWith(
+      'Signed out. Your training data stays on this device.',
+      { id: 'fitwizard-data-kept-on-device' },
+    );
   });
 });
 

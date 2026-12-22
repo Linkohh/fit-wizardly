@@ -356,9 +356,20 @@
 }
 
 /* Custom Webkit Scrollbar */
+:root {
+  /* Keeps the page from shifting when a dialog or the menu locks scrolling. */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(292 86% 66% / 0.16) transparent;
+}
+
+:root[data-scroll-active='true'] {
+  scrollbar-color: hsl(292 86% 66% / 0.56) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 0.55rem;
+  height: 0.55rem;
 }
 
 ::-webkit-scrollbar-track {
@@ -366,12 +377,48 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--border) / 0.5);
-  border-radius: var(--radius);
+  min-height: 2.75rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, hsl(318 92% 68% / 0.14), hsl(267 92% 68% / 0.12))
+    padding-box;
+  box-shadow:
+    inset 0 0 0 1px hsl(0 0% 100% / 0.05),
+    0 0 0 hsl(300 100% 70% / 0);
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+html[data-scroll-active='true']::-webkit-scrollbar-thumb,
+html[data-scroll-active='true'] body::-webkit-scrollbar-thumb,
+html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
+*:hover::-webkit-scrollbar-thumb,
+*:focus-within::-webkit-scrollbar-thumb {
+  background:
+    linear-gradient(180deg, hsl(322 95% 70% / 0.64), hsl(269 95% 68% / 0.58))
+    padding-box;
+  box-shadow:
+    inset 0 0 0 1px hsl(0 0% 100% / 0.18),
+    0 0 18px hsl(300 100% 70% / 0.18);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.8);
+  background:
+    linear-gradient(180deg, hsl(322 95% 72% / 0.82), hsl(269 95% 70% / 0.72))
+    padding-box;
+  box-shadow:
+    inset 0 0 0 1px hsl(0 0% 100% / 0.22),
+    0 0 22px hsl(300 100% 70% / 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::-webkit-scrollbar-thumb {
+    transition:
+      background 100ms ease,
+      box-shadow 100ms ease;
+  }
 }
 
 /*
@@ -478,6 +525,11 @@
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
+/* Capacitor supplies a CSS variable on WebViews that report a zero browser inset. */
+.app-shell-native footer.safe-area-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+}
+
 @utility safe-area-left {
   padding-left: env(safe-area-inset-left, 0);
 }
@@ -501,40 +553,160 @@
 }
 
 @utility app-shell-web {
-  --app-shell-header-height: 4rem;
-  --app-shell-header-offset: calc(env(safe-area-inset-top, 0px) + var(--app-shell-header-height));
+  --app-shell-header-height: 3.5rem;
+  --app-shell-header-offset: calc(env(safe-area-inset-top, 0px) + 4.15rem);
 }
 
 @utility app-shell-native {
-  --app-shell-header-height: 3.25rem;
-  --app-shell-header-offset: calc(env(safe-area-inset-top, 0px) + var(--app-shell-header-height));
+  --app-shell-header-height: 3.5rem;
+  --app-shell-header-offset: calc(env(safe-area-inset-top, 0px) + 4.15rem);
 
   @media (width >= --theme(--breakpoint-md)) {
-    --app-shell-header-height: 4rem;
+    --app-shell-header-height: 3.5rem;
   }
 }
 
 @utility app-shell-main-offset {
-  padding-top: var(--app-shell-header-offset, 4rem);
+  padding-top: var(--app-shell-header-offset, 4.15rem);
 }
 
 @utility app-shell-sticky-offset {
-  top: var(--app-shell-header-offset, 4rem);
+  top: var(--app-shell-header-offset, 4.15rem);
 }
 
 @utility app-shell-page-min-height {
-  min-height: calc(100vh - var(--app-shell-header-offset, 4rem));
-  min-height: calc(100svh - var(--app-shell-header-offset, 4rem));
-  min-height: calc(100dvh - var(--app-shell-header-offset, 4rem));
+  min-height: calc(100vh - var(--app-shell-header-offset, 4.15rem));
+  min-height: calc(100svh - var(--app-shell-header-offset, 4.15rem));
+  min-height: calc(100dvh - var(--app-shell-header-offset, 4.15rem));
 }
 
 @utility app-shell-header-height {
-  height: var(--app-shell-header-height, 4rem);
+  height: var(--app-shell-header-height, 3.5rem);
 }
 
 @utility app-shell-header-square {
-  width: var(--app-shell-header-height, 4rem);
-  height: var(--app-shell-header-height, 4rem);
+  width: var(--app-shell-header-height, 3.5rem);
+  height: var(--app-shell-header-height, 3.5rem);
+}
+
+
+@utility header-capsule-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  width: 100%;
+  pointer-events: none;
+  
+  /* STATUS BAR CONFIGURATION SPACE:
+     Adjust the '+ 3px' mobile / '+ 10px' tablet offsets to configure the vertical empty space 
+     between the phone's native status bar/notch and the floating header capsule. */
+  padding-top: calc(env(safe-area-inset-top, 0px) + 3px);
+  padding-left: 12px;
+  padding-right: 12px;
+  
+  @media (width >= --theme(--breakpoint-md)) {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* Fade behind the capsule, visible only once the page has scrolled.
+   Solid behind the status bar, then dissolving to nothing just below the
+   capsule, so content never shows sharply in the gaps beside or above it.
+   Tint only, no blur: it must work where backdrop-filter does not render. */
+@utility header-capsule-scrim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  pointer-events: none;
+  height: calc(env(safe-area-inset-top, 0px) + 5rem);
+  background: linear-gradient(
+    to bottom,
+    hsl(var(--background)) 0,
+    hsl(var(--background)) env(safe-area-inset-top, 0px),
+    hsl(var(--background) / 0.86) calc(env(safe-area-inset-top, 0px) + 2rem),
+    hsl(var(--background) / 0.6) calc(env(safe-area-inset-top, 0px) + 3.75rem),
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+
+  &[data-scrolled='true'] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility header-capsule-inner {
+  pointer-events: auto;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  max-width: 1200px;
+  height: 3.5rem;
+  border-radius: 1.25rem;
+  /* TWO-STATE TINT:
+     At the top of a page the capsule is light, airy glass. Once the page has
+     scrolled (data-scrolled, set by useScrolledPastTop) it eases to a denser
+     tint so content passing behind it is no longer readable. */
+  background-color: hsl(264 44% 97% / 0.7);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 12px 32px -10px rgba(72, 46, 118, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &[data-scrolled='true'] {
+    background-color: hsl(264 44% 97% / 0.88);
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+
+  .dark & {
+    background-color: hsl(270 48% 9% / 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+      0 20px 40px -15px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .dark &[data-scrolled='true'] {
+    background-color: hsl(270 48% 9% / 0.82);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Lift on hover, only where a real pointer exists (avoids sticky hover after a tap) */
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 16px 36px -8px rgba(72, 46, 118, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+
+      .dark & {
+        box-shadow:
+          0 24px 44px -12px rgba(0, 0, 0, 0.48),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 @utility gradient-primary {
@@ -817,6 +989,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     /* Cosmic Theme - Light Mode (Clean/Bright) */
     --background: 260 30% 98%;
     --foreground: 270 50% 10%;
@@ -861,12 +1034,16 @@
     --surface-stroke: hsl(270 20% 80% / 0.3);
     --elevation-soft: 0 10px 30px -16px hsl(270 30% 50% / 0.08);
     --elevation-floating: 0 16px 40px -20px hsl(270 30% 50% / 0.12);
-    --theme-transition-duration: 920ms;
-    --theme-transition-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --theme-transition-duration: 50ms;
+    --theme-transition-ease: ease;
+    /* Theme crossfade on tap (src/lib/themeFade.ts): the pre-May-2026 feel. */
+    --theme-fade-duration: 920ms;
+    --theme-fade-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   }
 
   .dark {
+    color-scheme: dark;
     /* Cosmic Theme - Dark Mode (Deep/Vibrant) */
     --background: 270 50% 8%;
     /* Deep Purple Black */
@@ -923,109 +1100,34 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
+  /*
+   * Theme crossfade for Light / System / Dark taps (src/lib/themeFade.ts).
+   * Restores the 920 ms fade removed in May 2026 (commit 32a89e8). The theme
+   * class still changes in one step; this only crossfades the old and new
+   * snapshots. The overlay ignores pointer events so the drawer stays usable.
+   */
+  /* Chromium ignores this for hit-testing (taps still go to <html>); themeFade.ts rescues those taps. */
+  html[data-theme-fade]::view-transition {
     pointer-events: none;
-    opacity: 0;
-    z-index: 2147483646;
   }
 
-  html[data-theme-transition] body,
-  html[data-theme-transition] #root,
-  html[data-theme-transition] .theme-transition-shell,
-  html[data-theme-transition] .theme-transition-shell *,
-  html[data-theme-transition] .theme-transition-shell::before,
-  html[data-theme-transition] .theme-transition-shell::after,
-  html[data-theme-transition] .aetheric-drawer,
-  html[data-theme-transition] .aetheric-drawer *,
-  html[data-theme-transition] .aetheric-drawer::before,
-  html[data-theme-transition] .aetheric-drawer::after {
-    transition-property: background-color, color, border-color, box-shadow, opacity, fill, stroke, filter !important;
-    transition-duration: var(--theme-transition-duration) !important;
-    transition-timing-function: var(--theme-transition-ease) !important;
+  html[data-theme-fade]::view-transition-group(root) {
+    animation-duration: var(--theme-fade-duration);
+    animation-timing-function: var(--theme-fade-ease);
   }
 
-  html[data-theme-transition] .theme-transition-shell,
-  html[data-theme-transition] .aetheric-drawer {
-    will-change: background-color, color, border-color, box-shadow, opacity, filter;
-  }
-
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer,
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer *,
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer::before,
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer::after,
-  html[data-theme-transition-context='drawer-open'] .backdrop-premium {
-    transition-property: background-color, background-image, color, border-color, box-shadow, fill, stroke !important;
-  }
-
-  html[data-theme-transition-context='drawer-open'] .aetheric-drawer,
-  html[data-theme-transition-context='drawer-open'] .backdrop-premium {
-    will-change: background-color, background-image, color, border-color, box-shadow;
-  }
-
-  html[data-theme-transition='to-dark']:not([data-theme-transition-context='drawer-open']) .theme-transition-shell,
-  html[data-theme-transition='to-dark']:not([data-theme-transition-context='drawer-open']) .aetheric-drawer {
-    animation: theme-shell-to-dark var(--theme-transition-duration) var(--theme-transition-ease) both;
-  }
-
-  html[data-theme-transition='to-light']:not([data-theme-transition-context='drawer-open']) .theme-transition-shell,
-  html[data-theme-transition='to-light']:not([data-theme-transition-context='drawer-open']) .aetheric-drawer {
-    animation: theme-shell-to-light var(--theme-transition-duration) var(--theme-transition-ease) both;
-  }
-
-  html[data-theme-transition='to-dark'] body::before,
-  html[data-theme-transition='to-light'] body::before {
-    animation-duration: var(--theme-transition-duration);
-    animation-timing-function: var(--theme-transition-ease);
-    animation-fill-mode: both;
-  }
-
-  html[data-theme-transition]::view-transition-group(root) {
-    animation-duration: var(--theme-transition-duration);
-    animation-timing-function: var(--theme-transition-ease);
-  }
-
-  html[data-theme-transition]::view-transition-old(root),
-  html[data-theme-transition]::view-transition-new(root) {
-    animation-duration: var(--theme-transition-duration);
-    animation-timing-function: var(--theme-transition-ease);
+  html[data-theme-fade]::view-transition-old(root),
+  html[data-theme-fade]::view-transition-new(root) {
+    animation-duration: var(--theme-fade-duration);
+    animation-timing-function: var(--theme-fade-ease);
     mix-blend-mode: normal;
   }
 
-  html[data-theme-transition]::view-transition-old(root) {
-    animation-name: theme-view-old-fade;
-  }
-
-  html[data-theme-transition]::view-transition-new(root) {
-    animation-name: theme-view-new-fade;
-  }
-
-  html[data-theme-transition='to-dark'] body::before {
-    background:
-      radial-gradient(circle at 50% 14%, rgba(160, 116, 255, 0.22), transparent 48%),
-      linear-gradient(180deg, rgba(34, 20, 61, 0.18), rgba(9, 8, 28, 0.22));
-    animation-name: theme-dusk-wash;
-  }
-
-  html[data-theme-transition='to-light'] body::before {
-    background:
-      radial-gradient(circle at 50% 14%, rgba(255, 255, 255, 0.34), transparent 44%),
-      linear-gradient(180deg, rgba(255, 204, 242, 0.16), rgba(255, 255, 255, 0.08));
-    animation-name: theme-dawn-wash;
-  }
-
-  html[data-theme-transition-context='drawer-open'][data-theme-transition='to-dark'] body::before {
-    background:
-      radial-gradient(circle at 50% 14%, rgba(160, 116, 255, 0.16), transparent 48%),
-      linear-gradient(180deg, rgba(34, 20, 61, 0.12), rgba(9, 8, 28, 0.16));
-  }
-
-  html[data-theme-transition-context='drawer-open'][data-theme-transition='to-light'] body::before {
-    background:
-      radial-gradient(circle at 50% 14%, rgba(255, 255, 255, 0.24), transparent 44%),
-      linear-gradient(180deg, rgba(255, 204, 242, 0.1), rgba(255, 255, 255, 0.05));
+  /* No element runs its own colour transition while the theme changes (themeFade.ts). */
+  html[data-theme-switching] *,
+  html[data-theme-switching] *::before,
+  html[data-theme-switching] *::after {
+    transition: none !important;
   }
 
   /* Accessibility: Focus styles */
@@ -1196,86 +1298,6 @@
   100% {
     transform: translateY(100vh) rotate(720deg);
     opacity: 0;
-  }
-}
-
-@keyframes theme-dusk-wash {
-  0% {
-    opacity: 0;
-  }
-
-  34% {
-    opacity: 0.24;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes theme-dawn-wash {
-  0% {
-    opacity: 0;
-  }
-
-  34% {
-    opacity: 0.22;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes theme-shell-to-dark {
-  0% {
-    filter: brightness(1.03) saturate(1.04);
-  }
-
-  42% {
-    filter: brightness(0.985) saturate(1.02);
-  }
-
-  100% {
-    filter: brightness(1) saturate(1);
-  }
-}
-
-@keyframes theme-shell-to-light {
-  0% {
-    filter: brightness(0.975) saturate(0.98);
-  }
-
-  42% {
-    filter: brightness(1.025) saturate(1.02);
-  }
-
-  100% {
-    filter: brightness(1) saturate(1);
-  }
-}
-
-@keyframes theme-view-old-fade {
-  0% {
-    opacity: 1;
-    filter: brightness(1) saturate(1);
-  }
-
-  100% {
-    opacity: 0;
-    filter: brightness(0.97) saturate(0.95);
-  }
-}
-
-@keyframes theme-view-new-fade {
-  0% {
-    opacity: 0;
-    filter: brightness(1.06) saturate(1.05);
-  }
-
-  100% {
-    opacity: 1;
-    filter: brightness(1) saturate(1);
   }
 }
 
@@ -1539,6 +1561,9 @@
 }
 
 .aetheric-drawer.sheet-glass {
+  /* Near-opaque panel: the blur is invisible but costs frames while it slides. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   background:
     radial-gradient(circle at 16% 14%, rgba(255, 131, 211, 0.18), transparent 20%),
     radial-gradient(circle at 82% 18%, rgba(143, 245, 255, 0.12), transparent 18%),
@@ -1588,10 +1613,123 @@
   -webkit-backdrop-filter: blur(8px);
 }
 
+/* The menu's backdrop fades opacity only: blurring a moving scene every frame is what stutters. */
+.backdrop-premium.mobile-drawer-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .dark .backdrop-premium {
   background: linear-gradient(90deg,
       hsl(270 50% 5% / 0.3) 0%,
       hsl(270 50% 3% / 0.7) 100%);
+}
+
+.mobile-drawer-motion {
+  backface-visibility: hidden;
+  transform: translate3d(100%, 0, 0);
+  transform-origin: right center;
+}
+
+.mobile-drawer-motion[data-state='open'] {
+  /* Resting position is "no transform", and the animation only fills backwards, so
+     once it ends the inline transform from a swipe (sheet.tsx) can move the panel. */
+  transform: none;
+  animation: fitwizard-mobile-drawer-in 320ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+
+.mobile-drawer-motion[data-state='closed'] {
+  animation: fitwizard-mobile-drawer-out 220ms cubic-bezier(0.32, 0, 0.67, 0) both;
+  pointer-events: none;
+}
+
+.mobile-drawer-motion[data-gesture-dragging='true'] {
+  /* No animation:none here: removing it later would replay the slide-in on a bounce-back. */
+  cursor: grabbing;
+}
+
+/* A WebView resize can interrupt the slide while the menu is offscreen.
+   Keep the Android panel in place unless a swipe is actively moving it. */
+.mobile-drawer-motion[data-platform='android'] {
+  animation: none;
+  transform: none;
+  will-change: auto;
+  backface-visibility: visible;
+}
+
+.mobile-drawer-backdrop {
+  animation-duration: 180ms;
+  animation-fill-mode: both;
+  animation-timing-function: ease-out;
+}
+
+.mobile-drawer-backdrop[data-state='open'] {
+  animation-name: fitwizard-mobile-backdrop-in;
+}
+
+.mobile-drawer-backdrop[data-state='closed'] {
+  animation-name: fitwizard-mobile-backdrop-out;
+  animation-duration: 140ms;
+}
+
+@keyframes fitwizard-mobile-drawer-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes fitwizard-mobile-drawer-out {
+  from {
+    transform: translate3d(var(--sheet-exit-x, 0px), 0, 0);
+  }
+
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes fitwizard-mobile-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fitwizard-mobile-backdrop-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fitwizard-mobile-drawer-reduced-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fitwizard-mobile-drawer-reduced-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 /* Menu Item Interactive States */
@@ -1668,6 +1806,7 @@
   background-color: var(--aetheric-bg);
   color: var(--aetheric-text);
   font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+  touch-action: pan-y;
 }
 
 .aetheric-drawer--scooped .drag-handle {
@@ -1723,6 +1862,11 @@
 .aetheric-drawer__inner {
   position: relative;
   z-index: 1;
+}
+
+.aetheric-drawer__close-button {
+  top: max(0.25rem, calc(env(safe-area-inset-top, 0px) - 0.125rem)) !important;
+  right: calc(env(safe-area-inset-right, 0px) + 0.875rem) !important;
 }
 
 .aetheric-drawer__profile {
@@ -1882,9 +2026,10 @@
 }
 
 .aetheric-drawer__scroll-area {
-  --aetheric-scroll-fade-size: 0.9rem;
+  --aetheric-scroll-fade-size: 1rem;
   position: relative;
   min-height: 0;
+  touch-action: pan-y;
 }
 
 .aetheric-drawer__scroll-area [data-radix-scroll-area-viewport] {
@@ -1911,86 +2056,109 @@
 }
 
 .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'] {
-  width: 0.4rem;
-  padding: 0.05rem;
+  width: 0.32rem;
+  padding: 0.04rem;
   margin-left: 0.18rem;
+  margin-right: 0.04rem;
   border: 0;
-  background: rgba(87, 61, 126, 0.015);
+  background: linear-gradient(180deg, rgba(255, 131, 211, 0.02), rgba(157, 92, 255, 0.015));
   border-radius: 999px;
-  opacity: 0.18;
+  opacity: 0;
   transition:
-    opacity 180ms ease,
-    background-color 180ms ease,
-    transform 180ms ease;
-  transform: translateX(0.02rem);
+    opacity 220ms ease,
+    background 220ms ease,
+    transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  transform: translateX(0.16rem) scaleX(0.72);
+  transform-origin: right center;
 }
 
 .dark .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'] {
-  background: rgba(255, 255, 255, 0.02);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 131, 211, 0.018));
 }
 
 .aetheric-drawer__scroll-area [data-radix-scroll-area-thumb] {
-  background: rgba(123, 93, 171, 0.16) !important;
+  background: linear-gradient(180deg, rgba(255, 131, 211, 0.18), rgba(157, 92, 255, 0.16)) !important;
   border-radius: 999px;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 0 12px rgba(189, 0, 255, 0.04);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 0 rgba(189, 0, 255, 0);
   transition:
-    background-color 180ms ease,
-    box-shadow 180ms ease,
-    opacity 180ms ease,
-    transform 180ms ease;
-  opacity: 0.42;
+    background 220ms ease,
+    box-shadow 220ms ease,
+    opacity 220ms ease,
+    transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  opacity: 0.24;
+  transform: scaleX(0.86);
+  transform-origin: right center;
 }
 
 .dark .aetheric-drawer__scroll-area [data-radix-scroll-area-thumb] {
-  background: rgba(255, 255, 255, 0.16) !important;
+  background: linear-gradient(180deg, rgba(255, 131, 211, 0.2), rgba(174, 105, 255, 0.18)) !important;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 0 12px rgba(255, 131, 211, 0.05);
-  opacity: 0.4;
+    0 0 0 rgba(255, 131, 211, 0);
+  opacity: 0.26;
 }
 
 .aetheric-drawer:hover .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'],
 .aetheric-drawer:focus-within .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'],
 .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical']:hover,
 .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'][data-state='visible'] {
-  opacity: 0.6;
-  background: rgba(87, 61, 126, 0.05);
-  transform: translateX(0);
+  opacity: 0.72;
+  background: linear-gradient(180deg, rgba(255, 131, 211, 0.07), rgba(157, 92, 255, 0.04));
+  transform: translateX(0) scaleX(1);
 }
 
 .dark .aetheric-drawer:hover .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'],
 .dark .aetheric-drawer:focus-within .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'],
 .dark .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical']:hover,
 .dark .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'][data-state='visible'] {
-  background: rgba(255, 255, 255, 0.045);
+  background: linear-gradient(180deg, rgba(255, 131, 211, 0.08), rgba(174, 105, 255, 0.045));
 }
 
 .aetheric-drawer:hover .aetheric-drawer__scroll-area [data-radix-scroll-area-thumb],
 .aetheric-drawer:focus-within .aetheric-drawer__scroll-area [data-radix-scroll-area-thumb],
 .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical']:hover [data-radix-scroll-area-thumb],
 .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'][data-state='visible'] [data-radix-scroll-area-thumb] {
-  background: rgba(189, 0, 255, 0.42) !important;
+  background: linear-gradient(180deg, rgba(255, 131, 211, 0.78), rgba(157, 92, 255, 0.66)) !important;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 0 16px rgba(189, 0, 255, 0.12);
-  opacity: 0.82;
+    0 0 18px rgba(189, 0, 255, 0.18);
+  opacity: 0.9;
+  transform: scaleX(1);
 }
 
 .dark .aetheric-drawer:hover .aetheric-drawer__scroll-area [data-radix-scroll-area-thumb],
 .dark .aetheric-drawer:focus-within .aetheric-drawer__scroll-area [data-radix-scroll-area-thumb],
 .dark .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical']:hover [data-radix-scroll-area-thumb],
 .dark .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'][data-state='visible'] [data-radix-scroll-area-thumb] {
-  background: rgba(255, 131, 211, 0.42) !important;
+  background: linear-gradient(180deg, rgba(255, 131, 211, 0.82), rgba(174, 105, 255, 0.68)) !important;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    0 0 16px rgba(255, 131, 211, 0.14);
-  opacity: 0.84;
+    0 0 18px rgba(255, 131, 211, 0.2);
+  opacity: 0.92;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aetheric-drawer__scroll-area [data-radix-scroll-area-scrollbar][data-orientation='vertical'],
+  .aetheric-drawer__scroll-area [data-radix-scroll-area-thumb] {
+    transition:
+      opacity 100ms ease,
+      background 100ms ease,
+      box-shadow 100ms ease;
+    transform: none;
+  }
 }
 
 .aetheric-drawer__nav-region {
   padding-bottom: 0.5rem;
+  touch-action: pan-y;
+}
+
+.aetheric-drawer__nav-region.is-drag-selecting {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .aetheric-drawer__nav-link {
@@ -2005,6 +2173,7 @@
   color: rgba(32, 21, 50, 0.7);
   background: transparent;
   border: 1px solid transparent;
+  -webkit-tap-highlight-color: transparent;
   transition:
     transform 160ms ease,
     border-color 160ms ease,
@@ -2045,6 +2214,49 @@
   opacity: 1;
 }
 
+.aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link:hover:not(.is-active):not(.is-drag-preview) {
+  transform: none;
+  color: rgba(32, 21, 50, 0.7);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview),
+.aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview):hover,
+.aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview):active,
+.aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview):focus {
+  transform: none;
+  color: rgba(32, 21, 50, 0.7);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dark .aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link:hover:not(.is-active):not(.is-drag-preview) {
+  color: rgba(255, 255, 255, 0.74);
+  border-color: transparent;
+  background: transparent;
+}
+
+.dark .aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview),
+.dark .aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview):hover,
+.dark .aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview):active,
+.dark .aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview):focus {
+  color: rgba(255, 255, 255, 0.74);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link:hover:not(.is-active):not(.is-drag-preview)::before {
+  opacity: 0;
+}
+
+.aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview)::before {
+  opacity: 0;
+}
+
 .aetheric-drawer__nav-link.is-active {
   color: var(--aetheric-text);
   background: linear-gradient(90deg, rgba(255, 131, 211, 0.16), rgba(189, 0, 255, 0.08) 58%, rgba(189, 0, 255, 0.03));
@@ -2058,6 +2270,30 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 14px 24px rgba(8, 6, 18, 0.26);
+}
+
+.aetheric-drawer__nav-link.is-drag-preview:not(.is-active) {
+  color: var(--aetheric-text);
+  background: linear-gradient(90deg, rgba(255, 131, 211, 0.11), rgba(189, 0, 255, 0.055) 58%, rgba(255, 255, 255, 0.03));
+  border-color: rgba(255, 131, 211, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 20px rgba(72, 46, 118, 0.07);
+}
+
+.dark .aetheric-drawer__nav-link.is-drag-preview:not(.is-active) {
+  background: linear-gradient(90deg, rgba(255, 131, 211, 0.1), rgba(189, 0, 255, 0.07) 58%, rgba(255, 255, 255, 0.035));
+  border-color: rgba(255, 131, 211, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 22px rgba(8, 6, 18, 0.24);
+}
+
+.aetheric-drawer__drag-indicator {
+  background: linear-gradient(180deg, rgba(255, 131, 211, 0.62), rgba(189, 0, 255, 0.5));
+  box-shadow:
+    0 0 12px rgba(255, 131, 211, 0.18),
+    0 0 20px rgba(189, 0, 255, 0.1);
 }
 
 .aetheric-drawer__nav-icon {
@@ -2085,7 +2321,41 @@
   color: var(--aetheric-secondary);
 }
 
+.aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link:hover:not(.is-active):not(.is-drag-preview) .aetheric-drawer__nav-icon {
+  transform: none;
+  color: rgba(32, 21, 50, 0.58);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(87, 61, 126, 0.06);
+  box-shadow: none;
+}
+
+.aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview) .aetheric-drawer__nav-icon {
+  transform: none;
+  color: rgba(32, 21, 50, 0.58);
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(87, 61, 126, 0.06);
+  box-shadow: none;
+}
+
+.aetheric-drawer__nav-link.is-drag-preview:not(.is-active) .aetheric-drawer__nav-icon {
+  color: var(--aetheric-secondary);
+  background: rgba(255, 131, 211, 0.12);
+  border-color: rgba(255, 131, 211, 0.18);
+}
+
 .dark .aetheric-drawer__nav-icon {
+  color: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.dark .aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link:hover:not(.is-active):not(.is-drag-preview) .aetheric-drawer__nav-icon {
+  color: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.dark .aetheric-drawer__nav-region.is-drag-selecting .aetheric-drawer__nav-link.is-drag-origin:not(.is-active):not(.is-drag-preview) .aetheric-drawer__nav-icon {
   color: rgba(255, 255, 255, 0.68);
   background: rgba(255, 255, 255, 0.03);
   border-color: rgba(255, 255, 255, 0.05);
@@ -2496,6 +2766,8 @@
 
   .sheet-glass,
   .backdrop-premium,
+  .mobile-drawer-motion,
+  .mobile-drawer-backdrop,
   .menu-item-interactive,
   .menu-item-interactive::before,
   .drag-handle,
@@ -2504,6 +2776,19 @@
   .aetheric-drawer__nav-icon {
     transition: none !important;
     animation: none !important;
+  }
+
+  .mobile-drawer-motion[data-state='open']:not([data-platform='android']) {
+    animation: fitwizard-mobile-drawer-reduced-in 80ms ease-out both !important;
+  }
+
+  .mobile-drawer-motion[data-state='closed']:not([data-platform='android']) {
+    animation: fitwizard-mobile-drawer-reduced-out 80ms ease-out both !important;
+  }
+
+  .mobile-drawer-backdrop[data-state='open'],
+  .mobile-drawer-backdrop[data-state='closed'] {
+    animation-duration: 80ms !important;
   }
 
   .menu-item-interactive::before {
@@ -2587,4 +2872,148 @@
 
 .animate-bounce-slow {
   animation: bounce-slow 2s infinite;
+}
+
+/* Sheet edge-swipe dismiss affordance (src/components/ui/sheet.tsx).
+   Lives here instead of an inline <style> so the production CSP
+   (style-src without 'unsafe-inline') doesn't block it. */
+@keyframes bounce-right {
+  0%, 100% { transform: translateX(0); opacity: 0.45; }
+  50% { transform: translateX(5px); opacity: 1; }
+}
+
+.animate-bounce-right {
+  animation: bounce-right 1.2s infinite ease-in-out;
+}
+
+/* =====================================================
+   BRAND TICKER ("Holo Ticker")
+   Endless FitWizard name in the header capsule. The lane is a
+   container, so type scales with the space it has (folded phone
+   small, unfolded phone and desktop larger). Hides itself when
+   there is no room.
+   ===================================================== */
+.brand-ticker {
+  position: relative;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  --ticker-a: 270 70% 42%;
+  --ticker-b: 330 80% 42%;
+  --ticker-c: 185 90% 26%;
+}
+
+.dark .brand-ticker {
+  --ticker-a: var(--primary);
+  --ticker-b: var(--secondary);
+  --ticker-c: var(--accent);
+}
+
+.brand-ticker__inner {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.brand-ticker__inner--static {
+  display: flex;
+  justify-content: center;
+}
+
+.brand-ticker__track {
+  display: flex;
+  width: max-content;
+  animation: brand-ticker-slide var(--brand-ticker-duration, 20s) linear infinite;
+  will-change: transform;
+}
+
+.brand-ticker__track[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+.brand-ticker__run,
+.brand-ticker__item {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.brand-ticker__text {
+  font-family: Outfit, sans-serif;
+  font-weight: 500;
+  font-size: clamp(11px, 5.2cqw, 19px);
+  line-height: 1;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  padding-right: 1em;
+  white-space: nowrap;
+  background-image: linear-gradient(
+    90deg,
+    hsl(var(--ticker-a)),
+    hsl(var(--ticker-b)),
+    hsl(var(--ticker-c)),
+    hsl(var(--ticker-a))
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* A real, readable colour for contrast tools and as a fallback; the gradient
+     is painted through the text by making the fill transparent. */
+  color: hsl(var(--ticker-a));
+  -webkit-text-fill-color: transparent;
+  animation: brand-ticker-sweep 7s linear infinite;
+}
+
+.brand-ticker__inner--static .brand-ticker__text {
+  animation: none;
+  padding-right: 0;
+  background-size: 100% 100%;
+}
+
+.brand-ticker__star {
+  font-size: clamp(9px, 4cqw, 14px);
+  line-height: 1;
+  padding-right: 1.2em;
+  color: hsl(var(--ticker-c));
+  opacity: 0.85;
+}
+
+.dark .brand-ticker__text {
+  filter: drop-shadow(0 0 8px hsl(var(--primary) / 0.45));
+}
+
+.brand-ticker__track[data-paused='true'] .brand-ticker__text {
+  animation-play-state: paused;
+}
+
+/* No room (for example beside the wide desktop nav): hide rather than cram */
+@container (max-width: 120px) {
+  .brand-ticker__inner {
+    display: none;
+  }
+}
+
+@keyframes brand-ticker-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes brand-ticker-sweep {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-ticker__track,
+  .brand-ticker__text {
+    animation: none;
+  }
 }

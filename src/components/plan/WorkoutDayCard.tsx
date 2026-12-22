@@ -1,3 +1,5 @@
+import {checkedExercise} from '@/lib/equipmentRules';
+import {EquipmentChecklist,ExerciseSetup} from './ExerciseSetup';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +12,7 @@ import { ExerciseQuickStats } from '@/components/plan/ExerciseQuickStats';
 import type { Plan, ExercisePrescription, Constraint } from '@/types/fitness';
 import { MUSCLE_DATA } from '@/types/fitness';
 import { useTranslation } from 'react-i18next';
+import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 
 const getMuscleGroupColor = (muscle?: string): string => {
   const colors: Record<string, string> = {
@@ -27,14 +30,15 @@ const getMuscleGroupColor = (muscle?: string): string => {
 
 interface WorkoutDayCardProps {
     day: Plan['workoutDays'][0];
+    selections?: Plan['selections'];
     planId: string;
     onSwap: (target: { dayIndex: number; exerciseIndex: number; exercise: ExercisePrescription }) => void;
 }
 
 const getMuscleLabel = (id: string) => MUSCLE_DATA.find(m => m.id === id)?.name || id;
 
-export function WorkoutDayCard({ day, planId, onSwap }: WorkoutDayCardProps) {
-    const { t } = useTranslation();
+export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCardProps) {
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
 
     const primaryMuscle = day.focusTags?.[0];
@@ -51,7 +55,7 @@ export function WorkoutDayCard({ day, planId, onSwap }: WorkoutDayCardProps) {
                         variant="gradient"
                         size="sm"
                         className="gap-2"
-                        onClick={() => navigate(`/workout/${planId}/${day.dayIndex}`)}
+                        disabled={!day.exercises.length} onClick={() => navigate(`/workout/${planId}/${day.dayIndex}`)}
                     >
                         <PlayCircle className="h-4 w-4" />
                         {t('plan.workout_day.start_workout')}
@@ -59,6 +63,8 @@ export function WorkoutDayCard({ day, planId, onSwap }: WorkoutDayCardProps) {
                 </div>
             </CardHeader>
             <CardContent>
+                <EquipmentChecklist items={day.exercises}/>
+                {!day.exercises.length && <p role="status">{t('gear.noMatch')}</p>}
                 {(day.warmUp?.length || day.coolDown?.length) && (
                     <div className="mb-4 space-y-3">
                         {day.warmUp?.length ? (
@@ -153,7 +159,7 @@ export function WorkoutDayCard({ day, planId, onSwap }: WorkoutDayCardProps) {
                                                         <div className="flex items-start gap-2">
                                                             <div className="flex-1">
                                                                 <div className="flex items-center gap-2">
-                                                                    <p className="font-medium">{ex.exercise.name}</p>
+                                                                    <p className="font-medium">{getExerciseDisplayName(ex.exercise, i18n.language)}</p>
 
                                                                     {/* Contraindication warning badge */}
                                                                     {hasContraindications && (
@@ -177,8 +183,9 @@ export function WorkoutDayCard({ day, planId, onSwap }: WorkoutDayCardProps) {
                                                                     )}
                                                                 </div>
                                                                 <p className="text-sm text-muted-foreground">
-                                                                    {ex.exercise.primaryMuscles.map(getMuscleLabel).join(', ')}
+                                                                    {checkedExercise(ex.exercise).primaryMuscles.map(getMuscleLabel).join(', ')}
                                                                 </p>
+                                                                <ExerciseSetup exercise={ex.exercise} selections={selections}/>
                                                                 <ExerciseQuickStats exerciseId={ex.exercise.id} />
                                                             </div>
                                                         </div>

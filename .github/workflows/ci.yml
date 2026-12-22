@@ -8,6 +8,143 @@ on:
   pull_request:
 
 jobs:
+  # A docs-only push must not send every tester an update prompt.
+  android-preview-changes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/preview_b' && github.repository == 'Linkohh/fit-wizardly'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      needed: ${{ steps.compare.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/android-preview-changes.mjs
+
+  android-preview-build:
+    needs: android-preview-changes
+    if: needs.android-preview-changes.outputs.needed == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: Build unsigned Android preview
+        env:
+          ANDROID_PREVIEW_VERSION_CODE: ${{ github.run_number }}
+          VITE_PUBLIC_APP_ORIGIN: https://fitswizardbeta.vercel.app
+          VITE_SUPABASE_URL: ${{ vars.ANDROID_PREVIEW_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.ANDROID_PREVIEW_SUPABASE_ANON_KEY }}
+          # Public value. Crash reports stay off when the variable is unset.
+          VITE_SENTRY_DSN: ${{ vars.ANDROID_PREVIEW_SENTRY_DSN }}
+        run: npm run android:preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-preview
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  # No checkout or project build scripts on the runner holding the signing key.
+  android-preview-sign:
+    needs: [android-preview-build, test, edge-functions, audit]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/preview_b' && github.repository == 'Linkohh/fit-wizardly'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: android-preview-b
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-preview
+      - name: Validate package and align
+        shell: bash
+        run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging app-release-unsigned.apk > manifest.txt
+          grep -F "package: name='com.fitwizardly.app' versionCode='$GITHUB_RUN_NUMBER'" manifest.txt
+          if grep -q '^application-debuggable' manifest.txt; then
+            echo "::error::A debug build cannot be published to the preview channel."
+            exit 1
+          fi
+          "$tools/zipalign" -P 16 4 app-release-unsigned.apk aligned.apk
+      - name: Sign and verify the dedicated preview certificate
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.PREVIEW_KEYSTORE_HEX }}
+          KEY_PASSWORD: ${{ secrets.PREVIEW_KEYSTORE_PASSWORD }}
+        run: |
+          : "${KEYSTORE:?Missing preview keystore in the android-preview-b environment}"
+          : "${KEY_PASSWORD:?Missing preview password in the android-preview-b environment}"
+          umask 077
+          key="$RUNNER_TEMP/preview.p12"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | xxd -r -p > "$key"
+          unset KEYSTORE
+          # Detect damaged or truncated transport before passing it to the Java keystore reader.
+          echo "3d1b6d6a65208723495f559aa6c6d5e520409e4c15f9910822c90f63de914b3a  $key" | sha256sum -c --status || {
+            echo "::error::The encrypted preview keystore does not match the configured signing file."
+            exit 1
+          }
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          apk=FitWizard-preview_b.apk
+          "$signer" sign --ks "$key" --ks-type PKCS12 --ks-key-alias fitwizardpreview \
+            --ks-pass env:KEY_PASSWORD --out "$apk" aligned.apk
+          unset KEY_PASSWORD
+          "$signer" verify --print-certs "$apk" > certificate.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: c04416c88f1e114e45332313f1f79dba5d6a96f6a25f15414f9a2c0a68b96d7c' certificate.txt
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-preview
+          path: FitWizard-preview_b.apk
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  android-preview-publish:
+    needs: [android-preview-sign, e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: publish-android-preview-b
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-preview
+      - name: Publish the permanent APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-android-preview.sh
+
   test:
     runs-on: ubuntu-latest
 
@@ -27,11 +164,11 @@ jobs:
       - name: Install root dependencies
         run: npm ci
 
-      - name: Install server dependencies
-        run: npm --prefix server ci
-
       - name: Lint
         run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
 
       - name: Test client
         run: npm run test:run
@@ -39,8 +176,153 @@ jobs:
       - name: Build client
         run: npm run build
 
-      - name: Test server
-        run: npm --prefix server run test
+  edge-functions:
+    # Deno tests for the delete-account edge function (DEBT-086).
+    runs-on: ubuntu-latest
 
-      - name: Build server
-        run: npm --prefix server run build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test delete-account function
+        run: npx -y deno@2 test --no-config supabase/functions/delete-account/
+
+  audit:
+    # Dependency audit, root only (server/ was removed in #80). Roadmap 4.5.
+    # Fails on high or critical advisories; don't add ignores, fix the dependency.
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Audit root dependencies
+        run: npm audit --audit-level=high
+
+  e2e:
+    # Playwright lifter loop (guest, chromium only). Roadmap 3.5.
+    # Pinned: Playwright 1.59 has no chromium build for ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
+    needs: test
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright (chromium)
+        run: npx playwright test --project=chromium --trace off
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  android:
+    # Android release bundle (roadmap 4.5, Lane H Day 7). Runs on pushes to
+    # main and preview_b, and on PRs from lane-h/* branches (the native lane),
+    # so other lanes' PRs don't spend minutes on it.
+    # Signed only when the ANDROID_KEYSTORE_* secrets exist; otherwise the
+    # .aab is unsigned (fine for CI, not uploadable to Play). See
+    # docs/RELEASE_MOBILE.md.
+    if: github.event_name == 'push' || startsWith(github.head_ref, 'lane-h/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Build web app
+        # Vite bakes these into the bundle, so they must be set here, not at
+        # signing time. They are public values (VITE_*), kept as repository
+        # variables. Without them the bundle compiles but sign-in is off and
+        # native /api calls have no origin: fine for CI, not for Play.
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_PUBLIC_APP_ORIGIN: ${{ vars.VITE_PUBLIC_APP_ORIGIN }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ] || [ -z "$VITE_PUBLIC_APP_ORIGIN" ]; then
+            echo "::warning title=Android bundle not release-ready::VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY or VITE_PUBLIC_APP_ORIGIN is not set as a repository variable. Don't upload this .aab to Play. See docs/RELEASE_MOBILE.md."
+          fi
+          npm run build
+
+      - name: Sync Capacitor (Android)
+        run: npx cap sync android
+
+      - name: Write signing config (if secrets are set)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::notice title=Unsigned Android build::ANDROID_KEYSTORE_* secrets are not set, so the .aab is unsigned. See docs/RELEASE_MOBILE.md."
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/fitwizard-release.jks
+          {
+            echo "storeFile=fitwizard-release.jks"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+          } > android/keystore.properties
+
+      - name: Build release bundle
+        working-directory: android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/keystore.properties android/fitwizard-release.jks
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14

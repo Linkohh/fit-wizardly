@@ -1,3 +1,4 @@
+import { format } from 'date-fns';
 import { Exercise, MuscleGroup } from '@/types/fitness';
 
 const DAY_MUSCLE_MAP: Record<number, MuscleGroup[]> = {
@@ -21,7 +22,7 @@ export function getExerciseOfTheDay(exercises: Exercise[]): Exercise | null {
     if (!exercises.length) return null;
 
     const today = new Date();
-    const dateString = today.toISOString().split('T')[0];
+    const dateString = format(today, 'yyyy-MM-dd');
     const dayOfWeek = today.getDay();
 
     // specific seed for the day

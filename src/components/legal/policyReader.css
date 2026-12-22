@@ -1,0 +1,44 @@
+.policy-reader [role="note"] > div {
+  padding-inline-start: 0;
+}
+
+.policy-reader :is(p, li, [role="note"] > div) {
+  font-size: max(1rem, 16px);
+  line-height: 1.6;
+  color: hsl(var(--foreground));
+}
+
+.policy-reader section {
+  margin-top: 1.75rem;
+  border-top: 1px solid hsl(var(--border));
+  padding-top: 1.5rem;
+}
+
+.policy-reader h3 {
+  font-size: clamp(1.125rem, 2vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.35;
+  scroll-margin-top: 1rem;
+}
+
+.policy-reader :is(p, ul, li) {
+  margin-block: 1rem 0;
+}
+
+.policy-reader ul {
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+
+.policy-reader li::marker {
+  color: hsl(var(--primary));
+}
+
+.policy-reader a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}

@@ -1,7 +1,212 @@
 {
+    "gear": {
+        "choose": "Select your stations or cable attachments below the equipment card.",
+        "stations": "Keep what you have",
+        "low_pulley": "Low pulley",
+        "high_pulley": "High pulley",
+        "dual_pulley": "Dual pulleys",
+        "row_seat": "Row seat + handle",
+        "rope_handle": "Rope attachment",
+        "single_handle": "Handles",
+        "bar_handle": "Straight bar",
+        "incline_bench_support": "Adjustable incline",
+        "mini_band": "Mini band",
+        "ab_wheel": "Ab wheel",
+        "stability_ball": "Stability ball",
+        "leg_press_station": "Leg press",
+        "leg_curl_station": "Seated leg curl",
+        "lying_curl_station": "Lying leg curl",
+        "leg_extension_station": "Leg extension",
+        "chest_press_station": "Chest press",
+        "lat_station": "Lat pulldown",
+        "smith_station": "Smith machine",
+        "calf_station": "Seated calf machine",
+        "shoulder_station": "Shoulder press",
+        "pec_station": "Pec deck",
+        "row_station": "Row machine",
+        "bodyweight": "Bodyweight",
+        "cables": "Cable machine",
+        "machines": "Machines",
+        "band": "Resistance band",
+        "bench": "Bench",
+        "pullup_bar": "Pull-up bar",
+        "barbell": "Barbell",
+        "squat_rack": "Rack",
+        "dumbbells": "Dumbbells",
+        "kettlebells": "Kettlebell",
+        "checklist": "Equipment checklist",
+        "noMatch": "No verified match for part of this plan. Check your equipment or change your muscle selection.",
+        "unverified": "Setup unverified. Check the instructions or swap before starting.",
+        "unavailable": "Outside your current setup. Swap before starting.",
+        "broader": "Include other movements for the same muscles",
+        "sameMuscle": "Same target muscle. Movement or equipment may change.",
+        "sameMovement": "Similar movement with shared equipment",
+        "exclude": "Avoid {{tool}} for the rest of today’s workout",
+        "permanent": "Also update my plan",
+        "failed": "Couldn’t swap. Check your current workout.",
+        "changed": "Exercise changed",
+        "undo": "Undo",
+        "undoExpired": "Workout changed. Swap again to adjust.",
+        "busy": "Machine busy? Swap exercise",
+        "prepare": "Get ready with {{tools}}.",
+        "bench_press_setup": "Flat bench with barbell supports",
+        "seated_cable_row_setup": "Low pulley, seated row bench and close-grip handle",
+        "face_pull_setup": "Adjustable pulley with rope attachment",
+        "cable_shrugs_setup": "Low pulley with straight bar",
+        "incline_dumbbell_press_setup": "Incline bench and dumbbells"
+    },
+    "exerciseGuide": {
+        "moreDetails": "Details",
+        "searchPrivacy": "Search privacy",
+        "loadDemo": "Load demo",
+        "wgerDemoNotice": "Loading this video shares the exercise and your IP address with wger.",
+        "walkthrough": "Step guide",
+        "previousStep": "Previous step",
+        "nextStep": "Next step",
+        "findDemo": "Open a step guide and look for related demos on CrossFitOS by exercise name.",
+        "demoSearchNotice": "Search CrossFitOS by movement name. Playing a result shares your IP address with CrossFitOS.",
+        "demoSearch": "Movement name",
+        "searchDemos": "Search",
+        "chooseDemo": "Choose a related demo. Equipment and movement may differ from the instructions below.",
+        "noDemoMatches": "No matches. Try a shorter name, like “squat”.",
+        "changeDemo": "Change",
+        "retryDemo": "Retry",
+        "invalidDemoSearch": "Use 2–80 characters and a movement name only.",
+        "demoNotice": "Loading this demo shares the exercise and your IP address with CrossFitOS.",
+        "demoUnavailable": "Demo unavailable. You can still follow the instructions below.",
+        "textCredit": "Text",
+        "creditsource": "Source",
+        "creditcreator": "Creator",
+        "creditoriginal": "Original work",
+        "englishFallback": "Instructions in English",
+        "primary": "Primary muscles",
+        "secondary": "Secondary muscles",
+        "unspecified": "Not specified",
+        "aliases": "Also known as",
+        "equipment": "Equipment",
+        "noEquipment": "No equipment metadata",
+        "noRelated": "No related exercises are available from the active library source yet.",
+        "closeDetails": "Close exercise details",
+        "removeFavorite": "Remove from favorites",
+        "addFavorite": "Add to favorites",
+        "anatomy": "Muscle map",
+        "brand": "Fallback",
+        "wger": "Image",
+        "override": "Curated",
+        "front": "Front",
+        "back": "Back",
+        "showFront": "Show front muscle map",
+        "showBack": "Show back muscle map",
+        "credits": "Source and license",
+        "imageCredit": "Image",
+        "localSource": "Local backup dataset",
+        "synced": "Last synced",
+        "adaptation": "Fit Wizardly formats and adapts exercise text. Adaptations use the source license linked below.",
+        "sourceCredits": "See the source for contributor details.",
+        "unknownLicense": "License information unavailable.",
+        "left": "Left",
+        "center": "Center",
+        "right": "Right",
+        "speed": "Speed",
+        "replay": "Replay",
+        "previousImage": "Previous image",
+        "nextImage": "Next image",
+        "imageCount": "Image {{current}} of {{total}}",
+        "positions": "Positions",
+        "video": "Video",
+        "angle": "Camera angle",
+        "source": "Original description",
+        "how": "How to perform",
+        "tip": "Form tip",
+        "more": "Full instructions",
+        "missing": "Instructions are unavailable for this exercise.",
+        "demo": "{{name}} demonstration",
+        "start": "Start",
+        "peak": "Peak position",
+        "muscles": "Muscles worked",
+        "info": "Exercise information",
+        "related": "Related exercises",
+        "mistakes": "Common mistakes",
+        "setup": "Set up",
+        "lower": "Lower",
+        "return": "Return",
+        "open": "Jump out",
+        "close": "Jump in",
+        "drive": "Bring one knee forward",
+        "switch": "Switch sides",
+        "pushup": "Do a push-up",
+        "jump": "Jump",
+        "liftHips": "Lift your hips",
+        "pressOut": "Press outward",
+        "1748a": "Sit against the backrest with your feet supported and the pads against your outer thighs.",
+        "1748b": "Press your legs apart slowly and pause at a comfortable width.",
+        "1748c": "Bring your legs back together under control.",
+        "1748tip": "Keep your hips and back against the seat.",
+        "1748error": "Rocking your torso to move the pads or letting the weight drop.",
+        "132a": "From standing, squat down and place your hands on the floor.",
+        "132b": "Jump your feet back to a plank. Lower your chest, then press back up.",
+        "132c": "Bring your feet back toward your hands, then jump straight up.",
+        "132tip": "Land softly with your knees slightly bent.",
+        "132error": "Letting your hips drop during the push-up.",
+        "265a": "Lie on your back with knees bent and feet flat on the floor.",
+        "265b": "Press into your feet and lift until your knees, hips and shoulders line up.",
+        "265c": "Lower your hips slowly to the floor.",
+        "265tip": "Keep both feet planted throughout the movement.",
+        "265error": "Arching your lower back to lift higher.",
+        "713a": "Face the wall and place both hands on it at shoulder height.",
+        "713b": "Bend your elbows and lean your chest toward the wall.",
+        "713c": "Press against the wall to straighten your arms.",
+        "713tip": "Move your shoulders and hips together.",
+        "713error": "Reaching forward with your chin.",
+        "203a": "Hold the dumbbell close to your chest with feet shoulder-width apart.",
+        "203b": "Bend your knees and move your hips back into a squat.",
+        "203c": "Rise to standing, keeping your knees slightly bent.",
+        "203tip": "Keep your back straight and look ahead.",
+        "203error": "Letting the dumbbell drift away from your chest.",
+        "73a": "Lie on the bench with eyes under the bar and feet planted.",
+        "73b": "Grip just outside shoulder width and lower the bar slowly to your chest.",
+        "73c": "Press the bar back up with control.",
+        "73tip": "Have a spotter assist with heavy weights.",
+        "73error": "Bouncing the bar off your chest.",
+        "1551a": "Start in a high plank with hands just wider than your shoulders.",
+        "1551b": "Bend your elbows and lower your chest toward the floor.",
+        "1551c": "Press through your hands to return to the plank.",
+        "1551tip": "Keep a straight line from head to heels.",
+        "1551error": "Letting your hips sag or rise ahead of your chest.",
+        "320a": "Stand with feet together and arms at your sides.",
+        "320b": "Jump your feet apart as you raise your arms overhead.",
+        "320c": "Jump back to feet together as you lower your arms.",
+        "320tip": "Move your arms and legs together.",
+        "320error": "Landing with locked knees.",
+        "996a": "Start in a high plank with hands under shoulders.",
+        "996b": "Draw one knee toward your chest.",
+        "996c": "Extend that leg back as the other knee comes forward.",
+        "996tip": "Keep your shoulders over your hands.",
+        "996error": "Lifting your hips as you switch legs."
+    },
+    "android_update": {
+        "check": "Check for Updates",
+        "checking": "Checking for updates…",
+        "current": "FitWizard is up to date.",
+        "failed": "Couldn’t check for updates. Check your connection and try again in a few minutes.",
+        "title": "FitWizard update available",
+        "description": "Preview build {{build}} is ready. Download the APK, then open it to install the update.",
+        "later": "Later",
+        "update": "Update now"
+    },
+    "analytics": {
+        "header": {
+            "title": "Analytics Command Center",
+            "subtitle": "Training signals for what changed, what matters, and your next best training move."
+        },
+        "weekly_notes": {
+            "title": "Weekly notes",
+            "description": "A weekly readout in plain language."
+        }
+    },
     "app": {
         "name": "FitWizard",
-        "tagline": "Your AI-Powered Workout Companion"
+        "tagline": "Science-based workout plans, built around you."
     },
     "nav": {
         "home": "Home",
@@ -25,9 +230,7 @@
         "full": "Full",
         "potential": "Potential",
         "description": "Craft the perfect workout plan tailored to your goals.",
-        "intelligent": "Intelligent",
-        "personalized": "personalized",
-        "effective": "undeniably effective",
+        "tagline": "Science-based workout plans, built around you.",
         "start": "Start Your Evolution",
         "view_plan": "View Current Plan",
         "enable_motion_tilt": "Enable Motion Tilt",
@@ -48,11 +251,11 @@
             "handoff": {
                 "title": "Add FitWizard to your Home Screen",
                 "description": "Launch faster, keep the workout flow cleaner, and open FitWizard with less browser chrome.",
-                "primary": "Open Safari Share",
-                "helper": "Then choose Add to Home Screen in Safari."
+                "primary": "Show me how",
+                "helper": "Three quick steps in Safari."
             },
             "steps": {
-                "view_more": "Tap View More if Add to Home Screen is not visible.",
+                "share_button": "Tap the Share button in Safari’s toolbar. If you don’t see it, tap ••• first.",
                 "add_home": "Choose Add to Home Screen.",
                 "open_as_app": "Keep Open as Web App on, then tap Add."
             }
@@ -61,11 +264,11 @@
             "handoff": {
                 "title": "Add FitWizard to your Home Screen",
                 "description": "Keep FitWizard one tap away without leaving the iPhone browser flow you already use.",
-                "primary": "Open Share Menu",
-                "helper": "Then choose Add to Home Screen."
+                "primary": "Show me how",
+                "helper": "Three quick steps in Chrome."
             },
             "steps": {
-                "open_menu": "Open the share menu.",
+                "share_button": "Tap the Share button next to the address bar.",
                 "choose_add": "Choose Add to Home Screen.",
                 "confirm": "Confirm the FitWizard icon."
             }
@@ -130,7 +333,7 @@
             }
         },
         "trainer_mode": {
-            "title": "Trainer Mode",
+            "title": "Coach Mode",
             "description": "Manage clients and assign customized plans",
             "detail": {
                 "benefits": [
@@ -138,7 +341,7 @@
                     "Create and assign customized plans in minutes",
                     "Track client progress and workout adherence over time"
                 ],
-                "how_it_works": "Switch to Trainer Mode to unlock the coach dashboard. Add clients, generate personalized plans based on their individual goals and equipment, and monitor their workout completion. Add private notes only you can see.",
+                "how_it_works": "Switch to Coach Mode to unlock the coach dashboard. Add clients, generate personalized plans based on their individual goals and equipment, and monitor their workout completion. Add private notes only you can see.",
                 "example": "Managing 10 clients? Create unique programs for each based on their goals — strength for Alex, hypertrophy for Sam, general fitness for Jordan — all from one intuitive interface."
             }
         },
@@ -154,7 +357,7 @@
     },
     "wizard": {
         "title": "Create Your Workout Plan",
-        "eyebrow": "Coach-built intake",
+        "eyebrow": "Guided setup",
         "estimate": "About 2 minutes",
         "subtitle": "Answer six focused questions and we will shape a realistic training plan around your goals, schedule, equipment, and limitations.",
         "step_counter": "Step {{current}} of {{total}}",
@@ -171,6 +374,16 @@
             "next": "Next",
             "generate": "Generate Plan"
         },
+        "start_over": {
+            "button": "Start Over",
+            "title": "Start Over?",
+            "description": "This will clear all your current selections (Goal, Equipment, Muscles) and return you to the beginning.",
+            "question": "Are you sure you want to continue?",
+            "cancel": "Cancel",
+            "confirm": "Yes, Start Over",
+            "toast_title": "Wizard Reset",
+            "toast_description": "Ready for a fresh start! 🚀"
+        },
         "progress": "{{percent}}% complete",
         "toast": {
             "success_title": "Plan Generated!",
@@ -179,7 +392,7 @@
             "error_description": "Failed to generate plan. Please try again."
         },
         "goal": {
-            "personalize_badge": "Coach-guided intake",
+            "personalize_badge": "Personalize your plan",
             "lets_know_you": "Let's get to know you",
             "name_on_plan": "Your name will appear on your personalized workout plan",
             "first_name": "First Name",
@@ -202,7 +415,7 @@
             "experience_subtitle": "We use this to match recovery demand, weekly volume, and how advanced the plan should feel.",
             "selected_label": "Selected",
             "personalize_title": "Make it personal",
-            "personalize_helper": "Add your name, a short goal note, or coach notes without crowding the core training decisions.",
+            "personalize_helper": "Add your name or a short goal note without crowding the core training decisions.",
             "personalize_toggle": "Add personal details",
             "options": {
                 "strength": {
@@ -267,8 +480,8 @@
         "review": {
             "title": "Review Your Plan",
             "subtitle": "Confirm your selections before generating",
-            "coach_summary": "Coach summary",
-            "coach_summary_copy": "Scan the prescription like a coach would: confirm the goal, weekly commitment, equipment, muscle focus, and any guardrails before the plan is generated.",
+            "coach_summary": "Plan summary",
+            "coach_summary_copy": "Check the goal, weekly commitment, equipment, muscle focus, and any guardrails before the plan is generated.",
             "personalized_plan": "Personalized Workout Plan",
             "goal_experience": "Goal & Experience",
             "goal_experience_detail": "This sets the training emphasis, recovery demand, and the phase we recommend first.",
@@ -299,8 +512,10 @@
             "selected_count": "{{count}} muscle groups selected",
             "selected_empty": "Choose at least one focus area to shape the split.",
             "equipment_title": "Available tools",
-            "coaching_note_title": "Coach note",
-            "coaching_note_copy": "Your selections here drive exercise choice, weekly volume, and how each day in the split is balanced."
+            "coaching_note_title": "How this works",
+            "coaching_note_copy": "Your selections here drive exercise choice, weekly volume, and how each day in the split is balanced.",
+            "auto_pick": "Let FitWizard choose",
+            "auto_pick_hint": "Picks a balanced full-body focus. You can change it on the map."
         },
         "equipment": {
             "title": "What equipment do you have?",
@@ -316,6 +531,7 @@
             "subtitle": "Flag anything that should shape the plan before we choose exercises or weekly volume.",
             "clear_selections": "Clear selections",
             "no_constraints": "No restrictions selected yet. We can use the full exercise pool.",
+            "no_injuries_continue": "No injuries, continue",
             "count_one": "{{count}} restriction will guide exercise filtering",
             "count_other": "{{count}} restrictions will guide exercise filtering",
             "selected": "(selected)"
@@ -333,13 +549,16 @@
         }
     },
     "plan": {
+        "export_not_saved": "PDF not saved. Try again and choose where to keep it.",
         "title": "Your Workout Plan",
         "export": "Export PDF",
+        "mrv_warning": "Volume warning: you may be above MRV this week.",
+        "split_recommendation": "Split recommendation: ",
         "noplan": {
             "title": "No Plan Generated Yet",
             "description": "Create your personalized workout plan using the wizard.",
             "cta": "Start Wizard",
-            "kicker": "PREMIUM COACH INTAKE",
+            "kicker": "GUIDED SETUP",
             "headline": "Build a plan that actually fits your life",
             "coach_copy": "Answer a few focused questions and get a training plan shaped around your goal, weekly schedule, equipment, and limitations.",
             "time_to_plan": "Takes about 2 minutes",
@@ -409,15 +628,21 @@
             "coaching_cues": "Coaching Cues",
             "why_exercise": "Why this exercise?",
             "sets": "{{count}} sets",
-            "reps": "{{count}} reps",
+            "reps": "{{range}} reps",
             "rir": "RIR {{count}}",
-            "rest": "{{count}}s rest"
+            "rest": "{{seconds}}s rest"
         },
         "exercise_swap": {
             "title": "Swap Exercise",
             "description": "Replace <1>{{name}}</1> with an alternative exercise",
             "search_placeholder": "Search exercises...",
             "no_matches": "No matching exercises found",
+            "best_title": "Best alternatives",
+            "search_results": "Search results",
+            "browse_all": "Browse all alternatives",
+            "show_best_only": "Show best only",
+            "loading": "Loading exercises...",
+            "load_error": "Could not load the exercise list. Please try again in a moment.",
             "swap_button": "Swap Exercise",
             "variation_headings": {
                 "regression": "Easier Options",
@@ -444,6 +669,105 @@
         "confirm": "Confirm"
     },
     "exercises": {
+        "library": {
+            "title": "Exercise library",
+            "subtitle": "Search by name, muscle or equipment. Your favorites and exercises that fit your setup come first.",
+            "showing": "Showing {{shown}} of {{total}} exercises",
+            "search": {
+                "placeholder": "Search exercises or muscles",
+                "label": "Search exercise library"
+            },
+            "filters": {
+                "title": "Find exercises",
+                "muscle_label": "Filter by muscle",
+                "muscle_placeholder": "Muscle",
+                "all_muscles": "All muscles",
+                "equipment_label": "Filter by equipment",
+                "equipment_placeholder": "Equipment",
+                "all_equipment": "All equipment",
+                "category_label": "Filter by category",
+                "category_placeholder": "Category",
+                "all_categories": "All categories",
+                "favorites": "Favorites",
+                "fits_setup": "Fits my setup",
+                "more": "More filters",
+                "fewer": "Fewer filters",
+                "clear": "Clear",
+                "clear_label": "Clear exercise library filters"
+            },
+            "list": {
+                "heading": "Exercises",
+                "show_more": "Show more exercises",
+                "empty_title": "No exercises matched",
+                "empty_description": "Try a different word, or clear a filter.",
+                "no_favorites_title": "No favorites yet",
+                "no_favorites_description": "Tap the heart on an exercise to save it here."
+            },
+            "online": {
+                "title": "Also found online",
+                "subtitle": "These are not in the built-in library yet.",
+                "searching": "Searching online..."
+            },
+            "mine": {
+                "title": "My exercises",
+                "description": "Your own exercises stay on this device and work offline.",
+                "add": "Add custom exercise",
+                "close": "Close composer",
+                "empty": "You have not created any custom exercises yet.",
+                "no_match": "No custom exercises match the current filters yet.",
+                "name_label": "Exercise name",
+                "name_placeholder": "Kettlebell anti-rotation row",
+                "description_label": "Description",
+                "description_placeholder": "Short coaching note",
+                "muscle_label": "Primary muscle",
+                "muscle_placeholder": "Select a muscle",
+                "equipment_label": "Equipment",
+                "equipment_placeholder": "Select equipment",
+                "cues_label": "Cues",
+                "cues_placeholder": "Brace core, keep elbow tucked",
+                "local_note": "Custom exercises stay on this device and remain available even if the live catalog is unavailable.",
+                "default_cue": "Custom movement",
+                "save": "Save custom exercise"
+            },
+            "toast": {
+                "refreshed": "Exercise library updated",
+                "refresh_failed": "Refresh failed. Your saved exercises are still available.",
+                "name_required": "Custom exercise name is required",
+                "saved": "Custom exercise saved"
+            },
+            "status": {
+                "summary": "Library status",
+                "summary_refresh_unavailable": "Library status (refresh unavailable)",
+                "backup_title": "Backup boot sequence active",
+                "backup_description": "You can use saved exercises while the library updates.",
+                "live_title": "Live catalog available",
+                "live_description": "Your library is up to date.",
+                "source_title": "Updates",
+                "stale": "Stale",
+                "yes": "Yes",
+                "no": "No",
+                "sync_status": "Sync status",
+                "last_synced": "Last synced",
+                "never": "Never",
+                "refresh": "Refresh catalog",
+                "error_title": "Live refresh unavailable",
+                "error_description": "You can still use the saved library. Try refreshing again later.",
+                "issue_title": "Catalog refresh issue",
+                "reason_http": "The exercise service answered with an error (HTTP {{code}}).",
+                "reason_timeout": "The exercise service took too long to answer.",
+                "reason_network": "Could not reach the exercise service. Check your connection.",
+                "reason_incomplete": "The exercise list came back incomplete.",
+                "reason_invalid": "The exercise service sent data that did not look right.",
+                "reason_unknown": "The refresh did not finish."
+            },
+            "card": {
+                "open": "Open {{name}}",
+                "favorite_add": "Add to favorites",
+                "favorite_remove": "Remove from favorites",
+                "fallback_description": "Open this exercise for instructions.",
+                "open_details": "Open details"
+            }
+        },
         "filters": {
             "title": "Filters",
             "category_placeholder": "Category",
@@ -514,9 +838,11 @@
         "sign_in": "Sign In",
         "help_heading": "Help & Resources",
         "documentation": "Documentation",
-        "browse_exercises": "Browse Exercises"
+        "browse_exercises": "Browse Exercises",
+        "about": "About FitWizard"
     },
     "header": {
+        "intake_mode": "Guided setup",
         "logo_tooltip": "Your path to peak fitness potential",
         "theme": {
             "light": "Light",
@@ -524,7 +850,7 @@
             "system": "System",
             "label": "Theme"
         },
-        "trainer_mode": "Trainer Mode",
+        "trainer_mode": "Coach Mode",
         "mobile_drawer": {
             "guest_name": "Guest User",
             "guest_subtitle": "Local Account",
@@ -537,6 +863,13 @@
             "user_subtitle": "Personal training mode",
             "footer_brand": "FitWizard",
             "footer_caption": "Quick Controls"
+        },
+        "quick_links": {
+            "label": "About and help",
+            "about": "About",
+            "help": "Help",
+            "legal": "Legal",
+            "new": "New"
         }
     },
     "footer": {
@@ -545,7 +878,16 @@
         "terms": "Terms of Service",
         "how_to_use": "How to Use",
         "privacy": "Privacy Policy",
-        "medical": "Medical Disclaimer"
+        "medical": "Medical Disclaimer",
+        "about": "About",
+        "copyright_short": "© {{year}} FitWizard",
+        "made_with_before": "Made with",
+        "made_with_after": "for lifters",
+        "love": "love",
+        "privacy_short": "Privacy",
+        "terms_short": "Terms",
+        "guide_short": "Guide",
+        "disclaimer_short": "Disclaimer"
     },
     "notfound": {
         "title": "Looks Like You've Gone Off-Track",
@@ -555,6 +897,34 @@
         "popular": "Popular destinations:",
         "create_plan": "Create Plan",
         "exercise_library": "Exercise Library"
+    },
+    "notifications": {
+        "rest_end_body": "Rest over. Time for your next set.",
+        "reminder_body": "Time to train. Your workout is ready.",
+        "reminders_title": "Workout reminders",
+        "reminders_description": "A reminder on your training days, at the time you choose.",
+        "reminders_toggle": "Remind me on training days",
+        "reminders_days": "Days",
+        "reminders_no_days": "Pick at least one day to get reminders.",
+        "reminders_time": "Time",
+        "reminders_blocked": "Your phone is blocking FitWizard's notifications, so these reminders won't show.",
+        "reminders_allow": "Allow notifications",
+        "permission_denied": "Notifications are off for FitWizard. Turn them on in your phone's Settings."
+    },
+    "emptyStates": {
+        "start_workout": "Start today's workout",
+        "create_plan": "Create a plan",
+        "history": {
+            "message": "Your finished workouts will show up here."
+        },
+        "analytics": {
+            "message": "Log two workouts to see your trends."
+        },
+        "nutrition": {
+            "message": "Nothing logged today.",
+            "message_other_day": "Nothing logged on this day.",
+            "action": "Log a meal"
+        }
     },
     "error": {
         "title": "Something went wrong",
@@ -625,29 +995,562 @@
             "title": "Medical Disclaimer",
             "warning_title": "Critical Warning",
             "warning_text": "FitWizard is NOT a doctor. The generated workouts are for educational purposes only.",
-            "content_p1": "The content provided by FitWizard, including workout plans, nutritional suggestions, and chat responses, is for educational and entertainment purposes only and is not intended as medical advice.",
+            "content_p1": "The content provided by FitWizard, including workout plans, nutrition estimates and exercise demonstrations, is for educational and informational purposes only and is not medical advice.",
             "content_p2": "Always consult a qualified healthcare professional before starting any new exercise program, especially if you have pre-existing health conditions, injuries, or concerns.",
             "content_p3": "By using FitWizard, you acknowledge that you are responsible for your own health decisions and that the creators of this application are not liable for any injuries or health issues that may result from following generated workout plans."
         },
+        "draft": {
+            "title": "Draft for review",
+            "text": "These documents are pending legal review and may change before publication. The effective date has not been set.",
+            "dates": "Last revised December 22, 2026"
+        },
         "privacy": {
-            "title": "Local-First Privacy Policy",
-            "data_stays_title": "Your Data Stays Here",
-            "data_stays_text": "We do not store your health data on our servers. It lives 100% on your device.",
-            "what_we_store": "What We Store Locally",
-            "what_we_store_text": "Your workout preferences, generated plans, and any personal notes you add are stored in your browser's local storage. This data never leaves your device unless you explicitly export it.",
-            "analytics": "Analytics",
-            "analytics_text": "We use anonymous, privacy-respecting analytics to understand how the app is used. No personal health data is ever transmitted."
+            "title": "Privacy Policy",
+            "policy_link": "Privacy policy",
+            "summary": {
+                "title": "Scope and key privacy choices",
+                "p1": "This Privacy Policy explains how FitWizard handles personal information on the web and in its mobile apps. You can plan and record workouts without an account. In guest mode, your training records remain on your device.",
+                "p2": "Signing in enables cloud synchronization. Health and fitness records, including ones you created as a guest, such as nutrition entries, body measurements and recovery assessments, are uploaded only after you also agree on a separate screen.",
+                "p3": "Crash reporting, usage analytics and third-party food searches are optional and off by default. You control each separately. We do not sell personal information, display ads or track you across other apps or websites."
+            },
+            "collect": {
+                "title": "Information we collect",
+                "intro": "The information FitWizard processes depends on your account status and the features you use.",
+                "training": "Training data: workout plans, workout logs (sets, reps, weight and effort), a workout in progress, personal records, your current week and your preferred weight unit.",
+                "nutrition": "Nutrition data: the meals and foods you log, with calories and macros, and your nutrition profile (age, sex, height, weight, activity level, goal and water goal), targets, custom foods, favourite foods and saved meals.",
+                "body": "Body and recovery data: body measurements (such as body weight, body-fat percentage and tape measurements) and daily readiness check-ins (ratings for sleep quality, muscle soreness, energy and stress).",
+                "progress": "Progress and library data: achievements, badges and streaks, custom exercises you create, favourite exercises, collections, filter presets, recently viewed exercises and library settings. When you are signed in, we also record which exercises you view.",
+                "setup": "Setup answers: your answers in the plan wizard (goal, experience, equipment, muscles, schedule, and limits such as avoiding overhead work) and in onboarding (avatar, role and interests).",
+                "account": "Account data, if you sign in: your email address and a profile with a display name (taken from your email address) and your timezone. To sign in, we email you a link and a 6-digit code. The code is used once and is not stored by the app.",
+                "settings": "Preferences include your privacy choices, language and theme. Synchronization metadata identifies changed records and the time of each change, separately from the records’ contents.",
+                "technical": "Our hosting provider receives your IP address and details about your browser or device when it handles a request.",
+                "not_collected": "FitWizard does not access your location, contacts, camera, photos, or health records from other apps.",
+                "notes": "Notes and other text: anything you type into notes, names of custom exercises or foods, or search boxes. Please do not enter information you do not want stored.",
+                "motion": "Device motion: on phones, the welcome screen can use the motion sensor for a tilt effect, after any permission your device requires. Motion readings are not stored or sent anywhere."
+            },
+            "storage": {
+                "title": "Storage and synchronization",
+                "device": "On your device: in the app's own storage (IndexedDB in a browser, app storage files on iPhone and Android) and, for small settings, in browser storage. FitWizard adds no encryption of its own; your device's protections, such as a screen lock, apply.",
+                "session": "Your sign-in: when you sign in, a sign-in token from our authentication provider (Supabase) is saved on your device so you stay signed in after you close the app or browser. In a browser it's kept in this site's local storage; in the iPhone and Android apps it's kept in the app's private preferences. It identifies your session only and holds no workout or health data. Signing out deletes it from your device.",
+                "cloud": "When you sign in, Supabase stores your synchronized records in a cloud database. Access rules restrict each account to its own records. Health and fitness records reach that database only after you agree on the separate consent screen. You may ask us which region hosts the database.",
+                "sync": "The timing below applies to health and fitness records once you have agreed to back them up. What syncs: your plans, workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises and favourite exercises. The app syncs when you sign in, when your device comes back online, when you return to the app, and shortly after each change. Nothing is sent while you are offline or signed out; changes made while signed out are sent the next time you sign in.",
+                "first_sign_in": "The first time you sign in on a device, the app keeps your account's copy of any record that exists in both places, and uploads only the records that exist only on that device.",
+                "sign_out": "Signing out: the app syncs one last time, warns you if any changes haven't been backed up yet, and then erases your training data from the device. Your account keeps the synced copy.",
+                "transfers": "Our service providers include companies based in the United States, and FitWizard is operated from the United States. If you use it from another country, your information is processed in the United States and possibly other countries, whose data protection laws may differ from yours. You may ask us what safeguards apply to a particular provider."
+            },
+            "recipients": {
+                "title": "Service providers and disclosures",
+                "intro": "The following providers receive information in connection with the features described below.",
+                "supabase": "Supabase runs accounts, sign-in emails and the cloud database. It receives your email address, profile and synced data when you sign in.",
+                "vercel": "Vercel Inc. hosts our website and server functions. It receives your IP address and device details with each request. If you enable “Share anonymous usage statistics” on the web, Vercel Web Analytics also processes the page and referrer addresses, browser, operating system, device type and approximate country. It counts visits using a daily rotating identifier without setting cookies. This analytics feature does not run in the native iOS or Android apps.",
+                "open_food_facts": "Open Food Facts provides food search, only if you turn on food lookup. It receives the barcode or search text and your IP address. Without food lookup, nothing is sent.",
+                "wger": "Our servers download the exercise catalogue from wger. We search it on your device. Exercise images load directly from wger, which receives your IP address. Videos are optional. Loading a wger video shares the exercise and your IP address with wger.",
+                "crossfitos": "You can read the steps without a demo. When you choose Load demo, our server can request a movement or search CrossFitOS by exercise name. Searches you submit also go to CrossFitOS. Your device loads media directly from CrossFitOS, which receives your IP address and the requested movement. We do not save a demo preference.",
+                "api_ninjas": "When local matches are limited, our servers may send your search text to API Ninjas for extra suggestions. API Ninjas also supplies daily quotes.",
+                "sentry": "If you enable “Send crash reports,” Sentry (Functional Software, Inc.) receives error messages, stack traces, the affected screen area, app version, browser, operating system and page path without query parameters. Reports exclude names, email addresses, account IDs, cookies and fitness or nutrition records. Sentry receives your IP address during transmission.",
+                "posthog": "If you enable “Share anonymous usage statistics,” PostHog EU Cloud (Frankfurt, Germany) receives screen and feature events. These may include your goal type, training frequency, exercise count, session length and platform. Events exclude names, email addresses, account IDs, measurements, weights, repetitions, recovery answers and meal contents. We remove query strings, identifiers and invitation codes from page paths. PostHog receives your IP address during transmission. A random device identifier groups events until you disable analytics. Session recording, automatic click tracking and surveys are disabled.",
+                "app_stores": "Apple and Google distribute the app and collect their own data under their own policies. Workout reminders and rest-timer alerts in the iPhone and Android apps are local notifications: the app schedules them on your device, only after you allow notifications, and nothing about them leaves your device. Your reminder settings stay on the device and are not synced.",
+                "off_features": "Social circles and the coach portal are switched off and collect nothing. We will update this policy before turning either on.",
+                "no_sale": "We do not sell or rent your data, and we do not share it for advertising.",
+                "github": "Android test builds downloaded from GitHub ask GitHub whether a newer version exists and download updates from it. GitHub receives your IP address and request details."
+            },
+            "purposes": {
+                "title": "Purposes of processing",
+                "features": "We use the information you enter to generate plans, record workouts and meals, and display your progress. These functions run on your device in guest mode.",
+                "sync": "Synchronization keeps your records across devices. When you sign in, your account details, favourite exercises, library settings and viewed exercises are stored in your account. Health and fitness records are synchronized only after you give explicit consent on a separate screen.",
+                "sign_in": "We use your email address and session information to authenticate you and secure your account.",
+                "lookups": "We process exercise searches and requests for demonstrations. With your permission, we also send food searches to Open Food Facts.",
+                "crashes": "With your permission, we use diagnostic reports to identify and correct errors.",
+                "analytics": "With your permission, we analyze usage statistics to understand which features people use and improve the service.",
+                "abuse": "We limit requests to protect our servers against abuse and keep the service available."
+            },
+            "retention": {
+                "title": "Data retention",
+                "device": "On your device: until you delete it in the app, use Erase data on this device, clear the app's or the browser's data, or uninstall the app.",
+                "cloud": "Your account retains synchronized records until you delete them or close the account. Your device keeps the latest 20 plans, but older plans may remain in your account. So that deletions reach your other devices, the service keeps a deletion marker containing a record ID or log date and the deletion time, which may remain until you delete your account.",
+                "account": "Your email address, your profile and the record of which exercises you viewed are kept until you delete your account.",
+                "code": "Sign-in codes work once and expire after a short time.",
+                "session": "The sign-in token on your device: until you sign out, delete your account, or clear the app's or the browser's data.",
+                "ip": "To limit each address to 60 requests a minute, our server functions keep your IP address in memory with a request count. They never write it to disk, log it or share it, but it can stay in memory until that server instance shuts down. Vercel's own request logs follow Vercel's policy.",
+                "third_parties": "Crash reports, usage events and web analytics statistics are kept by Sentry, PostHog and Vercel for the periods set by our plan and settings with each provider, and no longer than needed to fix errors and understand usage. You may ask us for the current periods. Open Food Facts, wger, CrossFitOS, API Ninjas and GitHub apply their own retention policies."
+            },
+            "choices": {
+                "title": "Your rights and controls",
+                "consent": "Open Profile → Details → Privacy Settings to enable or disable crash reporting, usage statistics and food lookup independently. All three are off by default. Disabling an option stops future sharing for that feature immediately. While signed in, you can withdraw your consent to cloud storage with Profile → Details → Stop cloud backup; this stops synchronization and signs you out. Delete your account to remove the copy already stored.",
+                "export": "Export: Profile → Details → Export Data (JSON) saves a file, in a common machine-readable format, with what the app keeps about you: plans (including a workout in progress), workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises, exercise favourites and collections, your wizard and onboarding answers, the date you agreed to these terms and your crash-report, usage-statistics and food-lookup choices, and, if you are signed in, your account email and profile.",
+                "delete_items": "You can delete plans, meals, custom foods, saved meals and body measurements in the app. When signed in, changes are synchronized with your account and other devices.",
+                "guest": "No account: use FitWizard without signing in, and your training data stays on your device. To remove it, use Profile → Details → Erase data on this device.",
+                "rights": "Depending on applicable law, you may request access, correction, deletion, portability or restriction of processing, object to processing, or lodge a complaint with your local data protection authority. Where processing relies on consent, you can withdraw it at any time without affecting prior lawful processing. Use the controls described here or contact the operator for assistance. We respond to privacy requests within one month."
+            },
+            "delete_account": {
+                "title": "Delete your account",
+                "intro": "Account deletion is permanent. Before proceeding, save a copy of your records through Profile → Details → Export Data (JSON).",
+                "in_app": "Open Profile → Details → Delete account, enter DELETE and confirm. This removes your account, email, profile, plans, workout history, personal records, nutrition records and settings, measurements, recovery assessments, achievements, custom exercises, favorites, collections and exercise viewing history. The app also clears its data on the current device.",
+                "guest": "Not signed in? Your data is only on your device. Remove it with Profile → Details → Erase data on this device (type DELETE to confirm), or by uninstalling the app or clearing the site's data in your browser.",
+                "by_email": "If you cannot sign in, you may request deletion by email from the address associated with your account using the subject “Delete my account.” We will verify your address and delete the account within 30 days. This option requires a support address, which has not yet been published.",
+                "circles": "If you created a circle or challenge, it stays for its other members, with you removed as its creator.",
+                "other_devices": "Other devices where you were signed in keep their copy on the device until you sign out there, or uninstall the app.",
+                "what_may_remain": "Copies may remain in routine database backups until our database provider overwrites or deletes them on its normal schedule. Providers may retain information already received under their own policies, and we may keep what the law requires us to keep.",
+                "by_email_filled": "If you cannot sign in, you may request deletion by emailing {{email}} from the address associated with your account, with the subject “Delete my account.” We will verify your address and delete the account within 30 days."
+            },
+            "security": {
+                "title": "Information security",
+                "p1": "We use HTTPS to encrypt data in transit. Cloud access rules restrict users to their own records. Account deletion credentials remain on the server. No system is completely secure. Protect your device and email account against unauthorized access."
+            },
+            "children": {
+                "title": "Children’s privacy",
+                "p1": "FitWizard is for people aged 18 or older and is not directed to children. If you believe someone under 18 has provided personal information, contact the operator to request review and deletion."
+            },
+            "contact": {
+                "title": "Data controller and privacy requests",
+                "p1": "The operator responsible for processing personal information will publish its legal name, mailing address and privacy contact email before this policy takes effect.",
+                "p1_filled": "{{legalName}}, {{address}}, is responsible for processing your personal information. Send privacy requests to {{email}}."
+            },
+            "changes": {
+                "title": "Changes to this policy",
+                "p1": "We will revise this policy as our data practices change and update the revision date. Before a material change takes effect, the app will ask you to review and accept the updated documents. Where the law requires your consent for a change, we will ask for it."
+            },
+            "disclosures": {
+                "title": "Legal and other disclosures",
+                "law": "We may disclose information if the law, a court order or another valid legal process requires it, or if we believe in good faith that it is necessary to protect the safety of a person, to investigate fraud or abuse, or to establish or defend legal claims.",
+                "transfer": "If FitWizard is reorganized, transferred or sold, information may pass to the new operator, who must honor this policy for it. We will notify you in the app, and we will obtain any consent the law requires before health data is transferred.",
+                "breach": "If a security incident affects your information, we will notify you and the authorities as applicable law requires."
+            },
+            "health": {
+                "title": "Consumer health data",
+                "intro": "This section applies to information about your physical or mental health, including under laws such as Washington’s My Health My Data Act and Nevada’s consumer health data law.",
+                "what": "Categories and sources: body measurements, readiness check-ins, nutrition records, training records and physical limitations, all entered by you or calculated from what you enter.",
+                "use": "Purposes: to provide the features you ask for and, with your consent, to back up and synchronize your records. We do not use this data for advertising.",
+                "share": "Sharing: Supabase processes synchronized records for us. If you turn on usage statistics, PostHog receives limited training details such as goal type and exercise count. We never sell consumer health data.",
+                "rights": "Your rights: you may ask to confirm, access and delete consumer health data, to get a list of those who received it, and to withdraw consent, using the in-app controls or the contact email in this policy."
+            },
+            "states": {
+                "title": "United States privacy rights",
+                "p1": "Depending on the state you live in, you may have the right to know, access, correct, delete and receive a copy of your personal information, and to opt out of its sale, targeted advertising or certain profiling. We do not sell personal information, use it for targeted advertising or profile you in ways that produce legal or similarly significant effects. We will not discriminate against you for using your rights.",
+                "p2": "To make a request, email the contact address in this policy. We may need to verify your identity. If we decline a request, you may appeal by replying with the subject “Privacy appeal.” We will answer appeals within 45 days, and you may also contact your state attorney general."
+            }
         },
         "terms": {
             "title": "Terms of Service",
-            "acceptance": "Acceptance of Terms",
-            "acceptance_text": "By accessing and using FitWizard, you agree to be bound by these Terms of Service and all applicable laws and regulations.",
-            "use": "Use License",
-            "use_text": "Permission is granted to use FitWizard for personal, non-commercial purposes. This license does not include the right to modify, distribute, or create derivative works."
+            "acceptance": {
+                "title": "Acceptance and scope",
+                "p1": "These Terms of Service govern your use of the FitWizard website and mobile applications (“FitWizard”). By selecting “I Agree & Continue,” you accept these Terms and acknowledge the Privacy Policy. If you do not agree, do not use FitWizard. Optional data sharing is a separate choice. You must be 18 or older to use FitWizard."
+            },
+            "not_medical": {
+                "title": "Fitness information and medical advice",
+                "p1": "FitWizard provides general fitness and nutrition information. Its plans, estimates and exercise demonstrations do not constitute medical advice, diagnosis or treatment. They cannot replace an assessment by a qualified healthcare professional. Review the Medical Disclaimer before starting a program."
+            },
+            "responsibility": {
+                "title": "Your responsibilities",
+                "check": "Check with a healthcare professional before starting a new program, especially if you have a health condition or an injury.",
+                "limits": "Train within your limits, use good form and suitable equipment, and stop if you feel pain, dizziness or shortness of breath.",
+                "accuracy": "Provide accurate information about your goals, measurements and limitations. FitWizard uses your entries to generate plans and targets.",
+                "security": "Protect access to your device, email account and sign-in codes."
+            },
+            "accounts": {
+                "title": "Accounts and access",
+                "p1": "You may use FitWizard without an account. Signing in requires access to the email address associated with your account and enables synchronization across devices. The Privacy Policy explains how to export your records and delete your account."
+            },
+            "acceptable_use": {
+                "title": "Acceptable use",
+                "intro": "When using FitWizard, you must not engage in any of the following activities.",
+                "unlawful": "Use the service for unlawful purposes.",
+                "access": "Access another person’s account or data without authorization, or circumvent security controls or request limits.",
+                "overload": "Interfere with the service, overload its systems or extract data through automated scraping.",
+                "redistribute": "Copy, resell or redistribute FitWizard except as permitted by applicable licenses or law."
+            },
+            "licence": {
+                "title": "License and third-party content",
+                "p1": "You may use FitWizard for personal, noncommercial purposes. Exercise and food information from wger and Open Food Facts remains subject to the respective providers’ licenses. We cannot guarantee the accuracy or completeness of third-party content.",
+                "demos": "CrossFitOS and wger provide optional exercise demonstrations. Each demonstration identifies its source and the applicable CC BY-SA 4.0 license."
+            },
+            "warranty": {
+                "title": "Service availability and warranties",
+                "p1": "To the extent permitted by law, FitWizard is provided “as is” and “as available,” without express or implied warranties. We cannot guarantee uninterrupted access, error-free operation or preservation of every record. Export a copy of any records you need to retain."
+            },
+            "liability": {
+                "title": "Limitation of liability",
+                "p1": "To the extent permitted by applicable law, we disclaim liability for injury, loss or damage arising from your use of FitWizard or its plans. Nothing in these Terms excludes or limits liability or consumer rights that cannot lawfully be excluded or limited.",
+                "cap": "TO THE EXTENT THE LAW ALLOWS, WE ARE NOT LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR LOST DATA OR PROFITS, AND OUR TOTAL LIABILITY FOR ALL CLAIMS IS LIMITED TO THE GREATER OF WHAT YOU PAID US FOR FITWIZARD IN THE PREVIOUS 12 MONTHS OR 50 US DOLLARS."
+            },
+            "changes": {
+                "title": "Changes, suspension and termination",
+                "p1": "We may revise these Terms and will update the revision date when we do. For material changes, the app will ask you to review and accept the new version; if you do not agree, stop using FitWizard. You may stop at any time. We may suspend or end access to the service, including for misuse, and may change or discontinue any feature."
+            },
+            "law": {
+                "title": "Governing law",
+                "p1": "These Terms do not affect any mandatory protections you have under the laws that apply where you live. The governing jurisdiction is pending confirmation.",
+                "p1_filled": "These Terms are governed by the laws of {{governingLaw}}. They do not affect any mandatory protections you have under the laws that apply where you live."
+            },
+            "contact": {
+                "title": "Service provider and contact",
+                "p1": "The operator’s legal name, mailing address and contact email will be provided before these Terms take effect.",
+                "p1_filled": "FitWizard is provided by {{legalName}}, {{address}}. Contact us at {{email}}."
+            },
+            "risk": {
+                "title": "Assumption of risk",
+                "p1": "EXERCISE CARRIES RISKS, INCLUDING MUSCLE AND JOINT INJURY, HEART PROBLEMS, FAINTING, PERMANENT DISABILITY AND DEATH. BY USING FITWIZARD YOU CHOOSE TO TAKE PART VOLUNTARILY AND, TO THE EXTENT THE LAW ALLOWS, YOU ACCEPT THOSE RISKS. FitWizard does not supervise your training, check your form or inspect your equipment. Stop and seek medical help if you feel unwell. In an emergency, call your local emergency number."
+            },
+            "estimates": {
+                "title": "Estimates and no guaranteed results",
+                "p1": "Calories, macros, targets, suggested weights, records and recovery scores are estimates that can be wrong. Injury and equipment filters may miss things. Check that every exercise and food is appropriate for you, including for allergies and medical diets. We do not promise any fitness, health or body result."
+            },
+            "content": {
+                "title": "Ownership and your content",
+                "p1": "The FitWizard name, design, software and original content belong to the operator or its licensors. Open-source and third-party material remains under its own license. These Terms give you a limited, revocable, non-exclusive, non-transferable right to use the service.",
+                "p2": "You keep your rights in what you enter. You allow us to store and process it only to provide and secure the service. If you send us feedback, we may use it without obligation to you. If you believe content in FitWizard infringes your rights, email the contact address with enough detail to find and assess it."
+            },
+            "third_party": {
+                "title": "Third-party services",
+                "p1": "FitWizard relies on and links to services we do not control. Their terms apply to them, and we are not responsible for their content, availability or conduct."
+            },
+            "indemnity": {
+                "title": "Indemnity",
+                "p1": "To the extent the law allows, you will defend and compensate the operator against third-party claims, losses and reasonable costs arising from your breach of these Terms, your unlawful use of the service or your violation of another person’s rights. This does not cover losses caused by our own wrongdoing."
+            },
+            "disputes": {
+                "title": "Resolving disputes",
+                "p1": "Before filing a claim, each side will describe it in writing and allow 30 days to resolve it informally. Claims that are not resolved will be brought in the state or federal courts of the place named under Governing law, and both sides accept those courts. Either side may use small claims court, and nothing here removes a right to sue where you live that the law does not allow you to waive."
+            },
+            "stores": {
+                "title": "App stores",
+                "p1": "If you got the app from Apple or Google, these Terms are between you and the operator, not the store. The store has no duty to provide maintenance or support and is not responsible for claims about the app, including product liability, legal compliance or intellectual property claims. For the Apple version, your license is for Apple devices you own or control under Apple’s usage rules, Apple may refund the purchase price if the app fails to meet a warranty, and Apple and its subsidiaries may enforce these Terms as third-party beneficiaries.",
+                "p2": "You confirm that you are not in a country under a United States embargo or on a United States government list of restricted parties."
+            },
+            "general": {
+                "title": "General terms",
+                "p1": "If part of these Terms cannot be enforced, the rest remains in effect. Not enforcing a term is not a waiver. You may not transfer your rights under these Terms; the operator may transfer them with the service. We are not responsible for delays or failures beyond our reasonable control. Sections that by their nature should continue, including risk, warranties, liability, indemnity and disputes, survive termination. These Terms and the Privacy Policy are the whole agreement about FitWizard. The English version controls if translations differ, unless the law where you live requires otherwise."
+            }
         },
         "footer": {
-            "copyright": "FitWizard. All rights reserved.",
-            "educational": "Generated plans are for educational purposes only."
+            "guidance": "Plans are general fitness guidance, not medical advice. Check with a healthcare professional before starting a new program."
+        },
+        "effective": "Effective {{date}}"
+    },
+    "recovery": {
+        "title": "Today's Readiness",
+        "check_in": "Check In",
+        "how_feeling": "How are you feeling?",
+        "log_readiness": "Log Readiness",
+        "sleep_quality": "Sleep Quality",
+        "muscle_soreness": "Muscle Soreness",
+        "energy_level": "Energy Level",
+        "stress_level": "Stress Level",
+        "band_ready": "Ready",
+        "band_moderate": "Train Light",
+        "band_rest": "Rest Day",
+        "trend_title": "Readiness Trend",
+        "days_7": "7d",
+        "days_14": "14d",
+        "days_30": "30d",
+        "no_data": "No readiness logs yet. Check in daily to see your trend.",
+        "tooltip_score": "Score:",
+        "tooltip_status": "Status:"
+    },
+    "profile": {
+        "export_not_saved": "Backup not saved. Try again and choose where to keep it.",
+        "exercise_data": {
+            "button": "Refresh exercise data",
+            "working": "Refreshing...",
+            "description": "If exercises look out of date or something seems off, download the list again. Your own exercises, favorites and workouts are not changed.",
+            "offline": "Connect to the internet to refresh the exercise list.",
+            "success": "Exercise data refreshed",
+            "failed": "Could not reach the exercise service. The built-in list is still available."
+        },
+        "about_support": {
+            "title": "About & Support",
+            "about": "About FitWizard",
+            "guide": "How to Use",
+            "legal": "Legal & Privacy",
+            "version": "Version"
+        },
+        "app_settings": "App Settings",
+        "theme": {
+            "label": "Theme",
+            "light": "Light",
+            "dark": "Dark",
+            "system": "System"
+        },
+        "language": {
+            "label": "Language",
+            "description": "Used for every screen in the app.",
+            "placeholder": "Select language"
+        },
+        "units": {
+            "label": "Weight Unit",
+            "lbs": "LBS",
+            "kg": "KG"
         }
+    },
+    "about": {
+        "title": "About FitWizard",
+        "tagline": "Smarter training plans, built around you.",
+        "version_label": "Version {{version}}",
+        "easter_egg": "You found the wizard's secret 🧙",
+        "stats": {
+            "exercises": "exercises",
+            "languages": "languages",
+            "mission": "mission"
+        },
+        "story": {
+            "title": "Our Story",
+            "subtitle": "It started with the question every lifter has asked: “Am I even doing this right?”",
+            "spark_title": "The question",
+            "spark_body": "I'd stand in the gym staring at a plan full of exercise names — no picture, no clue which muscle I should feel. I wasn't short on effort. I was drowning in guesswork, and the guesswork was heavier than the weights.",
+            "build_title": "The fix",
+            "build_body": "So I stopped guessing and started building. Every exercise got a face. Every move got a target. And it all lived in my pocket, even with zero bars of signal in the back of the gym.",
+            "wizard_title": "The friend",
+            "wizard_body": "Then I thought about my best friend. What if they wanted to train with me — or I wanted to coach them? Progress hits different when someone's in your corner. So FitWizard grew to serve both sides of the rack: the lifter and the coach.",
+            "today_title": "Your turn",
+            "today_body": "Now it's yours. No more guessing, just showing up. Whether you're chasing your first PR or guiding someone to theirs, this is built for the long game: stronger body, clearer mind, and real pride in how far you've come."
+        },
+        "creator": {
+            "title": "Meet the Creator",
+            "name": "Lincoln “Linc” Ogden",
+            "role": "Founder & Developer · NASM-CPT",
+            "avatar_alt": "Portrait of Lincoln “Linc” Ogden",
+            "bio": "NASM Certified Personal Trainer. Lifting and pumping iron is in my blood.",
+            "flip_hint": "Tap the card to flip it",
+            "flip_back": "Tap to flip back",
+            "fact_title": "Why I lift",
+            "fact_body": "For longevity. I want my mind and body at their peak, even when I'm old. Lifting is what I love, and it brings tranquility into my world."
+        },
+        "cta": {
+            "eyebrow": "Your turn",
+            "title": "Ready to take the guesswork out?",
+            "body": "Answer a few quick questions and get a plan built around you, in minutes.",
+            "button": "Start your plan"
+        },
+        "mission": {
+            "title": "Our Mission",
+            "statement": "Take the guesswork out of getting stronger, so every lifter and every coach can train with clarity, confidence and the long game in mind.",
+            "tap_hint": "Tap a principle to see what it means",
+            "clarity_title": "Clarity over confusion",
+            "clarity_body": "Every exercise shows you what it looks like and which muscles it should hit. Your energy goes into the lift, not into figuring it out.",
+            "anywhere_title": "Train anywhere, own your data",
+            "anywhere_body": "Your plan lives on your device and works offline, even in the back corner of the gym with zero bars. Your data stays yours.",
+            "together_title": "Stronger together",
+            "together_body": "Built for both sides of the rack. Lifters and coaches share the same page, so accountability comes naturally and nobody trains alone.",
+            "longevity_title": "Built for the long game",
+            "longevity_body": "Smart progression and recovery check-ins keep you training for years, not weeks. Progress you can be proud of, in body and mind."
+        },
+        "credits": {
+            "title": "Credits & Thanks",
+            "exercises": "FitWizard and wger provide exercise guides. Choose Load demo on supported exercises to see a video or a series of images from CrossFitOS. API Ninjas provides optional online suggestions.",
+            "open_source": "Built on open source: React, Vite, Tailwind CSS, shadcn/ui, Framer Motion and Capacitor."
+        },
+        "closing": {
+            "guide": "How to Use",
+            "legal": "Legal & Privacy",
+            "made_with": "Made with care for lifters everywhere."
+        },
+        "whats_new": {
+            "title": "What's new",
+            "description": "Release notes for every FitWizard version",
+            "pill": "What's new",
+            "on_version_prefix": "You're on",
+            "current": "Current",
+            "new": "New",
+            "improved": "Improved",
+            "fixed": "Fixed",
+            "pick_version": "Jump to a version",
+            "unread": "New release notes"
+        }
+    },
+    "navigation": {
+        "back": "Back",
+        "back_home": "Back to Home",
+        "swipe_back": "Swipe to go back"
+    },
+    "nutrition": {
+        "shortcuts": {
+            "copy_yesterday": "Copy yesterday",
+            "copy_yesterday_count": "Copy yesterday ({{count}})",
+            "copy_yesterday_empty": "No meals were logged yesterday",
+            "copied_toast": "Copied from yesterday: {{count}}",
+            "save_template": "Save as template",
+            "template_name": "Template name",
+            "save": "Save",
+            "cancel": "Cancel",
+            "template_saved": "Template saved"
+        },
+        "energyBalance": {
+            "title": "Energy Balance",
+            "subtitle": "Calories eaten against body weight",
+            "window_label": "Days shown",
+            "empty": "Log meals and weigh-ins to see how your intake and weight move together",
+            "avg_intake": "Average intake: {{value}} kcal/day",
+            "weight_change": "Weight change: {{value}} {{unit}}",
+            "need_weigh_ins": "Add two weigh-ins in this period to see your weight trend",
+            "intake_series": "Calories",
+            "weight_series": "Weight ({{unit}})"
+        }
+    },
+    "weeklyGoal": {
+        "remaining_one": "Just 1 more workout to go!",
+        "remaining_other": "{{count}} workouts to reach your goal",
+        "away_one": "Just 1 more workout to hit your weekly goal!",
+        "away_other": "{{count}} workouts away from your weekly goal"
+    },
+    "account": {
+        "cancel": "Cancel",
+        "download_first": "Download your data first",
+        "retry": "Try again",
+        "type_to_confirm": "Type {{word}} to confirm",
+        "delete": {
+            "button": "Delete account",
+            "title": "Delete your account?",
+            "body": "This permanently deletes your FitWizard account and everything synced to it: plans, workout history, personal records, nutrition, body measurements, readiness check-ins, achievements and custom exercises. FitWizard data on this device is erased too. This can't be undone.",
+            "confirm": "Delete account",
+            "pending": "Deleting…",
+            "success": "Your account and all its data have been deleted.",
+            "error": "We couldn't delete your account. Check your connection and try again."
+        },
+        "erase": {
+            "button": "Erase data on this device",
+            "title": "Erase data on this device?",
+            "body": "This removes your plans, workout history, personal records, nutrition, body measurements, readiness check-ins, achievements, custom exercises and exercise favourites from this device. You aren't signed in, so there is no cloud copy. This can't be undone.",
+            "confirm": "Erase data",
+            "pending": "Erasing…",
+            "success": "All FitWizard data on this device has been erased.",
+            "error": "We couldn't erase this device. Please try again."
+        }
+    },
+    "achievements": {
+        "badge_unlocked": "Badge unlocked: {{name}}"
+    },
+    "workout": {
+        "loading": "Loading workout...",
+        "preparing": "Preparing your session",
+        "cancel": "Cancel",
+        "cancel_dialog_title": "Cancel workout?",
+        "cancel_dialog_desc": "Your progress will be lost. Are you sure you want to cancel this workout?",
+        "cancel_dialog_continue": "Keep going",
+        "cancel_dialog_confirm": "Cancel workout",
+        "skip_exercise": "Skip Exercise",
+        "notes": "Workout Notes",
+        "notes_placeholder": "How did it feel? Any issues?",
+        "difficulty_title": "How was the workout?",
+        "difficulty_desc": "Rate the overall perceived difficulty.",
+        "rest_timer": "Rest"
+    },
+    "workoutLogger": {
+        "finish": "Finish workout",
+        "previous_exercise": "Previous exercise",
+        "next_exercise": "Next exercise"
+    },
+    "workoutResume": {
+        "title": "You have an unfinished workout",
+        "body": "{{unfinished}} is still in progress. Resume it, or discard it and start {{requested}}.",
+        "resume": "Resume {{unfinished}}",
+        "discard": "Discard it and start this workout"
+    },
+    "storage": {
+        "kept_on_device": "Signed out. Your training data stays on this device."
+    },
+    "consent": {
+        "reader_agree": "I Agree & Continue",
+        "reader_back": "Back",
+        "reader_jump": "Jump to a section",
+        "reader_top": "Back to top",
+        "reader_terms": "Terms of Service",
+        "reader_privacy": "Privacy Policy",
+        "reader_intro": "By selecting “I Agree & Continue,” you accept the",
+        "reader_and": "and acknowledge the",
+        "welcome_description": "Your workout planner is ready. Before we begin, confirm these basics.",
+        "diagnostics_heading": "Optional data sharing",
+        "diagnostics_intro": "Both are off unless you turn them on. Neither one ever sends your workouts, weights, body measurements or meals.",
+        "crash_reports_label": "Send crash reports",
+        "crash_reports_description": "When the app hits an error, send the error details, app version, browser and device type to Sentry so we can fix it.",
+        "analytics_label": "Share anonymous usage statistics",
+        "analytics_description": "Send which screens you open and which features you use (for example, that a plan was made) to PostHog (EU) and Vercel Web Analytics, with no name or email.",
+        "change_later": "Change these at any time in Profile → Details → Privacy Settings.",
+        "welcome_badge": "Welcome Flow",
+        "welcome_title": "Welcome to FitWizard",
+        "agree_heading": "Before we start, please agree:",
+        "medical": "I understand this is <strong>not medical advice</strong>.",
+        "consult": "I will consult a doctor before starting new exercises.",
+        "local": "My data stays <strong>on this device</strong> unless I sign in to sync it.",
+        "food_label": "Third-party food search",
+        "food_description": "Allow Open Food Facts lookups when you search foods. Your search text or barcode and your IP address are sent to their servers to fetch results.",
+        "age": "I am 18 or older.",
+        "risk": "I exercise at my own risk."
+    },
+    "auth": {
+        "unavailable_title": "Account features unavailable",
+        "unavailable_description": "Sign-in and circle membership need Supabase auth and backend setup. This build is running in demo mode.",
+        "unavailable_dismiss": "Got it",
+        "title": "Sign in to continue",
+        "description": "Sync your plans and history across devices.",
+        "email_label": "Email",
+        "email_placeholder": "you@example.com",
+        "email_invalid": "Please enter a valid email address.",
+        "send_code": "Email me a code",
+        "sending": "Sending…",
+        "no_password": "No password needed. We'll email you a 6-digit code.",
+        "code_title": "Check your email",
+        "code_description_web": "We sent a 6-digit code to {{email}}. Enter it below, or tap the link in the email.",
+        "code_description_native": "We sent a 6-digit code to {{email}}. Enter it below.",
+        "code_label": "Sign-in code",
+        "verifying": "Checking code…",
+        "code_wrong": "That code isn't right.",
+        "code_expired": "That code has expired. Send a new one.",
+        "resend": "Resend code",
+        "resend_in": "Resend code in {{seconds}}s",
+        "resent": "We sent a new code.",
+        "different_email": "Use a different email",
+        "close": "Close",
+        "send_error_rate_limit": "Too many codes requested. Wait a minute, then try again.",
+        "send_error_invalid_email": "We can't send a code to that address. Check it and try again.",
+        "send_error_offline": "You're offline. Connect to the internet, then try again.",
+        "send_error_generic": "We couldn't send the code. Please try again."
+    },
+    "sync": {
+        "first_upload": "Your training on this device is now backed up to your account.",
+        "first_upload_failed": "Some of your training couldn't be backed up yet. We'll keep trying.",
+        "title": "Cloud backup",
+        "synced": "Synced",
+        "saving": "Saving…",
+        "offline": "Offline. Changes will sync when you're back online.",
+        "error": "Sync problem. Your data is still saved on this device.",
+        "signed_out": "Sign in to back up your training.",
+        "retry": "Retry",
+        "sign_in": "Sign in",
+        "signed_out_erased": "Signed out. Your training is saved in your account and removed from this device.",
+        "sign_out": "Sign out",
+        "signing_out": "Saving your changes…",
+        "sign_out_unsent_title": "Some changes aren't backed up",
+        "sign_out_unsent_body": "{{count}} changes haven't been saved to your account yet. Signing out removes your training from this device, so they'll be lost. Connect to the internet and wait a moment to keep them.",
+        "sign_out_keep": "Stay signed in",
+        "sign_out_anyway": "Sign out anyway"
+    },
+    "pdfExport": {
+        "headers": {
+            "exercise": "EXERCISE",
+            "sets": "SETS",
+            "reps": "REPS",
+            "rir": "RIR",
+            "rest": "REST"
+        },
+        "failure": "FAILURE",
+        "dayLabel": "DAY {{number}}"
+    },
+    "errors": {
+        "route": {
+            "title": "This page hit a problem.",
+            "description": "The rest of the app still works. Try again, or go back home.",
+            "try_again": "Try again",
+            "go_home": "Go home"
+        }
+    },
+    "healthConsent": {
+        "title": "Back up your health and fitness data?",
+        "body": "Signing in can copy your workouts, body measurements, readiness check-ins, nutrition and achievements to your account, stored with our database provider Supabase. Your Privacy Policy explains how it is used.",
+        "agree": "I am 18 or older and I agree that FitWizard stores this health and fitness data in my account.",
+        "continue": "Turn on backup",
+        "not_now": "Not now",
+        "failed": "That choice could not be saved. Check your connection and try again.",
+        "stop": "Stop cloud backup",
+        "stopped": "Cloud backup stopped and you are signed out. Your data stays on this device."
     }
 }

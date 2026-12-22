@@ -7,19 +7,22 @@
 
 import { create } from 'zustand';
 import { toast } from 'sonner';
+import { translate } from '@/lib/translate';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import type { Profile } from '@/types/supabase';
 import type { User, Session } from '@supabase/supabase-js';
+import { track } from '@/lib/analytics/track';
 
 let authSubscription: { unsubscribe: () => void } | null = null;
 
+// Workout, nutrition and measurement data moved to device storage (ADR 11)
+// and is no longer cleared here: until cloud sync exists (Lane E Day 6),
+// clearing it on sign-out would permanently delete data that exists nowhere
+// else. Day 6 clears it after a successful sync via clearLocalUserData().
 const SENSITIVE_LOCAL_STORAGE_KEYS = [
     'fitwizard-trainer',
-    'fitwizard-plans',
     'fitwizard-onboarding',
     'fitwizard-wizard',
-    'fitwizard-nutrition-storage',
-    'measurements-storage',
     'fitwizard-wisdom',
 ];
 
@@ -55,7 +58,11 @@ function stripTrainerFields(updates: Partial<Profile>): Partial<Profile> {
     return safeUpdates;
 }
 
-function clearSensitiveStorage(): void {
+// Set by signOut({ quiet: true }) so the SIGNED_OUT event that follows doesn't
+// show the "data stays on this device" toast either.
+let quietSignOutPending = false;
+
+function clearSensitiveStorage({ quiet = false }: { quiet?: boolean } = {}): void {
     if (typeof window === 'undefined') {
         return;
     }
@@ -67,6 +74,16 @@ function clearSensitiveStorage(): void {
     for (const key of SENSITIVE_SESSION_STORAGE_KEYS) {
         window.sessionStorage.removeItem(key);
     }
+
+    if (quiet) {
+        return;
+    }
+
+    // Same id: signOut() and the SIGNED_OUT event both call this; show one toast.
+    toast.info(
+        translate('storage.kept_on_device', 'Signed out. Your training data stays on this device.'),
+        { id: 'fitwizard-data-kept-on-device' },
+    );
 }
 
 interface AuthState {
@@ -80,7 +97,9 @@ interface AuthState {
     // Actions
     initialize: () => Promise<void>;
     signInWithEmail: (email: string) => Promise<{ error: Error | null }>;
-    signOut: () => Promise<void>;
+    verifyEmailCode: (email: string, code: string) => Promise<{ error: Error | null }>;
+    /** `quiet` skips the "data stays on this device" toast (for example after account deletion). */
+    signOut: (options?: { quiet?: boolean }) => Promise<void>;
     updateProfile: (updates: Partial<Profile>) => Promise<{ error: Error | null }>;
 
     // UI state
@@ -155,6 +174,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
                 try {
                     if (event === 'SIGNED_IN' && session?.user) {
+                        track('signed_in'); // Lane C Day 4: covers magic-link and email-code sign-in
                         // Fetch or create profile
                         const { data: existingProfile, error: fetchError } = await supabase
                             .from('profiles')
@@ -203,7 +223,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                             showAuthModal: false,
                         });
                     } else if (event === 'SIGNED_OUT') {
-                        clearSensitiveStorage();
+                        clearSensitiveStorage({ quiet: quietSignOutPending });
+                        quietSignOutPending = false;
                         set({
                             user: null,
                             session: null,
@@ -241,9 +262,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return { error: error as Error | null };
     },
 
+    // Verify the 6-digit code from the sign-in email (contract #7). On success
+    // Supabase emits SIGNED_IN, and the onAuthStateChange handler above loads
+    // the session and profile, exactly as for the magic link.
+    verifyEmailCode: async (email, code) => {
+        if (!isSupabaseConfigured()) {
+            return { error: new Error('Supabase not configured') };
+        }
+
+        const { error } = await supabase.auth.verifyOtp({
+            email: email.trim(),
+            token: code.trim(),
+            type: 'email',
+        });
+
+        return { error: error as Error | null };
+    },
+
     // Sign out
-    signOut: async () => {
-        clearSensitiveStorage();
+    signOut: async ({ quiet = false } = {}) => {
+        clearSensitiveStorage({ quiet });
         set({
             user: null,
             session: null,
@@ -254,6 +292,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
         if (!isSupabaseConfigured()) return;
 
+        quietSignOutPending = quiet;
         try {
             const { error } = await supabase.auth.signOut();
             if (error) {
@@ -263,6 +302,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         } catch (error) {
             console.error('Sign out error:', error);
             toast.error('Failed to sign out');
+        } finally {
+            quietSignOutPending = false;
         }
 
     },

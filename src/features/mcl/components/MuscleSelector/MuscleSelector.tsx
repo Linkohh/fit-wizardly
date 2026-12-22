@@ -1,17 +1,26 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Moon, Sun, Palette, Undo2, Redo2 } from 'lucide-react';
-import { MuscleSelectorProps, ViewType, Muscle, TooltipState, InfoPanelState } from '../../types';
+import { MuscleSelectorProps, ViewType, Muscle, InfoPanelState } from '../../types';
 import { getMuscleById } from '../../data/muscles';
 import { useMuscleSelection } from '../../hooks/useMuscleSelection';
 import { useTheme } from '../../hooks/useTheme';
+import { useSculptPrefs } from '../../hooks/useSculptPrefs';
+import { getPairedIds, getSideLabel } from '../../lib/pairedMuscles';
 import MuscleCanvas from './svg/MuscleCanvas';
 import ViewSwitcher from './ui/ViewSwitcher';
+import SculptSlider from './ui/SculptSlider';
+import LayerToggle from './ui/LayerToggle';
 import MuscleTooltip from './ui/MuscleTooltip';
 import InfoPanel from './ui/InfoPanel';
 import SelectionSidebar from './ui/SelectionSidebar';
 import Legend from './ui/Legend';
 import SearchBar from './ui/SearchBar';
+import RegionChips from './ui/RegionChips';
+import AnatomyResultList from './ui/AnatomyResultList';
+import { resolveRegion, resolveSearch, toFocusHighlights, type AnatomyMember, type AnatomyResult } from '../../lib/anatomyEngine';
+import { pickViewAndLayer } from '../../lib/anatomyFocus';
+import { REGION_CHIPS } from '../../data/taxonomy';
 import { SelectedMusclesSheet } from './ui/SelectedMusclesSheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useAppleMobile } from '@/hooks/use-apple-mobile';
@@ -19,9 +28,16 @@ import { useMotionPreferences } from '@/hooks/use-motion-preferences';
 import { useInteractionFeedback } from '@/hooks/useInteractionFeedback';
 import { getTimedTransition } from '@/lib/motion/tokens';
 
+const SEARCH_DEBOUNCE_MS = 150;
+// In the flow layout the map keeps one height while the selected list grows below it.
+const FLOW_CANVAS_HEIGHT =
+  'h-[min(56vh,460px)] supports-[height:100dvh]:h-[min(56dvh,460px)] shrink-0';
+type ClientPoint = { clientX: number; clientY: number };
+
 export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
   selectedMuscles: controlledSelection,
   onSelectionChange,
+  getCanvasSelectionIds,
   multiSelect = true,
   defaultView = 'front',
   showSideView = true,
@@ -29,6 +45,8 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
   showSearch = true,
   showLegend = true,
   showTooltip = true,
+  enableTouchPreview = false,
+  mobileSelectionLayout = 'contained',
   showInfoPanel = true,
   showSelectionSidebar = true,
   showPresets = true,
@@ -52,24 +70,25 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
 }) => {
   const isMobile = useIsMobile();
   const isAppleMobile = useAppleMobile();
-  const isTouchContext = isMobile;
   const { shouldReduceMotion } = useMotionPreferences();
   const { emit } = useInteractionFeedback();
-  const shouldUseAppleSheet = showSelectionSidebar && isMobile && isAppleMobile;
+  const isFlowLayout = isMobile && mobileSelectionLayout === 'flow';
+  const shouldUseAppleSheet = showSelectionSidebar && isMobile && isAppleMobile && !isFlowLayout;
   const shouldUseAppleHaptics = isMobile && isAppleMobile;
-  const showInlineMobileSidebar = showSelectionSidebar && isMobile && !isAppleMobile;
+  const showInlineMobileSidebar = showSelectionSidebar && isMobile && (!isAppleMobile || isFlowLayout);
   const showDesktopSidebar = showSelectionSidebar && !isMobile;
   const isEmbeddedHeader = headerControlsMode === 'embedded';
   const showAppearanceControls = !isEmbeddedHeader;
 
   // Refs
-  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
 
   // Theme
   const { resolvedTheme, toggleTheme, themeClassName } = useTheme(themeProp);
 
   // View state
   const [currentView, setCurrentView] = useState<ViewType>(defaultView);
+  const { sculptLevel, setSculptLevel, layer, setLayer } = useSculptPrefs();
 
   // Sync view when defaultView prop changes (for controlled usage)
   useEffect(() => {
@@ -98,13 +117,11 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
     onChange: onSelectionChange,
   });
 
-  // Tooltip state
-  const [tooltip, setTooltip] = useState<TooltipState>({
-    visible: false,
-    x: 0,
-    y: 0,
-    muscle: null,
-  });
+  const [hover, setHover] = useState<{
+    muscle: Muscle;
+    position: { x: number; y: number };
+    inputType: 'mouse' | 'touch';
+  } | null>(null);
 
   // Info panel state
   const [infoPanel, setInfoPanel] = useState<InfoPanelState>({
@@ -112,8 +129,6 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
     muscle: null,
   });
 
-  // Hover state for highlighting
-  const [hoveredMuscle, setHoveredMuscle] = useState<string | null>(null);
   const [isSelectionSheetOpen, setIsSelectionSheetOpen] = useState(false);
   const [selectionSheetSnap, setSelectionSheetSnap] = useState<number | string | null>(0.22);
 
@@ -126,34 +141,63 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
     [onViewChange]
   );
 
+  // A hovered muscle can become a ghost or disappear when the view or layer changes
+  // under a stationary pointer, so drop hover and tooltip state when either changes.
+  useEffect(() => {
+    setHover(null);
+  }, [currentView, layer]);
+
   const handleMuscleHover = useCallback(
-    (muscle: Muscle | null, event?: React.MouseEvent) => {
-      if (muscle && event && containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        setTooltip({
-          visible: true,
-          x: event.clientX - rect.left,
-          y: event.clientY - rect.top,
+    (muscle: Muscle | null, point?: ClientPoint, inputType: 'mouse' | 'touch' = 'mouse') => {
+      if (muscle && point && canvasRef.current) {
+        const rect = canvasRef.current.getBoundingClientRect();
+        setHover({
           muscle,
+          position: { x: point.clientX - rect.left, y: point.clientY - rect.top },
+          inputType,
         });
-        setHoveredMuscle(muscle.id);
       } else {
-        setTooltip((prev) => ({ ...prev, visible: false }));
-        setHoveredMuscle(null);
+        setHover(null);
       }
       onMuscleHover?.(muscle);
     },
     [onMuscleHover]
   );
 
+  const handleTouchMuscleHover = useCallback(
+    (muscle: Muscle | null, point?: ClientPoint) => handleMuscleHover(muscle, point, 'touch'),
+    [handleMuscleHover]
+  );
+
   const handleMuscleClick = useCallback(
     (muscle: Muscle) => {
-      const wasSelected = selectedIds.includes(muscle.id);
-      toggleMuscle(muscle.id);
+      let wasSelected: boolean;
+
+      const groupIds = getCanvasSelectionIds?.(muscle.id);
+      if (groupIds || currentView === 'side') {
+        const disabled = new Set(disabledMuscles);
+        const ids = (groupIds ?? getPairedIds(muscle.id)).filter((id) => !disabled.has(id));
+        if (ids.length === 0) return;
+        const isSelected = (id: string) => selectedIds.includes(id);
+        // A saved wizard group is selected even if only one of its members is highlighted.
+        wasSelected = groupIds ? ids.some(isSelected) : ids.every(isSelected);
+
+        if (wasSelected) {
+          setSelection(multiSelect ? selectedIds.filter((id) => !ids.includes(id)) : []);
+        } else {
+          setSelection(
+            multiSelect ? [...selectedIds, ...ids.filter((id) => !selectedIds.includes(id))] : ids
+          );
+        }
+      } else {
+        wasSelected = selectedIds.includes(muscle.id);
+        toggleMuscle(muscle.id);
+      }
+
       onMuscleClick?.(muscle);
       void emit(wasSelected ? 'deselect' : 'select');
     },
-    [selectedIds, toggleMuscle, onMuscleClick, emit]
+    [currentView, disabledMuscles, getCanvasSelectionIds, multiSelect, selectedIds, setSelection, toggleMuscle, onMuscleClick, emit]
   );
 
   const handleMuscleLongPress = useCallback(
@@ -190,17 +234,107 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
     [selectMuscle, currentView, emit]
   );
 
-  const handleSearchSelect = useCallback(
-    (muscle: Muscle) => {
-      selectMuscle(muscle.id);
-      void emit('select');
-      // Switch to a view where this muscle is visible
-      if (!muscle.views.includes(currentView) && muscle.views.length > 0) {
-        setCurrentView(muscle.views[0]);
+  // Anatomy focus: the muscles matched by the search box or a region chip.
+  // Both inputs set this one piece of state, so they always light up the same shapes.
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
+  const [anatomyFocus, setAnatomyFocus] = useState<AnatomyResult | null>(null);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const applyAnatomyFocus = useCallback(
+    (result: AnatomyResult | null) => {
+      setAnatomyFocus(result);
+      if (!result || result.muscleIds.length === 0) return;
+      const next = pickViewAndLayer(result.muscleIds, { view: currentView, layer }, showSideView);
+      if (next.view !== currentView) handleViewChange(next.view);
+      if (next.layer !== layer) setLayer(next.layer);
+    },
+    [currentView, layer, showSideView, handleViewChange, setLayer]
+  );
+
+  // The debounced search fires later, so it must call the latest applyAnatomyFocus.
+  const applyAnatomyFocusRef = useRef(applyAnatomyFocus);
+  useEffect(() => {
+    applyAnatomyFocusRef.current = applyAnatomyFocus;
+  }, [applyAnatomyFocus]);
+
+  const cancelPendingSearch = useCallback(() => {
+    if (searchTimerRef.current !== null) {
+      clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cancelPendingSearch, [cancelPendingSearch]);
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchQuery(value);
+      setActiveRegionId(null);
+      cancelPendingSearch();
+      searchTimerRef.current = setTimeout(() => {
+        searchTimerRef.current = null;
+        applyAnatomyFocusRef.current(resolveSearch(value)[0] ?? null);
+      }, SEARCH_DEBOUNCE_MS);
+    },
+    [cancelPendingSearch]
+  );
+
+  const handleRegionToggle = useCallback(
+    (regionId: string) => {
+      cancelPendingSearch();
+      setSearchQuery('');
+      if (activeRegionId === regionId) {
+        setActiveRegionId(null);
+        applyAnatomyFocus(null);
+      } else {
+        setActiveRegionId(regionId);
+        applyAnatomyFocus(resolveRegion(regionId));
       }
     },
-    [selectMuscle, currentView, emit]
+    [activeRegionId, applyAnatomyFocus, cancelPendingSearch]
   );
+
+  const handleClearAnatomyFocus = useCallback(() => {
+    cancelPendingSearch();
+    setSearchQuery('');
+    setActiveRegionId(null);
+    setAnatomyFocus(null);
+  }, [cancelPendingSearch]);
+
+  const selectFocusedIds = useCallback(
+    (ids: string[]) => {
+      const disabled = new Set(disabledMuscles);
+      const allowed = ids.filter((id) => !disabled.has(id));
+      if (allowed.length === 0) return;
+      // Single-select replaces the selection with this one muscle (both sides, like a side-view click).
+      setSelection(multiSelect ? [...selectedIds, ...allowed.filter((id) => !selectedIds.includes(id))] : allowed);
+      void emit('select');
+    },
+    [disabledMuscles, multiSelect, selectedIds, setSelection, emit]
+  );
+
+  const handleSelectFocusMember = useCallback(
+    (member: AnatomyMember) => selectFocusedIds(member.muscleIds),
+    [selectFocusedIds]
+  );
+
+  // Bulk selection only makes sense when several muscles can be selected at once.
+  const handleSelectAllFocus = useCallback(() => {
+    if (anatomyFocus && multiSelect) selectFocusedIds(anatomyFocus.muscleIds);
+  }, [anatomyFocus, multiSelect, selectFocusedIds]);
+
+  // Selected muscles keep their selected look; only the rest get the focus highlight.
+  const canvasHighlights = useMemo(() => {
+    const focusIds = (anatomyFocus?.muscleIds ?? []).filter((id) => !selectedIds.includes(id));
+    return [...(highlightedMuscles ?? []), ...toFocusHighlights(focusIds)];
+  }, [anatomyFocus, highlightedMuscles, selectedIds]);
+
+  const anatomyFocusTitle = anatomyFocus
+    ? anatomyFocus.source === 'region'
+      ? REGION_CHIPS.find((chip) => chip.id === activeRegionId)?.label ?? anatomyFocus.node.name
+      : anatomyFocus.node.name
+    : '';
 
   const handleRemoveMuscle = useCallback(
     (muscleId: string) => {
@@ -211,6 +345,7 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
   );
 
   const handleViewMuscleInfo = useCallback((muscle: Muscle) => {
+    setIsSelectionSheetOpen(false);
     setInfoPanel({ isOpen: true, muscle });
     onInfoRequest?.(muscle);
   }, [onInfoRequest]);
@@ -230,7 +365,6 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
 
   return (
     <div
-      ref={containerRef}
       data-testid="muscle-selector-root"
       className={`relative flex flex-col md:flex-row ${(className || '').includes('bg-transparent') ? '' : 'surface-premium surface-premium-stroke'} ${themeClassName} ${className || ''}`}
       style={{ width, height }}
@@ -252,11 +386,8 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
 
               {/* Search */}
               {showSearch && (
-                <div className="hidden min-w-0 flex-1 md:block md:max-w-[13rem] lg:max-w-[16rem] transition-all duration-300">
-                  <SearchBar
-                    onMuscleSelect={handleSearchSelect}
-                    onMuscleHover={(m) => setHoveredMuscle(m?.id || null)}
-                  />
+                <div className="min-w-0 flex-1 md:max-w-[13rem] lg:max-w-[16rem] transition-all duration-300">
+                  <SearchBar value={searchQuery} onChange={handleSearchChange} />
                 </div>
               )}
             </div>
@@ -335,6 +466,23 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
           </div>
         )}
 
+        {/* Sculpt controls (slim second row; the header row is too tight) */}
+        {showHeader && (
+          <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 md:py-2 sm:px-4 border-b border-border/30 dark:border-white/10">
+            <div data-testid="sculpt-slider" className="shrink-0">
+              <SculptSlider value={sculptLevel} onChange={setSculptLevel} />
+            </div>
+            <div data-testid="layer-toggle" className="shrink-0">
+              <LayerToggle value={layer} onChange={setLayer} />
+            </div>
+            {showSearch && (
+              <div className="min-w-0 basis-full">
+                <RegionChips activeRegionId={activeRegionId} onToggle={handleRegionToggle} />
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Legend */}
         {showLegend && (
           <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-800">
@@ -342,8 +490,25 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
           </div>
         )}
 
+        {/* Matches from search or a region chip */}
+        {anatomyFocus && (
+          <AnatomyResultList
+            result={anatomyFocus}
+            title={anatomyFocusTitle}
+            current={{ view: currentView, layer }}
+            selectedIds={selectedIds}
+            onSelectMember={handleSelectFocusMember}
+            onSelectAll={multiSelect ? handleSelectAllFocus : undefined}
+            onClear={handleClearAnatomyFocus}
+          />
+        )}
+
         {/* SVG Canvas Area */}
-        <div className="flex-1 relative overflow-hidden p-2 sm:p-4" data-testid="muscle-selector-canvas-area">
+        <div
+          ref={canvasRef}
+          className={`${isFlowLayout ? FLOW_CANVAS_HEIGHT : 'flex-1'} relative overflow-hidden p-2 sm:p-4`}
+          data-testid="muscle-selector-canvas-area"
+        >
           <motion.div
             className="w-full h-full flex items-center justify-center"
             initial={shouldReduceMotion ? false : { opacity: 0 }}
@@ -354,31 +519,37 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
               <MuscleCanvas
                 view={currentView}
                 selectedMuscles={selectedIds}
-                hoveredMuscle={hoveredMuscle}
-                highlightedMuscles={highlightedMuscles}
+                hoveredMuscle={hover?.muscle.id ?? null}
+                highlightedMuscles={canvasHighlights}
                 disabledMuscles={disabledMuscles}
                 colorByGroup={colorByGroup}
                 accentColor={accentColor}
                 animateHighlights={!shouldReduceMotion && animateHighlights}
                 hoverIntensity={hoverIntensity}
                 enableTouchInfo={isAppleMobile && isMobile}
+                enableTouchPreview={enableTouchPreview}
                 longPressMs={380}
                 reduceMotion={shouldReduceMotion}
                 onMuscleHover={handleMuscleHover}
+                onTouchMuscleHover={handleTouchMuscleHover}
                 onMuscleClick={handleMuscleClick}
                 onMuscleLongPress={handleMuscleLongPress}
                 customViewBox={customViewBox}
+                sculptLevel={sculptLevel}
+                layer={layer}
               />
             </div>
           </motion.div>
 
           {/* Tooltip */}
-          {showTooltip && !isTouchContext && (
+          {showTooltip && hover && (
             <MuscleTooltip
-              muscle={tooltip.muscle}
-              position={{ x: tooltip.x, y: tooltip.y }}
-              visible={tooltip.visible}
-              containerRef={containerRef as React.RefObject<HTMLDivElement>}
+              muscle={hover.muscle}
+              label={currentView === 'side' ? getSideLabel(hover.muscle.name) : undefined}
+              position={hover.position}
+              visible
+              inputType={hover.inputType}
+              containerRef={canvasRef}
             />
           )}
         </div>
@@ -403,10 +574,21 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
         </div>
       )}
 
-      {/* Selection Sidebar (Android + non-Apple mobile) */}
+      {/* Selection Sidebar (phones without the Apple sheet). Contained: it takes 40% once muscles are
+          selected, and steps back to 26% while empty or while a search or region is active, so the body
+          map keeps its room. Flow: it grows to fit the list and the page scrolls. */}
       {showInlineMobileSidebar && (
-        <div className="w-full min-h-0" data-testid="muscle-selector-sidebar">
+        <div
+          className={
+            isFlowLayout
+              ? 'w-full shrink-0'
+              : `w-full ${selectedIds.length > 0 && !anatomyFocus ? 'h-[40%]' : 'h-[26%]'} shrink-0 min-h-0 flex flex-col`
+          }
+          data-testid="muscle-selector-sidebar"
+        >
           <SelectionSidebar
+            flow={isFlowLayout}
+            touchActions
             selectedMuscles={selectedMuscles}
             onRemoveMuscle={handleRemoveMuscle}
             onClearAll={clearSelection}
@@ -456,6 +638,7 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
           muscle={infoPanel.muscle}
           isOpen={infoPanel.isOpen}
           reduceMotion={shouldReduceMotion}
+          themeClassName={themeClassName}
           onClose={handleCloseInfo}
           onMuscleClick={handleInfoMuscleClick}
         />

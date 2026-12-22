@@ -8,6 +8,12 @@ import {
   syncExerciseLibrary,
 } from '../service';
 import type { ExerciseLibraryRecord, WgerExerciseInfoRecord } from '../types';
+import { isNativeApp } from '@/lib/platform';
+import { WGER_SNAPSHOT_FILE } from '../snapshotVersion';
+
+vi.mock('@/lib/platform', () => ({
+  isNativeApp: vi.fn(() => false),
+}));
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -122,8 +128,8 @@ describe('exercise-library service', () => {
     setNavigatorOnline(false);
     fetchMock.mockReset();
     fetchMock.mockImplementation((input) => {
-      const url = typeof input === 'string' ? input : input.url;
-      if (url.includes('wger-snapshot.v1.json')) {
+      const url = input instanceof Request ? input.url : input.toString();
+      if (url.includes(WGER_SNAPSHOT_FILE)) {
         return createJsonResponse(createSnapshotPayload());
       }
 
@@ -143,7 +149,7 @@ describe('exercise-library service', () => {
     vi.unstubAllGlobals();
   });
 
-  it('prefers the persisted cache during boot when it is valid', () => {
+  it('ignores metadata-only last-known-good state during boot', () => {
     window.localStorage.setItem(
       'fitwizard:exercise-library:last-known-good:v2',
       JSON.stringify({
@@ -151,15 +157,14 @@ describe('exercise-library service', () => {
         storedAt: new Date().toISOString(),
         source: 'live',
         lastSyncedAt: '2025-01-03T00:00:00.000Z',
-        records: [buildNormalizedRecord()],
+        recordCount: 205,
       })
     );
 
     const state = resolveBootExerciseLibraryState();
 
-    expect(state.source).toBe('cache');
-    expect(state.records).toHaveLength(1);
-    expect(state.records[0]?.name).toBe('Push-Up');
+    expect(state.source).toBe('snapshot');
+    expect(state.records).toHaveLength(0);
   });
 
   it('ignores the old v1 cache contract after the schema bump', () => {
@@ -191,13 +196,28 @@ describe('exercise-library service', () => {
     const state = await loadExerciseLibrary();
 
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('wger-snapshot.v1.json'),
+      expect.stringContaining(WGER_SNAPSHOT_FILE),
       expect.objectContaining({
         cache: 'force-cache',
       })
     );
     expect(state.source).toBe('snapshot');
     expect(state.records.length).toBeGreaterThan(200);
+  });
+
+  it('stores only small last-known-good metadata in localStorage', async () => {
+    await loadExerciseLibrary();
+
+    const persisted = JSON.parse(
+      window.localStorage.getItem('fitwizard:exercise-library:last-known-good:v2') ?? '{}'
+    );
+
+    expect(persisted).toMatchObject({
+      version: 2,
+      source: 'snapshot',
+      recordCount: expect.any(Number),
+    });
+    expect(persisted.records).toBeUndefined();
   });
 
   it('rejects partial pagination results from the live API', async () => {
@@ -257,6 +277,37 @@ describe('exercise-library service', () => {
     expect(state.records.length).toBeGreaterThan(200);
   });
 
+  it('keeps snapshot records available when the live refresh request fails to load', async () => {
+    await loadExerciseLibrary();
+    fetchMock.mockRejectedValueOnce(new Error('Load failed'));
+
+    const result = await syncExerciseLibrary({ force: true });
+    const state = getExerciseLibraryState();
+
+    expect(result).toBeNull();
+    expect(state.source).toBe('snapshot');
+    expect(state.records.length).toBeGreaterThan(200);
+    expect(state.syncStatus).toBe('error');
+    expect(state.error).toBe('Load failed');
+  });
+
+  it('does not immediately re-enter cooldown from stale failure metadata after a forced refresh', async () => {
+    await loadExerciseLibrary();
+    window.localStorage.setItem(
+      'fitwizard:exercise-library:failure-meta:v1',
+      JSON.stringify({
+        count: 3,
+        lastFailureAt: '2026-03-15T17:08:40.000Z',
+        cooldownUntil: '2099-03-15T18:08:40.000Z',
+      })
+    );
+    fetchMock.mockRejectedValueOnce(new Error('Load failed'));
+
+    await syncExerciseLibrary({ force: true });
+
+    expect(getExerciseLibraryState().syncStatus).toBe('error');
+  });
+
   it('enters cooldown after three consecutive sync failures', async () => {
     await loadExerciseLibrary();
     fetchMock.mockImplementation(() =>
@@ -278,5 +329,52 @@ describe('exercise-library service', () => {
 
     expect(result).toBeNull();
     expect(getExerciseLibraryState().syncStatus).toBe('cooldown');
+  });
+
+  it('proxies fetch requests when running on web (isNativeApp is false)', async () => {
+    vi.mocked(isNativeApp).mockReturnValue(false);
+
+    fetchMock.mockImplementationOnce((input) => {
+      const url = input instanceof Request ? input.url : input.toString();
+      expect(url).toContain('/api/proxy-wger?url=');
+      return createJsonResponse({
+        count: 0,
+        next: null,
+        results: [],
+      });
+    });
+
+    try {
+      await fetchAllWgerExercises();
+    } catch {
+      // Ignore validation errors, we just want to verify the fetch input URL
+    }
+  });
+
+  it('proxies through the deployed origin on native (isNativeApp is true), DEBT-054', async () => {
+    vi.mocked(isNativeApp).mockReturnValue(true);
+    vi.stubEnv('VITE_PUBLIC_APP_ORIGIN', 'https://fitwizard.app/');
+
+    fetchMock.mockImplementationOnce((input) => {
+      const url = input instanceof Request ? input.url : input.toString();
+      expect(url).toBe(
+        `https://fitwizard.app/api/proxy-wger?url=${encodeURIComponent('https://wger.de/api/v2/exerciseinfo/?limit=100')}`
+      );
+      return createJsonResponse({
+        count: 0,
+        next: null,
+        results: [],
+      });
+    });
+
+    try {
+      await fetchAllWgerExercises();
+    } catch {
+      // Ignore validation errors
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

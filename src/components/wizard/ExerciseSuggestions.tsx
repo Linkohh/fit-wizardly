@@ -1,3 +1,4 @@
+import { useWizardStore } from '@/stores/wizardStore';
 import { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +47,8 @@ export function ExerciseSuggestions({
     className,
 }: ExerciseSuggestionsProps) {
     const { t } = useTranslation();
-    const { exercises } = useExerciseDatabase();
+    const { exercises, isLoading } = useExerciseDatabase();
+    const constraints = useWizardStore((state) => state.selections.constraints);
 
     const suggestions = useMemo(() => {
         if (muscles.length === 0 || equipment.length === 0 || exercises.length === 0) {
@@ -56,10 +58,13 @@ export function ExerciseSuggestions({
             muscles,
             equipment,
             experienceLevel,
+            constraints,
             limit: 4,
         });
-    }, [equipment, exercises, experienceLevel, muscles]);
+    }, [constraints, equipment, exercises, experienceLevel, muscles]);
 
+    if (!isLoading && muscles.length && equipment.length && !suggestions.length)
+        return <p role="status">{t('gear.noMatch')}</p>;
     if (suggestions.length === 0) {
         return null;
     }
@@ -114,6 +119,7 @@ export function ExerciseSuggestions({
 function ExerciseCard({ exercise }: { exercise: Exercise }) {
     // Check if compound based on movement patterns
     const compoundPatterns = ['squat', 'hinge', 'horizontal_push', 'horizontal_pull', 'vertical_push', 'vertical_pull'];
+    const { t } = useTranslation();
     const isCompound = exercise.patterns?.some(p => compoundPatterns.includes(p));
 
     return (
@@ -129,21 +135,18 @@ function ExerciseCard({ exercise }: { exercise: Exercise }) {
 
             {/* Content */}
             <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">
-                    {exercise.name}
-                </p>
+                <p className="text-sm font-medium text-foreground truncate">{exercise.name}</p>
                 <p className="text-xs text-muted-foreground truncate">
-                    {exercise.primaryMuscles.slice(0, 2).join(', ')}
+                    {exercise.equipment
+                        .map((tool) => t('gear.' + tool, { defaultValue: tool.replaceAll('_', ' ') }))
+                        .join(' + ')}
                 </p>
             </div>
 
             {/* Badge */}
             <Badge
                 variant="outline"
-                className={cn(
-                    'text-xs shrink-0',
-                    isCompound && 'border-primary/50 text-primary'
-                )}
+                className={cn('text-xs shrink-0', isCompound && 'border-primary/50 text-primary')}
             >
                 {isCompound ? 'Compound' : 'Isolation'}
             </Badge>

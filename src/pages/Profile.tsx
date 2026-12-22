@@ -1,3 +1,4 @@
+import { useRef, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
@@ -8,8 +9,8 @@ import {
     Vibrate,
     VibrateOff,
     Dumbbell,
-    Trash2,
     Download,
+    Upload,
     Shield,
     ChevronRight,
     LogOut,
@@ -28,13 +29,27 @@ import { usePreferencesStore } from '@/hooks/useUserPreferences';
 import { useMotionPreferences } from '@/hooks/use-motion-preferences';
 import { useMotionTiltStatus } from '@/hooks/use-motion-tilt-status';
 import { useTrainerStore } from '@/stores/trainerStore';
+import { isFeatureEnabled } from '@/lib/featureFlags';
 import { usePlanStore } from '@/stores/planStore';
 import { useAuthStore } from '@/stores/authStore';
+import { downloadUserDataExport } from '@/lib/dataExport';
+import { BackupError, restoreFromBackupFile } from '@/lib/dataImport';
+import { AccountDeletionSection } from '@/components/account/AccountDeletionSection';
 import { toast } from 'sonner';
 import { BodyTracker } from '@/components/measurements/BodyTracker';
+import { requestConsentModal } from '@/lib/consent';
+import { StopCloudBackupRow } from '@/components/legal/StopCloudBackupRow';
+import { AboutSupportCard } from '@/components/about/AboutSupportCard';
+import { SyncStatusRow } from '@/components/sync/SyncStatusRow';
+import { WorkoutRemindersCard } from '@/components/notifications/WorkoutRemindersCard';
+import { RefreshExerciseDataRow } from '@/features/exercise-library/components/RefreshExerciseDataRow';
+import { isNativeApp } from '@/lib/platform';
+import { LAUNCH_LANGUAGES, changeLanguage, isLaunchLanguage } from '@/lib/i18n';
 
 export function Profile() {
     const { t, i18n } = useTranslation();
+    const resolvedLanguage = i18n.language?.split('-')[0];
+    const currentLanguage = isLaunchLanguage(resolvedLanguage) ? resolvedLanguage : 'en';
 
     // Theme Store
     const mode = useThemeStore((state) => state.mode);
@@ -63,32 +78,57 @@ export function Profile() {
     const user = useAuthStore((state) => state.user);
     const profile = useAuthStore((state) => state.profile);
     const signOut = useAuthStore((state) => state.signOut);
-    const isTrainerAuthorized = profile?.is_trainer === true;
-    const isTrainerEnabled = isTrainerAuthorized && isTrainerMode;
+    const isTrainerAuthorized = !user || profile?.is_trainer === true;
+    // Coach mode is hidden in v1 unless the coach flag is on (contract #1).
+    const coachFeatureEnabled = isFeatureEnabled('coach');
+    const isTrainerEnabled = coachFeatureEnabled && isTrainerAuthorized && isTrainerMode;
 
-    const handleExportData = () => {
+    const handleExportData = async () => {
         try {
-            const data = {
-                settings,
-                planHistory: usePlanStore.getState().planHistory,
-                workoutLogs: usePlanStore.getState().workoutLogs,
-                personalRecords: usePlanStore.getState().personalRecords,
-            };
-
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `fitwizard-backup-${new Date().toISOString().split('T')[0]}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            toast.success(t('profile.export_success', 'Data exported successfully'));
+            if (await downloadUserDataExport()) {
+                toast.success(t('profile.export_success', 'Data exported successfully'));
+            } else {
+                toast.error(t('profile.export_not_saved', 'Backup not saved. Try again and choose where to keep it.'));
+            }
         } catch (error) {
             console.error('Export failed:', error);
             toast.error(t('profile.export_error', 'Failed to export data'));
+        }
+    };
+
+    const restoreInputRef = useRef<HTMLInputElement>(null);
+
+    const handleRestoreFile = async (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        // Clear the input so picking the same file again still fires onChange.
+        event.target.value = '';
+        if (!file) return;
+        try {
+            const { added, skipped } = await restoreFromBackupFile(file);
+            const addedTotal = Object.values(added).reduce((sum, count) => sum + count, 0);
+            if (addedTotal === 0) {
+                toast.info(t('profile.restore_nothing_new', 'Nothing to restore: this device already has everything in the backup.'));
+            } else {
+                toast.success(t('profile.restore_success', {
+                    defaultValue: 'Restored {{count}} items. Anything already on this device was kept ({{skipped}} skipped).',
+                    count: addedTotal,
+                    skipped,
+                }));
+            }
+        } catch (error) {
+            if (error instanceof BackupError) {
+                const messages: Record<BackupError['code'], string> = {
+                    too_large: t('profile.restore_too_large', 'That file is too large to be a FitWizard backup.'),
+                    not_json: t('profile.restore_not_json', 'That file could not be read as a backup.'),
+                    not_a_backup: t('profile.restore_not_a_backup', 'That file is not a FitWizard backup.'),
+                    too_new: t('profile.restore_too_new', 'That backup was made by a newer version of the app. Update the app and try again.'),
+                    too_old: t('profile.restore_too_old', 'That backup is too old to restore.'),
+                };
+                toast.error(messages[error.code]);
+            } else {
+                console.error('Restore failed:', error);
+                toast.error(t('profile.restore_error', 'Restore failed. Nothing was changed.'));
+            }
         }
     };
 
@@ -129,7 +169,8 @@ export function Profile() {
 
     return (
         <div className="min-h-screen pt-20 pb-24 px-4 bg-background">
-            <div className="container max-w-2xl mx-auto space-y-6">
+            {/* The page already pads 16px: on phones, don't add the container's 32px on top, and tighten the cards. */}
+            <div className="container max-w-2xl mx-auto space-y-6 px-0 sm:px-8 max-sm:[&_.p-6]:px-4">
 
                 {/* Profile Header */}
                 <motion.div
@@ -158,6 +199,15 @@ export function Profile() {
                     animate="visible"
                     className="space-y-6"
                 >
+                    {/* Cloud backup status (Lane E) */}
+                    <motion.div variants={itemVariants}>
+                        <Card className="border-border/50 shadow-sm">
+                            <CardContent className="pt-6">
+                                <SyncStatusRow />
+                            </CardContent>
+                        </Card>
+                    </motion.div>
+
                     {/* App Settings */}
                     <motion.div variants={itemVariants}>
                         <Card className="border-border/50 shadow-sm relative overflow-hidden">
@@ -173,9 +223,13 @@ export function Profile() {
                                 {/* Theme */}
                                 <div className="flex items-center justify-between">
                                     <div className="space-y-0.5">
-                                        <Label className="text-base">{t('header.theme.label', 'Theme')}</Label>
+                                        <Label className="text-base">{t('profile.theme.label', 'Theme')}</Label>
                                         <p className="text-sm text-muted-foreground">
-                                            {mode === 'system' ? 'System' : mode === 'dark' ? 'Dark' : 'Light'}
+                                            {mode === 'system'
+                                                ? t('profile.theme.system', 'System')
+                                                : mode === 'dark'
+                                                    ? t('profile.theme.dark', 'Dark')
+                                                    : t('profile.theme.light', 'Light')}
                                         </p>
                                     </div>
                                     <ThemeModePill
@@ -192,18 +246,19 @@ export function Profile() {
                                 {/* Language */}
                                 <div className="flex items-center justify-between">
                                     <div className="space-y-0.5">
-                                        <Label className="text-base">Language</Label>
-                                        <p className="text-sm text-muted-foreground">{i18n.language.toUpperCase()}</p>
+                                        <Label htmlFor="profile-language" className="text-base">{t('profile.language.label', 'Language')}</Label>
+                                        <p className="text-sm text-muted-foreground">{t('profile.language.description', 'Used for every screen in the app.')}</p>
                                     </div>
-                                    <Select value={i18n.language} onValueChange={(val) => i18n.changeLanguage(val)}>
-                                        <SelectTrigger className="w-[140px]">
-                                            <SelectValue placeholder="Select Language" />
+                                    <Select value={currentLanguage} onValueChange={(value) => void changeLanguage(value)}>
+                                        <SelectTrigger id="profile-language" className="w-[140px]" data-testid="profile-language-select">
+                                            <SelectValue placeholder={t('profile.language.placeholder', 'Select language')} />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="en">English</SelectItem>
-                                            <SelectItem value="es">Español</SelectItem>
-                                            <SelectItem value="fr">Français</SelectItem>
-                                            <SelectItem value="de">Deutsch</SelectItem>
+                                            {LAUNCH_LANGUAGES.map((language) => (
+                                                <SelectItem key={language.code} value={language.code}>
+                                                    {language.name}
+                                                </SelectItem>
+                                            ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -301,7 +356,7 @@ export function Profile() {
 
                                 {/* Weight Unit */}
                                 <div className="flex items-center justify-between">
-                                    <Label className="text-base">Weight Unit</Label>
+                                    <Label className="text-base">{t('profile.units.label', 'Weight Unit')}</Label>
                                     <div className="flex bg-secondary rounded-lg p-1">
                                         <Button
                                             variant={preferredWeightUnit === 'lbs' ? 'default' : 'ghost'}
@@ -309,7 +364,7 @@ export function Profile() {
                                             onClick={() => setPreferredWeightUnit('lbs')}
                                             className="px-4"
                                         >
-                                            LBS
+                                            {t('profile.units.lbs', 'LBS')}
                                         </Button>
                                         <Button
                                             variant={preferredWeightUnit === 'kg' ? 'default' : 'ghost'}
@@ -317,19 +372,20 @@ export function Profile() {
                                             onClick={() => setPreferredWeightUnit('kg')}
                                             className="px-4"
                                         >
-                                            KG
+                                            {t('profile.units.kg', 'KG')}
                                         </Button>
                                     </div>
                                 </div>
 
+                                {/* Coach Mode */}
+                                {coachFeatureEnabled && (
+                                <>
                                 <Separator />
-
-                                {/* Trainer Mode */}
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between" data-testid="profile-coach-mode">
                                     <div className="space-y-0.5">
-                                        <Label className="text-base">{t('header.trainer_mode', 'Trainer Mode')}</Label>
+                                        <Label className="text-base">{t('header.trainer_mode', 'Coach Mode')}</Label>
                                         <p className="text-sm text-muted-foreground">
-                                            {isTrainerAuthorized ? 'Manage clients and plans' : 'Verified trainer accounts only'}
+                                            {isTrainerAuthorized ? t('header.mobile_drawer.trainer_hint', 'Manage clients and plans') : t('profile.coach_mode_locked', 'Verified coach accounts only')}
                                         </p>
                                     </div>
                                     <Switch
@@ -338,10 +394,19 @@ export function Profile() {
                                         onCheckedChange={setTrainerMode}
                                     />
                                 </div>
+                                </>
+                                )}
 
                             </CardContent>
                         </Card>
                     </motion.div>
+
+                    {/* Workout reminders (Lane H; native only, web push is out of scope) */}
+                    {isNativeApp() && (
+                        <motion.div variants={itemVariants}>
+                            <WorkoutRemindersCard />
+                        </motion.div>
+                    )}
 
                     {/* Data & Privacy */}
                     <motion.div variants={itemVariants}>
@@ -367,18 +432,52 @@ export function Profile() {
                                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
                                 </Button>
 
-                                {/* FUTURE: Add Delete Account here */}
-                                {/* <Button variant="destructive" className="w-full justify-start">
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Delete Account
-                </Button> */}
+                                <input
+                                    ref={restoreInputRef}
+                                    type="file"
+                                    accept="application/json,.json"
+                                    className="hidden"
+                                    data-testid="restore-backup-input"
+                                    onChange={handleRestoreFile}
+                                />
+                                <Button
+                                    variant="outline"
+                                    className="w-full justify-between"
+                                    onClick={() => restoreInputRef.current?.click()}
+                                >
+                                    <span className="flex items-center gap-2">
+                                        <Upload className="h-4 w-4" />
+                                        Restore from backup
+                                    </span>
+                                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                                </Button>
 
-                                <div className="pt-2 flex justify-center">
-                                    <p className="text-xs text-muted-foreground">App Version 1.2.0 • Build 2026.02</p>
-                                </div>
+                                <Button
+                                    variant="outline"
+                                    className="w-full justify-between"
+                                    onClick={requestConsentModal}
+                                >
+                                    <span className="flex items-center gap-2">
+                                        <Shield className="h-4 w-4" />
+                                        Privacy Settings
+                                    </span>
+                                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                                </Button>
+
+                                <StopCloudBackupRow />
+
+                                <RefreshExerciseDataRow />
+
+                                <Separator />
+                                <AccountDeletionSection onExportData={handleExportData} />
 
                             </CardContent>
                         </Card>
+                    </motion.div>
+
+                    {/* About & Support — deliberately last, below all functional settings */}
+                    <motion.div variants={itemVariants}>
+                        <AboutSupportCard />
                     </motion.div>
 
                 </motion.div>

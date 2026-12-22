@@ -1,8 +1,8 @@
 // Import shared primitive types for use in this file
-import type { ViewType, MuscleGroup, DifficultyLevel } from './shared';
+import type { ViewType, MuscleGroup, DifficultyLevel, MuscleLayer } from './shared';
 
 // Re-export shared primitive types for external use
-export type { ViewType, MuscleGroup, DifficultyLevel } from './shared';
+export type { ViewType, MuscleGroup, DifficultyLevel, MuscleLayer } from './shared';
 
 // Individual muscle definition
 export interface Muscle {
@@ -29,6 +29,10 @@ export interface Muscle {
   difficulty?: DifficultyLevel;
   compoundPrimary?: boolean;  // Is this a primary mover in compound lifts?
   recoveryHours?: number;     // Typical recovery time (48-72hrs)
+  // Side view only: paint order (see SIDE_ORDER); lower renders first
+  sideOrder?: number;
+  // Side view only: surface or deep layer
+  layer?: MuscleLayer;
 }
 
 // Muscle group metadata for legend and filtering
@@ -54,6 +58,8 @@ export interface MuscleSelectorProps {
   // Selection state
   selectedMuscles?: string[];
   onSelectionChange?: (muscles: string[]) => void;
+  /** IDs to toggle together when a muscle is selected directly on the canvas. */
+  getCanvasSelectionIds?: (muscleId: string) => readonly string[] | undefined;
   multiSelect?: boolean;
 
   // View configuration
@@ -65,6 +71,14 @@ export interface MuscleSelectorProps {
   showSearch?: boolean;
   showLegend?: boolean;
   showTooltip?: boolean;
+  /** Preview muscles by holding and sliding a finger on the diagram. */
+  enableTouchPreview?: boolean;
+  /**
+   * How phones show the selected list. `contained` keeps it inside the selector's fixed height
+   * (a bottom sheet on Apple phones). `flow` lets it grow below the map so the page scrolls;
+   * the parent must not set a fixed height.
+   */
+  mobileSelectionLayout?: 'contained' | 'flow';
   showInfoPanel?: boolean;
   showSelectionSidebar?: boolean;
   colorByGroup?: boolean;

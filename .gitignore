@@ -3,9 +3,7 @@
 .env.production
 .env.staging
 .env.local
-
-# ngrok config holds a personal authtoken; copy ngrok.example.yml to ngrok.yml locally
-ngrok.yml
+ngrok.local.yml
 
 # Logs
 logs
@@ -21,6 +19,7 @@ dist
 dist-ssr
 *.local
 *.tsbuildinfo
+marketing/
 
 # Editor directories and files
 .vscode/*
@@ -55,3 +54,9 @@ graphify-out/
 
 # Local scripts
 install.cmd
+
+# Marketing
+marketing/
+
+# Store screenshots (scripts/store-screenshots.mjs)
+docs/store/screenshots/

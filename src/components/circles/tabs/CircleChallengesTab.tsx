@@ -5,6 +5,7 @@
  * Allows admins to create new challenges.
  */
 
+import { endOfDay, parseISO } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,8 +21,8 @@ type ChallengeFilter = 'active' | 'upcoming' | 'completed';
 
 function getChallengeStatus(challenge: CircleChallenge): ChallengeFilter {
     const now = new Date();
-    const startDate = new Date(challenge.start_date);
-    const endDate = new Date(challenge.end_date);
+    const startDate = parseISO(challenge.start_date);
+    const endDate = endOfDay(parseISO(challenge.end_date));
 
     if (now < startDate) return 'upcoming';
     if (now > endDate) return 'completed';

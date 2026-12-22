@@ -1,32 +1,78 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
+import type { ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
+import { readFileSync } from "fs";
 import { visualizer } from "rollup-plugin-visualizer";
 import { VitePWA } from "vite-plugin-pwa";
 import tailwindcss from "@tailwindcss/vite";
+import { createDevApiRouter } from "./scripts/devApi";
+
+const devApiPlugin = (env: Record<string, string>) => ({
+  name: 'dev-api-plugin',
+  configureServer(server: ViteDevServer) {
+    const route = createDevApiRouter(env, server.config.server.https ? 'https' : 'http');
+    server.middlewares.use(async (req, res, next) => {
+      try {
+        const handled = await route(req, {
+          setHeader: (key, value) => res.setHeader(key, value),
+          status(code) {
+            res.statusCode = code;
+            return this;
+          },
+          json(body) {
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify(body));
+          },
+          end() {
+            res.end();
+          },
+        });
+        if (!handled) next();
+      } catch (error) {
+        next(error);
+      }
+    });
+  }
+});
+
+const appVersion: string = JSON.parse(
+  readFileSync(path.resolve(__dirname, "package.json"), "utf-8")
+).version;
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
-  server: {
-    host: "::",
-    port: 8080,
-    proxy: {
-      "/plans": "http://localhost:3001",
-      "/health": "http://localhost:3001",
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+
+  if (env.CROSSFITOS_API_KEY) process.env.CROSSFITOS_API_KEY ??= env.CROSSFITOS_API_KEY;
+  if (env.API_NINJAS_API_KEY && !process.env.API_NINJAS_API_KEY) {
+    process.env.API_NINJAS_API_KEY = env.API_NINJAS_API_KEY;
+  }
+
+  return {
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
     },
-    allowedHosts: true,
-  },
-  plugins: [
+    server: {
+      // Localhost-only by default. `npm run ios:live` passes `--host ::` so LAN
+      // devices can connect during Capacitor live reload. Vite's default host
+      // check (localhost + direct IPs) stays active to block DNS rebinding.
+      host: "localhost",
+      // 8080 stays the default (ngrok, ios:live); PORT lets parallel worktrees run side by side.
+      port: Number(process.env.PORT) || 8080,
+    },
+    plugins: [
+      devApiPlugin({ ALLOWED_ORIGINS: env.ALLOWED_ORIGINS }),
     tailwindcss(),
     react(),
-    mode === "development" && componentTagger(),
     visualizer({
       open: false,
       gzipSize: true,
       brotliSize: true,
     }),
     VitePWA({
+      // Android previews replace the whole bundle on install. A web cache can outlive the APK.
+      disable: env.VITE_ANDROID_PREVIEW_UPDATES === 'true',
       registerType: 'autoUpdate',
       includeAssets: [
         'app-icon.png',
@@ -34,13 +80,48 @@ export default defineConfig(({ mode }) => ({
         'app-icon-512.png',
         'apple-touch-icon.png',
         'favicon.png',
+        'brand/logo-header.webp',
         'logo.png',
         'robots.txt',
       ],
+      workbox: {
+        // The PostHog SDK (vendor-posthog) loads only with VITE_POSTHOG_KEY and
+        // analytics consent, so it is never precached on install. The first
+        // entry is workbox's default, kept because setting globIgnores replaces it.
+        globIgnores: ['**/node_modules/**/*', '**/vendor-posthog-*.js'],
+        // Exercise data is fetched on demand and cached after the
+        // first online load, instead of being precached on install. The files
+        // carry a content hash in their name (scripts/exercise-data-assets.mjs),
+        // so a cached copy is never out of date: cache-first, no revalidation.
+        // maxEntries keeps the two current files plus a little headroom, so
+        // copies of older versions are evicted.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/exercise-data/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-data',
+              expiration: { maxEntries: 4 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          // Font files are hashed, emitted separately (see assetsInlineLimit) and
+          // only the subsets a page uses are fetched, so cache them on first use.
+          {
+            urlPattern: ({ url }) => /\.woff2?$/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'fonts',
+              expiration: { maxEntries: 40 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
+      },
       manifest: {
         name: 'FitWizard',
         short_name: 'FitWizard',
-        description: 'Your AI-powered workout companion',
+        description: 'Science-based workout plans, built around you.',
         theme_color: '#8B5CF6',
         background_color: '#0a0a0a',
         display: 'standalone',
@@ -65,24 +146,19 @@ export default defineConfig(({ mode }) => ({
         ]
       }
     }),
-  ].filter(Boolean),
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+    ].filter(Boolean),
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
+      },
     },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes("/src/data/exercises.ts")) {
-            return "exercise-data";
-          }
-
-          if (id.includes("/src/features/exercise-library/data/wger-snapshot.json")) {
-            return "exercise-snapshot";
-          }
-
+    build: {
+      // Keep font files as real files. Inlined data: fonts are blocked by the
+      // site's `font-src 'self'` Content-Security-Policy, so text fell back to system fonts.
+      assetsInlineLimit: (filePath) => (/\.(woff2?|ttf|otf)$/i.test(filePath) ? false : undefined),
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
           if (
             id.includes("/src/features/exercise-library/") ||
             id.includes("/src/components/exercises/") ||
@@ -94,6 +170,21 @@ export default defineConfig(({ mode }) => ({
           }
 
           if (id.includes("node_modules")) {
+            // Sentry (lazy, consent + DSN gated). First, so "/react/" in
+            // @sentry/react paths can't pull it into vendor-react (DEBT-091).
+            if (id.includes("/node_modules/@sentry/")) {
+              return "vendor-sentry";
+            }
+
+            // PostHog (lazy, consent + key gated). Named so the service worker
+            // can skip it (globIgnores above) and nothing preloads it.
+            if (
+              id.includes("/node_modules/posthog-js/") ||
+              id.includes("/node_modules/@posthog/")
+            ) {
+              return "vendor-posthog";
+            }
+
             // Core React ecosystem (Critical)
             if (
               id.includes("react-router") ||
@@ -140,23 +231,24 @@ export default defineConfig(({ mode }) => ({
               return "vendor-data";
             }
           }
+          },
         },
       },
-    },
-    modulePreload: {
-      resolveDependencies: (filename, deps, { hostId, hostType }) => {
-        // Don't preload heavy/lazy chunks
+      modulePreload: {
+        resolveDependencies: (filename, deps, { hostId, hostType }) => {
+          // Don't preload heavy/lazy chunks
           return deps.filter((dep) => {
             return (
               !dep.includes("vendor-pdf") &&
               !dep.includes("vendor-charts") &&
               !dep.includes("vendor-auth") &&
-              !dep.includes("exercise-data") &&
-              !dep.includes("exercise-snapshot") &&
+              !dep.includes("vendor-sentry") &&
+              !dep.includes("vendor-posthog") &&
               !dep.includes("feature-exercises")
             );
           });
         },
+      },
     },
-  },
-}));
+  };
+});

@@ -6,6 +6,9 @@ export interface ActiveWorkout {
   dayName: string;
   startedAt: Date;
   exercises: ExerciseLog[];
+  priorSets?: ExerciseLog[];
+  excluded?: string[];
+  replacements?: Record<number, import('@/types/fitness').ExercisePrescription>;
   currentExerciseIndex: number;
   currentSetIndex: number;
   restTimerEndTime: number | null;

@@ -1,6 +1,8 @@
+import en from '@/locales/en.json';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
+import { ExerciseInstructions } from '../ExerciseInstructions';
 import { ExerciseLibraryDetailModal } from '../ExerciseLibraryDetailModal';
 import type { ExerciseLibraryRecord } from '../../types';
 
@@ -15,6 +17,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
+    t: (key: string) => {
+      const labels: Record<string,string> = en.exerciseGuide;
+      return labels[key.replace(/^exerciseGuide\./, '')] ?? key;
+    },
     i18n: {
       language: mocks.language,
     },
@@ -268,4 +274,35 @@ describe('ExerciseLibraryDetailModal', () => {
     expect(screen.getByRole('heading', { name: 'Flexion' })).toBeInTheDocument();
     expect(screen.getAllByText('Presiona con control.').length).toBeGreaterThan(0);
   });
+});
+
+it('uses the English lunge guide for a placeholder and restores translated text on language change', () => {
+  const exercise = buildExercise({ id: 'wger:205', sourceId: 205, description: '.' });
+  const { rerender } = render(
+    <ExerciseInstructions exercise={exercise} locale="en-US" description="." />
+  );
+  expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  expect(screen.getByText(/dumbbell at each side/)).toBeVisible();
+  expect(screen.queryByText('Full instructions')).toBeNull();
+  rerender(
+    <ExerciseInstructions exercise={exercise} locale="es" description="Alterna las piernas." />
+  );
+  expect(screen.getByText('Alterna las piernas.')).toBeVisible();
+  expect(screen.queryByText(/dumbbell at each side/)).toBeNull();
+});
+
+it('keeps the full source behind the short English guide', () => {
+  const exercise = buildExercise({ id: 'wger:718', sourceId: 718 });
+  render(
+    <ExerciseInstructions
+      exercise={exercise}
+      locale="en"
+      description="Original wall squat instructions."
+    />
+  );
+  expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  const source = screen.getByText('Original wall squat instructions.');
+  expect(source).not.toBeVisible();
+  screen.getByText('Full instructions').click();
+  expect(source).toBeVisible();
 });
