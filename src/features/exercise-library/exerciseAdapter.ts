@@ -28,6 +28,7 @@ const MUSCLE_MAP: Record<string, MuscleGroup> = {
 };
 
 const EQUIPMENT_MAP: Record<string, Equipment> = {
+  'cable machine': 'cables',
   barbell: 'barbell',
   bench: 'bench',
   bodyweight: 'bodyweight',
@@ -71,7 +72,9 @@ function mapEquipment(values: string[]) {
     .map((value) => EQUIPMENT_MAP[normalizeKey(value)])
     .filter((value): value is Equipment => Boolean(value));
 
-  return unique(mapped.length > 0 ? mapped : (['bodyweight'] satisfies Equipment[]));
+  return unique(
+    mapped.length > 0 && mapped.length === values.length ? mapped : (['other'] satisfies Equipment[])
+  );
 }
 
 function mapCategory(record: ExerciseLibraryRecord): ExerciseCategory {

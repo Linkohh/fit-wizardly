@@ -5,6 +5,7 @@ export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
 export type SplitType = 'full_body' | 'upper_lower' | 'push_pull_legs';
 
 export type Equipment =
+  | (typeof import('@/lib/equipmentRules').extras)[number]
   | 'barbell'
   | 'dumbbells'
   | 'kettlebells'
@@ -144,6 +145,8 @@ export interface MetabolicInfo {
 }
 
 export interface Exercise {
+  canonicalId?: string;
+  needsReview?: boolean;
   id: string;
   name: string;
   primaryMuscles: MuscleGroup[];
@@ -153,7 +156,7 @@ export interface Exercise {
 
   // NASM Specifics
   stabilityLevel?: StabilityLevel; // 'stable' vs 'unstable'
-  type?: ExerciseType;             // 'strength' vs 'plyometric' vs 'power'
+  type?: ExerciseType; // 'strength' vs 'plyometric' vs 'power'
 
   contraindications: Constraint[];
   cues: string[]; // Key coaching cues

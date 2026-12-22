@@ -42,7 +42,13 @@ async function generatePlanWithWizard(page: Page) {
 
   // 1. Goal: pre-filled as Muscle Growth; go back and choose Strength. The radio input
   //    is visually hidden; the card heading is what a user clicks.
-  await page.getByRole('navigation', { name: 'Plan progress' }).getByRole('button', { name: /^Training Goal/ }).click();
+  if ((page.viewportSize()?.width ?? 1024) < 600)
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+  else
+    await page
+      .getByRole('navigation', { name: 'Plan progress' })
+      .getByRole('button', { name: /^Training Goal/ })
+      .click();
   await wizardStep(page, 1);
   await expect(page.getByRole('radio', { name: /Muscle Growth/ })).toBeChecked();
   await page.getByRole('heading', { name: 'Strength', exact: true }).click();
@@ -343,4 +349,72 @@ test.describe('lifter loop (guest)', () => {
     const unexpected = axeFindings.filter((finding) => !isKnownAxeFinding(finding));
     expect(unexpected, JSON.stringify(unexpected, null, 2)).toEqual([]);
   });
+});
+
+test('shows the setup and keeps a temporary swap after reload', async ({ page }, testInfo) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await acceptConsent(page);
+  await completeOnboarding(page);
+  await generatePlanWithWizard(page);
+  await expectPlanShown(page);
+  const checklist = page.getByText(/Equipment checklist/).first();
+  await expect(page.locator('[data-sonner-toast]').first()).toBeHidden({ timeout: 12000 });
+  await checklist.click();
+  await checklist.evaluate((element) => element.scrollIntoView({ block: 'start' }));
+  await waitForAnimationsToSettle(page);
+  await page.screenshot({ path: testInfo.outputPath('plan.png') });
+  await checklist.click();
+  await page
+    .getByText('Barbell Bench Press', { exact: true })
+    .first()
+    .evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await waitForAnimationsToSettle(page);
+  await page.screenshot({ path: testInfo.outputPath('exercises.png') });
+  await startDayOne(page);
+  const busy = page.getByRole('button', { name: /Machine busy/ });
+  await busy.scrollIntoViewIfNeeded();
+  await waitForAnimationsToSettle(page);
+  await page.screenshot({ path: testInfo.outputPath('logger.png') });
+  // The catalog has loaded. A lost connection in the gym must not prevent a swap.
+  await page.context().setOffline(true);
+  await busy.click();
+  const modal = page.getByRole('dialog');
+  await modal.getByLabel(/Include other movements/).check();
+  const candidate = modal
+    .locator('button')
+    .filter({ hasText: /press|push.up|fly/i })
+    .first();
+  await expect(candidate).toBeVisible();
+  await candidate.click();
+  const name = await candidate.locator('p').first().innerText();
+  await waitForAnimationsToSettle(page);
+  await page.screenshot({ path: testInfo.outputPath('swap.png') });
+  await modal.getByRole('button', { name: /swap/i }).last().click();
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  await page.context().setOffline(false);
+  await page.reload();
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+});
+
+test('selects only the machine stations on hand', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await acceptConsent(page);
+  await completeOnboarding(page);
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await next.click();
+  await wizardStep(page, 3);
+  await page.getByRole('button', { name: 'Machines', exact: true }).click();
+  await expect(next).toBeDisabled();
+  const press = page.getByRole('button', { name: 'Chest press', exact: true });
+  await press.click();
+  await expect(press).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Smith machine', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false'
+  );
+  await expect(next).toBeEnabled();
+  await press.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await waitForAnimationsToSettle(page);
+  await page.screenshot({ path: testInfo.outputPath('stations.png') });
 });

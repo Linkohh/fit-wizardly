@@ -1,3 +1,6 @@
+import type {WizardSelections} from '@/types/fitness';
+import {canReplace} from '@/lib/workoutSwap';
+import {movementId} from '@/lib/equipmentRules';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -16,8 +19,12 @@ interface ExerciseSwapModalProps {
     isOpen: boolean;
     onClose: () => void;
     currentExercise: ExercisePrescription;
-    onSwap: (newExercise: Exercise) => void;
+    onSwap?: (newExercise: Exercise) => void;
     allowedEquipment?: string[];
+    selections?: WizardSelections;
+    used?: string[];
+    session?: boolean;
+    onConfirmSetup?: (exercise: Exercise, excluded: string[], permanent: boolean) => void;
 }
 
 const VARIATION_ID_OVERRIDES: Record<string, string> = {};
@@ -31,9 +38,12 @@ export function ExerciseSwapModal({
     onClose,
     currentExercise,
     onSwap,
-    allowedEquipment,
+    allowedEquipment,selections,used,session,onConfirmSetup,
 }: ExerciseSwapModalProps) {
     const { t, i18n } = useTranslation();
+    const [broader, setBroader] = useState(false);
+    const [excluded, setExcluded] = useState<string[]>([]);
+    const [permanent, setPermanent] = useState(false);
     const [search, setSearch] = useState('');
     const [showAll, setShowAll] = useState(false);
     const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
@@ -41,10 +51,25 @@ export function ExerciseSwapModal({
     const customExercises = useCustomExerciseStore((state) => state.customExercises);
     // Typing stays instant; the ranked list may trail a frame on slow phones.
     const deferredSearch = useDeferredValue(search);
-    const exerciseDatabase = useMemo(
-        () => [...customExercises, ...loadedExercises],
-        [customExercises, loadedExercises]
-    );
+    const exerciseDatabase = useMemo(() => {
+        const all = [...customExercises, ...loadedExercises];
+        if (!selections) return all;
+        const available = {
+            ...selections,
+            equipment: selections.equipment.filter((tool) => !excluded.includes(tool)),
+        };
+        const seen = new Set<string>();
+        return loadedExercises.filter((item) => {
+            if (
+                item.source === 'custom' ||
+                seen.has(movementId(item)) ||
+                !canReplace(currentExercise, item, available, used ?? [], broader)
+            )
+                return false;
+            seen.add(movementId(item));
+            return true;
+        });
+    }, [customExercises, loadedExercises, selections, excluded, used, currentExercise, broader]);
 
     const exerciseLookup = useMemo(() => {
         const lookup = new Map<string, Exercise>();
@@ -71,7 +96,7 @@ export function ExerciseSwapModal({
             alternative: [] as { name: string; description: string; exercise: Exercise | null }[],
         };
 
-        const variations = currentExercise.exercise.variations ?? [];
+        const variations = selections ? [] : (currentExercise.exercise.variations ?? []);
         const searchLower = search.trim().toLowerCase();
 
         variations.forEach((variation) => {
@@ -81,6 +106,7 @@ export function ExerciseSwapModal({
                     variation.description.toLowerCase().includes(searchLower);
                 if (!matchesSearch) return;
             }
+
             groups[variation.type].push({
                 name: variation.name,
                 description: variation.description,
@@ -89,7 +115,7 @@ export function ExerciseSwapModal({
         });
 
         return groups;
-    }, [currentExercise.exercise.variations, resolveVariationExercise, search]);
+    }, [selections, currentExercise.exercise.variations, resolveVariationExercise, search]);
 
     const variationResultCount = useMemo(
         () =>
@@ -125,15 +151,16 @@ export function ExerciseSwapModal({
     };
 
     const handleConfirm = () => {
-        if (selectedExercise) {
-            onSwap(selectedExercise);
+        if (selectedExercise && exerciseDatabase.some((item) => item.id === selectedExercise.id)) {
+            if (onConfirmSetup) onConfirmSetup(selectedExercise, excluded, permanent);
+            else onSwap?.(selectedExercise);
             resetAndClose();
         }
     };
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && resetAndClose()}>
-            <DialogContent className="max-w-lg">
+            <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         {t('plan.exercise_swap.title')}
@@ -148,13 +175,19 @@ export function ExerciseSwapModal({
                 </DialogHeader>
 
                 <div className="space-y-4">
+                     {selections && <div className="space-y-2 text-sm">
+                      <label className="flex items-center gap-2"><input type="checkbox" checked={broader} onChange={e=>{setBroader(e.target.checked);setSelectedExercise(null)}}/>{t('gear.broader')}</label>
+                      {session&&currentExercise.exercise.equipment.filter(item=>item!=='bodyweight').map(item=><label className="flex items-center gap-2" key={item}><input type="checkbox" checked={excluded.includes(item)} onChange={()=>{setSelectedExercise(null);setExcluded(excluded.includes(item)?excluded.filter(tool=>tool!==item):[...excluded,item]);}}/>{t('gear.exclude',{tool:t('gear.'+item,{defaultValue:item})})}</label>)}
+                      {session&&<label className="flex items-center gap-2"><input type="checkbox" checked={permanent} onChange={e=>setPermanent(e.target.checked)}/>{t('gear.permanent')}</label>}
+                      <p className="text-muted-foreground">{t(broader?'gear.sameMuscle':'gear.sameMovement')}</p>
+                    </div>}
                     {/* Search */}
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                             placeholder={t('plan.exercise_swap.search_placeholder')}
                             value={search}
-                            onChange={(e) => setSearch(e.target.value)}
+                            onChange={(e) => {setSearch(e.target.value);setSelectedExercise(null)}}
                             className="pl-9"
                         />
                     </div>
@@ -240,7 +273,7 @@ export function ExerciseSwapModal({
                                                 <div>
                                                     <p className="font-medium">{getExerciseDisplayName(ex, i18n.language)}</p>
                                                     <p className="text-sm text-muted-foreground">
-                                                        {ex.primaryMuscles.map((m) => m.replace(/_/g, ' ')).join(', ')}
+                                                        {ex.primaryMuscles.map((m) => m.replace(/_/g, ' ').replace(/^./,c=>c.toUpperCase())).join(', ')}
                                                     </p>
                                                 </div>
                                                 {selectedExercise?.id === ex.id && (
@@ -248,9 +281,9 @@ export function ExerciseSwapModal({
                                                 )}
                                             </div>
                                             <div className="flex gap-1 mt-2 flex-wrap">
-                                                {ex.equipment.slice(0, 3).map((eq) => (
+                                                {ex.equipment.map((eq) => (
                                                     <Badge key={eq} variant="outline" className="text-xs">
-                                                        {eq.replace(/_/g, ' ')}
+                                                        {t('gear.'+eq,{defaultValue:eq.replace(/_/g,' ')})}
                                                     </Badge>
                                                 ))}
                                             </div>

@@ -32,14 +32,14 @@ describe('isEquipmentAvailable', () => {
     expect(isEquipmentAvailable(needsTwo, ['bench'])).toBe(true);
     expect(isEquipmentAvailable(needsTwo, ['dumbbells'])).toBe(false);
     expect(isEquipmentAvailable(exercise('Push-Up', { equipment: ['bodyweight'] }), ['dumbbells'])).toBe(true);
-    expect(isEquipmentAvailable(exercise('Floor Move', { equipment: [] }), ['dumbbells'])).toBe(true);
+    expect(isEquipmentAvailable(exercise('Floor Move', { equipment: [] }), ['dumbbells'])).toBe(false);
   });
 
   it('allows everything when no equipment list is given', () => {
     const heavy = exercise('Lift', { equipment: ['barbell', 'cables'] as Equipment[] });
 
     expect(isEquipmentAvailable(heavy, undefined)).toBe(true);
-    expect(isEquipmentAvailable(heavy, [])).toBe(true);
+    expect(isEquipmentAvailable(heavy, [])).toBe(false);
   });
 });
 

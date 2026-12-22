@@ -68,7 +68,7 @@ describe('adaptExerciseLibraryRecordToExercise', () => {
 
     expect(exercise.primaryMuscles).toEqual(['lats']);
     expect(exercise.secondaryMuscles).toEqual(['biceps']);
-    expect(exercise.equipment).toEqual(['pullup_bar']);
+    expect(exercise.equipment).toEqual(['other']);
     expect(exercise.patterns).toContain('vertical_pull');
   });
 
