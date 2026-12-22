@@ -50,6 +50,14 @@ export function replacePrescription(
   };
 }
 
+/** Movements a day already uses, including this session's replacements. */
+export function usedMovements(
+  day: ExercisePrescription[],
+  replacements: ActiveWorkout['replacements'] = {}
+): string[] {
+  return [...day, ...Object.values(replacements)].map((item) => movementId(item.exercise));
+}
+
 export function swapInSession(
   active: ActiveWorkout,
   index: number,

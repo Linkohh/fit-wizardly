@@ -219,7 +219,7 @@ async function logSet(page: Page, setNumber: number, weight: string, reps: strin
 }
 
 interface SavedPlanState {
-  activeWorkout?: { exercises?: Array<{ sets?: Array<{ completed?: boolean; weight: number; reps: number; rir: number }> }> } | null;
+  activeWorkout?: { exercises?: Array<{ exerciseName?: string; sets?: Array<{ completed?: boolean; weight: number; reps: number; rir: number }> }> } | null;
   workoutLogs?: Array<{ dayName?: string }>;
 }
 
@@ -392,6 +392,10 @@ test('shows the setup and keeps a temporary swap after reload', async ({ page },
   await page.screenshot({ path: testInfo.outputPath('swap.png') });
   await modal.getByRole('button', { name: /swap/i }).last().click();
   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  // Saving is asynchronous; reload only once the swap is on the device.
+  await expect
+    .poll(async () => (await savedPlanState(page)).activeWorkout?.exercises?.[0]?.exerciseName)
+    .toBe(name);
   await page.context().setOffline(false);
   await page.reload();
   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();

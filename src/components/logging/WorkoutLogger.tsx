@@ -2,7 +2,7 @@ import { toast } from 'sonner';
 import { checkedExercise } from '@/lib/equipmentRules';
 import { ExerciseSetup } from '@/components/plan/ExerciseSetup';
 import { ExerciseSwapModal } from '@/components/plan/ExerciseSwapModal';
-import { movementId } from '@/lib/equipmentRules';
+import { usedMovements } from '@/lib/workoutSwap';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -319,8 +319,9 @@ export function WorkoutLogger() {
     const allSetsCompleted = currentExercise?.sets.every((s) => s.completed) || currentExercise?.skipped;
     const isLastExercise = currentExerciseIndex === totalExercises - 1;
     const allExercisesCompleted = completedExercises === totalExercises;
-    const hasLoggedSet = activeWorkout.exercises.some((exercise) =>
-        exercise.sets.some((set) => set.completed)
+    // Sets done before a mid-session swap live in priorSets and still count.
+    const hasLoggedSet = [...(activeWorkout.priorSets ?? []), ...activeWorkout.exercises].some(
+        (exercise) => exercise.sets.some((set) => set.completed)
     );
     const lastPerformance = getLastPerformance(currentExercise.exerciseId);
 
@@ -448,10 +449,7 @@ export function WorkoutLogger() {
                                 (tool) => !activeWorkout.excluded?.includes(tool)
                             ),
                         }}
-                        used={workoutDay.exercises.flatMap((item, i) => [
-                            movementId(item.exercise),
-                            activeWorkout.exercises[i].exerciseId,
-                        ])}
+                        used={usedMovements(workoutDay.exercises, activeWorkout.replacements)}
                         allowedEquipment={plan.selections.equipment}
                         onConfirmSetup={(next, excluded, permanent) => {
                             const undo = swapExercise(dayIndexNum, currentExerciseIndex, next, {
