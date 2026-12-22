@@ -726,17 +726,17 @@
             "cancel": "Abbrechen",
             "template_saved": "Vorlage gespeichert"
         },
-            "energyBalance": {
-                "title": "Energiebilanz",
-                "subtitle": "Aufgenommene Kalorien im Vergleich zum Körpergewicht",
-                "window_label": "Angezeigte Tage",
-                "empty": "Erfasse Mahlzeiten und Wiegungen, um zu sehen, wie sich Kalorienaufnahme und Gewicht gemeinsam entwickeln",
-                "avg_intake": "Durchschnittliche Aufnahme: {{value}} kcal/Tag",
-                "weight_change": "Gewichtsveränderung: {{value}} {{unit}}",
-                "need_weigh_ins": "Füge in diesem Zeitraum zwei Wiegungen hinzu, um deinen Gewichtstrend zu sehen",
-                "intake_series": "Kalorien",
-                "weight_series": "Gewicht ({{unit}})"
-            }
+        "energyBalance": {
+            "title": "Energiebilanz",
+            "subtitle": "Aufgenommene Kalorien im Vergleich zum Körpergewicht",
+            "window_label": "Angezeigte Tage",
+            "empty": "Erfasse Mahlzeiten und Wiegungen, um zu sehen, wie sich Kalorienaufnahme und Gewicht gemeinsam entwickeln",
+            "avg_intake": "Durchschnittliche Aufnahme: {{value}} kcal/Tag",
+            "weight_change": "Gewichtsveränderung: {{value}} {{unit}}",
+            "need_weigh_ins": "Füge in diesem Zeitraum zwei Wiegungen hinzu, um deinen Gewichtstrend zu sehen",
+            "intake_series": "Kalorien",
+            "weight_series": "Gewicht ({{unit}})"
+        }
     },
     "weeklyGoal": {
         "remaining_one": "Nur noch 1 Training!",
@@ -811,7 +811,16 @@
         "crash_reports_description": "Wenn in der App ein Fehler auftritt, werden Fehlerdetails, App-Version, Browser und Gerätetyp an Sentry gesendet, damit wir ihn beheben können.",
         "analytics_label": "Anonyme Nutzungsstatistiken teilen",
         "analytics_description": "Sendet, welche Bildschirme du öffnest und welche Funktionen du nutzt (zum Beispiel, dass ein Plan erstellt wurde), an PostHog (EU) und Vercel Web Analytics, ohne Name oder E-Mail.",
-        "change_later": "Du kannst das jederzeit unter Profil → Details → Datenschutzeinstellungen ändern."
+        "change_later": "Du kannst das jederzeit unter Profil → Details → Datenschutzeinstellungen ändern.",
+        "welcome_badge": "Willkommen",
+        "welcome_title": "Willkommen bei FitWizard",
+        "agree_heading": "Bitte bestätige vor dem Start:",
+        "medical": "Mir ist bewusst, dass dies <strong>keine medizinische Beratung</strong> ist.",
+        "consult": "Ich werde vor neuen Übungen ärztlichen Rat einholen.",
+        "local": "Meine Daten bleiben <strong>auf diesem Gerät</strong>, sofern ich mich nicht zum Synchronisieren anmelde.",
+        "food_label": "Lebensmittelsuche bei Drittanbietern",
+        "food_description": "Abfragen bei Open Food Facts erlauben, wenn du nach Lebensmitteln suchst. Dein Suchtext oder Barcode und deine IP-Adresse werden an deren Server gesendet, um Ergebnisse abzurufen.",
+        "age": "Ich bin mindestens 18 Jahre alt."
     },
     "auth": {
         "unavailable_title": "Kontofunktionen nicht verfügbar",
@@ -860,5 +869,15 @@
             "try_again": "Erneut versuchen",
             "go_home": "Zur Startseite"
         }
+    },
+    "healthConsent": {
+        "title": "Gesundheits- und Trainingsdaten sichern?",
+        "body": "Nach der Anmeldung können deine Workouts, Körpermaße, Bereitschafts-Check-ins, Ernährungsdaten und Erfolge in dein Konto kopiert werden, gespeichert bei unserem Datenbankanbieter Supabase. Die Datenschutzerklärung erklärt die Verwendung.",
+        "agree": "Ich bin mindestens 18 Jahre alt und willige ein, dass FitWizard diese Gesundheits- und Trainingsdaten in meinem Konto speichert.",
+        "continue": "Sicherung aktivieren",
+        "not_now": "Jetzt nicht",
+        "failed": "Die Auswahl konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.",
+        "stop": "Cloud-Sicherung beenden",
+        "stopped": "Die Cloud-Sicherung wurde beendet und du bist abgemeldet. Deine Daten bleiben auf diesem Gerät."
     }
 }

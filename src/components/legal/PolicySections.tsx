@@ -1,5 +1,6 @@
 import { FilePenLine } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { OPERATOR, isPolicyPublished } from "@/lib/operator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { usePolicyText, type PolicySection } from "./policyData";
 
@@ -39,6 +40,10 @@ export function PolicySections({ sections, prefix = "" }: { sections: readonly P
 
 export function DraftNotice() {
     const text = usePolicyText();
+    const { t } = useTranslation();
+    if (isPolicyPublished()) {
+        return <p className="text-sm text-muted-foreground">{t('legal.effective', { date: OPERATOR.effectiveDate })}</p>;
+    }
     return (
         <Alert role="note">
             <FilePenLine className="h-4 w-4" />

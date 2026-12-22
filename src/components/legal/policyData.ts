@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { OPERATOR } from "@/lib/operator";
 
 /** Stable anchor Google Play links to: /legal?tab=privacy#delete-account */
 export const DELETE_ACCOUNT_SECTION_ID = 'delete-account';
@@ -217,7 +218,16 @@ export const TERMS_SECTIONS: readonly PolicySection[] = [
     },
 ];
 
+/** Lines with a `_filled` wording, used once the operator facts they name are set. */
+const NEEDS: Record<string, readonly (keyof typeof OPERATOR)[]> = {
+    'legal.privacy.contact.p1': ['legalName', 'address', 'email'],
+    'legal.privacy.delete_account.by_email': ['email'],
+    'legal.terms.contact.p1': ['legalName', 'address', 'email'],
+    'legal.terms.law.p1': ['governingLaw'],
+};
+
 export function usePolicyText() {
     const { t } = useTranslation();
-    return ([key]: Line | Item) => t(key);
+    return ([key]: Line | Item) =>
+        NEEDS[key]?.every((field) => OPERATOR[field]) ? t(`${key}_filled`, { ...OPERATOR }) : t(key);
 }

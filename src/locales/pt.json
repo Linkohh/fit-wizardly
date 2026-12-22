@@ -726,17 +726,17 @@
             "cancel": "Cancelar",
             "template_saved": "Modelo salvo"
         },
-            "energyBalance": {
-                "title": "Balanço energético",
-                "subtitle": "Calorias consumidas em relação ao peso corporal",
-                "window_label": "Dias exibidos",
-                "empty": "Registre refeições e pesagens para ver como seu consumo e seu peso evoluem juntos",
-                "avg_intake": "Consumo médio: {{value}} kcal/dia",
-                "weight_change": "Variação de peso: {{value}} {{unit}}",
-                "need_weigh_ins": "Adicione duas pesagens neste período para ver sua tendência de peso",
-                "intake_series": "Calorias",
-                "weight_series": "Peso ({{unit}})"
-            }
+        "energyBalance": {
+            "title": "Balanço energético",
+            "subtitle": "Calorias consumidas em relação ao peso corporal",
+            "window_label": "Dias exibidos",
+            "empty": "Registre refeições e pesagens para ver como seu consumo e seu peso evoluem juntos",
+            "avg_intake": "Consumo médio: {{value}} kcal/dia",
+            "weight_change": "Variação de peso: {{value}} {{unit}}",
+            "need_weigh_ins": "Adicione duas pesagens neste período para ver sua tendência de peso",
+            "intake_series": "Calorias",
+            "weight_series": "Peso ({{unit}})"
+        }
     },
     "weeklyGoal": {
         "remaining_one": "Só mais 1 treino!",
@@ -811,7 +811,16 @@
         "crash_reports_description": "Quando o app tiver um erro, envia os detalhes do erro, a versão do app, o navegador e o tipo de dispositivo ao Sentry para que possamos corrigi-lo.",
         "analytics_label": "Compartilhar estatísticas de uso anônimas",
         "analytics_description": "Envia quais telas você abre e quais recursos usa (por exemplo, que um plano foi criado) ao PostHog (UE) e ao Vercel Web Analytics, sem nome nem e-mail.",
-        "change_later": "Altere isso quando quiser em Perfil → Detalhes → Configurações de privacidade."
+        "change_later": "Altere isso quando quiser em Perfil → Detalhes → Configurações de privacidade.",
+        "welcome_badge": "Boas-vindas",
+        "welcome_title": "Boas-vindas ao FitWizard",
+        "agree_heading": "Antes de começar, confirme o seguinte:",
+        "medical": "Entendo que isto <strong>não é aconselhamento médico</strong>.",
+        "consult": "Vou consultar um médico antes de começar novos exercícios.",
+        "local": "Meus dados ficam <strong>neste dispositivo</strong>, a menos que eu entre na conta para sincronizá-los.",
+        "food_label": "Busca de alimentos de terceiros",
+        "food_description": "Permitir consultas ao Open Food Facts ao buscar alimentos. O texto da busca ou código de barras e seu endereço IP são enviados aos servidores deles para obter resultados.",
+        "age": "Tenho 18 anos ou mais."
     },
     "auth": {
         "unavailable_title": "Recursos de conta indisponíveis",
@@ -860,5 +869,15 @@
             "try_again": "Tentar novamente",
             "go_home": "Ir para o início"
         }
+    },
+    "healthConsent": {
+        "title": "Fazer backup dos seus dados de saúde e treino?",
+        "body": "Ao entrar na conta, seus treinos, medidas corporais, registros de prontidão, nutrição e conquistas podem ser copiados para ela, armazenados pelo nosso provedor de banco de dados, o Supabase. A Política de Privacidade explica o uso.",
+        "agree": "Tenho 18 anos ou mais e concordo que o FitWizard armazene esses dados de saúde e treino na minha conta.",
+        "continue": "Ativar backup",
+        "not_now": "Agora não",
+        "failed": "Não foi possível salvar a escolha. Verifique sua conexão e tente novamente.",
+        "stop": "Parar backup na nuvem",
+        "stopped": "O backup na nuvem foi interrompido e você saiu da conta. Seus dados continuam neste dispositivo."
     }
 }

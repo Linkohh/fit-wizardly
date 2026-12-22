@@ -1,6 +1,6 @@
 # FitWizard privacy policy and terms: clean copy for review (L9)
 
-> **Pending professional review.** The English copy below matches the December 21, 2026 reader. The Spanish version in `src/locales/es.json` also needs review. See the [release checklist](../privacy-policy.md) for unresolved facts. The earlier pre-review below records open questions and needs revalidation before launch.
+> **Pending professional review.** The English copy below matches the December 22, 2026 reader. The Spanish version in `src/locales/es.json` also needs review. See the [release checklist](../privacy-policy.md) for unresolved facts. The earlier pre-review below records open questions and needs revalidation before launch.
 
 ## Pre-review summary
 
@@ -25,7 +25,7 @@ The full pre-review, with evidence for every row, is [`GDPR_PRE_REVIEW.md`](GDPR
 
 # Privacy Policy
 
-**Draft for review** · Last revised December 21, 2026
+**Draft for review** · Last revised December 22, 2026
 
 These documents are pending legal review and may change before publication. The effective date has not been set.
 
@@ -105,7 +105,7 @@ We do not sell or rent your data, and we do not share it for advertising.
 
 - We use the information you enter to generate plans, record workouts and meals, and display your progress. These functions run on your device in guest mode.
 
-- When you sign in, we synchronize your records across devices. These records may include sensitive health information. The legal bases for processing, including the conditions for synchronizing health information, remain under review.
+- We synchronize your records across devices only after you sign in and give explicit consent, on a separate screen, to storing health and fitness data in your account.
 
 - We use your email address and session information to authenticate you and secure your account.
 
@@ -135,9 +135,9 @@ We do not sell or rent your data, and we do not share it for advertising.
 
 ## Your rights and controls
 
-- Open Profile → Details → Privacy Settings to enable or disable crash reporting, usage statistics and food lookup independently. All three are off by default. Disabling an option stops future sharing for that feature immediately.
+- Open Profile → Details → Privacy Settings to enable or disable crash reporting, usage statistics and food lookup independently. All three are off by default. Disabling an option stops future sharing for that feature immediately. While signed in, you can withdraw your consent to cloud storage with Profile → Details → Stop cloud backup; this stops synchronization and signs you out. Delete your account to remove the copy already stored.
 
-- Export: Profile → Details → Export Data (JSON) saves a file, in a common machine-readable format, with what the app keeps about you: plans (including a workout in progress), workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises, exercise favourites and collections, your wizard and onboarding answers, the date you agreed to these terms and your usage-statistics and food-lookup choices, and, if you are signed in, your account email and profile.
+- Export: Profile → Details → Export Data (JSON) saves a file, in a common machine-readable format, with what the app keeps about you: plans (including a workout in progress), workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises, exercise favourites and collections, your wizard and onboarding answers, the date you agreed to these terms and your crash-report, usage-statistics and food-lookup choices, and, if you are signed in, your account email and profile.
 
 - You can delete plans, meals, custom foods, saved meals and body measurements in the app. When signed in, changes are synchronized with your account and other devices.
 
@@ -167,7 +167,7 @@ We use HTTPS to encrypt data in transit. Cloud access rules restrict users to th
 
 ## Children’s privacy
 
-FitWizard is not directed to children. The minimum age for use is pending confirmation. If you believe a child has provided personal information, contact the operator to request review and deletion.
+FitWizard is for people aged 18 or older and is not directed to children. If you believe someone under 18 has provided personal information, contact the operator to request review and deletion.
 
 ## Data controller and privacy requests
 
@@ -181,13 +181,13 @@ We will revise this policy as our data practices change and update the revision 
 
 # Terms of Service
 
-**Draft for review** · Last revised December 21, 2026
+**Draft for review** · Last revised December 22, 2026
 
 These documents are pending legal review and may change before publication. The effective date has not been set.
 
 ## Acceptance and scope
 
-These Terms of Service govern your use of the FitWizard website and mobile applications (“FitWizard”). By selecting “I Agree & Continue,” you accept these Terms and acknowledge the Privacy Policy. If you do not agree, do not use FitWizard. Optional data sharing is a separate choice.
+These Terms of Service govern your use of the FitWizard website and mobile applications (“FitWizard”). By selecting “I Agree & Continue,” you accept these Terms and acknowledge the Privacy Policy. If you do not agree, do not use FitWizard. Optional data sharing is a separate choice. You must be 18 or older to use FitWizard.
 
 ## Fitness information and medical advice
 

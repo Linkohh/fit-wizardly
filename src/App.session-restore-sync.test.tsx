@@ -77,7 +77,7 @@ vi.mock('./pages/Legal', () => ({ default: () => <div>Legal Page</div> }));
 const restoredSession = {
   access_token: 'access-token',
   refresh_token: 'refresh-token',
-  user: { id: 'user-restored', email: 'lifter@example.com', user_metadata: {} },
+  user: { id: 'user-restored', email: 'lifter@example.com', user_metadata: { health_sync_consent: { version: 1, givenAt: '2026-12-22T00:00:00.000Z' } } },
 };
 
 function renderApp() {
@@ -116,6 +116,19 @@ describe('App: restored session starts cloud sync', () => {
     await waitFor(() => expect(mocks.startSync).toHaveBeenCalledWith('user-restored'));
     expect(useAuthStore.getState().user?.id).toBe('user-restored');
     expect(useAuthStore.getState().isLoading).toBe(false);
+  });
+
+  it('does not start sync before the health-data consent', async () => {
+    mocks.getSession.mockResolvedValue({
+      data: { session: { ...restoredSession, user: { ...restoredSession.user, user_metadata: {} } } },
+      error: null,
+    });
+
+    renderApp();
+
+    await waitFor(() => expect(useAuthStore.getState().isLoading).toBe(false));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(mocks.startSync).not.toHaveBeenCalled();
   });
 
   it('does not start sync when no session was saved', async () => {

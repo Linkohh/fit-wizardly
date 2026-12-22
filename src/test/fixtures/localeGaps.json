@@ -483,7 +483,12 @@
     "wizard.toast.success_title",
     "workoutLogger.finish",
     "workoutLogger.next_exercise",
-    "workoutLogger.previous_exercise"
+    "workoutLogger.previous_exercise",
+    "legal.privacy.delete_account.by_email_filled",
+    "legal.privacy.contact.p1_filled",
+    "legal.terms.law.p1_filled",
+    "legal.terms.contact.p1_filled",
+    "legal.effective"
   ],
   "es": [
     "about.closing.guide",
@@ -1095,6 +1100,11 @@
     "wizard.toast.success_title",
     "workoutLogger.finish",
     "workoutLogger.next_exercise",
-    "workoutLogger.previous_exercise"
+    "workoutLogger.previous_exercise",
+    "legal.privacy.delete_account.by_email_filled",
+    "legal.privacy.contact.p1_filled",
+    "legal.terms.law.p1_filled",
+    "legal.terms.contact.p1_filled",
+    "legal.effective"
   ]
 }

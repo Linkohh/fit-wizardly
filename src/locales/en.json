@@ -1002,7 +1002,7 @@
         "draft": {
             "title": "Draft for review",
             "text": "These documents are pending legal review and may change before publication. The effective date has not been set.",
-            "dates": "Last revised December 21, 2026"
+            "dates": "Last revised December 22, 2026"
         },
         "privacy": {
             "title": "Privacy Policy",
@@ -1054,7 +1054,7 @@
             "purposes": {
                 "title": "Purposes of processing",
                 "features": "We use the information you enter to generate plans, record workouts and meals, and display your progress. These functions run on your device in guest mode.",
-                "sync": "When you sign in, we synchronize your records across devices. These records may include sensitive health information. The legal bases for processing, including the conditions for synchronizing health information, remain under review.",
+                "sync": "We synchronize your records across devices only after you sign in and give explicit consent, on a separate screen, to storing health and fitness data in your account.",
                 "sign_in": "We use your email address and session information to authenticate you and secure your account.",
                 "lookups": "We process exercise searches and requests for demonstrations. With your permission, we also send food searches to Open Food Facts.",
                 "crashes": "With your permission, we use diagnostic reports to identify and correct errors.",
@@ -1073,8 +1073,8 @@
             },
             "choices": {
                 "title": "Your rights and controls",
-                "consent": "Open Profile → Details → Privacy Settings to enable or disable crash reporting, usage statistics and food lookup independently. All three are off by default. Disabling an option stops future sharing for that feature immediately.",
-                "export": "Export: Profile → Details → Export Data (JSON) saves a file, in a common machine-readable format, with what the app keeps about you: plans (including a workout in progress), workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises, exercise favourites and collections, your wizard and onboarding answers, the date you agreed to these terms and your usage-statistics and food-lookup choices, and, if you are signed in, your account email and profile.",
+                "consent": "Open Profile → Details → Privacy Settings to enable or disable crash reporting, usage statistics and food lookup independently. All three are off by default. Disabling an option stops future sharing for that feature immediately. While signed in, you can withdraw your consent to cloud storage with Profile → Details → Stop cloud backup; this stops synchronization and signs you out. Delete your account to remove the copy already stored.",
+                "export": "Export: Profile → Details → Export Data (JSON) saves a file, in a common machine-readable format, with what the app keeps about you: plans (including a workout in progress), workout logs, personal records, nutrition logs and settings, body measurements, readiness check-ins, achievements, custom exercises, exercise favourites and collections, your wizard and onboarding answers, the date you agreed to these terms and your crash-report, usage-statistics and food-lookup choices, and, if you are signed in, your account email and profile.",
                 "delete_items": "You can delete plans, meals, custom foods, saved meals and body measurements in the app. When signed in, changes are synchronized with your account and other devices.",
                 "guest": "No account: use FitWizard without signing in, and your training data stays on your device. To remove it, use Profile → Details → Erase data on this device.",
                 "rights": "Depending on applicable law, you may request access, correction, deletion, portability or restriction of processing, object to processing, or lodge a complaint with your local data protection authority. Where processing relies on consent, you can withdraw it at any time without affecting prior lawful processing. Use the controls described here or contact the operator for assistance. We respond to privacy requests within one month."
@@ -1087,7 +1087,8 @@
                 "by_email": "If you cannot sign in, you may request deletion by email from the address associated with your account using the subject “Delete my account.” We will verify your address and delete the account within 30 days. This option requires a support address, which has not yet been published.",
                 "circles": "If you created a circle or challenge, it stays for its other members, with you removed as its creator.",
                 "other_devices": "Other devices where you were signed in keep their copy on the device until you sign out there, or uninstall the app.",
-                "what_may_remain": "Copies may remain in routine database backups until those backups expire. The backup retention period is pending confirmation. Providers may retain information already received under their own policies."
+                "what_may_remain": "Copies may remain in routine database backups until those backups expire. The backup retention period is pending confirmation. Providers may retain information already received under their own policies.",
+                "by_email_filled": "If you cannot sign in, you may request deletion by emailing {{email}} from the address associated with your account, with the subject “Delete my account.” We will verify your address and delete the account within 30 days."
             },
             "security": {
                 "title": "Information security",
@@ -1095,11 +1096,12 @@
             },
             "children": {
                 "title": "Children’s privacy",
-                "p1": "FitWizard is not directed to children. The minimum age for use is pending confirmation. If you believe a child has provided personal information, contact the operator to request review and deletion."
+                "p1": "FitWizard is for people aged 18 or older and is not directed to children. If you believe someone under 18 has provided personal information, contact the operator to request review and deletion."
             },
             "contact": {
                 "title": "Data controller and privacy requests",
-                "p1": "The operator responsible for processing personal information will publish its legal name, mailing address and privacy contact email before this policy takes effect."
+                "p1": "The operator responsible for processing personal information will publish its legal name, mailing address and privacy contact email before this policy takes effect.",
+                "p1_filled": "{{legalName}}, {{address}}, is responsible for processing your personal information. Send privacy requests to {{email}}."
             },
             "changes": {
                 "title": "Changes to this policy",
@@ -1110,7 +1112,7 @@
             "title": "Terms of Service",
             "acceptance": {
                 "title": "Acceptance and scope",
-                "p1": "These Terms of Service govern your use of the FitWizard website and mobile applications (“FitWizard”). By selecting “I Agree & Continue,” you accept these Terms and acknowledge the Privacy Policy. If you do not agree, do not use FitWizard. Optional data sharing is a separate choice."
+                "p1": "These Terms of Service govern your use of the FitWizard website and mobile applications (“FitWizard”). By selecting “I Agree & Continue,” you accept these Terms and acknowledge the Privacy Policy. If you do not agree, do not use FitWizard. Optional data sharing is a separate choice. You must be 18 or older to use FitWizard."
             },
             "not_medical": {
                 "title": "Fitness information and medical advice",
@@ -1154,16 +1156,19 @@
             },
             "law": {
                 "title": "Governing law",
-                "p1": "These Terms do not affect any mandatory protections you have under the laws that apply where you live. The governing jurisdiction is pending confirmation."
+                "p1": "These Terms do not affect any mandatory protections you have under the laws that apply where you live. The governing jurisdiction is pending confirmation.",
+                "p1_filled": "These Terms are governed by the laws of {{governingLaw}}. They do not affect any mandatory protections you have under the laws that apply where you live."
             },
             "contact": {
                 "title": "Service provider and contact",
-                "p1": "The operator’s legal name, mailing address and contact email will be provided before these Terms take effect."
+                "p1": "The operator’s legal name, mailing address and contact email will be provided before these Terms take effect.",
+                "p1_filled": "FitWizard is provided by {{legalName}}, {{address}}. Contact us at {{email}}."
             }
         },
         "footer": {
             "guidance": "Plans are general fitness guidance, not medical advice. Check with a healthcare professional before starting a new program."
-        }
+        },
+        "effective": "Effective {{date}}"
     },
     "recovery": {
         "title": "Today's Readiness",
@@ -1312,17 +1317,17 @@
             "cancel": "Cancel",
             "template_saved": "Template saved"
         },
-            "energyBalance": {
-                "title": "Energy Balance",
-                "subtitle": "Calories eaten against body weight",
-                "window_label": "Days shown",
-                "empty": "Log meals and weigh-ins to see how your intake and weight move together",
-                "avg_intake": "Average intake: {{value}} kcal/day",
-                "weight_change": "Weight change: {{value}} {{unit}}",
-                "need_weigh_ins": "Add two weigh-ins in this period to see your weight trend",
-                "intake_series": "Calories",
-                "weight_series": "Weight ({{unit}})"
-            }
+        "energyBalance": {
+            "title": "Energy Balance",
+            "subtitle": "Calories eaten against body weight",
+            "window_label": "Days shown",
+            "empty": "Log meals and weigh-ins to see how your intake and weight move together",
+            "avg_intake": "Average intake: {{value}} kcal/day",
+            "weight_change": "Weight change: {{value}} {{unit}}",
+            "need_weigh_ins": "Add two weigh-ins in this period to see your weight trend",
+            "intake_series": "Calories",
+            "weight_series": "Weight ({{unit}})"
+        }
     },
     "weeklyGoal": {
         "remaining_one": "Just 1 more workout to go!",
@@ -1402,7 +1407,16 @@
         "crash_reports_description": "When the app hits an error, send the error details, app version, browser and device type to Sentry so we can fix it.",
         "analytics_label": "Share anonymous usage statistics",
         "analytics_description": "Send which screens you open and which features you use (for example, that a plan was made) to PostHog (EU) and Vercel Web Analytics, with no name or email.",
-        "change_later": "Change these at any time in Profile → Details → Privacy Settings."
+        "change_later": "Change these at any time in Profile → Details → Privacy Settings.",
+        "welcome_badge": "Welcome Flow",
+        "welcome_title": "Welcome to FitWizard",
+        "agree_heading": "Before we start, please agree:",
+        "medical": "I understand this is <strong>not medical advice</strong>.",
+        "consult": "I will consult a doctor before starting new exercises.",
+        "local": "My data stays <strong>on this device</strong> unless I sign in to sync it.",
+        "food_label": "Third-party food search",
+        "food_description": "Allow Open Food Facts lookups when you search foods. Your search text or barcode and your IP address are sent to their servers to fetch results.",
+        "age": "I am 18 or older."
     },
     "auth": {
         "unavailable_title": "Account features unavailable",
@@ -1470,5 +1484,15 @@
             "try_again": "Try again",
             "go_home": "Go home"
         }
+    },
+    "healthConsent": {
+        "title": "Back up your health and fitness data?",
+        "body": "Signing in can copy your workouts, body measurements, readiness check-ins, nutrition and achievements to your account, stored with our database provider Supabase. Your Privacy Policy explains how it is used.",
+        "agree": "I am 18 or older and I agree that FitWizard stores this health and fitness data in my account.",
+        "continue": "Turn on backup",
+        "not_now": "Not now",
+        "failed": "That choice could not be saved. Check your connection and try again.",
+        "stop": "Stop cloud backup",
+        "stopped": "Cloud backup stopped and you are signed out. Your data stays on this device."
     }
 }

@@ -91,7 +91,7 @@
 
 0. **Gate 2 (you, when ready):** run the rest of the Gate 2 checklist in `BOARD.md`, promote `preview_b` to `main` and tag the release. When promoting, keep `preview_b`'s `ngrok.yml` handling (`main` has a parallel fix, #42, that conflicts). Revoke the old ngrok token from the March commit `0adbf24` in the ngrok dashboard.
 1. **Gate 1 (you):** create the staging Supabase project and apply migrations 001–008 (repair 001–006 first; steps in `docs/SUPABASE_MIGRATIONS.md`), add the email-code template (`docs/IOS_DEVELOPMENT.md`, "Auth email"), deploy `delete-account` (its README), then run the checklist in `BOARD.md`.
-2. **New, recommended before launch (needs your OK):** the health-data consent screen at first sign-in (DEBT-155; Lanes H, E, F), see the pre-review §A row 9.3.
+2. **Done 2026-12-22:** the health-data consent screen before first sync (DEBT-155). Still yours: fill in `src/lib/operator.ts` and get the two documents reviewed.
 3. **Wave 3 (Days 8–10):** device checks with Lane H, Spanish (J1, J2), final privacy text, screenshots on the final build, readiness rubric.
 
 ## Still remaining

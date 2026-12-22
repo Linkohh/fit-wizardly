@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BarChart3, Bug, ShieldAlert } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -135,7 +135,7 @@ export function ConsentModal() {
         side="bottom"
         showCloseButton={false}
         enableBlur
-        title={policy ? titles[policy] : 'Welcome to FitWizard'}
+        title={policy ? titles[policy] : t('consent.welcome_title', 'Welcome to FitWizard')}
         description={policy ? t('consent.reader_jump', 'Jump to a section') : t('consent.welcome_description', 'Before we begin, confirm these basics.')}
         onEscapeKeyDown={event => {
           preventDismiss(event);
@@ -163,10 +163,10 @@ export function ConsentModal() {
 
               <div className="min-w-0 space-y-2 pt-1">
                 <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/16 bg-primary/8 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-primary">
-                  Welcome Flow
+                  {t('consent.welcome_badge', 'Welcome Flow')}
                 </div>
                 <h2 className="text-left text-[1.75rem] font-black leading-[1.02] tracking-[-0.045em] text-foreground sm:text-[1.95rem]">
-                  Welcome to FitWizard
+                  {t('consent.welcome_title', 'Welcome to FitWizard')}
                 </h2>
                 <p className="max-w-[34rem] text-left text-sm leading-6 text-muted-foreground sm:text-[0.95rem]">
                   {t('consent.welcome_description', 'Your workout planner is ready. Before we begin, confirm these basics.')}
@@ -178,23 +178,27 @@ export function ConsentModal() {
           <div className="mt-5 space-y-3">
             <section className="rounded-[1.6rem] border border-primary/12 bg-white/58 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur dark:border-white/8 dark:bg-white/[0.055] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:p-5">
               <p className="text-sm font-semibold tracking-[-0.01em] text-foreground">
-                Before we start, please agree:
+                {t('consent.agree_heading', 'Before we start, please agree:')}
               </p>
               <ul className="mt-3 space-y-2.5 text-sm leading-6 text-muted-foreground">
                 <li className="flex items-start gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/80" />
+                  <span>{t('consent.age', 'I am 18 or older.')}</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/80" />
                   <span>
-                    I understand this is <strong className="font-semibold text-foreground">not medical advice</strong>.
+                    <Trans i18nKey="consent.medical" defaults="I understand this is <strong>not medical advice</strong>." components={{ strong: <strong className="font-semibold text-foreground" /> }} />
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/80" />
-                  <span>I will consult a doctor before starting new exercises.</span>
+                  <span>{t('consent.consult', 'I will consult a doctor before starting new exercises.')}</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/80" />
                   <span>
-                    My data is stored <strong className="font-semibold text-foreground">locally</strong> on this device.
+                    <Trans i18nKey="consent.local" defaults="My data stays <strong>on this device</strong> unless I sign in to sync it." components={{ strong: <strong className="font-semibold text-foreground" /> }} />
                   </span>
                 </li>
               </ul>
@@ -285,10 +289,13 @@ export function ConsentModal() {
                     htmlFor="nutrition-lookup-consent"
                     className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground"
                   >
-                    Third-party food search
+                    {t('consent.food_label', 'Third-party food search')}
                   </Label>
                   <p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-[0.82rem]">
-                    Allow OpenFoodFacts lookups when you search foods. Your search query and IP address are sent to OpenFoodFacts' servers to fetch results.
+                    {t(
+                      'consent.food_description',
+                      'Allow Open Food Facts lookups when you search foods. Your search text or barcode and your IP address are sent to their servers to fetch results.',
+                    )}
                   </p>
                 </div>
               </div>

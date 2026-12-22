@@ -815,7 +815,13 @@
         "change_later": "Puedes cambiarlo cuando quieras en Perfil → Detalles → Configuración de privacidad.",
         "medical": "Entiendo que esto <strong>no es consejo médico</strong>.",
         "consult": "Consultaré a un médico antes de iniciar nuevos ejercicios.",
-        "local": "Mis datos se almacenan <strong>localmente</strong> en este dispositivo."
+        "local": "Mis datos permanecen <strong>en este dispositivo</strong> a menos que inicie sesión para sincronizarlos.",
+        "welcome_badge": "Bienvenida",
+        "welcome_title": "Te damos la bienvenida a FitWizard",
+        "agree_heading": "Antes de empezar, acepta lo siguiente:",
+        "food_label": "Búsqueda de alimentos de terceros",
+        "food_description": "Permitir consultas a Open Food Facts al buscar alimentos. Tu texto de búsqueda o código de barras y tu dirección IP se envían a sus servidores para obtener resultados.",
+        "age": "Tengo 18 años o más."
     },
     "workout": {
         "loading": "Cargando entrenamiento...",
@@ -954,7 +960,7 @@
         "draft": {
             "title": "Borrador para revisión",
             "text": "Estos documentos están pendientes de revisión jurídica y pueden cambiar antes de su publicación. Aún no se ha fijado la fecha de entrada en vigor.",
-            "dates": "Última revisión el 21 de diciembre de 2026"
+            "dates": "Última revisión el 22 de diciembre de 2026"
         },
         "privacy": {
             "title": "Política de privacidad",
@@ -1006,7 +1012,7 @@
             "purposes": {
                 "title": "Finalidades del tratamiento",
                 "features": "Utilizamos los datos que introduces para generar planes, registrar entrenamientos y comidas y mostrar tu progreso. En modo invitado, estas funciones se ejecutan en tu dispositivo.",
-                "sync": "Cuando inicias sesión, sincronizamos tus registros entre dispositivos. Estos registros pueden incluir datos de salud sensibles. Las bases jurídicas del tratamiento, incluidas las condiciones para sincronizar datos de salud, siguen en revisión.",
+                "sync": "Sincronizamos tus registros entre dispositivos solo después de que inicies sesión y des tu consentimiento explícito, en una pantalla aparte, para guardar datos de salud y ejercicio en tu cuenta.",
                 "sign_in": "Utilizamos tu dirección de correo y los datos de sesión para verificar tu identidad y proteger tu cuenta.",
                 "lookups": "Procesamos las búsquedas de ejercicios y las solicitudes de demostraciones. Con tu permiso, también enviamos las búsquedas de alimentos a Open Food Facts.",
                 "crashes": "Con tu permiso, utilizamos informes de diagnóstico para identificar y corregir errores.",
@@ -1025,8 +1031,8 @@
             },
             "choices": {
                 "title": "Tus derechos y opciones",
-                "consent": "Abre Perfil → Detalles → Ajustes de privacidad para activar o desactivar por separado los informes de errores, las estadísticas de uso y las búsquedas de alimentos. Las tres opciones están desactivadas por defecto. Al desactivar una opción, cesa de inmediato el envío de datos para esa función.",
-                "export": "Exportar: Perfil → Detalles → Exportar datos (JSON) guarda un archivo, en un formato común legible por máquina, con lo que la app guarda sobre ti: planes (incluido un entrenamiento en curso), registros de entrenamientos, récords personales, registros y ajustes de nutrición, medidas corporales, registros de preparación, logros, ejercicios personalizados, ejercicios favoritos y colecciones, tus respuestas del asistente y de la bienvenida, la fecha en que aceptaste estos términos y tus opciones de estadísticas de uso y búsqueda de alimentos y, si has iniciado sesión, el correo y el perfil de tu cuenta.",
+                "consent": "Abre Perfil → Detalles → Ajustes de privacidad para activar o desactivar por separado los informes de errores, las estadísticas de uso y las búsquedas de alimentos. Las tres opciones están desactivadas por defecto. Al desactivar una opción, cesa de inmediato el envío de datos para esa función. Con la sesión iniciada, puedes retirar tu consentimiento para el almacenamiento en la nube en Perfil → Detalles → Detener la copia en la nube; así se detiene la sincronización y se cierra la sesión. Elimina tu cuenta para borrar la copia ya guardada.",
+                "export": "Exportar: Perfil → Detalles → Exportar datos (JSON) guarda un archivo, en un formato común legible por máquina, con lo que la app guarda sobre ti: planes (incluido un entrenamiento en curso), registros de entrenamientos, récords personales, registros y ajustes de nutrición, medidas corporales, registros de preparación, logros, ejercicios personalizados, ejercicios favoritos y colecciones, tus respuestas del asistente y de la bienvenida, la fecha en que aceptaste estos términos y tus opciones de informes de errores, estadísticas de uso y búsqueda de alimentos y, si has iniciado sesión, el correo y el perfil de tu cuenta.",
                 "delete_items": "Puedes eliminar planes, comidas, alimentos personalizados, comidas guardadas y medidas corporales en la aplicación. Cuando inicias sesión, los cambios se sincronizan con tu cuenta y otros dispositivos.",
                 "guest": "Sin cuenta: usa FitWizard sin iniciar sesión y tus datos de entrenamiento se quedan en tu dispositivo. Para borrarlos, usa Perfil → Detalles → Borrar los datos de este dispositivo.",
                 "rights": "Según la legislación aplicable, puedes solicitar el acceso, la rectificación, la supresión, la portabilidad o la limitación del tratamiento, oponerte al tratamiento o presentar una reclamación ante tu autoridad de protección de datos. Cuando el tratamiento se base en tu consentimiento, puedes retirarlo en cualquier momento sin afectar a la licitud del tratamiento anterior. Utiliza los controles indicados o contacta con el responsable. Respondemos a las solicitudes de privacidad en el plazo de un mes."
@@ -1039,7 +1045,8 @@
                 "by_email": "Si no puedes iniciar sesión, puedes solicitar la eliminación desde el correo asociado a tu cuenta con el asunto «Eliminar mi cuenta». Verificaremos tu dirección y eliminaremos la cuenta en un plazo de 30 días. Esta opción requiere una dirección de soporte, que aún no se ha publicado.",
                 "circles": "Si creaste un círculo o un reto, se mantiene para sus demás miembros, y dejas de figurar como su creador.",
                 "other_devices": "Otros dispositivos en los que habías iniciado sesión conservan su copia hasta que cierres sesión en ellos, o desinstales la app.",
-                "what_may_remain": "Pueden quedar copias en las copias de seguridad periódicas de la base de datos hasta que caduquen. El plazo de conservación está pendiente de confirmación. Los proveedores pueden conservar los datos ya recibidos conforme a sus propias políticas."
+                "what_may_remain": "Pueden quedar copias en las copias de seguridad periódicas de la base de datos hasta que caduquen. El plazo de conservación está pendiente de confirmación. Los proveedores pueden conservar los datos ya recibidos conforme a sus propias políticas.",
+                "by_email_filled": "Si no puedes iniciar sesión, puedes solicitar la eliminación escribiendo a {{email}} desde la dirección asociada a tu cuenta, con el asunto «Eliminar mi cuenta». Verificaremos la dirección y eliminaremos la cuenta en un plazo de 30 días."
             },
             "security": {
                 "title": "Seguridad de la información",
@@ -1047,11 +1054,12 @@
             },
             "children": {
                 "title": "Privacidad de los menores",
-                "p1": "FitWizard no está dirigido a menores. La edad mínima de uso está pendiente de confirmación. Si crees que un menor ha facilitado datos personales, contacta con el responsable para solicitar su revisión y eliminación."
+                "p1": "FitWizard es para personas mayores de 18 años y no está dirigido a menores. Si crees que un menor de 18 años ha proporcionado información personal, contacta al operador para solicitar su revisión y eliminación."
             },
             "contact": {
                 "title": "Responsable del tratamiento y solicitudes de privacidad",
-                "p1": "El responsable del tratamiento de datos personales publicará su denominación legal, dirección postal y correo de contacto para asuntos de privacidad antes de que esta política entre en vigor."
+                "p1": "El responsable del tratamiento de datos personales publicará su denominación legal, dirección postal y correo de contacto para asuntos de privacidad antes de que esta política entre en vigor.",
+                "p1_filled": "{{legalName}}, {{address}}, es responsable del tratamiento de tu información personal. Envía las solicitudes de privacidad a {{email}}."
             },
             "changes": {
                 "title": "Cambios en esta política",
@@ -1062,7 +1070,7 @@
             "title": "Términos de servicio",
             "acceptance": {
                 "title": "Aceptación y ámbito de aplicación",
-                "p1": "Estos Términos de servicio regulan el uso del sitio web y las aplicaciones móviles de FitWizard («FitWizard»). Al seleccionar «Acepto y continúo», aceptas estos Términos y declaras haber leído la Política de privacidad. Si no estás de acuerdo, no utilices FitWizard. El envío opcional de datos se decide por separado."
+                "p1": "Estos Términos de servicio regulan el uso del sitio web y las aplicaciones móviles de FitWizard («FitWizard»). Al seleccionar «Acepto y continúo», aceptas estos Términos y declaras haber leído la Política de privacidad. Si no estás de acuerdo, no utilices FitWizard. El envío opcional de datos se decide por separado. Debes tener 18 años o más para usar FitWizard."
             },
             "not_medical": {
                 "title": "Información sobre actividad física y asesoramiento médico",
@@ -1106,16 +1114,19 @@
             },
             "law": {
                 "title": "Ley aplicable",
-                "p1": "Estos Términos no afectan a las protecciones obligatorias que te corresponden conforme a la legislación de tu lugar de residencia. La jurisdicción aplicable está pendiente de confirmación."
+                "p1": "Estos Términos no afectan a las protecciones obligatorias que te corresponden conforme a la legislación de tu lugar de residencia. La jurisdicción aplicable está pendiente de confirmación.",
+                "p1_filled": "Estos Términos se rigen por las leyes de {{governingLaw}}. No afectan a las protecciones obligatorias que te correspondan según las leyes del lugar donde vives."
             },
             "contact": {
                 "title": "Prestador del servicio y contacto",
-                "p1": "La denominación legal, la dirección postal y el correo de contacto del prestador se publicarán antes de que estos Términos entren en vigor."
+                "p1": "La denominación legal, la dirección postal y el correo de contacto del prestador se publicarán antes de que estos Términos entren en vigor.",
+                "p1_filled": "{{legalName}}, {{address}}, presta el servicio FitWizard. Escríbenos a {{email}}."
             }
         },
         "footer": {
             "guidance": "Los planes son orientación general de fitness, no consejo médico. Consulta con un profesional de la salud antes de comenzar un nuevo programa."
-        }
+        },
+        "effective": "En vigor desde el {{date}}"
     },
     "recovery": {
         "title": "Preparación de Hoy",
@@ -1207,17 +1218,17 @@
             "cancel": "Cancelar",
             "template_saved": "Plantilla guardada"
         },
-            "energyBalance": {
-                "title": "Balance energético",
-                "subtitle": "Calorías consumidas frente al peso corporal",
-                "window_label": "Días mostrados",
-                "empty": "Registra comidas y pesajes para ver cómo evolucionan juntos tu consumo y tu peso",
-                "avg_intake": "Consumo medio: {{value}} kcal/día",
-                "weight_change": "Cambio de peso: {{value}} {{unit}}",
-                "need_weigh_ins": "Añade dos pesajes en este periodo para ver tu tendencia de peso",
-                "intake_series": "Calorías",
-                "weight_series": "Peso ({{unit}})"
-            }
+        "energyBalance": {
+            "title": "Balance energético",
+            "subtitle": "Calorías consumidas frente al peso corporal",
+            "window_label": "Días mostrados",
+            "empty": "Registra comidas y pesajes para ver cómo evolucionan juntos tu consumo y tu peso",
+            "avg_intake": "Consumo medio: {{value}} kcal/día",
+            "weight_change": "Cambio de peso: {{value}} {{unit}}",
+            "need_weigh_ins": "Añade dos pesajes en este periodo para ver tu tendencia de peso",
+            "intake_series": "Calorías",
+            "weight_series": "Peso ({{unit}})"
+        }
     },
     "weeklyGoal": {
         "remaining_one": "¡Solo 1 entrenamiento más!",
@@ -1332,5 +1343,15 @@
             "try_again": "Intentar de nuevo",
             "go_home": "Ir al inicio"
         }
+    },
+    "healthConsent": {
+        "title": "¿Guardar una copia de tus datos de salud y ejercicio?",
+        "body": "Al iniciar sesión se pueden copiar a tu cuenta tus entrenamientos, medidas corporales, registros de preparación, nutrición y logros, guardados con nuestro proveedor de base de datos, Supabase. La Política de privacidad explica cómo se usan.",
+        "agree": "Tengo 18 años o más y acepto que FitWizard guarde estos datos de salud y ejercicio en mi cuenta.",
+        "continue": "Activar copia",
+        "not_now": "Ahora no",
+        "failed": "No se pudo guardar la elección. Revisa tu conexión e inténtalo de nuevo.",
+        "stop": "Detener la copia en la nube",
+        "stopped": "La copia en la nube se detuvo y cerraste sesión. Tus datos siguen en este dispositivo."
     }
 }
