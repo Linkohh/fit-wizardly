@@ -6,7 +6,9 @@ import {
   syncExerciseLibrary,
 } from './service';
 
-export function useExerciseLibrary() {
+export function useExerciseLibrary({ loadOnMount = 'always' }: {
+  loadOnMount?: 'always' | 'if-needed';
+} = {}) {
   const state = useSyncExternalStore(
     subscribeToExerciseLibrary,
     getExerciseLibraryState,
@@ -14,8 +16,10 @@ export function useExerciseLibrary() {
   );
 
   useEffect(() => {
-    void loadExerciseLibrary();
-  }, []);
+    if (loadOnMount === 'always' || getExerciseLibraryState().syncStatus === 'loading') {
+      void loadExerciseLibrary();
+    }
+  }, [loadOnMount]);
 
   return {
     ...state,

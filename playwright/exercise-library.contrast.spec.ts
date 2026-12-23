@@ -308,11 +308,25 @@ for (const colorScheme of ['dark', 'light'] as const) {
       expect(await contrastProblems(page)).toEqual([]);
     });
 
-    test('the open library status footer', async ({ page }) => {
+    test('the saved-exercise notice after a refresh failure', async ({ page }) => {
       await openExercises(page);
-      await page.getByText(/^library status/i).click();
-      await expect(page.getByText(/sync status/i)).toBeVisible();
-      expect(await contrastProblems(page)).toEqual([]);
+      await expect(page.getByText(/showing saved exercises. couldn’t update the library/i)).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeEnabled();
+      expect(await contrastProblems(page, '[aria-labelledby="exercise-list-heading"]')).toEqual([]);
+    });
+
+    test('the exercise diagnostics in About & Support', async ({ page }) => {
+      await page.route('**/api/proxy-wger**', (route) => route.abort());
+      await seedOnboarding(page);
+      await page.goto('/profile');
+
+      const summary = page.locator('summary', { hasText: 'Exercise library status' });
+      await expect(summary).toBeVisible();
+      await expect(page.getByText('Active source', { exact: true })).toHaveCount(0);
+      await summary.press('Enter');
+      await expect(page.getByText('Active source', { exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Refresh catalog', exact: true })).toBeEnabled();
+      expect(await contrastProblems(page, '[data-testid="exercise-library-status"]')).toEqual([]);
     });
 
     test('Favorites with nothing saved yet', async ({ page }) => {
