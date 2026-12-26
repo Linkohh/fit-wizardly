@@ -146,14 +146,12 @@ describe('ExerciseLibraryPage', () => {
     vi.useRealTimers();
   });
 
-  it('renders backup-state messaging and keeps custom exercises separate from catalog counts', () => {
+  it('keeps custom exercises separate from catalog counts without showing diagnostics', () => {
     render(<ExerciseLibraryPage />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Exercise library' })).toBeInTheDocument();
-    // Technical source details exist but live in a collapsed footer.
-    const details = screen.getByTestId('catalog-source-details');
-    expect(details).not.toHaveAttribute('open');
-    expect(within(details).getByText('Backup boot sequence active')).toBeInTheDocument();
+    expect(screen.queryByText('Exercise library status')).not.toBeInTheDocument();
+    expect(screen.queryByText(/couldn’t update the library/i)).not.toBeInTheDocument();
     expect(screen.getByText('Showing 1 of 1 exercises')).toBeInTheDocument();
     expect(screen.getByText('Bench Press')).toBeInTheDocument();
     expect(screen.getByText('My exercises')).toBeInTheDocument();
@@ -200,8 +198,9 @@ describe('ExerciseLibraryPage', () => {
     render(<ExerciseLibraryPage />);
 
     expect(screen.queryByText('Catalog refresh issue')).not.toBeInTheDocument();
-    expect(screen.getByText('Live refresh unavailable')).toBeInTheDocument();
-    expect(screen.getByText(/still use the saved library/i)).toBeInTheDocument();
+    expect(screen.getByText(/showing saved exercises. couldn’t update the library/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled();
+    expect(screen.getByText('Bench Press')).toBeInTheDocument();
   });
 
   function manyRecords(count: number) {
@@ -422,14 +421,48 @@ describe('ExerciseLibraryPage', () => {
     expect(indexSpy).not.toHaveBeenCalled();
   });
 
-  it('tells the user why a refresh failed, in plain words, in the footer', () => {
+  it('keeps the saved catalog visible through a failed retry and clears the notice after success', async () => {
     mocks.libraryState.error = 'HTTP 500';
     mocks.libraryState.syncStatus = 'error';
-    render(<ExerciseLibraryPage />);
+    const { rerender } = render(<ExerciseLibraryPage />);
 
-    const details = screen.getByTestId('catalog-source-details');
-    expect(within(details).getByText(/answered with an error \(HTTP 500\)/i)).toBeInTheDocument();
-    expect(within(details).getByText(/still use the saved library/i)).toBeInTheDocument();
+    let finishRefresh: (state: null) => void = () => {};
+    mocks.refresh.mockReturnValueOnce(new Promise<null>((resolve) => {
+      finishRefresh = resolve;
+    }));
+
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    fireEvent.click(retry);
+    mocks.libraryState.error = null;
+    mocks.libraryState.syncStatus = 'refreshing';
+    rerender(<ExerciseLibraryPage />);
+
+    expect(screen.getByText(/while the library updates/i)).toBeInTheDocument();
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('Bench Press')).toBeInTheDocument();
+    fireEvent.click(retry);
+    expect(mocks.refresh).toHaveBeenCalledTimes(1);
+    expect(mocks.refresh).toHaveBeenCalledWith(true);
+
+    await act(async () => {
+      mocks.libraryState.error = 'HTTP 500';
+      mocks.libraryState.syncStatus = 'error';
+      finishRefresh(null);
+      rerender(<ExerciseLibraryPage />);
+    });
+    expect(retry).toHaveAttribute('aria-disabled', 'false');
+    expect(screen.getByText(/couldn’t update the library/i)).toBeInTheDocument();
+
+    mocks.refresh.mockImplementationOnce(async () => {
+      mocks.libraryState.error = null;
+      mocks.libraryState.syncStatus = 'ready';
+      return { source: 'live' };
+    });
+    retry.focus();
+    await act(async () => fireEvent.click(retry));
+    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 1 exercises')).toHaveFocus();
+    expect(screen.getByText('Bench Press')).toBeInTheDocument();
   });
 
   it.each([
@@ -438,7 +471,8 @@ describe('ExerciseLibraryPage', () => {
     ['wger pagination completed with fewer records than expected', /came back incomplete/i],
     ['Live exercise catalog did not pass validation', /did not look right/i],
     ['something nobody planned for', /refresh did not finish/i],
-  ])('explains "%s" without showing the technical text', (message, reason) => {
+  ])('explains "%s" when no catalog is available', (message, reason) => {
+    mocks.libraryState.records = [];
     mocks.libraryState.error = message;
     mocks.libraryState.syncStatus = 'error';
     render(<ExerciseLibraryPage />);
@@ -462,6 +496,6 @@ describe('ExerciseLibraryPage', () => {
     render(<ExerciseLibraryPage />);
 
     expect(screen.queryByText(/answered with an error/i)).not.toBeInTheDocument();
-    expect(screen.queryByText('Live refresh unavailable')).not.toBeInTheDocument();
+    expect(screen.queryByText(/couldn’t update the library/i)).not.toBeInTheDocument();
   });
 });

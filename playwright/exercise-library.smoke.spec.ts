@@ -40,9 +40,8 @@ async function openExercises(page: Page) {
   await page.goto('/exercises');
   await expect(page.getByRole('heading', { level: 1, name: /^exercise library$/i })).toBeVisible();
   await expect(catalogCards(page).first()).toBeVisible();
-  // Where the catalog came from is a quiet footer: collapsed until opened.
-  await page.getByTestId('catalog-source-details').locator('summary').click();
-  await expect(page.getByText(/backup boot sequence active/i)).toBeVisible();
+  await expect(page.getByTestId('catalog-source-details')).toHaveCount(0);
+  await expect(page.getByTestId('exercise-library-status')).toHaveCount(0);
 }
 
 /** Exercise cards only. On phones the header's "Open menu" button also starts with "Open". */

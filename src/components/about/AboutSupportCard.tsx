@@ -6,6 +6,7 @@ import { BookOpen, ChevronRight, Info, LifeBuoy, Scale } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { AndroidUpdateCheck } from '@/components/install/AndroidUpdateCheck';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ExerciseLibraryStatus } from '@/features/exercise-library/components/ExerciseLibraryStatus';
 import { useMotionPreferences } from '@/hooks/use-motion-preferences';
 import { getDisplayVersion } from '@/lib/appInfo';
 import { getNativePlatform } from '@/lib/platform';
@@ -67,6 +68,8 @@ export function AboutSupportCard() {
             </Link>
           </motion.div>
         ))}
+
+        <ExerciseLibraryStatus />
 
         <button
           type="button"
