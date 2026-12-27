@@ -61,3 +61,4 @@ marketing/
 
 # Store screenshots (scripts/store-screenshots.mjs)
 docs/store/screenshots/
+.wrangler
