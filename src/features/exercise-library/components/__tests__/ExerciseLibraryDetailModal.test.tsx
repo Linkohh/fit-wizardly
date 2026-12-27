@@ -420,6 +420,32 @@ describe('ExerciseLibraryDetailModal', () => {
     expect(viewer).toHaveAttribute('data-muscle-index', '2');
     expect(tricepsButton).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('keeps the open 3D view on its surface when a foldable or rotation changes the width', async () => {
+    mocks.viewportTier = 'phone';
+    mocks.availability3d = {
+      status: 'ready',
+      baseUrl: 'https://assets.example.com/3d',
+      motion: { id: 'push-up', name: 'Push Up', muscles: [], mistakes: [], frames: 90, fps: 30 },
+    };
+    const modal = () => (
+      <ExerciseLibraryDetailModal
+        exercise={buildExercise()}
+        relatedExercises={[]}
+        onClose={vi.fn()}
+        onSelectRelated={vi.fn()}
+      />
+    );
+    const { rerender } = render(modal());
+    fireEvent.click(screen.getByRole('button', { name: '3D' }));
+    await screen.findByTestId('mock-3d-viewer');
+
+    mocks.viewportTier = 'desktop';
+    rerender(modal());
+
+    expect(screen.getByTestId('drawer-content')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '3D' })).toHaveAttribute('aria-pressed', 'true');
+  });
 });
 
 it('uses the English lunge guide for a placeholder and restores translated text on language change', () => {

@@ -4,7 +4,7 @@
 - **Active branch:** `feature/3d-exercise-player` (branched from `preview_b` @ `85dc681`)
 - **PRIMARY MASTER BLUEPRINT & RUN-ON LIST:** **[`handoffs/EXERCISE_3D_MASTER_HANDOFF.md`](../../handoffs/EXERCISE_3D_MASTER_HANDOFF.md)**
 - **Phase A session snapshot:** [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](../../handoffs/2026-12-26_22-06_exercise-3d-phase-a.md)
-- **Current status:** **Stages 1–6 COMPLETED · `R-32` browser tests done · Next: `R-33`**. Asset host: `https://fitwizard-3d-assets.pages.dev`.
+- **Current status:** **Audited and ready for beta rollout (`R-33`). See Section 0 of the master handoff.** Asset host: `https://fitwizard-3d-assets.pages.dev`.
 
 ---
 

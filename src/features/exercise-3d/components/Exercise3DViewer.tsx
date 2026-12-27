@@ -485,7 +485,7 @@ export function Exercise3DViewer({
               defaultValue={prefersReducedMotion ? peakFrame : 0}
               aria-label={t('exerciseGuide.scrub3d')}
               onChange={(event) => handleSeekFrame(Number(event.currentTarget.value))}
-              className="h-2 w-full cursor-pointer accent-violet-400"
+              className="h-11 h-2 w-full cursor-pointer accent-violet-400"
             />
           </div>
         ) : null}

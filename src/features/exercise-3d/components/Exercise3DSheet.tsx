@@ -1,4 +1,5 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
+import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
@@ -61,7 +62,7 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
             motion={available.motion}
             baseUrl={available.baseUrl}
             exerciseName={title}
-            heroClassName="h-[min(42svh,22rem)] supports-[height:100dvh]:h-[min(42dvh,22rem)]"
+            heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)]"
             initialMistakeId={target.mistakeId}
             onUnavailable={() => setFailed(true)}
           />
@@ -83,8 +84,13 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
 
 /** One shared 3D guide per screen: a bottom drawer on phones, a dialog otherwise. */
 export function Exercise3DSheet({ target, onClose }: Exercise3DSheetProps) {
-  const { i18n } = useTranslation();
-  const isPhone = useViewportTier() === 'phone';
+  const { t, i18n } = useTranslation();
+  const livePhone = useViewportTier() === 'phone';
+  // Chosen when the sheet opens and kept until it closes: swapping drawer for dialog on a
+  // rotate or unfold would remount the player and lose the person's place.
+  const heldPhoneRef = useRef<boolean | null>(null);
+  heldPhoneRef.current = target ? (heldPhoneRef.current ?? livePhone) : null;
+  const isPhone = heldPhoneRef.current;
   // There is no Radix trigger, so remember the opener and hand focus back to it.
   const openerRef = useRef<HTMLElement | null>(null);
 
@@ -109,7 +115,17 @@ export function Exercise3DSheet({ target, onClose }: Exercise3DSheetProps) {
     return (
       <Drawer open onOpenChange={onOpenChange}>
         <DrawerContent {...focusProps} className={`max-h-[92dvh] ${surfaceClassName}`}>
-          <DrawerTitle className="px-4 py-3 text-lg font-semibold">{title}</DrawerTitle>
+          <div className="flex items-center justify-between gap-3 px-4 py-2">
+            <DrawerTitle className="font-display text-lg font-semibold">{title}</DrawerTitle>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t('exerciseGuide.closeDetails')}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </div>
           <DrawerDescription className="sr-only">{title}</DrawerDescription>
           <div className="overflow-y-auto pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]">{body}</div>
         </DrawerContent>
@@ -119,8 +135,8 @@ export function Exercise3DSheet({ target, onClose }: Exercise3DSheetProps) {
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent {...focusProps} className={`max-h-[90dvh] max-w-2xl gap-0 overflow-y-auto p-0 sm:p-0 ${surfaceClassName}`}>
-        <DialogTitle className="px-4 py-3 pr-12">{title}</DialogTitle>
+      <DialogContent {...focusProps} className={`[&>button]:rounded-full [&>button]:bg-black/75 [&>button]:opacity-100 max-h-[90dvh] max-w-2xl gap-0 overflow-y-auto p-0 sm:p-0 ${surfaceClassName}`}>
+        <DialogTitle className="flex min-h-16 items-center px-4 py-3 pr-16 font-display">{title}</DialogTitle>
         <DialogDescription className="sr-only">{title}</DialogDescription>
         {body}
       </DialogContent>

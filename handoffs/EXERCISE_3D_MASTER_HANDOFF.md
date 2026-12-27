@@ -9,7 +9,56 @@
 - **Companion Files:**
   - Phase A session snapshot: [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](./2026-12-26_22-06_exercise-3d-phase-a.md)
   - Project index mirror: [`docs/project/EXERCISE_3D.md`](../docs/project/EXERCISE_3D.md)
-- **Current State:** **Stages 1–6 complete and Stage 7 `R-32` done. Next: `R-33` (beta rollout), then the `R-34` phone sign-off.**
+- **Current State:** **Stages 1–6 and `R-32` complete and audited (Section 0). No further implementation plan is needed; what remains is the rollout checklist in Section 0.3.**
+
+---
+
+## 0. Final pre-rollout audit (2026-12-27)
+
+Read this first. Sections 1–4.5 are kept as the original plan and history; where they differ from this section, this one is current.
+
+### 0.1 Locked decisions, checked against the build
+
+| # | Result | Evidence |
+|---|---|---|
+| D1 $0 hosting | Met | Cloudflare Pages; 1,150 files matched by SHA-256 |
+| D2 Offline caching and CORS | Met for online use; **offline replay not yet tested** | Headers verified; web cache filled in a production build; iOS app loaded files from the live host |
+| D3 Drawer touch | Met | iPhone simulator: dragging the model rotates it, the drawer stays open |
+| D4 Plan and logger placement | Met | Browser tests in Chromium and WebKit |
+| D5 3-tier clip lookup | Met | Unit tests; 437 mappings, 264 clips |
+| D6 Video demo alongside, no requests before tap | Met | Browser test counts requests; plan/logger show the notice first |
+| D7 Body preference | Met | Female default, Profile setting, separate from nutrition data |
+| D8 Beta before production | Held | Flag off everywhere unless the variables are set |
+
+### 0.2 Devices and layouts
+
+| Target | Tested how | Result |
+|---|---|---|
+| Web, desktop and phone | 20 browser tests; 10 window sizes from 344px to 1440px | Pass |
+| iPhone | iOS 26.5 simulator, native build | Library guide loads, rotates, lists mistakes. Plan/logger sheet checked on web only |
+| iPad | iOS 26.4 simulator, native build, windowed | Library guide works; first load took more than 8 s on the simulator |
+| Foldables | Window resize only (no foldable simulator installed) | Unfolding keeps the open guide and selection |
+| Android | **Not tested** (no Android SDK or emulator on this Mac) | Covered by `R-34` |
+| iOS 27 | **Not tested** (runtime installed, no devices) | |
+
+Fixed during the audit: unfold/rotate reset the guide (sheet and library modal); 3D view only 164px tall on a landscape phone; 8px frame slider; phone sheet had no close button; close button and title styling now match the library modal; **CI Android builds did not receive the 3D variables**.
+
+### 0.3 Rollout checklist
+
+- [ ] Push `feature/3d-exercise-player`; merge into `preview_b` (merged cleanly on 2026-12-27; re-run `npm run test:run` after merging, `preview_b` had 5 newer commits).
+- [ ] Vercel, **Preview** environment for `preview_b` only: `VITE_FEATURE_3D_EXERCISES=true`, `VITE_EXERCISE_3D_BASE_URL=https://fitwizard-3d-assets.pages.dev/v2-f28f0b3`.
+- [ ] GitHub repository variables for the Android preview APK: `ANDROID_PREVIEW_FEATURE_3D_EXERCISES`, `ANDROID_PREVIEW_EXERCISE_3D_BASE_URL`.
+- [ ] Native iOS builds read the same two `VITE_` variables at build time (`npm run build` then `npx cap sync ios`); without them the app has no 3D.
+- [ ] `R-34` on a real iPhone, Android phone and iPad: playback smoothness, touch rotate, heat over 2 minutes, first load on cellular, **airplane-mode replay**, TalkBack/VoiceOver.
+- [ ] Legal text review, and a native speaker pass over the es/de/pt cues.
+- [ ] `R-35` release notes, then production variables (`VITE_FEATURE_3D_EXERCISES`, `VITE_EXERCISE_3D_BASE_URL`).
+
+### 0.4 Known, not blocking
+
+- The 3D browser tests are not in CI (`npm run test:playwright:3d`, needs network).
+- The shared dialog's screen-reader "Close" label is English in every language.
+- The library detail drawer covers the iOS status bar (icons hard to see). Not caused by 3D.
+- `ios/.../Package.resolved` pins `capacitor-swift-pm` 8.0.2 while a fresh build resolves 8.6.3. Not caused by 3D; left unchanged.
 
 ---
 

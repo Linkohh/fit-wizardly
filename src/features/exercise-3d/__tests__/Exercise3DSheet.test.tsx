@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
 import { Exercise3DSheet } from '../components/Exercise3DSheet';
@@ -97,6 +97,32 @@ describe('Exercise3DSheet', () => {
     const onClose = vi.fn();
     render(<Exercise3DSheet target={{ exercise: bench }} onClose={onClose} />);
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe('Exercise3DSheet across screen changes', () => {
+  const resize = (width: number) =>
+    act(() => {
+      window.innerWidth = width;
+      window.dispatchEvent(new Event('resize'));
+    });
+  afterEach(() => resize(1024));
+
+  it('keeps the guide mounted when a foldable opens', async () => {
+    resize(390);
+    render(<Exercise3DSheet target={{ exercise: bench }} onClose={vi.fn()} />);
+    showGuide();
+    const viewer = await screen.findByTestId('viewer');
+    resize(1100);
+    expect(screen.getByTestId('viewer')).toBe(viewer);
+  });
+
+  it('has a labelled close button on a phone', async () => {
+    resize(390);
+    const onClose = vi.fn();
+    render(<Exercise3DSheet target={{ exercise: bench }} onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close exercise details' }));
     expect(onClose).toHaveBeenCalled();
   });
 });

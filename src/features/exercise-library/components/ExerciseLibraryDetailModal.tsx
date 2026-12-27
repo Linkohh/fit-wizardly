@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useId, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useId, useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Box, Heart, Link2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -52,6 +52,7 @@ function DetailBody({
   onSelectRelated,
   onClose,
   surfaceMode,
+  onShow3dChange,
   locale,
 }: {
   exercise: ExerciseLibraryRecord;
@@ -59,6 +60,7 @@ function DetailBody({
   onSelectRelated: (exercise: ExerciseLibraryRecord) => void;
   onClose: () => void;
   surfaceMode: DetailSurfaceMode;
+  onShow3dChange: (showing: boolean) => void;
   locale: string;
 }) {
   const { t } = useTranslation();
@@ -71,6 +73,12 @@ function DetailBody({
   const availability3d = useExercise3D(exercise);
   const canShow3d = availability3d.status === 'ready' && !viewer3dFailed;
   const show3dTab = canShow3d && activeMediaTab === '3d';
+  useEffect(() => {
+    onShow3dChange(show3dTab);
+    return () => onShow3dChange(false);
+    // Only the tab itself should pin or release the surface.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [show3dTab]);
   const { isFavorite, toggleFavorite } = usePreferencesStore();
   const favorite = isFavorite(exercise.id);
   const displayContent = resolveExerciseLibraryDisplayContent(exercise, locale);
@@ -479,7 +487,15 @@ export function ExerciseLibraryDetailModal({
   onCloseAutoFocus,
 }: ExerciseLibraryDetailModalProps) {
   const { i18n } = useTranslation();
-  const viewportTier = useViewportTier();
+  const liveTier = useViewportTier();
+  // While the 3D view is open, keep its surface: a rotate or unfold would otherwise swap
+  // drawer, sheet and dialog, remounting the player and dropping back to the first tab.
+  const [heldTier, setHeldTier] = useState<ViewportTier | null>(null);
+  const viewportTier = heldTier ?? liveTier;
+  const handleShow3dChange = useCallback(
+    (showing: boolean) => setHeldTier((held) => (showing ? (held ?? liveTier) : null)),
+    [liveTier]
+  );
 
   useTrackExerciseView(exercise?.id ?? null);
 
@@ -504,6 +520,7 @@ export function ExerciseLibraryDetailModal({
             onSelectRelated={onSelectRelated}
             onClose={onClose}
             surfaceMode="phone"
+            onShow3dChange={handleShow3dChange}
             locale={i18n.language}
           />
         </DrawerContent>
@@ -529,6 +546,7 @@ export function ExerciseLibraryDetailModal({
             onSelectRelated={onSelectRelated}
             onClose={onClose}
             surfaceMode="tablet"
+            onShow3dChange={handleShow3dChange}
             locale={i18n.language}
           />
         </SheetContent>
@@ -552,6 +570,7 @@ export function ExerciseLibraryDetailModal({
           onSelectRelated={onSelectRelated}
           onClose={onClose}
           surfaceMode="desktop"
+          onShow3dChange={handleShow3dChange}
           locale={i18n.language}
         />
       </DialogContent>
