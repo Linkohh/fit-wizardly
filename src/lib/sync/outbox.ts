@@ -36,6 +36,15 @@ function isOutbox(value: unknown): value is Outbox {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/**
+ * `time`, or just after the record's previous change if that is later. A record's
+ * time never goes backwards, or a slow device clock would undo rebaseOutboxEntry().
+ */
+function laterThan(previousAt: string | undefined, time: number): string {
+  const previous = Date.parse(previousAt ?? '');
+  return new Date(previous >= time ? previous + 1 : time).toISOString();
+}
+
 function scheduleSave(): void {
   // Load (and merge) the saved outbox first, so a change made after a restart
   // but before the first sync doesn't overwrite unsent changes from last time.
@@ -60,10 +69,14 @@ export function loadOutbox(): Promise<void> {
         const merged: Outbox = {};
         for (const [table, entries] of Object.entries(saved)) {
           if (!isOutbox(entries)) continue;
-          merged[table] = { ...(entries as Record<string, OutboxEntry>), ...(outbox[table] ?? {}) };
+          merged[table] = { ...(entries as Record<string, OutboxEntry>) };
         }
         for (const [table, entries] of Object.entries(outbox)) {
-          merged[table] = { ...(merged[table] ?? {}), ...entries };
+          const savedEntries = merged[table] ?? {};
+          merged[table] = { ...savedEntries };
+          for (const [key, entry] of Object.entries(entries)) {
+            merged[table][key] = { ...entry, at: laterThan(savedEntries[key]?.at, Date.parse(entry.at)) };
+          }
         }
         outbox = merged;
       } catch {
@@ -79,10 +92,8 @@ export function loadOutbox(): Promise<void> {
  * `{ deleted: true }`). Stores call this from every action that writes.
  */
 export function markDirty(table: string, key: string, options: { deleted?: boolean } = {}): void {
-  outbox = {
-    ...outbox,
-    [table]: { ...(outbox[table] ?? {}), [key]: { deleted: options.deleted === true, at: new Date().toISOString() } },
-  };
+  const at = laterThan(outbox[table]?.[key]?.at, Date.now());
+  outbox = { ...outbox, [table]: { ...(outbox[table] ?? {}), [key]: { deleted: options.deleted === true, at } } };
   scheduleSave();
   dirtyListeners.forEach((listener) => listener());
 }
@@ -98,6 +109,17 @@ export function clearOutboxEntry(table: string, key: string, expected?: OutboxEn
   if (expected && (current.at !== expected.at || current.deleted !== expected.deleted)) return;
   const { [key]: _removed, ...rest } = outbox[table];
   outbox = { ...outbox, [table]: rest };
+  scheduleSave();
+}
+
+/**
+ * Moves an unsent change to just after `serverTime`, the time the server saved
+ * the version it was made on top of. Only ever moves it forward.
+ */
+export function rebaseOutboxEntry(table: string, key: string, serverTime: number): void {
+  const current = outbox[table]?.[key];
+  if (!current || Date.parse(current.at) > serverTime) return;
+  outbox = { ...outbox, [table]: { ...outbox[table], [key]: { ...current, at: new Date(serverTime + 1).toISOString() } } };
   scheduleSave();
 }
 

@@ -61,6 +61,12 @@ export const userStateCollection = createStoreCollection<UserState>({
   isSame: (a, b) =>
     a.customExercises === b.customExercises &&
     ACHIEVEMENT_FIELDS.every((field) => a.achievements[field] === b.achievements[field]),
+  // A fresh device always has this row, at its defaults.
+  isEmpty: ({ achievements, customExercises }) =>
+    customExercises.length === 0 &&
+    achievements.totalPlansGenerated === 0 &&
+    achievements.longestStreak === 0 &&
+    achievements.unlockedBadges.length === 0,
   toRow: (state, userId) => ({
     user_id: userId,
     achievements: state.achievements,

@@ -81,6 +81,18 @@ describe('sync triggers', () => {
     expect(mocks.syncAll).toHaveBeenLastCalledWith('user-2', { client: undefined, uploadLocalOnly: true });
   });
 
+  it('does the first upload again after signing out erased this device, without a restart', async () => {
+    const sync = await load();
+    stop = sync.startSync('user-1');
+    await settle();
+    stop();
+    await sync.appStorage.removeItem('fitwizard-sync-first-upload');
+
+    stop = sync.startSync('user-1');
+    await settle();
+    expect(mocks.syncAll).toHaveBeenLastCalledWith('user-1', { client: undefined, uploadLocalOnly: true });
+  });
+
   it('uploads nothing once consent is withdrawn on another device', async () => {
     mocks.consented.mockResolvedValue(false);
     const sync = await load();
