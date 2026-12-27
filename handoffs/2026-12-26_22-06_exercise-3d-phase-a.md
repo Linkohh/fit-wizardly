@@ -3,8 +3,9 @@
 - **Date & Time (Local):** `2026-12-26 22:06:11 -05:00 (EST)`
 - **Date & Time (UTC):** `2026-12-27 03:06:11 UTC`
 - **Branch:** `feature/3d-exercise-player` (branched from `preview_b` @ `85dc681`)
+- **Master Universal Plan & Run-On List:** [`handoffs/EXERCISE_3D_MASTER_HANDOFF.md`](./EXERCISE_3D_MASTER_HANDOFF.md) *(read this for full What/Why rationale, self-recheck findings, Side Quests `SQ-1`/`SQ-2`, and Phases 1–5 checklist `R-01`..`R-32`)*
 - **Live Running Tracker:** [`docs/project/EXERCISE_3D.md`](../docs/project/EXERCISE_3D.md)
-- **Status:** Phase A + Step 1 **DONE & COMMITTED** (feature off by default behind `VITE_FEATURE_3D_EXERCISES=false`)
+- **Status:** Phase A + Step 1 **DONE & COMMITTED (`f4d88a6`)**; Universal Plan **FINALIZED (`2026-12-26 22:24 EST`)**
 
 ---
 

@@ -26,16 +26,24 @@ export function decodeHtmlEntities(value: string) {
   );
 }
 
+const TRANSLATION_WATERMARK_PATTERN =
+  /\s*Translated with DeepL\.com(?:\s*\(free version\))?\.?/gi;
+
+export function stripTranslationWatermark(value: string) {
+  return value.replace(TRANSLATION_WATERMARK_PATTERN, '').trim();
+}
+
 export function stripHtml(value: string) {
-  return decodeHtmlEntities(value)
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/p>/gi, '\n')
-    .replace(/<li>/gi, '• ')
-    .replace(/<\/li>/gi, '\n')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*\n\s*/g, '\n')
-    .trim();
+  return stripTranslationWatermark(
+    decodeHtmlEntities(value)
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n')
+      .replace(/<li>/gi, '• ')
+      .replace(/<\/li>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/\s*\n\s*/g, '\n')
+  );
 }
 
 export function formatExerciseLabel(value: string) {

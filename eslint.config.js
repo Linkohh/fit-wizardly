@@ -31,9 +31,10 @@ export default tseslint.config(
     },
   },
   {
-    // shadcn/ui and Radix wrappers often export helpers/hooks alongside components;
-    // this rule is about Fast Refresh ergonomics (dev-only), not runtime correctness.
-    files: ["src/components/ui/**/*.{ts,tsx}"],
+    // shadcn/ui, Radix wrappers, and small colocated UI helpers export pure
+    // formatting functions alongside components; this rule is about Fast Refresh
+    // ergonomics (dev-only), not runtime correctness.
+    files: ["src/components/ui/**/*.{ts,tsx}", "src/components/logging/SupersetIndicator.tsx"],
     rules: {
       "react-refresh/only-export-components": "off",
     },

@@ -56,7 +56,15 @@ export function BodyTracker() {
                 </h2>
             </div>
 
-            <Tabs value={activeTab} onValueChange={(v: any) => setActiveTab(v)} className="w-full">
+            <Tabs
+                value={activeTab}
+                onValueChange={(value) => {
+                    if (value === 'log' || value === 'history') {
+                        setActiveTab(value);
+                    }
+                }}
+                className="w-full"
+            >
                 <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="log">Log New</TabsTrigger>
                     <TabsTrigger value="history">History & Trends</TabsTrigger>

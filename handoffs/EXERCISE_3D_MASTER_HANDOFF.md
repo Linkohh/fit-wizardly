@@ -1,0 +1,198 @@
+# Finalized Master Handoff, Universal Implementation Plan & Run-On List — 3D Exercise Demonstrations
+
+- **Finalized Date & Time (Local):** `2026-12-26 22:36:00 -05:00 (EST)`
+- **Finalized Date & Time (UTC):** `2026-12-27 03:36:00 UTC`
+- **Active Branch:** `feature/3d-exercise-player` (branched from `preview_b` @ `85dc681`)
+- **Phase A Code Commit:** `f4d88a6` (`Add flagged 3D exercise player spike`)
+- **Companion Files:**
+  - Phase A session snapshot: [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](./2026-12-26_22-06_exercise-3d-phase-a.md)
+  - Project index mirror: [`docs/project/EXERCISE_3D.md`](../docs/project/EXERCISE_3D.md)
+- **Status:** **FINALIZED VIA `/grill-me` ARCHITECTURE REVIEW.** Every product, UX, hosting, privacy, mobile-touch, and native Capacitor inconsistency is resolved below. Ready for sequential execution (`Stage 1` → `Stage 7`).
+
+---
+
+## 1. Multi-Agent Protocol & Quota Guardrail
+
+1. **Single Source of Truth:** Any agent (Gemini/Antigravity, Claude, Codex) resuming `feature/3d-exercise-player` MUST read this file first and execute stages sequentially from the first unchecked `[ ]` item in **Section 5**.
+2. **Checkpoint Discipline:** Update the checkboxes in **Section 5** and the **Quota & Session Ledger** below at the **start** and **end** of every stage (before running long builds/tests) so an unexpected quota cutoff loses nothing.
+3. **98% Usage Stop Rule:** Stop and warn Lincoln **before** starting any stage projected to push his 5-hour quota meter into the **92%–98% used zone** (`<= 2%–8%` remaining). Recommend `/compact` (or starting a fresh chat pointed at this file) before Stages 4, 5, or 6 to avoid re-sending long conversation history.
+4. **Untracked Local Files (DO NOT OVERWRITE OR COMMIT):**
+   - `AGENTS.codex.md` — Lincoln's local Codex-adapted `AGENTS.md` (set aside before branch checkout so `preview_b`'s tracked `AGENTS.md` wouldn't overwrite it).
+   - `apps/` — untracked local Xcode project directory.
+
+### Quota & Session Ledger
+
+| Timestamp | Event | 5-hr Used / Left | Weekly Used / Left | Notes |
+|---|---|---|---|---|
+| `2026-12-26 22:03 EST` | Baseline reported by Lincoln after Phase A build | **46% / 54%** | **35% / 65%** | Phase A code, 1,910 tests, prod build, Chrome WebGL screenshots done |
+| `2026-12-26 22:08 EST` | Step 1 committed (`f4d88a6`): LAN dev server + initial handoff | **~51% / ~49%** *(est.)* | **~36% / ~64%** *(est.)* | Added `npm run serve:3d-data` + DEV private-LAN IP allowance |
+| `2026-12-26 22:24 EST` | Initial app audit, self-recheck & Side Quests drafted | **~58% / ~42%** *(est.)* | **~38% / ~62%** *(est.)* | Drafted master handoff |
+| `2026-12-26 22:36 EST` | **`/grill-me` Finalization Complete** (all 8 design & codebase consistency decisions locked) | **~63–64% / ~36–37%** *(est.)* | **~39% / ~61%** *(est.)* | Zero open ambiguities remaining; ready to execute Stage 1 next |
+| `2026-12-27 08:22 EST` | **Started Stage 1 & Stage 2 run** (new 5-hr window) | **~2% / ~98%** *(new 5-hr window est.)* | **~39% / ~61%** *(est.)* | Executing `R-05`..`R-13` sequentially with live checklist updates |
+| `2026-12-27 08:24 EST` | **Stage 1 COMPLETED** (`R-05`..`R-07`); **Stage 2 IN PROGRESS** | **~6% / ~94%** *(est.)* | **~40% / ~60%** *(est.)* | DeepL watermark scrubbed; repo-wide `npm run lint` now `0 errors, 0 warnings` |
+
+---
+
+## 2. Locked Product & Architecture Decisions (Resolved via `/grill-me`)
+
+Every decision below was explicitly reviewed and locked with Lincoln or proven directly from the codebase:
+
+| # | Decision Area | Locked Choice | Why / Inconsistency Prevented |
+|---|---|---|---|
+| **D1** | **$0.00 Production Asset Hosting (Zero Credit Card)** | Export **only the pruned mapped subset** (measured at **50.20 MB raw / 29.95 MB gzip** for 84 clips + referenced rigs/skins/machines; ~95 MB raw / ~55 MB gzip at 250 clips — instead of 295 MB) into a companion public GitHub repo (`fitwizard-3d-assets`) deployed on **Cloudflare Pages Free** (`$0.00`, no credit card required, unlimited bandwidth, custom `_headers`), with **GitHub Pages** on that same repo as an instant zero-signup fallback. | Keeps `fit-wizardly` Git history and Capacitor iOS/Android `.ipa`/`.apk` downloads completely free of binary bloat while guaranteeing **$0.00 cost** with no metered egress bills. |
+| **D2** | **Dual-Layer Offline & Native iOS/Android Caching + CORS** | Companion host `_headers` MUST send `Access-Control-Allow-Origin: *` and `Cache-Control: public, max-age=31536000, immutable` under versioned path `/v2-f28f0b3/...`, paired with Workbox `CacheFirst` (`exercise-3d-assets`, 80 entries / 30 days) in `vite.config.ts`. | `CapacitorHttp` is disabled (`capacitor.config.ts`, roadmap `F-05`), so WebViews require real CORS headers for `fetch` and WebGL `TextureLoader`. Furthermore, Service Workers do **not** run on `capacitor://localhost` in iOS `WKWebView`; immutable `Cache-Control` lets iOS `NSURLCache` cache clips offline natively while Workbox caches them on Web/PWA and Android (`https://localhost`). |
+| **D3** | **Phone Bottom-Drawer Touch Conflict (`vaul`)** | Add `data-vaul-no-drag` to the 3D `<canvas>` wrapper and frame scrub slider inside `Exercise3DViewer.tsx`. | On phones, `ExerciseLibraryDetailModal` and `Exercise3DSheet` render inside a `vaul` `<Drawer>`. Without `data-vaul-no-drag`, vertical touch-dragging to orbit the 3D camera or scrub frames pulls the bottom sheet closed instead of rotating the model. |
+| **D4** | **Plan View & Active Workout Logger Placement** | Place **both** a top-level `"3D Form"` pill button **and** clickable `"Avoid: <mistake>"` chips directly in `WorkoutDayCard.tsx` (`/plan`) and `WorkoutLogger.tsx` (`/workout/:planId/:dayIndex`)—**outside** `ExerciseSetup.tsx`'s `<details>` dropdown—opening a single-instance `Exercise3DSheet` focused on the selected mistake vs. correct form. | `ExerciseSetup.tsx` returns early when `exercise.needsReview` is `true` (which happens for all WGER swaps outside a 14-item list in `equipmentRules.ts`) and hides content inside a collapsed gear summary. Top-level placement works for **all** WGER, legacy, and custom exercises in 1 tap while mounting at most **1 WebGL canvas** at a time. |
+| **D5** | **3-Tier Motion ID Resolution** | `resolveExercise3DMotionId()` checks in order: `exercise.id` → `movementId(exercise)` (canonical movement family from `src/lib/equipmentRules.ts`) → `exercise.slug` / `slugify(exercise.name)`. | Unifies WGER records (`wger:73`), Plan/Logger legacy exercises (`bench_press`, `seated_cable_row`), and `equipmentRules.ts` movement families under one deterministic O(1) lookup. |
+| **D6** | **Coexistence with Existing Video Demos & Zero Pre-Click Traffic** | Default `ExerciseLibraryDetailModal` to the static `Overview` tab (`Image` / `Muscle map`), keeping the top segmented toggle (`Image / Muscle map` \| `3D`) **side-by-side** with the existing `Load demo` real-person video flow (219 exercises). Bundle a static ~18 KB `pinnedMotionManifest.json` so `useExercise3D` resolves **100% offline with 0 network requests** before tapping `3D`. | Preserves real-person video demos where available, satisfies `EXERCISE_GUIDANCE.md`'s strict "no remote request before explicit user click" privacy contract, and allows offline 3D replay in basement gyms. |
+| **D7** | **Pure UI Body-Model Preference** | Default to `Female`, persist manual `Female`/`Male` toggles locally in `localStorage` (`fitwizard.exercise3d.prefs.v1`), and expose a default selector in Settings—kept **100% separate** from `nutrition_settings.profile.sex`. | Avoids reading or coupling synced health/profile data to a 3D viewer UI toggle, keeping Apple App Privacy and Google Play Data Safety classifications clean. |
+| **D8** | **Sequential Ordering & Release Gate** | Fold **Side Quest 1** (`Stage 1`) and **Side Quest 2** (`Stage 3`) directly into the main execution order. Ship `VITE_FEATURE_3D_EXERCISES=true` on **`preview_b` beta first**, and flip it on for `main` / App Store / Google Play only after passing physical iPhone + Android verification (`Stage 7`). | Delivers quick repo/copy wins early, unlocks instant on-phone 3D filtering before device testing, and protects v1 store launch from unverified mobile GPU regressions. |
+
+---
+
+## 3. What Phase A (`f4d88a6`) Already Built & Why
+
+- **Vendored MIT Player (`src/features/exercise-3d/vendor/player/{index,asset,skin,paint}.ts` + `vendor/LICENSE.md`):** Byte-identical copy of `cihataykas/talktofit-3d-exercises` `web/src/player` @ `f28f0b3bc43bdb826dd366a48aceba1b00261d20` (`three` `^0.188.0`), immune to upstream repo resets and compliant with both MIT licences (`Mustafa Cihat Aykaş` and `devteamdrew/gym3d`).
+- **Feature Flag & Dev/LAN Server (`src/lib/featureFlags.ts`, `scripts/serve-3d-dev.mjs`):** `isExercise3DEnabled()` + `getExercise3DBaseUrl()` (enforces `https:` in prod; allows loopback + `DEV` RFC-1918 LAN IPs via `npm run serve:3d-data`).
+- **Catalog, Mapping & Hook (`src/features/exercise-3d/`):** `motionCatalog.ts` (Zod `safeParse`), `motionMap.ts` (119 entries / 84 clips verified against `pinnedMotionCatalogIds.json`), `scripts/suggest-3d-motion-map.mjs`, `muscles.ts`, `webgl.ts`, `bodyPrefs.ts`, `useExercise3D.ts`, and `index.ts` (omits `Exercise3DViewer` so `three` stays in its own `150.10 KB gzip` async chunk; initial bundle unchanged at `444.7 KB gzip`).
+- **Viewer & Detail Modal (`Exercise3DViewer.tsx`, `ExerciseLibraryDetailModal.tsx`, `src/locales/{en,es,de,pt}.json`):** `--primary` HSL theme tinting, `IntersectionObserver` + `visibilitychange` auto-pause, `dispose()` cleanup, Play/Pause, `0.5×`/`1×` speed, `Female`/`Male` toggle, muscle isolation chips, `Mistake` vs `Correct form` camera comparison, 4-locale UI strings, and 247/247 passing test files (`1,910` tests).
+
+---
+
+## 4. Architecture Overview (Target Universal System)
+
+```mermaid
+flowchart TD
+  subgraph Surfaces["User Surfaces (At Most 1 Active WebGL Canvas)"]
+    Cards["/exercises Grid Cards & '3D guides' Quick-Filter (O(1) lookup, 0 WebGL)"]
+    Modal["/exercises — ExerciseLibraryDetailModal ('Image/Muscle map' | '3D' + 'Load demo' video)"]
+    Plan["/plan — WorkoutDayCard ('3D Form' pill + 'Avoid: <mistake>' chips)"]
+    Logger["/workout/:planId/:day — WorkoutLogger ('3D Form' pill + collapsible mistake chips)"]
+  end
+
+  Cards --> Modal
+  Modal -->|"Tab = '3D' (React.lazy)"| Viewer["Exercise3DViewer (data-vaul-no-drag, scrubber, reduced-motion, context-loss guard)"]
+  Plan --> Sheet["Exercise3DSheet (vaul Drawer on phone / Dialog on desktop)"]
+  Logger --> Sheet
+  Sheet -->|"React.lazy on open, dispose() on close"| Viewer
+
+  subgraph Core["src/features/exercise-3d/ (Zero Network Before Explicit Tap)"]
+    Map["motionMap.ts: WGER ID + equipmentRules movementId + slug (250+ lifts)"]
+    Manifest["pinnedMotionManifest.json: Static ~18-35 KB MIT metadata"]
+    I18n["localize3D.ts: 22 muscles + ~60 mistake cues in en, es, de, pt"]
+    Credits["Exercise3DCredits: Portals IP notice & MIT attributions to Details"]
+  end
+
+  Cards --> Map
+  Modal --> Map --> Manifest
+  Plan --> Map
+  Logger --> Map
+  Viewer --> I18n
+  Viewer --> Credits
+  Viewer -->|"Explicit user tap only"| Cache["Workbox CacheFirst (Web/Android) + NSURLCache immutable (iOS)"]
+  Cache --> CDN[("$0 Cloudflare Pages / GitHub Pages: fitwizard-3d-assets/v2-f28f0b3")]
+```
+
+---
+
+## 5. Master Sequential Run-On Checklist (`Stage 1` → `Stage 7`)
+
+> Execute in order. Mark `[x]` with UTC timestamp and commit SHA as each stage finishes.
+
+### Baseline — Phase A Spike & Step 1 (`COMPLETED`)
+- [x] `R-01` (`f4d88a6`, `2026-12-27T03:07Z`) Created `feature/3d-exercise-player` from `preview_b` (`85dc681`); preserved `AGENTS.codex.md` untracked.
+- [x] `R-02` (`f4d88a6`, `2026-12-27T03:07Z`) Installed `three` & `@types/three` (`^0.188.0`); vendored `web/src/player` & `vendor/LICENSE.md` @ `f28f0b3`.
+- [x] `R-03` (`f4d88a6`, `2026-12-27T03:07Z`) Added `'exercise3d'` flag, `getExercise3DBaseUrl()` (HTTPS + loopback + `DEV` LAN), `isExercise3DEnabled()`, and `npm run serve:3d-data`.
+- [x] `R-04` (`f4d88a6`, `2026-12-27T03:07Z`) Built `motionCatalog.ts`, `motionMap.ts` (119 entries / 84 clips), `muscles.ts`, `webgl.ts`, `bodyPrefs.ts`, `useExercise3D.ts`, `Exercise3DViewer.tsx`, and lazy modal tab in `ExerciseLibraryDetailModal.tsx` (1,910 passing tests).
+
+---
+
+### Stage 1 (Side Quest 1 — Quick Win) — Clean Exercise Copy & Zero-Warning Repo (`COMPLETED 2026-12-27T13:24Z`)
+*Est. 5-hour burn: **+3% to +5%** · Weekly: **+1%***
+- [x] `R-05` (`2026-12-27T13:24Z`) Stripped `"Translated with DeepL.com (free version)"` watermarks in `src/features/exercise-library/utils.ts` (`stripTranslationWatermark` inside `stripHtml`) and `src/features/exercise-library/display.ts` (`reviewedDescription`), with regression coverage in `src/features/exercise-library/__tests__/display.test.ts`.
+- [x] `R-06` (`2026-12-27T13:24Z`) Fixed the repo's last 4 ESLint warnings across `src/components/measurements/BodyTracker.tsx`, `src/hooks/useExerciseInteraction.ts`, and `eslint.config.js` (`SupersetIndicator.tsx` Fast Refresh scope); verified `npm run lint` exits with **`0 errors, 0 warnings`**.
+- [x] `R-07` (`2026-12-27T13:24Z`) Verified `npm run lint`, `npm run typecheck`, `display.test.ts` (26/26), and `normalize.test.ts` (6/6), committed Stage 1 atomically, and updated Section 1 ledger.
+
+---
+
+### Stage 2 (Phase 1) — Zero-Pre-Click Manifest, Precache Exclusion, Drawer Touch & Viewer Hardening (`IN PROGRESS 2026-12-27T13:24Z`)
+*Est. 5-hour burn: **+12% to +16%** · Weekly: **+2% to +3%***
+- [ ] `R-08` Create `scripts/build-3d-motion-manifest.mjs` to extract validated MIT metadata (`id`, `name`, `muscles`, `mistakes`, `frames`, `fps`) for all mapped clip IDs from pinned `catalog.json` into `src/features/exercise-3d/data/pinnedMotionManifest.json` (~18 KB).
+- [ ] `R-09` Update `src/features/exercise-3d/motionCatalog.ts` & `useExercise3D.ts` to resolve mapped exercises **synchronously offline** from `pinnedMotionManifest.json` (falling back to `loadMotionCatalog(baseUrl)` only for unbundled IDs). Guarantees **0 network calls** before the user taps `3D`.
+- [ ] `R-10` Add `'**/Exercise3DViewer-*.js'` to `workbox.globIgnores` in `vite.config.ts` so the 589 KB Three.js chunk is excluded from initial PWA install precache.
+- [ ] `R-11` Harden `src/features/exercise-3d/components/Exercise3DViewer.tsx`:
+  - Add `data-vaul-no-drag` to the `<canvas>` container and frame scrubber so phone `vaul` drawers never steal touch-orbit or scrub gestures (**D3**).
+  - Add `baseUrl` to the clip-load `useEffect` dependency array.
+  - Respect `prefers-reduced-motion: reduce` on initial playback (`isPlaying` defaults to `!prefersReducedMotion`, matching `ClipViewer`).
+  - Support optional `initialMistakeId?: string` and `initialMuscleIndex?: number` props (used by Stage 3 muscle badges and Stage 4 mistake chips).
+  - Add `webglcontextlost` listener on `<canvas>` (`event.preventDefault()` + `onUnavailable()` clean fallback).
+  - Add frame scrub `<input type="range">`, `Start` / `Peak` quick-pose buttons, and Reset Camera button (+ 4-locale keys).
+- [ ] `R-12` Portal pre-click IP disclosure and active MIT credits (`Mustafa Cihat Aykaş · MIT` + `devteamdrew/gym3d · MIT`) into `demoInfo` (`Exercise information → Details`) inside `ExerciseLibraryDetailModal.tsx`, matching `ExerciseDemonstration.tsx`.
+- [ ] `R-13` Update unit tests (`useExercise3D.test.ts`, `Exercise3DViewer.test.tsx`, `ExerciseLibraryDetailModal.test.tsx`), confirm `dist/sw.js` omits `Exercise3DViewer-*.js` after `npm run build`, commit Stage 2, and update Section 1 ledger.
+
+---
+
+### Stage 3 (Side Quest 2) — `/exercises` 3D Discovery Filter, Card Badge & Interactive Muscle Badges
+*Est. 5-hour burn: **+5% to +8%** · Weekly: **+1% to +2%***
+- [ ] `R-14` In `src/features/exercise-library/components/ExerciseLibraryCard.tsx`, show a compact `3D` pill badge when `isExercise3DEnabled() && resolveExercise3DMotionId(exercise) !== null` (O(1) synchronous lookup, zero Three.js import, zero WebGL on cards).
+- [ ] `R-15` In `src/features/exercise-library/catalogView.ts` & `components/ExerciseLibraryPage.tsx`, add an `only3D` (`"3D guides"`) quick-filter toggle chip alongside `Favorites` (`onlyFavorites`) and `Fits my setup` (`onlyFitsSetup`) whenever `isExercise3DEnabled()` is true (+ 4-locale keys & `catalogView.test.ts` / `ExerciseLibraryPage.test.tsx` tests).
+- [ ] `R-16` In `src/features/exercise-library/components/ExerciseLibraryDetailModal.tsx`, make *Muscles worked* badges interactive when `canShow3d` is true: tapping a muscle badge switches to the `3D` tab and selects the matching 3D muscle group via `muscles.ts` (`initialMuscleIndex`). Commit Stage 3 and update Section 1 ledger.
+
+---
+
+### Stage 4 (Phase 2) — Universal Surfaces: Plan View & Active Workout Logger (`Exercise3DSheet`)
+*Est. 5-hour burn: **+18% to +24%** (run `/compact` before starting if >70% 5-hr used) · Weekly: **+4%***
+- [ ] `R-17` Extend `resolveExercise3DMotionId` in `src/features/exercise-3d/motionMap.ts` to accept `Exercise | ExerciseLibraryRecord` and resolve in 3-tier order (**D5**): `exercise.id` → `movementId(exercise)` (from `src/lib/equipmentRules.ts`) → `slug`. Add mappings for every canonical `movementId` family in `equipmentRules.ts` (`bench_press`, `incline_bench`, `close_grip_barbell_bench_press`, `dumbbell_bench_press`, `incline_dumbbell_press`, `push_up`, `barbell_row`, `barbell_rear_delt_row`, `dumbbell_row`, `bent_over_two_dumbbell_row`, `seated_cable_row`, `face_pull`, `lat_pulldown`, `pull_up`, `chinup`, `overhead_press`, `dumbbell_shoulder_press`, `pike_pushup`, `leg_press`, `smith_machine_squat`, `squat`, `front_squat`, `bodyweight_squat`, `cossack_squat`, `goblet_squat`, `deadlift`, `romanian_deadlift`, `hip_thrust`, `kettlebell_swing`, `single_leg_rdl`, `glute_bridge`, `band_good_morning`, etc.) and re-run `scripts/build-3d-motion-manifest.mjs`.
+- [ ] `R-18` Build `src/features/exercise-3d/components/Exercise3DSheet.tsx`: single-instance responsive modal (`vaul` `Drawer` on phone with `data-vaul-no-drag`, `Dialog` on tablet/desktop) that lazy-loads `Exercise3DViewer` with optional `initialMistakeId`, displays MIT attribution footer, and calls `dispose()` on close.
+- [ ] `R-19` Wire **`src/components/plan/WorkoutDayCard.tsx` (`/plan`)** (**D4**, outside `ExerciseSetup`):
+  - Render a `"3D Form"` ghost action button right next to `Tips` and `Swap` when 3D is available for `ex.exercise`.
+  - Inside `<CollapsibleContent>` (*Coaching cues*), render clickable `"Avoid: <mistake.label>"` pills from `pinnedMotionManifest` that open `Exercise3DSheet` directly on that mistake comparison.
+- [ ] `R-20` Wire **`src/components/logging/WorkoutLogger.tsx` (`/workout/:planId/:dayIndex`)** (**D4**, lines 425–436 outside `ExerciseSetup`):
+  - Render a `"3D Form"` outline button right beside `"Equipment busy? Swap"` (`t('gear.busy')`).
+  - Add a compact collapsible *"Form cues & common mistakes"* bar with `prescription.exercise.cues` + clickable `"Avoid: <mistake.label>"` chips launching `Exercise3DSheet` on that mistake.
+- [ ] `R-21` Add unit/integration tests in `WorkoutDayCard.test.tsx`, `WorkoutLogger.exercises.test.tsx`, and `Exercise3DSheet.test.tsx`; run full quality gates, commit Stage 4, and update Section 1 ledger.
+
+---
+
+### Stage 5 (Phase 3) — 250+ Mapped Exercises, Multilingual Mistake/Muscle Cues & Settings Toggle
+*Est. 5-hour burn: **+18% to +25%** (run `/compact` first) · Weekly: **+4% to +5%***
+- [ ] `R-22` Run `node scripts/suggest-3d-motion-map.mjs /tmp/talktofit-3d-exercises/data/catalog.json`, manually verify and approve ~130+ additional exact/high-confidence WGER & legacy mappings in `motionMap.ts` (reaching **250+ total mapped entries** with zero ambiguous movement attachments), and regenerate `pinnedMotionManifest.json`.
+- [ ] `R-23` Create `src/features/exercise-3d/localize3D.ts` and add translations across `src/locales/{en,es,de,pt}.json` for:
+  - All 22 fixed 3D muscle labels (`Quads`, `Glutes`, `Adductors`, `Hamstrings`, `Lower Back`, `Core`, `Upper Back`, `Forearms`, `Traps`, `Front Delts`, `Triceps`, `Side Delts`, `Hip Flexors`, `Biceps`, `Calves`, `Abductors`, `Obliques`, `Rear Delts`, `Tibialis`, `Chest`, `Lats`, `Neck`).
+  - The ~60 recurring mistake cue IDs/labels (`knees`, `heels`, `back`, `flare`, `half`, `lean`, `hips`, `tempo`, `arch`, `shrug`, `swing`, `lockout`, etc.), falling back cleanly to `mistake.label` for rare one-off cues.
+- [ ] `R-24` Expose a default 3D Body Model selector (`Female` / `Male`, reading/writing `useExercise3DBodyPref()` — **D7**, independent of Nutrition profile) in Settings / About alongside `ExerciseLibraryStatus` (visible when `isExercise3DEnabled()` is true).
+- [ ] `R-25` Verify `localeParity.test.ts`, `coachWording.test.ts`, `motionMap.test.ts`, and full test suite pass; commit Stage 5 and update Section 1 ledger.
+
+---
+
+### Stage 6 (Phase 4) — $0 Pruned Asset Export, CSP, Offline Cache & Legal/Store Compliance
+*Est. 5-hour burn: **+15% to +20%** (run `/compact` first) · Weekly: **+3% to +4%***
+- [ ] `R-26` Build `scripts/export-3d-assets.mjs` (`npm run export:3d-assets`):
+  - Reads `EXERCISE_3D_MOTION_MAP`, parses each mapped clip's TTF1 header (`clips/<id>-female.bin` & `clips/<id>-male.bin`), collects **only** the referenced `rigs/*.{json,bin}`, `skins/{female,male}.jpg`, and `equipment/*.{json,bin}` (~50–95 MB raw / ~30–55 MB gzip instead of 295 MB).
+  - Writes a clean static bundle to an output directory (`dist-3d-assets/v2-f28f0b3/`) complete with SHA-256 `manifest.json`, `LICENSE.txt` (`Mustafa Cihat Aykaş` + `devteamdrew/gym3d`), and Cloudflare Pages `_headers` (`Access-Control-Allow-Origin: *` + `Cache-Control: public, max-age=31536000, immutable` — **D1, D2**).
+- [ ] `R-27` Update `vercel.json` `Content-Security-Policy` (`connect-src` for `.json`/`.bin` and `img-src` for `skins/*.jpg`) with the chosen `$0` Cloudflare Pages / GitHub Pages asset origin and update `docs/SECURITY.md`.
+- [ ] `R-28` Add Workbox `runtimeCaching` `CacheFirst` rules in `vite.config.ts` (**D2**):
+  - `Exercise3DViewer-*.js` lazy chunk cached on first 3D open.
+  - 3D asset origin (`/v2-f28f0b3/`) cached in `cacheName: 'exercise-3d-assets'` (`maxEntries: 80`, `maxAgeSeconds: 30 * 24 * 60 * 60`, `cacheableResponse: { statuses: [200] }`) for offline gym replay on Web/PWA and Android (paired with immutable `NSURLCache` on iOS).
+- [ ] `R-29` Update `/legal` (`src/components/legal/policyData.ts` + `src/locales/{en,es,de,pt}.json`):
+  - Add `legal.terms.licence.exercise3d` under `terms-licence` (crediting Mustafa Cihat Aykaş MIT and `devteamdrew/gym3d` MIT; noting TalktoFit trademarks are excluded/unused).
+  - Add `legal.privacy.recipients.exercise3d_cdn` under `who-receives-it` (disclosing that tapping `3D` fetches public motion files from FitWizard's static asset host, which sees the device IP address).
+- [ ] `R-30` Add 3 rows to `docs/store/DATA_INVENTORY.md` (ADR 10):
+  1. *Consent & app settings:* `fitwizard.exercise3d.prefs.v1` (`localStorage`, device-only UI body toggle, sent to Nobody).
+  2. *Caches:* `exercise-3d-assets` (Service Worker Cache Storage / HTTP cache, public 3D rigs & clips, no personal data).
+  3. *Data sent off the device:* 3D exercise asset fetches (requested clip/rig URL + IP address sent to static asset host only on explicit `3D` tap).
+- [ ] `R-31` Run `policyLanguages.test.tsx`, `localeParity.test.ts`, `npm run lint`, `npm run typecheck`, `npm run test:run`, and `npm run build`; commit Stage 6 and update Section 1 ledger.
+
+---
+
+### Stage 7 (Phase 5) — Playwright E2E Suite, `preview_b` Beta Rollout & Physical Phone Gate
+*Est. 5-hour burn: **+12% to +16%** · Weekly: **+2% to +3%***
+- [ ] `R-32` Create `playwright/exercise-3d.smoke.spec.ts` (Chromium + WebKit, desktop + 390×844 phone):
+  - Verifies **0 requests** to the 3D asset origin before clicking `3D`.
+  - Verifies `only3D` quick-filter, `3D` tab playback, muscle badge & chip isolation, `Mistake` vs `Correct form` toggle, frame scrubber, and `Female`/`Male` persistence.
+  - Verifies opening & closing `Exercise3DSheet` from `/plan` and `/workout` (including clicking an `"Avoid: <mistake>"` chip) and confirms clean fallback to static media on HTTP 503.
+  - Runs `@axe-core/playwright` contrast & keyboard-focus checks on all 3D controls in light & dark themes.
+- [ ] `R-33` Deploy companion `fitwizard-3d-assets` repo to Cloudflare Pages Free (or GitHub Pages) and enable `VITE_FEATURE_3D_EXERCISES=true` + `VITE_EXERCISE_3D_BASE_URL=https://<your-3d-assets-domain>/v2-f28f0b3` on **`preview_b` (Vercel Beta)** (**D8** — keeping `main` / v1 store flag `false` until `R-34` passes).
+- [ ] `R-34` **Lincoln Physical Device Sign-Off Gate:**
+  - Test on physical **iPhone** (Safari PWA + Capacitor build) and physical **mid-range Android**: verify 60fps playback, touch-orbit inside the phone drawer (`data-vaul-no-drag`), thermal/battery behavior over ~2 minutes, cellular first-clip load time, and airplane-mode offline replay of a previously viewed lift.
+- [ ] `R-35` After `R-34` sign-off: add release-notes entry per `docs/ABOUT_PAGE.md`, open PR into `preview_b`, and flip `VITE_FEATURE_3D_EXERCISES=true` for production / store builds when ready.
