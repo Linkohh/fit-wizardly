@@ -1,0 +1,472 @@
+import { AlertTriangle, CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
+import { useExercise3DBodyPref } from '../bodyPrefs';
+import type { MotionExercise, MotionMistake } from '../motionCatalog';
+import { ExercisePlayer } from '../vendor/player';
+
+export interface Exercise3DViewerProps {
+  motion: MotionExercise;
+  baseUrl: string;
+  exerciseName: string;
+  heroClassName?: string;
+  onUnavailable: () => void;
+}
+
+const DEFAULT_ACCENT_HEX = '#a855f7';
+const HSL_TRIPLET_PATTERN =
+  /^(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%$/;
+
+function resolveThemeAccentColor(): string {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return DEFAULT_ACCENT_HEX;
+  }
+
+  const rawPrimary = window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue('--primary')
+    .trim();
+
+  if (!rawPrimary) {
+    return DEFAULT_ACCENT_HEX;
+  }
+
+  if (rawPrimary.startsWith('#') || rawPrimary.startsWith('rgb') || rawPrimary.startsWith('hsl')) {
+    return rawPrimary;
+  }
+
+  const match = HSL_TRIPLET_PATTERN.exec(rawPrimary);
+  if (match) {
+    return `hsl(${match[1]}, ${match[2]}%, ${match[3]}%)`;
+  }
+
+  return DEFAULT_ACCENT_HEX;
+}
+
+const pillClassName =
+  'min-h-11 rounded-full border px-3.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300';
+
+export function Exercise3DViewer({
+  motion,
+  baseUrl,
+  exerciseName,
+  heroClassName,
+  onUnavailable,
+}: Exercise3DViewerProps) {
+  const { t } = useTranslation();
+  const { sex, setSex } = useExercise3DBodyPref();
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const playerRef = useRef<ExercisePlayer | null>(null);
+  const onUnavailableRef = useRef(onUnavailable);
+  onUnavailableRef.current = onUnavailable;
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [speed, setSpeed] = useState<0.5 | 1>(1);
+  const [selectedMuscle, setSelectedMuscle] = useState(0);
+  const [activeMistake, setActiveMistake] = useState<MotionMistake | null>(null);
+  const [showWrongForm, setShowWrongForm] = useState(true);
+
+  const userWantsPlayRef = useRef(true);
+  const isVisibleRef = useRef(true);
+  const stateRef = useRef({
+    speed: 1 as 0.5 | 1,
+    selectedMuscle: 0,
+    activeMistake: null as MotionMistake | null,
+    showWrongForm: true,
+  });
+  stateRef.current = { speed, selectedMuscle, activeMistake, showWrongForm };
+
+  const syncEffectivePlayback = useCallback(() => {
+    const player = playerRef.current;
+    if (!player) return;
+
+    const shouldRun = userWantsPlayRef.current && isVisibleRef.current && !document.hidden;
+    if (shouldRun) {
+      player.play();
+    } else {
+      player.pause();
+    }
+  }, []);
+
+  // Create and dispose the single WebGL player instance per baseUrl.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    let player: ExercisePlayer;
+    try {
+      player = new ExercisePlayer(canvas, {
+        data: baseUrl,
+        accent: resolveThemeAccentColor(),
+        background: null,
+        onMuscle: (muscleIndex) => {
+          setActiveMistake(null);
+          setSelectedMuscle((prev) => {
+            const next = prev === muscleIndex ? 0 : muscleIndex;
+            playerRef.current?.compare(null);
+            playerRef.current?.select(next);
+            return next;
+          });
+        },
+      });
+    } catch {
+      onUnavailableRef.current();
+      return;
+    }
+
+    playerRef.current = player;
+
+    const themeObserver = new MutationObserver(() => {
+      player.setColors(resolveThemeAccentColor(), null);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'style', 'data-theme'],
+    });
+
+    return () => {
+      themeObserver.disconnect();
+      player.dispose();
+      if (playerRef.current === player) {
+        playerRef.current = null;
+      }
+    };
+  }, [baseUrl]);
+
+  // Pause rendering when scrolled out of view or when the tab is backgrounded.
+  useEffect(() => {
+    const container = containerRef.current;
+    const handleVisibilityChange = () => {
+      syncEffectivePlayback();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    let intersectionObserver: IntersectionObserver | null = null;
+    if (container && typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isVisibleRef.current = entry.isIntersecting;
+          syncEffectivePlayback();
+        },
+        { threshold: 0.05 }
+      );
+      intersectionObserver.observe(container);
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      intersectionObserver?.disconnect();
+    };
+  }, [syncEffectivePlayback]);
+
+  // Reset per-exercise selection state when switching exercises.
+  useEffect(() => {
+    setSelectedMuscle(0);
+    setActiveMistake(null);
+    setShowWrongForm(true);
+    setSpeed(1);
+    setIsPlaying(true);
+    userWantsPlayRef.current = true;
+  }, [motion.id]);
+
+  // Load clip whenever exercise motion or selected body sex changes.
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!player) return;
+
+    let cancelled = false;
+    setIsLoading(true);
+
+    const shares = motion.muscles.map((muscle) => muscle.share);
+    player
+      .load(motion.id, sex, shares)
+      .then((loaded) => {
+        if (cancelled || !loaded) return;
+
+        const current = stateRef.current;
+        player.speed = current.speed;
+        if (current.activeMistake) {
+          player.compare(current.activeMistake, current.showWrongForm);
+        } else if (current.selectedMuscle > 0) {
+          player.select(current.selectedMuscle);
+        }
+        syncEffectivePlayback();
+        setIsLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        onUnavailableRef.current();
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [motion, sex, syncEffectivePlayback]);
+
+  const handleTogglePlay = () => {
+    const next = !isPlaying;
+    userWantsPlayRef.current = next;
+    setIsPlaying(next);
+    syncEffectivePlayback();
+  };
+
+  const handleSpeedToggle = () => {
+    const next: 0.5 | 1 = speed === 1 ? 0.5 : 1;
+    setSpeed(next);
+    if (playerRef.current) {
+      playerRef.current.speed = next;
+    }
+  };
+
+  const handleSelectMuscle = (index: number) => {
+    setActiveMistake(null);
+    setSelectedMuscle(index);
+    const player = playerRef.current;
+    if (player) {
+      player.compare(null);
+      player.select(index);
+    }
+  };
+
+  const handleSelectMistake = (mistake: MotionMistake | null) => {
+    if (!mistake || activeMistake?.id === mistake.id) {
+      setActiveMistake(null);
+      setShowWrongForm(true);
+      playerRef.current?.compare(null);
+      playerRef.current?.select(selectedMuscle);
+      return;
+    }
+
+    setActiveMistake(mistake);
+    setShowWrongForm(true);
+    playerRef.current?.compare(mistake, true);
+  };
+
+  const handleToggleMistakePolarity = (wrong: boolean) => {
+    if (!activeMistake) return;
+    setShowWrongForm(wrong);
+    playerRef.current?.compare(activeMistake, wrong);
+  };
+
+  return (
+    <div ref={containerRef} data-testid="exercise-3d-viewer" className="flex flex-col">
+      <div
+        className={cn(
+          'relative overflow-hidden bg-[radial-gradient(circle_at_50%_25%,rgba(168,85,247,0.16),transparent_60%),linear-gradient(180deg,rgba(15,10,28,0.92),rgba(9,6,18,0.98))]',
+          heroClassName
+        )}
+      >
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={t('exerciseGuide.viewer3dAria', { name: exerciseName })}
+          className="block h-full w-full touch-none"
+        />
+
+        {isLoading ? (
+          <div
+            role="status"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 backdrop-blur-[2px]"
+          >
+            <span className="rounded-full border border-white/15 bg-black/75 px-4 py-1.5 text-xs font-medium text-white">
+              {t('exerciseGuide.loading3d')}
+            </span>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="space-y-3 border-b border-white/10 bg-black/35 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleTogglePlay}
+              aria-label={t(isPlaying ? 'exerciseGuide.pause3d' : 'exerciseGuide.play3d')}
+              aria-pressed={!isPlaying}
+              className={cn(
+                pillClassName,
+                'inline-flex items-center gap-1.5 border-white/15 bg-white/8 text-white hover:bg-white/15'
+              )}
+            >
+              {isPlaying ? (
+                <Pause aria-hidden="true" className="h-3.5 w-3.5" />
+              ) : (
+                <Play aria-hidden="true" className="h-3.5 w-3.5" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSpeedToggle}
+              aria-label={`${t('exerciseGuide.speed')}: ${speed}×`}
+              aria-pressed={speed === 0.5}
+              className={cn(
+                pillClassName,
+                speed === 0.5
+                  ? 'border-violet-400/50 bg-violet-500/25 text-violet-100'
+                  : 'border-white/15 bg-white/8 text-white/85 hover:bg-white/15'
+              )}
+            >
+              {speed}×
+            </button>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t('exerciseGuide.bodyModelLabel')}
+            className="inline-flex rounded-full border border-white/15 bg-black/50 p-0.5"
+          >
+            {(['female', 'male'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setSex(option)}
+                aria-pressed={sex === option}
+                className={cn(
+                  'min-h-10 rounded-full px-3 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                  sex === option
+                    ? 'bg-white/18 text-white'
+                    : 'text-white/70 hover:text-white'
+                )}
+              >
+                {t(option === 'female' ? 'exerciseGuide.bodyFemale' : 'exerciseGuide.bodyMale')}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {motion.muscles.length > 0 ? (
+          <div
+            role="group"
+            aria-label={t('exerciseGuide.muscles')}
+            className="flex flex-wrap gap-1.5"
+          >
+            <button
+              type="button"
+              onClick={() => handleSelectMuscle(0)}
+              aria-pressed={activeMistake === null && selectedMuscle === 0}
+              className={cn(
+                pillClassName,
+                activeMistake === null && selectedMuscle === 0
+                  ? 'border-violet-400/50 bg-violet-500/25 text-violet-100'
+                  : 'border-white/12 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
+              )}
+            >
+              {t('exerciseGuide.allMuscles')}
+            </button>
+            {motion.muscles.map((muscle, idx) => {
+              const muscleIndex = idx + 1;
+              const isSelected = activeMistake === null && selectedMuscle === muscleIndex;
+              return (
+                <button
+                  key={muscle.name}
+                  type="button"
+                  onClick={() => handleSelectMuscle(muscleIndex)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    pillClassName,
+                    isSelected
+                      ? 'border-violet-400/50 bg-violet-500/25 text-violet-100'
+                      : 'border-white/12 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
+                  )}
+                >
+                  {muscle.name}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {motion.mistakes.length > 0 ? (
+          <div className="space-y-2 pt-0.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65">
+                {t('exerciseGuide.mistakes')}
+              </p>
+              {activeMistake ? (
+                <div
+                  role="group"
+                  aria-label={t('exerciseGuide.formCompareLabel')}
+                  className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/50 p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleToggleMistakePolarity(true)}
+                    aria-pressed={showWrongForm}
+                    className={cn(
+                      'inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                      showWrongForm
+                        ? 'bg-rose-500/30 text-rose-100'
+                        : 'text-white/70 hover:text-white'
+                    )}
+                  >
+                    <AlertTriangle aria-hidden="true" className="h-3 w-3" />
+                    {t('exerciseGuide.wrongForm')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleMistakePolarity(false)}
+                    aria-pressed={!showWrongForm}
+                    className={cn(
+                      'inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                      !showWrongForm
+                        ? 'bg-emerald-500/30 text-emerald-100'
+                        : 'text-white/70 hover:text-white'
+                    )}
+                  >
+                    <CheckCircle2 aria-hidden="true" className="h-3 w-3" />
+                    {t('exerciseGuide.correctForm')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectMistake(null)}
+                    aria-label={t('exerciseGuide.fullBodyView')}
+                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs text-white/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
+                  >
+                    <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            <div
+              role="group"
+              aria-label={t('exerciseGuide.mistakes')}
+              className="flex flex-wrap gap-1.5"
+            >
+              {motion.mistakes.map((mistake) => {
+                const isSelected = activeMistake?.id === mistake.id;
+                return (
+                  <button
+                    key={mistake.id}
+                    type="button"
+                    onClick={() => handleSelectMistake(mistake)}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      pillClassName,
+                      isSelected
+                        ? showWrongForm
+                          ? 'border-rose-400/50 bg-rose-500/25 text-rose-100'
+                          : 'border-emerald-400/50 bg-emerald-500/25 text-emerald-100'
+                        : 'border-white/12 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
+                    )}
+                  >
+                    {mistake.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export default Exercise3DViewer;

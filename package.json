@@ -13,6 +13,7 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p api/tsconfig.json --noEmit",
     "preview": "vite preview",
     "sync:exercise-library": "node scripts/sync-wger-snapshot.mjs",
+    "serve:3d-data": "node scripts/serve-3d-dev.mjs",
     "exercise-data:hash": "node scripts/exercise-data-assets.mjs",
     "bundle:report": "node scripts/bundle-report.mjs",
     "test": "vitest",
@@ -45,6 +46,7 @@
     "@types/node": "^22.19.17",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react-swc": "^3.11.0",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^5.2.0",
@@ -140,6 +142,7 @@
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0",
     "tailwindcss-animate": "^1.0.7",
+    "three": "^0.188.0",
     "vaul": "^1.1.2",
     "zod": "^4.4.2",
     "zustand": "^5.0.12"

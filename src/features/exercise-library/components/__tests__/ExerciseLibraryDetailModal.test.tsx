@@ -1,7 +1,8 @@
 import en from '@/locales/en.json';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
+import type { Exercise3DAvailability } from '@/features/exercise-3d';
 import { ExerciseInstructions } from '../ExerciseInstructions';
 import { ExerciseLibraryDetailModal } from '../ExerciseLibraryDetailModal';
 import type { ExerciseLibraryRecord } from '../../types';
@@ -13,6 +14,12 @@ const mocks = vi.hoisted(() => ({
   toggleFavorite: vi.fn(),
   selection: vi.fn(),
   trackView: vi.fn(),
+  availability3d: {
+    status: 'unavailable',
+    motion: null,
+    baseUrl: null,
+  } as Exercise3DAvailability,
+  viewerShouldFail: false,
 }));
 
 vi.mock('react-i18next', () => ({
@@ -108,6 +115,25 @@ vi.mock('../ExerciseLibraryMedia', () => ({
   ),
 }));
 
+vi.mock('@/features/exercise-3d', () => ({
+  useExercise3D: () => mocks.availability3d,
+}));
+
+vi.mock('@/features/exercise-3d/components/Exercise3DViewer', () => ({
+  default: ({
+    exerciseName,
+    onUnavailable,
+  }: {
+    exerciseName: string;
+    onUnavailable: () => void;
+  }) => {
+    if (mocks.viewerShouldFail) {
+      queueMicrotask(onUnavailable);
+    }
+    return <div data-testid="mock-3d-viewer">{exerciseName} 3D</div>;
+  },
+}));
+
 function buildExercise(overrides: Partial<ExerciseLibraryRecord> = {}): ExerciseLibraryRecord {
   return {
     id: 'wger:1',
@@ -141,6 +167,8 @@ describe('ExerciseLibraryDetailModal', () => {
     mocks.viewportTier = 'desktop';
     mocks.language = 'en';
     mocks.isFavorite.mockReturnValue(false);
+    mocks.availability3d = { status: 'unavailable', motion: null, baseUrl: null };
+    mocks.viewerShouldFail = false;
     vi.clearAllMocks();
   });
 
@@ -273,6 +301,66 @@ describe('ExerciseLibraryDetailModal', () => {
 
     expect(screen.getByRole('heading', { name: 'Flexion' })).toBeInTheDocument();
     expect(screen.getAllByText('Presiona con control.').length).toBeGreaterThan(0);
+  });
+
+  it('hides the 3D tab when 3D availability is unavailable', () => {
+    render(
+      <ExerciseLibraryDetailModal
+        exercise={buildExercise()}
+        relatedExercises={[]}
+        onClose={vi.fn()}
+        onSelectRelated={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByRole('group', { name: 'Exercise visual mode' })).toBeNull();
+    expect(screen.getByTestId('exercise-library-media')).toBeInTheDocument();
+  });
+
+  it('shows the 3D tab when ready and falls back to static media on viewer load failure', async () => {
+    mocks.availability3d = {
+      status: 'ready',
+      baseUrl: 'https://assets.example.com/3d',
+      motion: {
+        id: 'push-up',
+        name: 'Push Up',
+        muscles: [{ name: 'Chest', share: 1 }],
+        mistakes: [],
+        frames: 90,
+        fps: 30,
+      },
+    };
+
+    const { rerender } = render(
+      <ExerciseLibraryDetailModal
+        exercise={buildExercise()}
+        relatedExercises={[]}
+        onClose={vi.fn()}
+        onSelectRelated={vi.fn()}
+      />
+    );
+
+    const modeGroup = screen.getByRole('group', { name: 'Exercise visual mode' });
+    expect(modeGroup).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '3D' }));
+    expect(await screen.findByTestId('mock-3d-viewer')).toHaveTextContent('Push-Up 3D');
+
+    mocks.viewerShouldFail = true;
+    rerender(
+      <ExerciseLibraryDetailModal
+        exercise={buildExercise({ id: 'wger:1551', slug: 'push-up-1551' })}
+        relatedExercises={[]}
+        onClose={vi.fn()}
+        onSelectRelated={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '3D' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('group', { name: 'Exercise visual mode' })).toBeNull();
+      expect(screen.getByTestId('exercise-library-media')).toBeInTheDocument();
+    });
   });
 });
 

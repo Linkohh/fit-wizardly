@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Heart, Link2, X } from 'lucide-react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { Box, Heart, Link2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
@@ -7,17 +7,21 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useExercise3D } from '@/features/exercise-3d';
 import { usePreferencesStore } from '@/hooks/useUserPreferences';
 import { useTrackExerciseView } from '@/hooks/useExerciseInteraction';
 import { useHaptics } from '@/hooks/useHaptics';
 import { useViewportTier, type ViewportTier } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { resolveExerciseLibraryDisplayContent } from '../display';
+import { resolveExerciseLibraryMedia } from '../media';
 import type { ExerciseLibraryRecord } from '../types';
 import { ExerciseCredits } from './ExerciseCredits';
 import { ExerciseInstructions, ExerciseWalkthrough } from './ExerciseInstructions';
 import { ExerciseDemonstration } from './ExerciseDemonstration';
 import { ExerciseLibraryMedia } from './ExerciseLibraryMedia';
+
+const LazyExercise3DViewer = lazy(() => import('@/features/exercise-3d/components/Exercise3DViewer'));
 
 interface ExerciseLibraryDetailModalProps {
   exercise: ExerciseLibraryRecord | null;
@@ -59,9 +63,28 @@ function DetailBody({
   const { t } = useTranslation();
   const haptics = useHaptics();
   const [demoInfo, setDemoInfo] = useState<HTMLDivElement | null>(null);
+  const [activeMediaTab, setActiveMediaTab] = useState<'standard' | '3d'>('standard');
+  const [viewer3dFailed, setViewer3dFailed] = useState(false);
+  const availability3d = useExercise3D(exercise);
+  const canShow3d = availability3d.status === 'ready' && !viewer3dFailed;
+  const show3dTab = canShow3d && activeMediaTab === '3d';
   const { isFavorite, toggleFavorite } = usePreferencesStore();
   const favorite = isFavorite(exercise.id);
   const displayContent = resolveExerciseLibraryDisplayContent(exercise, locale);
+  const standardTabLabel = useMemo(() => {
+    const resolved = resolveExerciseLibraryMedia(exercise, { displayName: displayContent.name });
+    if (resolved.variant === 'wger' || resolved.variant === 'override') {
+      return t('exerciseGuide.wger');
+    }
+    if (resolved.variant === 'anatomy') {
+      return t('exerciseGuide.anatomy');
+    }
+    return t('exerciseGuide.tabOverview');
+  }, [displayContent.name, exercise, t]);
+  const handle3dUnavailable = useCallback(() => {
+    setViewer3dFailed(true);
+    setActiveMediaTab('standard');
+  }, []);
   const relatedDisplayContent = relatedExercises.map((related) => ({
     exercise: related,
     displayContent: resolveExerciseLibraryDisplayContent(related, locale),
@@ -87,34 +110,99 @@ function DetailBody({
         </Button>
       ) : null}
       <ScrollArea className="min-h-0 flex-1">
-        <ExerciseDemonstration
-          infoTarget={demoInfo}
-          id={exercise.id}
-          guide={
-            <ExerciseWalkthrough
-              key={exercise.id + locale}
-              exercise={exercise}
-              locale={locale}
-              description={displayContent.description}
+        {canShow3d ? (
+          <div
+            className={cn(
+              'flex items-center border-b border-white/10 bg-black/45 px-4 py-2.5 pr-16',
+              surfaceMode === 'phone' && 'pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]'
+            )}
+          >
+            <div
+              role="group"
+              aria-label={t('exerciseGuide.mediaModeLabel')}
+              className="inline-flex rounded-full border border-white/15 bg-black/60 p-1"
+            >
+              <button
+                type="button"
+                onClick={() => setActiveMediaTab('standard')}
+                aria-pressed={!show3dTab}
+                className={cn(
+                  'min-h-9 rounded-full px-3.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                  !show3dTab ? 'bg-white/16 text-white' : 'text-white/70 hover:text-white'
+                )}
+              >
+                {standardTabLabel}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveMediaTab('3d')}
+                aria-pressed={show3dTab}
+                className={cn(
+                  'inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                  show3dTab
+                    ? 'bg-violet-500/30 text-violet-100'
+                    : 'text-white/70 hover:text-white'
+                )}
+              >
+                <Box aria-hidden="true" className="h-3.5 w-3.5" />
+                {t('exerciseGuide.tab3d')}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {show3dTab && availability3d.status === 'ready' ? (
+          <Suspense
+            fallback={
+              <div
+                role="status"
+                className={cn(
+                  'flex items-center justify-center border-b border-white/10 bg-black/60 text-xs font-medium text-white/80',
+                  getDetailHeroClassName(surfaceMode)
+                )}
+              >
+                {t('exerciseGuide.loading3d')}
+              </div>
+            }
+          >
+            <LazyExercise3DViewer
+              motion={availability3d.motion}
+              baseUrl={availability3d.baseUrl}
+              exerciseName={displayContent.name}
+              heroClassName={getDetailHeroClassName(surfaceMode)}
+              onUnavailable={handle3dUnavailable}
             />
-          }
-          searchName={
-            exercise.source === 'wger' ? (exercise.localizedContent?.en?.name ?? exercise.name) : ''
-          }
-          name={displayContent.name}
-          mediaClassName={cn(
-            'relative shrink-0 overflow-hidden border-b border-white/10',
-            getDetailHeroClassName(surfaceMode)
-          )}
-        >
-          <ExerciseLibraryMedia
-            exercise={exercise}
-            className="h-full w-full"
-            roundedClassName=""
-            compact={surfaceMode === 'phone'}
-            allowViewToggle
-          />
-        </ExerciseDemonstration>
+          </Suspense>
+        ) : (
+          <ExerciseDemonstration
+            infoTarget={demoInfo}
+            id={exercise.id}
+            guide={
+              <ExerciseWalkthrough
+                key={exercise.id + locale}
+                exercise={exercise}
+                locale={locale}
+                description={displayContent.description}
+              />
+            }
+            searchName={
+              exercise.source === 'wger' ? (exercise.localizedContent?.en?.name ?? exercise.name) : ''
+            }
+            name={displayContent.name}
+            mediaClassName={cn(
+              'relative shrink-0 overflow-hidden border-b border-white/10',
+              getDetailHeroClassName(surfaceMode)
+            )}
+          >
+            <ExerciseLibraryMedia
+              exercise={exercise}
+              className="h-full w-full"
+              roundedClassName=""
+              compact={surfaceMode === 'phone'}
+              allowViewToggle
+            />
+          </ExerciseDemonstration>
+        )}
         <div
           className={cn(
             'grid gap-5 p-4 sm:p-6',
