@@ -14,6 +14,7 @@
     "preview": "vite preview",
     "sync:exercise-library": "node scripts/sync-wger-snapshot.mjs",
     "serve:3d-data": "node scripts/serve-3d-dev.mjs",
+    "export:3d-assets": "node scripts/export-3d-assets.mjs",
     "build:3d-manifest": "node scripts/build-3d-motion-manifest.mjs",
     "exercise-data:hash": "node scripts/exercise-data-assets.mjs",
     "bundle:report": "node scripts/bundle-report.mjs",

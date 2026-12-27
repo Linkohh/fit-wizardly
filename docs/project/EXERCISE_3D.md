@@ -4,7 +4,7 @@
 - **Active branch:** `feature/3d-exercise-player` (branched from `preview_b` @ `85dc681`)
 - **PRIMARY MASTER BLUEPRINT & RUN-ON LIST:** **[`handoffs/EXERCISE_3D_MASTER_HANDOFF.md`](../../handoffs/EXERCISE_3D_MASTER_HANDOFF.md)**
 - **Phase A session snapshot:** [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](../../handoffs/2026-12-26_22-06_exercise-3d-phase-a.md)
-- **Current status:** **Stages 1–5 (`R-01`..`R-25`) COMPLETED & COMMITTED · Next: Stage 6 (`R-26`)**.
+- **Current status:** **Stages 1–5 COMPLETED · Stage 6 done except `R-27`/`R-31` (needs the asset host address)**.
 
 ---
 

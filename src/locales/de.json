@@ -703,6 +703,7 @@
         "privacy": {
             "recipients": {
                 "crossfitos": "Du kannst die Anleitung ohne Demo lesen. Mit „Demo laden“ kann unser Server eine Übung bei CrossFitOS anfordern oder nach ihrem Namen suchen. Auch deine Suchanfragen gehen an CrossFitOS. Beim Laden der Medien erhält CrossFitOS deine IP-Adresse und die angeforderte Übung. Wir speichern keine Demo-Einstellung. Videos sind optional. Beim Laden eines wger-Videos erhält wger die Übung und deine IP-Adresse.",
+                "exercise3d_cdn": "3D-Übungsanleitungen gibt es nur dort, wo sie aktiviert sind. Wenn du eine öffnest, lädt dein Gerät öffentliche Bewegungsdateien von unserem 3D-Dateiserver bei Cloudflare, der deine IP-Adresse, Browser- oder Gerätedaten und die angeforderten Dateien erhält. Vor dem Öffnen einer Anleitung wird nichts angefordert. Geladene Dateien können für die Offline-Nutzung auf deinem Gerät gespeichert bleiben.",
                 "title": "Dienstleister und Empfänger",
                 "intro": "Die folgenden Anbieter erhalten im Zusammenhang mit den beschriebenen Funktionen Daten.",
                 "supabase": "Supabase betreibt Konten, Anmelde-E-Mails und die Cloud-Datenbank. Es erhält bei der Anmeldung deine E-Mail-Adresse, dein Profil und deine synchronisierten Daten.",
@@ -829,6 +830,7 @@
         "terms": {
             "licence": {
                 "demos": "Optionale Demos stammen von CrossFitOS und wger. Quelle und Lizenz CC BY-SA 4.0 findest du bei jeder Demo.",
+                "exercise3d": "Die 3D-Übungsanleitungen nutzen Player, Bewegungen und Körpermodelle © 2026 Mustafa Cihat Aykaş sowie Gerätemodelle © 2026 devteamdrew (gym3d), jeweils unter der MIT-Lizenz. Name und Logo von TalktoFit sind nicht Teil dieser Lizenz und werden nicht verwendet.",
                 "title": "Lizenz und Inhalte Dritter",
                 "p1": "Du darfst FitWizard für persönliche, nicht kommerzielle Zwecke nutzen. Übungs- und Lebensmittelinformationen von wger und Open Food Facts unterliegen den Lizenzen dieser Anbieter. Für Richtigkeit und Vollständigkeit von Inhalten Dritter können wir nicht garantieren."
             },
@@ -938,7 +940,7 @@
         "draft": {
             "title": "Entwurf zur Prüfung",
             "text": "Diese Dokumente werden noch rechtlich geprüft und können sich vor der Veröffentlichung ändern. Das Datum des Inkrafttretens steht noch nicht fest.",
-            "dates": "Zuletzt überarbeitet am 22. Dezember 2026"
+            "dates": "Zuletzt überarbeitet am 27. Dezember 2026"
         },
         "effective": "Gültig ab {{date}}"
     },

@@ -992,7 +992,7 @@
         "draft": {
             "title": "Borrador para revisión",
             "text": "Estos documentos están pendientes de revisión jurídica y pueden cambiar antes de su publicación. Aún no se ha fijado la fecha de entrada en vigor.",
-            "dates": "Última revisión el 22 de diciembre de 2026"
+            "dates": "Última revisión el 27 de diciembre de 2026"
         },
         "privacy": {
             "title": "Política de privacidad",
@@ -1036,6 +1036,7 @@
                 "open_food_facts": "Open Food Facts ofrece la búsqueda de alimentos, solo si activas la búsqueda de alimentos. Recibe el código de barras o el texto de búsqueda y tu dirección IP. Sin esa opción, no se envía nada.",
                 "wger": "Nuestros servidores descargan el catálogo de ejercicios de wger. Las búsquedas en el catálogo se hacen en tu dispositivo. Las imágenes se cargan directamente desde wger, que recibe tu dirección IP. Los vídeos son opcionales. Al cargar un vídeo de wger, compartes el ejercicio y tu dirección IP con wger.",
                 "crossfitos": "Puedes leer los pasos sin ver la demostración. Al elegir Cargar demostración, nuestro servidor puede solicitar el movimiento o buscarlo por nombre en CrossFitOS. Las búsquedas que envías también llegan a CrossFitOS. Tu dispositivo carga los vídeos o imágenes desde CrossFitOS, que recibe tu dirección IP y el movimiento solicitado. No guardamos tu preferencia.",
+                "exercise3d_cdn": "Las guías de ejercicios en 3D solo están disponibles donde se han activado. Cuando abres una, tu dispositivo descarga archivos de movimiento públicos desde nuestro alojamiento de archivos 3D, Cloudflare, que recibe tu dirección IP, datos del navegador o dispositivo y los archivos solicitados. No se solicita nada antes de que abras una guía. Los archivos descargados pueden conservarse en tu dispositivo para usarlos sin conexión.",
                 "api_ninjas": "Cuando hay pocos resultados locales, nuestros servidores pueden enviar el texto de tu búsqueda a API Ninjas para obtener más sugerencias. API Ninjas también ofrece frases diarias.",
                 "sentry": "Si activas el envío de informes de errores, Sentry (Functional Software, Inc.) recibe mensajes de error, trazas de ejecución, la zona afectada de la pantalla, la versión de la aplicación, el navegador, el sistema operativo y la ruta de la página sin parámetros de consulta. Los informes excluyen nombres, correos electrónicos, identificadores de cuenta, cookies y registros de actividad física o nutrición. Sentry recibe tu dirección IP durante la transmisión.",
                 "posthog": "Si activas las estadísticas anónimas de uso, PostHog EU Cloud (Fráncfort, Alemania) recibe eventos de pantallas y funciones. Pueden incluir el tipo de objetivo, la frecuencia de entrenamiento, el número de ejercicios, la duración de la sesión y la plataforma. Se excluyen nombres, correos, identificadores de cuenta, medidas, pesos, repeticiones, respuestas sobre recuperación y contenido de las comidas. Eliminamos parámetros, identificadores y códigos de invitación de las rutas. PostHog recibe tu dirección IP durante la transmisión. Un identificador aleatorio del dispositivo agrupa eventos hasta que desactivas el análisis. La grabación de sesiones, el seguimiento automático de clics y las encuestas están desactivados.",
@@ -1152,7 +1153,8 @@
             "licence": {
                 "title": "Licencia y contenido de terceros",
                 "p1": "Puedes utilizar FitWizard con fines personales y no comerciales. Los datos de ejercicios y alimentos de wger y Open Food Facts están sujetos a las licencias de cada proveedor. No podemos garantizar la exactitud ni la integridad del contenido de terceros.",
-                "demos": "CrossFitOS y wger proporcionan demostraciones opcionales de ejercicios. Cada demostración indica su fuente y la licencia CC BY-SA 4.0 aplicable."
+                "demos": "CrossFitOS y wger proporcionan demostraciones opcionales de ejercicios. Cada demostración indica su fuente y la licencia CC BY-SA 4.0 aplicable.",
+                "exercise3d": "Las guías de ejercicios en 3D usan un reproductor, movimientos y modelos corporales © 2026 Mustafa Cihat Aykaş, y modelos de equipamiento © 2026 devteamdrew (gym3d), todos bajo la licencia MIT. El nombre y el logotipo de TalktoFit no forman parte de esa licencia y no se usan."
             },
             "warranty": {
                 "title": "Disponibilidad del servicio y garantías",

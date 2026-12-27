@@ -2,7 +2,7 @@
 
 > **Draft for review (L9).** The English and Spanish texts are pending legal review. No effective date has been set. This checklist is internal.
 
-- Last revised December 22, 2026
+- Last revised December 27, 2026
 - The welcome reader and Legal page share the ordering in `src/components/legal/policyData.ts` and the text in `src/locales/en.json` and `src/locales/es.json`.
 - Confirm the operator, jurisdiction, contact details, age policy and processing arrangements before release. Verify the deletion mailbox and response commitments before offering deletion by email.
 - **Account-deletion page for Google Play:** `/legal?tab=privacy#delete-account` on the production web origin.
@@ -44,7 +44,7 @@ These internal review items are not approved policy language. Once verified, upd
 
 # Privacy Policy
 
-**Draft for review** · Last revised December 22, 2026
+**Draft for review** · Last revised December 27, 2026
 
 These documents are pending legal review and may change before publication. The effective date has not been set.
 
@@ -107,6 +107,7 @@ The following providers receive information in connection with the features desc
 - Our servers download the exercise catalogue from wger. We search it on your device. Exercise images load directly from wger, which receives your IP address. Videos are optional. Loading a wger video shares the exercise and your IP address with wger. [Privacy policy](https://wger.de)
 
 - You can read the steps without a demo. When you choose Load demo, our server can request a movement or search CrossFitOS by exercise name. Searches you submit also go to CrossFitOS. Your device loads media directly from CrossFitOS, which receives your IP address and the requested movement. We do not save a demo preference.
+- 3D exercise guides are offered only where they are switched on. When you open one, your device downloads public motion files from our 3D file host, Cloudflare, which receives your IP address, browser or device details and the files requested. Nothing is requested before you open a guide. Downloaded files may be kept on your device for offline use. [Privacy policy](https://www.cloudflare.com/privacypolicy/)
 
 - When local matches are limited, our servers may send your search text to API Ninjas for extra suggestions. API Ninjas also supplies daily quotes. [Privacy policy](https://api-ninjas.com)
 
@@ -200,7 +201,7 @@ We will revise this policy as our data practices change and update the revision 
 
 # Terms of Service
 
-**Draft for review** · Last revised December 22, 2026
+**Draft for review** · Last revised December 27, 2026
 
 These documents are pending legal review and may change before publication. The effective date has not been set.
 
@@ -243,6 +244,8 @@ When using FitWizard, you must not engage in any of the following activities.
 You may use FitWizard for personal, noncommercial purposes. Exercise and food information from wger and Open Food Facts remains subject to the respective providers’ licenses. We cannot guarantee the accuracy or completeness of third-party content.
 
 CrossFitOS and wger provide optional exercise demonstrations. Each demonstration identifies its source and the applicable CC BY-SA 4.0 license.
+
+3D exercise guides use a player, movements and body models © 2026 Mustafa Cihat Aykaş, and gym equipment models © 2026 devteamdrew (gym3d), each under the MIT License. The TalktoFit name and logo are not part of that license and are not used.
 
 ## Service availability and warranties
 

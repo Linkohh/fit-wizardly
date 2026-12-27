@@ -137,6 +137,15 @@ Set for every path in `vercel.json`:
 
 ---
 
+### 3D guide file host (pending)
+
+The 3D guides are off in production. Before `VITE_FEATURE_3D_EXERCISES` is turned on for a deployment, `vercel.json` needs the file host's **exact origin**:
+
+- `connect-src`: add `https://<3d-asset-host>` (clips, rigs and equipment are fetched).
+- `img-src`: add `https://<3d-asset-host>` (body textures).
+
+Add it only after the host exists and we control it: never a wildcard such as `*.pages.dev`, and never an unclaimed project name. The host must send `Access-Control-Allow-Origin: *`; `npm run export:3d-assets` writes that in `_headers`. The files are public and versioned (`/v2-f28f0b3/`), and the service worker caches them only on HTTP 200.
+
 ## Consent
 
 Consent is in `src/lib/consent.ts`, with the UI in `src/components/legal/ConsentModal.tsx`. Flags are stored on the device in localStorage; the exact keys are in `DATA_INVENTORY.md`.

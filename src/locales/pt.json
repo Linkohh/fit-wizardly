@@ -550,6 +550,7 @@
         "privacy": {
             "recipients": {
                 "crossfitos": "Você pode ler os passos sem demonstração. Ao selecionar Carregar demonstração, nosso servidor pode solicitar um exercício ou buscá-lo pelo nome no CrossFitOS. As buscas enviadas também vão para o CrossFitOS. Seu dispositivo carrega a mídia diretamente do CrossFitOS, que recebe seu endereço IP e o movimento solicitado. Não salvamos sua preferência. Os vídeos são opcionais. Ao carregar um vídeo do wger, você compartilha o exercício e seu endereço IP com o wger.",
+                "exercise3d_cdn": "Os guias de exercícios em 3D só estão disponíveis onde foram ativados. Quando você abre um, seu aparelho baixa arquivos de movimento públicos do nosso servidor de arquivos 3D, na Cloudflare, que recebe seu endereço IP, dados do navegador ou aparelho e os arquivos solicitados. Nada é solicitado antes de você abrir um guia. Os arquivos baixados podem ficar no seu aparelho para uso offline.",
                 "title": "Prestadores de serviço e destinatários",
                 "intro": "Os prestadores a seguir recebem informações relacionadas aos recursos descritos abaixo.",
                 "supabase": "O Supabase opera contas, e-mails de acesso e o banco de dados na nuvem. Recebe seu e-mail, perfil e dados sincronizados quando você entra.",
@@ -676,6 +677,7 @@
         "terms": {
             "licence": {
                 "demos": "As demonstrações opcionais são do CrossFitOS e do wger. Consulte a fonte e a licença CC BY-SA 4.0 em cada demonstração.",
+                "exercise3d": "Os guias de exercícios em 3D usam um reprodutor, movimentos e modelos corporais © 2026 Mustafa Cihat Aykaş e modelos de equipamentos © 2026 devteamdrew (gym3d), todos sob a licença MIT. O nome e o logotipo da TalktoFit não fazem parte dessa licença e não são usados.",
                 "title": "Licença e conteúdo de terceiros",
                 "p1": "Você pode usar o FitWizard para fins pessoais e não comerciais. Informações de exercícios e alimentos do wger e do Open Food Facts seguem as licenças desses provedores. Não garantimos a exatidão ou integridade de conteúdo de terceiros."
             },
@@ -785,7 +787,7 @@
         "draft": {
             "title": "Minuta para revisão",
             "text": "Estes documentos aguardam revisão jurídica e podem mudar antes da publicação. A data de vigência ainda não foi definida.",
-            "dates": "Última revisão em 22 de dezembro de 2026"
+            "dates": "Última revisão em 27 de dezembro de 2026"
         },
         "effective": "Em vigor desde {{date}}"
     },

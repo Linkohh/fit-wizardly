@@ -105,6 +105,28 @@ export default defineConfig(({ mode }) => {
               cacheableResponse: { statuses: [200] },
             },
           },
+          // The lazy 3D player chunk is not precached; keep it after the first
+          // open so a viewed guide still works offline.
+          {
+            urlPattern: ({ url }) => /\/assets\/Exercise3DViewer-[^/]*\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-3d-player',
+              expiration: { maxEntries: 2 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          // 3D clips, rigs, skins and equipment on the asset host. The path is
+          // versioned, so a cached copy is never out of date.
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/v2-f28f0b3/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-3d-assets',
+              expiration: { maxEntries: 80, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           // Font files are hashed, emitted separately (see assetsInlineLimit) and
           // only the subsets a page uses are fetched, so cache them on first use.
           {
