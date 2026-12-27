@@ -249,6 +249,15 @@ export class ExercisePlayer {
     this.wake()
   }
 
+  // FitWizard: Return the orbit camera to the active mistake guide or home framing.
+  resetView() {
+    if (!this.loaded || !this.home) return
+    this.controls.autoRotate = false
+    const guide = this.mistake && this.loaded.skin.clip.header.guides?.[this.mistake.id]
+    this.go(guide ? this.view(guide) : this.home)
+    this.wake()
+  }
+
   setColors(accent: THREE.ColorRepresentation, background: THREE.ColorRepresentation | null) {
     this.accent.set(accent)
     this.scene.background = background === null ? null : new THREE.Color(background)

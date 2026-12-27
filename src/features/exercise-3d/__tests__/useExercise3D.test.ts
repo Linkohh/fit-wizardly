@@ -1,7 +1,8 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExerciseLibraryRecord } from '@/features/exercise-library/types';
-import { resetMotionCatalogCacheForTests } from '../motionCatalog';
+import * as motionCatalog from '../motionCatalog';
+import * as motionMap from '../motionMap';
 import { useExercise3D } from '../useExercise3D';
 import { resetWebGLSupportCacheForTests } from '../webgl';
 
@@ -31,12 +32,12 @@ function makeExercise(overrides: Partial<ExerciseLibraryRecord> = {}): ExerciseL
 
 describe('useExercise3D', () => {
   beforeEach(() => {
-    resetMotionCatalogCacheForTests();
+    motionCatalog.resetMotionCatalogCacheForTests();
     resetWebGLSupportCacheForTests(true);
   });
 
   afterEach(() => {
-    resetMotionCatalogCacheForTests();
+    motionCatalog.resetMotionCatalogCacheForTests();
     resetWebGLSupportCacheForTests(null);
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -78,43 +79,30 @@ describe('useExercise3D', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('resolves to ready when enabled, mapped, WebGL-capable, and present in catalog.json', async () => {
+  it('resolves synchronously from pinnedMotionManifest with zero pre-click network requests', () => {
     vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
     vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.com/3d/');
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify([
-          {
-            id: 'barbell-squat',
-            name: 'Barbell Squat',
-            muscles: [{ name: 'Quads', share: 1 }],
-            mistakes: [{ id: 'knees', label: 'Knees cave in', region: 'knees' }],
-            frames: 120,
-            fps: 30,
-          },
-        ]),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      )
-    );
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
     const { result } = renderHook(() => useExercise3D(makeExercise()));
 
-    await waitFor(() => {
-      expect(result.current.status).toBe('ready');
-    });
-
+    expect(result.current.status).toBe('ready');
+    expect(fetchSpy).not.toHaveBeenCalled();
     if (result.current.status === 'ready') {
       expect(result.current.baseUrl).toBe('https://assets.example.com/3d');
       expect(result.current.motion.id).toBe('barbell-squat');
+      expect(result.current.motion.mistakes.length).toBeGreaterThan(0);
     }
   });
 
-  it('falls back to unavailable when fetching catalog.json fails', async () => {
+  it('falls back to remote catalog.json only for unbundled experimental motion IDs and handles offline errors', async () => {
     vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
     vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.com/3d');
+    vi.spyOn(motionMap, 'resolveExercise3DMotionId').mockReturnValue('custom-unbundled-lift');
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline'));
 
     const { result } = renderHook(() => useExercise3D(makeExercise()));
+    expect(result.current.status).toBe('loading');
 
     await waitFor(() => {
       expect(result.current.status).toBe('unavailable');

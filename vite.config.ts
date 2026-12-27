@@ -85,10 +85,10 @@ export default defineConfig(({ mode }) => {
         'robots.txt',
       ],
       workbox: {
-        // The PostHog SDK (vendor-posthog) loads only with VITE_POSTHOG_KEY and
-        // analytics consent, so it is never precached on install. The first
-        // entry is workbox's default, kept because setting globIgnores replaces it.
-        globIgnores: ['**/node_modules/**/*', '**/vendor-posthog-*.js'],
+        // The PostHog SDK (vendor-posthog) and lazy Three.js 3D exercise player
+        // (Exercise3DViewer) load only on demand, so neither is precached on install.
+        // The first entry is workbox's default, kept because setting globIgnores replaces it.
+        globIgnores: ['**/node_modules/**/*', '**/vendor-posthog-*.js', '**/Exercise3DViewer-*.js'],
         // Exercise data is fetched on demand and cached after the
         // first online load, instead of being precached on install. The files
         // carry a content hash in their name (scripts/exercise-data-assets.mjs),

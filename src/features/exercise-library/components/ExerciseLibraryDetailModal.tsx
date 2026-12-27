@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useId, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Box, Heart, Link2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -62,6 +63,7 @@ function DetailBody({
 }) {
   const { t } = useTranslation();
   const haptics = useHaptics();
+  const notice3dId = useId();
   const [demoInfo, setDemoInfo] = useState<HTMLDivElement | null>(null);
   const [activeMediaTab, setActiveMediaTab] = useState<'standard' | '3d'>('standard');
   const [viewer3dFailed, setViewer3dFailed] = useState(false);
@@ -137,6 +139,7 @@ function DetailBody({
                 type="button"
                 onClick={() => setActiveMediaTab('3d')}
                 aria-pressed={show3dTab}
+                aria-describedby={notice3dId}
                 className={cn(
                   'inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
                   show3dTab
@@ -150,6 +153,28 @@ function DetailBody({
             </div>
           </div>
         ) : null}
+
+        {canShow3d && demoInfo
+          ? createPortal(
+              <div className="space-y-1 leading-relaxed" data-testid="exercise-3d-details-notice">
+                <p id={notice3dId}>{t('exerciseGuide.notice3d')}</p>
+                {show3dTab ? (
+                  <p>
+                    {t('exerciseGuide.credits3d')}{' · '}
+                    <a
+                      className="underline"
+                      href="https://opensource.org/licenses/MIT"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      MIT
+                    </a>
+                  </p>
+                ) : null}
+              </div>,
+              demoInfo
+            )
+          : null}
 
         {show3dTab && availability3d.status === 'ready' ? (
           <Suspense

@@ -4,10 +4,11 @@
 - **Finalized Date & Time (UTC):** `2026-12-27 03:36:00 UTC`
 - **Active Branch:** `feature/3d-exercise-player` (branched from `preview_b` @ `85dc681`)
 - **Phase A Code Commit:** `f4d88a6` (`Add flagged 3D exercise player spike`)
+- **Stage 1 Code Commit:** `4702f63` (`Scrub DeepL watermarks and clear ESLint warnings`)
 - **Companion Files:**
   - Phase A session snapshot: [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](./2026-12-26_22-06_exercise-3d-phase-a.md)
   - Project index mirror: [`docs/project/EXERCISE_3D.md`](../docs/project/EXERCISE_3D.md)
-- **Status:** **FINALIZED VIA `/grill-me` ARCHITECTURE REVIEW.** Every product, UX, hosting, privacy, mobile-touch, and native Capacitor inconsistency is resolved below. Ready for sequential execution (`Stage 1` → `Stage 7`).
+- **Current State:** **Stages 1 & 2 (`R-01`..`R-13`) COMPLETED & COMMITTED. Ready for Stage 3 (`R-14`) or parallel Wave 2.**
 
 ---
 
@@ -29,7 +30,8 @@
 | `2026-12-26 22:24 EST` | Initial app audit, self-recheck & Side Quests drafted | **~58% / ~42%** *(est.)* | **~38% / ~62%** *(est.)* | Drafted master handoff |
 | `2026-12-26 22:36 EST` | **`/grill-me` Finalization Complete** (all 8 design & codebase consistency decisions locked) | **~63–64% / ~36–37%** *(est.)* | **~39% / ~61%** *(est.)* | Zero open ambiguities remaining; ready to execute Stage 1 next |
 | `2026-12-27 08:22 EST` | **Started Stage 1 & Stage 2 run** (new 5-hr window) | **~2% / ~98%** *(new 5-hr window est.)* | **~39% / ~61%** *(est.)* | Executing `R-05`..`R-13` sequentially with live checklist updates |
-| `2026-12-27 08:24 EST` | **Stage 1 COMPLETED** (`R-05`..`R-07`); **Stage 2 IN PROGRESS** | **~6% / ~94%** *(est.)* | **~40% / ~60%** *(est.)* | DeepL watermark scrubbed; repo-wide `npm run lint` now `0 errors, 0 warnings` |
+| `2026-12-27 08:24 EST` | **Stage 1 COMPLETED** (`4702f63`, `R-05`..`R-07`) | **~6% / ~94%** *(est.)* | **~40% / ~60%** *(est.)* | DeepL watermark scrubbed; repo-wide `npm run lint` now `0 errors, 0 warnings` |
+| `2026-12-27 08:30 EST` | **Stage 2 COMPLETED** (`R-08`..`R-13`) | **~16–18% / ~82–84%** *(est.)* | **~42% / ~58%** *(est.)* | Static `pinnedMotionManifest.json` (0 pre-click fetches), SW precache -540 KiB, `data-vaul-no-drag`, reduced-motion/scrubber/context-loss, `Details` MIT credits |
 
 ---
 
@@ -95,6 +97,18 @@ flowchart TD
 
 ---
 
+## 4.5 Multi-AI Parallel Execution Map (Now That Stages 1 & 2 Are Merged)
+
+If running multiple AI agents simultaneously on separate `git worktree` branches off `feature/3d-exercise-player`:
+
+| Wave | Can Run in Parallel | Owned Files (Stay in Lane) | Shared File Rule |
+|---|---|---|---|
+| **Wave 2 (Ready Now)** | **Agent A — Stage 3 (`R-14`..`R-16`)**<br>**Agent B — Stage 4 (`R-17`..`R-21`)**<br>**Agent C — Stage 5 Translations (`R-23`..`R-24`)** *(hold `R-22` map expansion for Wave 3)*<br>**Agent D — Stage 6 (`R-26`..`R-31`)** | • **Stage 3:** `ExerciseLibraryCard.tsx`, `catalogView.ts`, `ExerciseLibraryPage.tsx`, `ExerciseLibraryDetailModal.tsx`<br>• **Stage 4:** `motionMap.ts`, `pinnedMotionManifest.json`, `Exercise3DSheet.tsx`, `WorkoutDayCard.tsx`, `WorkoutLogger.tsx`<br>• **Stage 5 (`R-23`..`R-24`):** `localize3D.ts`, `AboutSupportCard.tsx` / Settings<br>• **Stage 6:** `scripts/export-3d-assets.mjs`, `vercel.json`, `vite.config.ts`, `policyData.ts`, `DATA_INVENTORY.md`, `SECURITY.md` | • Only **one** agent touches `motionMap.ts` at a time (**Stage 4** in Wave 2, then **Stage 5 `R-22`** in Wave 3). Never hand-merge `pinnedMotionManifest.json`—re-run `npm run build:3d-manifest`.<br>• Group new keys in `src/locales/{en,es,de,pt}.json` cleanly and run `localeParity.test.ts` after each merge.<br>• Write per-agent notes (`handoffs/stage-N.md`) if parallel, then fold into this master file on merge. |
+| **Wave 3** | **Stage 5 Catalog Expansion (`R-22`, `R-25`)** | `motionMap.ts`, `pinnedMotionManifest.json` | Runs after Stage 4 merges. |
+| **Wave 4** | **Stage 7 (`R-32`..`R-35`)** | `playwright/exercise-3d.smoke.spec.ts` + beta deploy | Runs after Stages 3–6 merge. |
+
+---
+
 ## 5. Master Sequential Run-On Checklist (`Stage 1` → `Stage 7`)
 
 > Execute in order. Mark `[x]` with UTC timestamp and commit SHA as each stage finishes.
@@ -115,20 +129,14 @@ flowchart TD
 
 ---
 
-### Stage 2 (Phase 1) — Zero-Pre-Click Manifest, Precache Exclusion, Drawer Touch & Viewer Hardening (`IN PROGRESS 2026-12-27T13:24Z`)
+### Stage 2 (Phase 1) — Zero-Pre-Click Manifest, Precache Exclusion, Drawer Touch & Viewer Hardening (`COMPLETED 2026-12-27T13:30Z`)
 *Est. 5-hour burn: **+12% to +16%** · Weekly: **+2% to +3%***
-- [ ] `R-08` Create `scripts/build-3d-motion-manifest.mjs` to extract validated MIT metadata (`id`, `name`, `muscles`, `mistakes`, `frames`, `fps`) for all mapped clip IDs from pinned `catalog.json` into `src/features/exercise-3d/data/pinnedMotionManifest.json` (~18 KB).
-- [ ] `R-09` Update `src/features/exercise-3d/motionCatalog.ts` & `useExercise3D.ts` to resolve mapped exercises **synchronously offline** from `pinnedMotionManifest.json` (falling back to `loadMotionCatalog(baseUrl)` only for unbundled IDs). Guarantees **0 network calls** before the user taps `3D`.
-- [ ] `R-10` Add `'**/Exercise3DViewer-*.js'` to `workbox.globIgnores` in `vite.config.ts` so the 589 KB Three.js chunk is excluded from initial PWA install precache.
-- [ ] `R-11` Harden `src/features/exercise-3d/components/Exercise3DViewer.tsx`:
-  - Add `data-vaul-no-drag` to the `<canvas>` container and frame scrubber so phone `vaul` drawers never steal touch-orbit or scrub gestures (**D3**).
-  - Add `baseUrl` to the clip-load `useEffect` dependency array.
-  - Respect `prefers-reduced-motion: reduce` on initial playback (`isPlaying` defaults to `!prefersReducedMotion`, matching `ClipViewer`).
-  - Support optional `initialMistakeId?: string` and `initialMuscleIndex?: number` props (used by Stage 3 muscle badges and Stage 4 mistake chips).
-  - Add `webglcontextlost` listener on `<canvas>` (`event.preventDefault()` + `onUnavailable()` clean fallback).
-  - Add frame scrub `<input type="range">`, `Start` / `Peak` quick-pose buttons, and Reset Camera button (+ 4-locale keys).
-- [ ] `R-12` Portal pre-click IP disclosure and active MIT credits (`Mustafa Cihat Aykaş · MIT` + `devteamdrew/gym3d · MIT`) into `demoInfo` (`Exercise information → Details`) inside `ExerciseLibraryDetailModal.tsx`, matching `ExerciseDemonstration.tsx`.
-- [ ] `R-13` Update unit tests (`useExercise3D.test.ts`, `Exercise3DViewer.test.tsx`, `ExerciseLibraryDetailModal.test.tsx`), confirm `dist/sw.js` omits `Exercise3DViewer-*.js` after `npm run build`, commit Stage 2, and update Section 1 ledger.
+- [x] `R-08` (`2026-12-27T13:30Z`) Created `scripts/build-3d-motion-manifest.mjs` (`npm run build:3d-manifest`) and generated `src/features/exercise-3d/data/pinnedMotionManifest.json` (84 clips, 33.0 KB compact).
+- [x] `R-09` (`2026-12-27T13:30Z`) Updated `src/features/exercise-3d/motionCatalog.ts` (`getPinnedMotionExercise`) & `useExercise3D.ts` to resolve mapped exercises **synchronously offline** with **0 pre-click network requests**.
+- [x] `R-10` (`2026-12-27T13:30Z`) Added `'**/Exercise3DViewer-*.js'` to `workbox.globIgnores` in `vite.config.ts` (verified `dist/sw.js` precache dropped by **539.7 KiB**, from 5,044.58 KiB to 4,504.89 KiB, with 0 `Exercise3DViewer` entries).
+- [x] `R-11` (`2026-12-27T13:30Z`) Hardened `src/features/exercise-3d/components/Exercise3DViewer.tsx` (+ `resetView()` on `ExercisePlayer`): `data-vaul-no-drag` on canvas & scrubber, `baseUrl` in load effect deps, `!prefersReducedMotion` pause-at-peak parity, `initialMistakeId` & `initialMuscleIndex` props, `webglcontextlost` recovery, DOM-ref frame scrubber (0 per-frame React re-renders), `Start`/`Peak` pose buttons, and `Reset camera` (+ 4-locale keys).
+- [x] `R-12` (`2026-12-27T13:30Z`) Portaled pre-click IP disclosure (`notice3d`, linked via `aria-describedby`) and active MIT attributions (`Mustafa Cihat Aykaş` + `devteamdrew / gym3d` + `MIT` link) into `demoInfo` (`Exercise information → Details`) inside `ExerciseLibraryDetailModal.tsx`.
+- [x] `R-13` (`2026-12-27T13:30Z`) Updated `useExercise3D.test.ts`, `Exercise3DViewer.test.tsx`, and `ExerciseLibraryDetailModal.test.tsx` (83/83 targeted tests passing, `npm run lint` `0 errors, 0 warnings`, `typecheck` clean, `bundle:report` clean), committed Stage 2, and updated Section 1 ledger.
 
 ---
 

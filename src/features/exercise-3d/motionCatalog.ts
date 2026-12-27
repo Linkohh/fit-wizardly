@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import pinnedManifestData from './data/pinnedMotionManifest.json';
 
 export const MotionMistakeSchema = z.object({
   id: z.string().min(1),
@@ -55,6 +56,17 @@ export function parseMotionCatalog(payload: unknown): Map<string, MotionExercise
   }
 
   return catalog;
+}
+
+const PINNED_MOTION_CATALOG: ReadonlyMap<string, MotionExercise> =
+  parseMotionCatalog(pinnedManifestData);
+
+/**
+ * Synchronous offline lookup against the bundled MIT motion manifest.
+ * Returns null only for experimental/custom motion IDs not yet in the manifest.
+ */
+export function getPinnedMotionExercise(motionId: string): MotionExercise | null {
+  return PINNED_MOTION_CATALOG.get(motionId) ?? null;
 }
 
 const catalogRequests = new Map<string, Promise<Map<string, MotionExercise>>>();

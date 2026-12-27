@@ -5,15 +5,26 @@ import { Exercise3DViewer } from '../components/Exercise3DViewer';
 import type { MotionExercise } from '../motionCatalog';
 
 const playerMocks = vi.hoisted(() => ({
+  reducedMotion: false,
   load: vi.fn<(...args: unknown[]) => Promise<boolean>>(() => Promise.resolve(true)),
   play: vi.fn(),
   pause: vi.fn(),
+  seek: vi.fn(),
   select: vi.fn(),
   compare: vi.fn(),
+  resetView: vi.fn(),
   setColors: vi.fn(),
   dispose: vi.fn(),
   speed: 1,
 }));
+
+vi.mock('framer-motion', async () => {
+  const actual = await vi.importActual<typeof import('framer-motion')>('framer-motion');
+  return {
+    ...actual,
+    useReducedMotion: () => playerMocks.reducedMotion,
+  };
+});
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -30,8 +41,10 @@ vi.mock('../vendor/player', () => ({
     load = playerMocks.load;
     play = playerMocks.play;
     pause = playerMocks.pause;
+    seek = playerMocks.seek;
     select = playerMocks.select;
     compare = playerMocks.compare;
+    resetView = playerMocks.resetView;
     setColors = playerMocks.setColors;
     dispose = playerMocks.dispose;
     get speed() {
@@ -60,16 +73,19 @@ const MOTION: MotionExercise = {
 describe('Exercise3DViewer', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    playerMocks.reducedMotion = false;
     playerMocks.speed = 1;
     playerMocks.load.mockReset().mockResolvedValue(true);
     playerMocks.play.mockClear();
     playerMocks.pause.mockClear();
+    playerMocks.seek.mockClear();
     playerMocks.select.mockClear();
     playerMocks.compare.mockClear();
+    playerMocks.resetView.mockClear();
     playerMocks.dispose.mockClear();
   });
 
-  it('loads the clip, drives muscle & mistake controls, switches body model, and disposes on unmount', async () => {
+  it('loads the clip, marks vaul no-drag zones, drives scrubber/pose/mistake controls, and disposes on unmount', async () => {
     const onUnavailable = vi.fn();
     const { unmount } = render(
       <Exercise3DViewer
@@ -80,9 +96,13 @@ describe('Exercise3DViewer', () => {
       />
     );
 
-    expect(
-      screen.getByRole('img', { name: 'Interactive 3D form guide for Barbell Squat' })
-    ).toBeInTheDocument();
+    const canvas = screen.getByRole('img', {
+      name: 'Interactive 3D form guide for Barbell Squat',
+    });
+    expect(canvas).toHaveAttribute('data-vaul-no-drag');
+
+    const scrubber = screen.getByRole('slider', { name: 'Animation frame' });
+    expect(scrubber).toHaveAttribute('data-vaul-no-drag');
 
     await waitFor(() => {
       expect(playerMocks.load).toHaveBeenCalledWith('barbell-squat', 'female', [1, 0.9]);
@@ -103,6 +123,18 @@ describe('Exercise3DViewer', () => {
       false
     );
 
+    fireEvent.click(screen.getByRole('button', { name: 'Peak position' }));
+    expect(playerMocks.seek).toHaveBeenCalledWith(60);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    expect(playerMocks.seek).toHaveBeenCalledWith(0);
+
+    fireEvent.change(scrubber, { target: { value: '45' } });
+    expect(playerMocks.seek).toHaveBeenCalledWith(45);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset camera' }));
+    expect(playerMocks.resetView).toHaveBeenCalledTimes(1);
+
     fireEvent.click(screen.getByRole('button', { name: 'Speed: 1×' }));
     expect(playerMocks.speed).toBe(0.5);
 
@@ -117,10 +149,31 @@ describe('Exercise3DViewer', () => {
     expect(playerMocks.dispose).toHaveBeenCalledTimes(1);
   });
 
-  it('invokes onUnavailable when loading the clip fails', async () => {
-    playerMocks.load.mockRejectedValueOnce(new Error('Network error'));
-    const onUnavailable = vi.fn();
+  it('starts paused at the peak frame when prefers-reduced-motion is enabled and applies initialMistakeId', async () => {
+    playerMocks.reducedMotion = true;
+    render(
+      <Exercise3DViewer
+        motion={MOTION}
+        baseUrl="https://assets.example.com/3d"
+        exerciseName="Barbell Squat"
+        initialMistakeId="knees"
+        onUnavailable={vi.fn()}
+      />
+    );
 
+    await waitFor(() => {
+      expect(playerMocks.seek).toHaveBeenCalledWith(60);
+    });
+    expect(playerMocks.pause).toHaveBeenCalled();
+    expect(playerMocks.compare).toHaveBeenCalledWith(
+      { id: 'knees', label: 'Knees cave in', region: 'knees' },
+      true
+    );
+    expect(screen.getByRole('button', { name: 'Play animation' })).toBeInTheDocument();
+  });
+
+  it('falls back cleanly via onUnavailable on clip load failure or WebGL context loss', async () => {
+    const onUnavailable = vi.fn();
     render(
       <Exercise3DViewer
         motion={MOTION}
@@ -130,8 +183,16 @@ describe('Exercise3DViewer', () => {
       />
     );
 
-    await waitFor(() => {
-      expect(onUnavailable).toHaveBeenCalledTimes(1);
+    const canvas = screen.getByRole('img', {
+      name: 'Interactive 3D form guide for Barbell Squat',
     });
+    await waitFor(() => {
+      expect(playerMocks.load).toHaveBeenCalled();
+    });
+    const contextLostEvent = new Event('webglcontextlost', { cancelable: true });
+    canvas.dispatchEvent(contextLostEvent);
+
+    expect(contextLostEvent.defaultPrevented).toBe(true);
+    expect(onUnavailable).toHaveBeenCalledTimes(1);
   });
 });

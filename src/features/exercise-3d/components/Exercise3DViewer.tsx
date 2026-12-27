@@ -1,4 +1,12 @@
-import { AlertTriangle, CheckCircle2, Pause, Play, RotateCcw } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Focus,
+  Pause,
+  Play,
+  RotateCcw,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -11,6 +19,8 @@ export interface Exercise3DViewerProps {
   baseUrl: string;
   exerciseName: string;
   heroClassName?: string;
+  initialMistakeId?: string | null;
+  initialMuscleIndex?: number;
   onUnavailable: () => void;
 }
 
@@ -44,6 +54,21 @@ function resolveThemeAccentColor(): string {
   return DEFAULT_ACCENT_HEX;
 }
 
+function findInitialMistake(
+  motion: MotionExercise,
+  mistakeId: string | null | undefined
+): MotionMistake | null {
+  if (!mistakeId) return null;
+  return motion.mistakes.find((item) => item.id === mistakeId) ?? null;
+}
+
+function clampMuscleIndex(motion: MotionExercise, muscleIndex: number | undefined): number {
+  if (typeof muscleIndex !== 'number' || !Number.isInteger(muscleIndex)) {
+    return 0;
+  }
+  return muscleIndex >= 0 && muscleIndex <= motion.muscles.length ? muscleIndex : 0;
+}
+
 const pillClassName =
   'min-h-11 rounded-full border px-3.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300';
 
@@ -52,26 +77,37 @@ export function Exercise3DViewer({
   baseUrl,
   exerciseName,
   heroClassName,
+  initialMistakeId = null,
+  initialMuscleIndex = 0,
   onUnavailable,
 }: Exercise3DViewerProps) {
   const { t } = useTranslation();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const { sex, setSex } = useExercise3DBodyPref();
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const scrubberRef = useRef<HTMLInputElement | null>(null);
   const playerRef = useRef<ExercisePlayer | null>(null);
   const onUnavailableRef = useRef(onUnavailable);
   onUnavailableRef.current = onUnavailable;
+  const reducedMotionRef = useRef(prefersReducedMotion);
+  reducedMotionRef.current = prefersReducedMotion;
 
   const [isLoading, setIsLoading] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(() => !prefersReducedMotion);
   const [speed, setSpeed] = useState<0.5 | 1>(1);
-  const [selectedMuscle, setSelectedMuscle] = useState(0);
-  const [activeMistake, setActiveMistake] = useState<MotionMistake | null>(null);
+  const [selectedMuscle, setSelectedMuscle] = useState(() =>
+    clampMuscleIndex(motion, initialMuscleIndex)
+  );
+  const [activeMistake, setActiveMistake] = useState<MotionMistake | null>(() =>
+    findInitialMistake(motion, initialMistakeId)
+  );
   const [showWrongForm, setShowWrongForm] = useState(true);
 
-  const userWantsPlayRef = useRef(true);
+  const userWantsPlayRef = useRef(!prefersReducedMotion);
   const isVisibleRef = useRef(true);
+  const loadedMotionKeyRef = useRef<string | null>(null);
   const stateRef = useRef({
     speed: 1 as 0.5 | 1,
     selectedMuscle: 0,
@@ -79,6 +115,9 @@ export function Exercise3DViewer({
     showWrongForm: true,
   });
   stateRef.current = { speed, selectedMuscle, activeMistake, showWrongForm };
+
+  const maxFrame = Math.max(0, motion.frames - 1);
+  const peakFrame = Math.floor(motion.frames / 2);
 
   const syncEffectivePlayback = useCallback(() => {
     const player = playerRef.current;
@@ -97,12 +136,24 @@ export function Exercise3DViewer({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      onUnavailableRef.current();
+    };
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+
     let player: ExercisePlayer;
     try {
       player = new ExercisePlayer(canvas, {
         data: baseUrl,
         accent: resolveThemeAccentColor(),
         background: null,
+        onFrame: (frame) => {
+          // Update range input directly via DOM ref to avoid 30fps React re-renders.
+          if (scrubberRef.current) {
+            scrubberRef.current.value = String(frame);
+          }
+        },
         onMuscle: (muscleIndex) => {
           setActiveMistake(null);
           setSelectedMuscle((prev) => {
@@ -114,6 +165,7 @@ export function Exercise3DViewer({
         },
       });
     } catch {
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
       onUnavailableRef.current();
       return;
     }
@@ -129,7 +181,9 @@ export function Exercise3DViewer({
     });
 
     return () => {
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
       themeObserver.disconnect();
+      loadedMotionKeyRef.current = null;
       player.dispose();
       if (playerRef.current === player) {
         playerRef.current = null;
@@ -165,17 +219,31 @@ export function Exercise3DViewer({
     };
   }, [syncEffectivePlayback]);
 
-  // Reset per-exercise selection state when switching exercises.
+  // Reset per-exercise selection state when switching exercises, or sync incoming deep-link props.
   useEffect(() => {
-    setSelectedMuscle(0);
-    setActiveMistake(null);
+    const nextMistake = findInitialMistake(motion, initialMistakeId);
+    const nextMuscle = nextMistake ? 0 : clampMuscleIndex(motion, initialMuscleIndex);
+    setSelectedMuscle(nextMuscle);
+    setActiveMistake(nextMistake);
     setShowWrongForm(true);
     setSpeed(1);
-    setIsPlaying(true);
-    userWantsPlayRef.current = true;
-  }, [motion.id]);
 
-  // Load clip whenever exercise motion or selected body sex changes.
+    const autoPlay = !reducedMotionRef.current;
+    setIsPlaying(autoPlay);
+    userWantsPlayRef.current = autoPlay;
+
+    const player = playerRef.current;
+    if (player && loadedMotionKeyRef.current === `${baseUrl}::${motion.id}::${sex}`) {
+      if (nextMistake) {
+        player.compare(nextMistake, true);
+      } else {
+        player.compare(null);
+        player.select(nextMuscle);
+      }
+    }
+  }, [baseUrl, initialMistakeId, initialMuscleIndex, motion, sex]);
+
+  // Load clip whenever baseUrl, exercise motion, or selected body sex changes.
   useEffect(() => {
     const player = playerRef.current;
     if (!player) return;
@@ -189,6 +257,7 @@ export function Exercise3DViewer({
       .then((loaded) => {
         if (cancelled || !loaded) return;
 
+        loadedMotionKeyRef.current = `${baseUrl}::${motion.id}::${sex}`;
         const current = stateRef.current;
         player.speed = current.speed;
         if (current.activeMistake) {
@@ -196,6 +265,15 @@ export function Exercise3DViewer({
         } else if (current.selectedMuscle > 0) {
           player.select(current.selectedMuscle);
         }
+
+        if (reducedMotionRef.current && !userWantsPlayRef.current) {
+          const initialFrame = Math.floor(motion.frames / 2);
+          player.seek(initialFrame);
+          if (scrubberRef.current) {
+            scrubberRef.current.value = String(initialFrame);
+          }
+        }
+
         syncEffectivePlayback();
         setIsLoading(false);
       })
@@ -207,7 +285,7 @@ export function Exercise3DViewer({
     return () => {
       cancelled = true;
     };
-  }, [motion, sex, syncEffectivePlayback]);
+  }, [baseUrl, motion, sex, syncEffectivePlayback]);
 
   const handleTogglePlay = () => {
     const next = !isPlaying;
@@ -222,6 +300,24 @@ export function Exercise3DViewer({
     if (playerRef.current) {
       playerRef.current.speed = next;
     }
+  };
+
+  const handleSeekFrame = (frame: number) => {
+    userWantsPlayRef.current = false;
+    setIsPlaying(false);
+    const clamped = Math.max(0, Math.min(maxFrame, Math.round(frame)));
+    if (scrubberRef.current) {
+      scrubberRef.current.value = String(clamped);
+    }
+    const player = playerRef.current;
+    if (player) {
+      player.pause();
+      player.seek(clamped);
+    }
+  };
+
+  const handleResetCamera = () => {
+    playerRef.current?.resetView();
   };
 
   const handleSelectMuscle = (index: number) => {
@@ -257,6 +353,7 @@ export function Exercise3DViewer({
   return (
     <div ref={containerRef} data-testid="exercise-3d-viewer" className="flex flex-col">
       <div
+        data-vaul-no-drag=""
         className={cn(
           'relative overflow-hidden bg-[radial-gradient(circle_at_50%_25%,rgba(168,85,247,0.16),transparent_60%),linear-gradient(180deg,rgba(15,10,28,0.92),rgba(9,6,18,0.98))]',
           heroClassName
@@ -264,6 +361,7 @@ export function Exercise3DViewer({
       >
         <canvas
           ref={canvasRef}
+          data-vaul-no-drag=""
           role="img"
           aria-label={t('exerciseGuide.viewer3dAria', { name: exerciseName })}
           className="block h-full w-full touch-none"
@@ -283,7 +381,7 @@ export function Exercise3DViewer({
 
       <div className="space-y-3 border-b border-white/10 bg-black/35 px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={handleTogglePlay}
@@ -315,6 +413,40 @@ export function Exercise3DViewer({
             >
               {speed}×
             </button>
+
+            <button
+              type="button"
+              onClick={() => handleSeekFrame(0)}
+              className={cn(
+                pillClassName,
+                'border-white/12 bg-white/5 text-white/80 hover:bg-white/12 hover:text-white'
+              )}
+            >
+              {t('exerciseGuide.start')}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSeekFrame(peakFrame)}
+              className={cn(
+                pillClassName,
+                'border-white/12 bg-white/5 text-white/80 hover:bg-white/12 hover:text-white'
+              )}
+            >
+              {t('exerciseGuide.peak')}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleResetCamera}
+              aria-label={t('exerciseGuide.resetCamera')}
+              className={cn(
+                pillClassName,
+                'inline-flex items-center gap-1 border-white/12 bg-white/5 text-white/80 hover:bg-white/12 hover:text-white'
+              )}
+            >
+              <Focus aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
           </div>
 
           <div
@@ -340,6 +472,22 @@ export function Exercise3DViewer({
             ))}
           </div>
         </div>
+
+        {maxFrame > 0 ? (
+          <div data-vaul-no-drag="" className="flex items-center gap-2 px-1">
+            <input
+              ref={scrubberRef}
+              data-vaul-no-drag=""
+              type="range"
+              min={0}
+              max={maxFrame}
+              defaultValue={prefersReducedMotion ? peakFrame : 0}
+              aria-label={t('exerciseGuide.scrub3d')}
+              onChange={(event) => handleSeekFrame(Number(event.currentTarget.value))}
+              className="h-2 w-full cursor-pointer accent-violet-400"
+            />
+          </div>
+        ) : null}
 
         {motion.muscles.length > 0 ? (
           <div

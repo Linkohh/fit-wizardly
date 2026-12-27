@@ -2,6 +2,7 @@ export {
   MotionExerciseSchema,
   MotionMistakeSchema,
   MotionMuscleSchema,
+  getPinnedMotionExercise,
   loadMotionCatalog,
   parseMotionCatalog,
   resetMotionCatalogCacheForTests,

@@ -343,8 +343,16 @@ describe('ExerciseLibraryDetailModal', () => {
     const modeGroup = screen.getByRole('group', { name: 'Exercise visual mode' });
     expect(modeGroup).toBeInTheDocument();
 
+    const detailsNotice = screen.getByTestId('exercise-3d-details-notice');
+    expect(detailsNotice).toHaveTextContent(/receives your IP address/i);
+    expect(detailsNotice).not.toHaveTextContent(/Mustafa Cihat Aykaş/i);
+
     fireEvent.click(screen.getByRole('button', { name: '3D' }));
     expect(await screen.findByTestId('mock-3d-viewer')).toHaveTextContent('Push-Up 3D');
+    expect(screen.getByTestId('exercise-3d-details-notice')).toHaveTextContent(
+      /Mustafa Cihat Aykaş/i
+    );
+    expect(screen.getByTestId('exercise-3d-details-notice')).toHaveTextContent(/gym3d/i);
 
     mocks.viewerShouldFail = true;
     rerender(
