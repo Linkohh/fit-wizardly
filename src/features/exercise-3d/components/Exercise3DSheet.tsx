@@ -23,7 +23,7 @@ interface Exercise3DSheetProps {
 }
 
 const surfaceClassName =
-  'border-white/10 bg-[linear-gradient(180deg,rgba(13,8,24,0.98),rgba(10,7,18,0.98))] text-white';
+  'border-border bg-background text-foreground';
 
 function SheetBody({ target, title }: { target: Exercise3DTarget; title: string }) {
   const { t } = useTranslation();
@@ -31,7 +31,7 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
   const [accepted, setAccepted] = useState(hasAcceptedExercise3DNotice);
   const available = getAvailableExercise3D(target.exercise);
   const message = (text: string) => (
-    <div role="status" className="flex min-h-40 items-center justify-center px-4 text-center text-sm text-white/80">
+    <div role="status" className="flex min-h-40 items-center justify-center px-4 text-center text-sm text-foreground/80">
       {text}
     </div>
   );
@@ -43,10 +43,10 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
       ) : !accepted ? (
         // Nothing is downloaded until this button is pressed.
         <div className="flex min-h-40 flex-col items-center justify-center gap-4 px-6 text-center">
-          <p className="text-sm leading-relaxed text-white/80">{t('exerciseGuide.notice3d')}</p>
+          <p className="text-sm leading-relaxed text-foreground/80">{t('exerciseGuide.notice3d')}</p>
           <Button
             type="button"
-            // Fixed violet: the sheet is always dark, and the theme's primary is too light for white text.
+            // Fixed violet: the dark theme's primary is too light for white text.
             className="bg-violet-700 text-white hover:bg-violet-600"
             onClick={() => {
               acceptExercise3DNotice();
@@ -68,7 +68,7 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
           />
         </Suspense>
       )}
-      <div className="space-y-1 p-4 text-xs leading-relaxed text-white/60">
+      <div className="space-y-1 p-4 text-xs leading-relaxed text-muted-foreground">
         {accepted ? <p>{t('exerciseGuide.notice3d')}</p> : null}
         <p>
           {t('exerciseGuide.credits3d')}
@@ -121,7 +121,7 @@ export function Exercise3DSheet({ target, onClose }: Exercise3DSheetProps) {
               type="button"
               onClick={onClose}
               aria-label={t('exerciseGuide.closeDetails')}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -135,7 +135,7 @@ export function Exercise3DSheet({ target, onClose }: Exercise3DSheetProps) {
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent {...focusProps} className={`[&>button]:rounded-full [&>button]:bg-black/75 [&>button]:opacity-100 max-h-[90dvh] max-w-2xl gap-0 overflow-y-auto p-0 sm:p-0 ${surfaceClassName}`}>
+      <DialogContent {...focusProps} className={`[&>button]:rounded-full [&>button]:bg-background/85 [&>button]:opacity-100 max-h-[90dvh] max-w-2xl gap-0 overflow-y-auto p-0 sm:p-0 ${surfaceClassName}`}>
         <DialogTitle className="flex min-h-16 items-center px-4 py-3 pr-16 font-display">{title}</DialogTitle>
         <DialogDescription className="sr-only">{title}</DialogDescription>
         {body}

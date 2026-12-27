@@ -189,3 +189,30 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(dialog).toBeHidden();
   });
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`exercise window follows the theme with readable text (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await skipOnboarding(page);
+    const dialog = await openLibraryGuide(page);
+    const scan = async () => {
+      await page.waitForTimeout(800);
+      const results = await new AxeBuilder({ page })
+        .include('[role="dialog"]')
+        .withRules(['color-contrast'])
+        .analyze();
+      return results.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(' ')}: ${n.any[0]?.message}`));
+    };
+    expect(await scan()).toEqual([]);
+    await dialog.getByRole('button', { name: '3D', exact: true }).click();
+    await expect(page.getByTestId('exercise-3d-viewer').locator('canvas')).toBeVisible();
+    expect(await scan()).toEqual([]);
+
+    // Light theme means a light window, dark means dark.
+    const lightness = await dialog.evaluate((node) => {
+      const [r, g, b] = getComputedStyle(node).backgroundColor.match(/\d+/g)!.map(Number);
+      return (r + g + b) / 3;
+    });
+    expect(lightness > 128).toBe(colorScheme === 'light');
+  });
+}

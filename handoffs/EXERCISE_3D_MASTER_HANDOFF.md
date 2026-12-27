@@ -41,7 +41,7 @@ Read this first. Sections 1–4.5 are kept as the original plan and history; whe
 | Android | **Not tested** (no Android SDK or emulator on this Mac) | Covered by `R-34` |
 | iOS 27 | **Not tested** (runtime installed, no devices) | |
 
-Fixed during the audit: unfold/rotate reset the guide (sheet and library modal); 3D view only 164px tall on a landscape phone; 8px frame slider; phone sheet had no close button; close button and title styling now match the library modal; **CI Android builds did not receive the 3D variables**.
+Fixed during the audit: unfold/rotate reset the guide (sheet and library modal); 3D view only 164px tall on a landscape phone; 8px frame slider; phone sheet had no close button; close button and title styling now match the library modal; the guide and exercise detail window were dark in light mode and now follow the theme (video players and the muscle-map art stay dark); **CI Android builds did not receive the 3D variables**.
 
 ### 0.3 Rollout checklist
 

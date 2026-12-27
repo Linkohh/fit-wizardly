@@ -71,7 +71,7 @@ function clampMuscleIndex(motion: MotionExercise, muscleIndex: number | undefine
 }
 
 const pillClassName =
-  'min-h-11 rounded-full border px-3.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300';
+  'min-h-11 rounded-full border px-3.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
 export function Exercise3DViewer({
   motion,
@@ -356,7 +356,7 @@ export function Exercise3DViewer({
       <div
         data-vaul-no-drag=""
         className={cn(
-          'relative overflow-hidden bg-[radial-gradient(circle_at_50%_25%,rgba(168,85,247,0.16),transparent_60%),linear-gradient(180deg,rgba(15,10,28,0.92),rgba(9,6,18,0.98))]',
+          'relative overflow-hidden bg-[radial-gradient(circle_at_50%_25%,hsl(var(--primary)/0.16),transparent_60%),linear-gradient(180deg,hsl(var(--muted)),hsl(var(--background)))]',
           heroClassName
         )}
       >
@@ -371,16 +371,16 @@ export function Exercise3DViewer({
         {isLoading ? (
           <div
             role="status"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 backdrop-blur-[2px]"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center bg-muted/60 backdrop-blur-[2px]"
           >
-            <span className="rounded-full border border-white/15 bg-black/75 px-4 py-1.5 text-xs font-medium text-white">
+            <span className="rounded-full border border-border bg-background/85 px-4 py-1.5 text-xs font-medium text-foreground">
               {t('exerciseGuide.loading3d')}
             </span>
           </div>
         ) : null}
       </div>
 
-      <div className="space-y-3 border-b border-white/10 bg-black/35 px-4 py-3">
+      <div className="space-y-3 border-b border-border bg-muted/60 px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -390,7 +390,7 @@ export function Exercise3DViewer({
               aria-pressed={!isPlaying}
               className={cn(
                 pillClassName,
-                'inline-flex items-center gap-1.5 border-white/15 bg-white/8 text-white hover:bg-white/15'
+                'inline-flex items-center gap-1.5 border-border bg-foreground/5 text-foreground hover:bg-foreground/15'
               )}
             >
               {isPlaying ? (
@@ -408,8 +408,8 @@ export function Exercise3DViewer({
               className={cn(
                 pillClassName,
                 speed === 0.5
-                  ? 'border-violet-400/50 bg-violet-500/25 text-violet-100'
-                  : 'border-white/15 bg-white/8 text-white/85 hover:bg-white/15'
+                  ? 'border-primary/50 bg-primary/15 text-violet-700 dark:text-violet-300'
+                  : 'border-border bg-foreground/5 text-foreground/85 hover:bg-foreground/15'
               )}
             >
               {speed}×
@@ -420,7 +420,7 @@ export function Exercise3DViewer({
               onClick={() => handleSeekFrame(0)}
               className={cn(
                 pillClassName,
-                'border-white/12 bg-white/5 text-white/80 hover:bg-white/12 hover:text-white'
+                'border-border bg-foreground/5 text-foreground/80 hover:bg-foreground/10 hover:text-foreground'
               )}
             >
               {t('exerciseGuide.start')}
@@ -431,7 +431,7 @@ export function Exercise3DViewer({
               onClick={() => handleSeekFrame(peakFrame)}
               className={cn(
                 pillClassName,
-                'border-white/12 bg-white/5 text-white/80 hover:bg-white/12 hover:text-white'
+                'border-border bg-foreground/5 text-foreground/80 hover:bg-foreground/10 hover:text-foreground'
               )}
             >
               {t('exerciseGuide.peak')}
@@ -443,7 +443,7 @@ export function Exercise3DViewer({
               aria-label={t('exerciseGuide.resetCamera')}
               className={cn(
                 pillClassName,
-                'inline-flex items-center gap-1 border-white/12 bg-white/5 text-white/80 hover:bg-white/12 hover:text-white'
+                'inline-flex items-center gap-1 border-border bg-foreground/5 text-foreground/80 hover:bg-foreground/10 hover:text-foreground'
               )}
             >
               <Focus aria-hidden="true" className="h-3.5 w-3.5" />
@@ -453,7 +453,7 @@ export function Exercise3DViewer({
           <div
             role="group"
             aria-label={t('exerciseGuide.bodyModelLabel')}
-            className="inline-flex rounded-full border border-white/15 bg-black/50 p-0.5"
+            className="inline-flex rounded-full border border-border bg-muted/60 p-0.5"
           >
             {(['female', 'male'] as const).map((option) => (
               <button
@@ -462,10 +462,10 @@ export function Exercise3DViewer({
                 onClick={() => setSex(option)}
                 aria-pressed={sex === option}
                 className={cn(
-                  'min-h-10 rounded-full px-3 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                  'min-h-10 rounded-full px-3 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring',
                   sex === option
-                    ? 'bg-white/18 text-white'
-                    : 'text-white/70 hover:text-white'
+                    ? 'bg-foreground/15 text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
                 )}
               >
                 {t(option === 'female' ? 'exerciseGuide.bodyFemale' : 'exerciseGuide.bodyMale')}
@@ -485,7 +485,7 @@ export function Exercise3DViewer({
               defaultValue={prefersReducedMotion ? peakFrame : 0}
               aria-label={t('exerciseGuide.scrub3d')}
               onChange={(event) => handleSeekFrame(Number(event.currentTarget.value))}
-              className="h-11 h-2 w-full cursor-pointer accent-violet-400"
+              className="h-11 h-2 w-full cursor-pointer accent-primary"
             />
           </div>
         ) : null}
@@ -503,8 +503,8 @@ export function Exercise3DViewer({
               className={cn(
                 pillClassName,
                 activeMistake === null && selectedMuscle === 0
-                  ? 'border-violet-400/50 bg-violet-500/25 text-violet-100'
-                  : 'border-white/12 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
+                  ? 'border-primary/50 bg-primary/15 text-violet-700 dark:text-violet-300'
+                  : 'border-border bg-foreground/5 text-muted-foreground hover:bg-foreground/10 hover:text-foreground'
               )}
             >
               {t('exerciseGuide.allMuscles')}
@@ -521,8 +521,8 @@ export function Exercise3DViewer({
                   className={cn(
                     pillClassName,
                     isSelected
-                      ? 'border-violet-400/50 bg-violet-500/25 text-violet-100'
-                      : 'border-white/12 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
+                      ? 'border-primary/50 bg-primary/15 text-violet-700 dark:text-violet-300'
+                      : 'border-border bg-foreground/5 text-muted-foreground hover:bg-foreground/10 hover:text-foreground'
                   )}
                 >
                   {localizeMuscle(t, muscle.name)}
@@ -535,24 +535,24 @@ export function Exercise3DViewer({
         {motion.mistakes.length > 0 ? (
           <div className="space-y-2 pt-0.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/65">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 {t('exerciseGuide.mistakes')}
               </p>
               {activeMistake ? (
                 <div
                   role="group"
                   aria-label={t('exerciseGuide.formCompareLabel')}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/50 p-0.5"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 p-0.5"
                 >
                   <button
                     type="button"
                     onClick={() => handleToggleMistakePolarity(true)}
                     aria-pressed={showWrongForm}
                     className={cn(
-                      'inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                      'inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring',
                       showWrongForm
-                        ? 'bg-rose-500/30 text-rose-100'
-                        : 'text-white/70 hover:text-white'
+                        ? 'bg-rose-500/30 text-rose-800 dark:text-rose-100'
+                        : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
                     <AlertTriangle aria-hidden="true" className="h-3 w-3" />
@@ -563,10 +563,10 @@ export function Exercise3DViewer({
                     onClick={() => handleToggleMistakePolarity(false)}
                     aria-pressed={!showWrongForm}
                     className={cn(
-                      'inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                      'inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring',
                       !showWrongForm
-                        ? 'bg-emerald-500/30 text-emerald-100'
-                        : 'text-white/70 hover:text-white'
+                        ? 'bg-emerald-500/30 text-emerald-800 dark:text-emerald-100'
+                        : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
                     <CheckCircle2 aria-hidden="true" className="h-3 w-3" />
@@ -576,7 +576,7 @@ export function Exercise3DViewer({
                     type="button"
                     onClick={() => handleSelectMistake(null)}
                     aria-label={t('exerciseGuide.fullBodyView')}
-                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs text-white/70 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300"
+                    className="inline-flex min-h-9 items-center rounded-full px-2 text-xs text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
                   </button>
@@ -601,9 +601,9 @@ export function Exercise3DViewer({
                       pillClassName,
                       isSelected
                         ? showWrongForm
-                          ? 'border-rose-400/50 bg-rose-500/25 text-rose-100'
-                          : 'border-emerald-400/50 bg-emerald-500/25 text-emerald-100'
-                        : 'border-white/12 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
+                          ? 'border-rose-400/50 bg-rose-500/25 text-rose-800 dark:text-rose-100'
+                          : 'border-emerald-400/50 bg-emerald-500/25 text-emerald-800 dark:text-emerald-100'
+                        : 'border-border bg-foreground/5 text-muted-foreground hover:bg-foreground/10 hover:text-foreground'
                     )}
                   >
                     {localizeMistake(t, mistake.label)}

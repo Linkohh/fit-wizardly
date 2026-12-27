@@ -202,7 +202,7 @@ function CatalogVideo({ id, name, mediaClassName, children, infoTarget }: Props)
     return (
       <>
         <div className={mediaClassName}>{children}</div>
-        <div className="flex items-center gap-2 px-4 py-3 text-sm text-white/80">
+        <div className="flex items-center gap-2 px-4 py-3 text-sm text-foreground/80">
           <p role="status">{t('exerciseGuide.demoUnavailable')}</p>
           <button type="button" className={demoButton} onClick={() => setFailed(false)}>
             {t('exerciseGuide.retryDemo')}
@@ -272,7 +272,7 @@ function DemoRequest(props: Props & { noticeId: string; movement?: string }) {
           <DemoFinder initial={query} onSelect={setSelection} />
         </>
       ) : (
-        <div className="border-b border-white/10 px-4 py-3">
+        <div className="border-b border-border px-4 py-3">
           <button
             type="button"
             className={demoButton + ' flex w-full items-center justify-center gap-2'}
@@ -312,7 +312,7 @@ function RequestedDemo({
     return (
       <>
         <div className={mediaClassName}>{children}</div>
-        <div className="flex items-center gap-2 px-4 pt-3 text-sm text-white/80">
+        <div className="flex items-center gap-2 px-4 pt-3 text-sm text-foreground/80">
           <p role="status">
             {t(demo === undefined ? 'common.loading' : 'exerciseGuide.demoUnavailable')}
           </p>
