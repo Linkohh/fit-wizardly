@@ -44,6 +44,8 @@ export interface StoreCollectionOptions<T> {
   fromRow: (row: SyncRow) => T;
   /** Whether two versions of a record are the same. Defaults to `===`. */
   isSame?: (a: T, b: T) => boolean;
+  /** See SyncCollection.isEmpty. */
+  isEmpty?: (item: T) => boolean;
   /**
    * Whether a record disappearing from the store counts as a delete. Defaults to
    * true. Plans set it to false: plan history keeps the latest 20 on the device,
@@ -80,6 +82,7 @@ export function createStoreCollection<T>(options: StoreCollectionOptions<T>): St
     key,
     toRow: options.toRow,
     fromRow: options.fromRow,
+    isEmpty: options.isEmpty,
     readLocal: readItems,
     writeLocal: (items) => {
       applyingRemote = true;

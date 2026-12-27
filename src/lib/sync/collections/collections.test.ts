@@ -236,6 +236,47 @@ describe('sync collections', () => {
     expect(app.countPendingChanges()).toBe(0);
   });
 
+  it('recognises its own uploads coming back, for every collection', async () => {
+    const server = new FakeServer();
+    const app = await startApp();
+    app.plan.setState({ workoutLogs: [workoutLog], personalRecords: [personalRecord] });
+    app.plan.getState().savePlanToHistory(buildPlan('plan-1', '2026-11-10T10:00:00.000Z'));
+    app.nutrition.getState().logMeal(meal);
+    app.nutrition.getState().setProfile(
+      { age: 30, gender: 'male', height: 180, weight: 82, activityLevel: 'moderate', goal: 'maintain' } as never,
+      { calories: 2500, protein: 180, carbs: 250, fats: 80 },
+    );
+    app.measurements.getState().addMeasurement(measurement);
+    app.readiness.getState().logReadiness(readinessMetrics);
+    app.achievements.setState({ currentStreak: 3, longestStreak: 5 });
+    await app.syncAll(FAKE_USER, { client: server.client() });
+
+    // The server saved everything "tomorrow", so by time alone its copies look newer than any
+    // edit made here. It also reorders JSON keys and writes times its own way, as Postgres does.
+    const reorder = (value: unknown): unknown =>
+      value && typeof value === 'object' && !Array.isArray(value)
+        ? Object.fromEntries(Object.entries(value).reverse().map(([key, inner]) => [key, reorder(inner)]))
+        : value;
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString();
+    for (const collection of app.SYNC_COLLECTIONS) {
+      const rows = server.rows(collection.table);
+      expect(rows.length, collection.table).toBe(1);
+      rows[0] = {
+        ...(reorder(JSON.parse(JSON.stringify(rows[0]))) as SyncRow),
+        ...(rows[0].completed_at ? { completed_at: '2026-11-17T18:00:00+00:00' } : {}),
+        created_at: tomorrow,
+        updated_at: tomorrow,
+      };
+      const key = Object.keys(app.getOutboxEntries(collection.table))[0];
+      expect(key, collection.table).toBeUndefined();
+      app.markDirty(collection.table, (collection.key as (item: unknown) => string)(collection.readLocal()[0]));
+    }
+
+    // Every pending change survives the pull and is sent.
+    const result = await app.syncAll(FAKE_USER, { client: server.client() });
+    expect(result).toEqual({ pulled: 8, pushed: 8, failed: 0 });
+  });
+
   it('sends edits made while signed out on the next sync', async () => {
     const server = new FakeServer();
     let app = await startApp();

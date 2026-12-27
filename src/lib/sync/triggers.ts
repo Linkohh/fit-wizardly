@@ -10,10 +10,13 @@ import type { SyncClient, SyncResult } from '@/lib/sync/types';
 
 /**
  * When cloud sync runs (roadmap 1.4 part 3, Lane E Day 6):
- * - on sign-in (startSync), including the first upload of this device's data
+ * - on sign-in (startSync)
  * - when the device comes back online
  * - when the app comes back to the foreground (web: visibilitychange; native: appStateChange)
  * - 2 seconds after the last local change
+ *
+ * The first upload of this device's data happens on the first of these that gets
+ * through, and is retried on the next ones until it has fully succeeded.
  *
  * Runs never overlap. A trigger that fires during a run queues one follow-up,
  * so a change made mid-run is still pushed.
@@ -48,6 +51,41 @@ function isOffline(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
 }
 
+/** Whether this device still has to do its first upload for the account. */
+export async function isFirstUploadPending(userId: string): Promise<boolean> {
+  return !(await readUploadedUsers()).includes(userId);
+}
+
+export interface SyncAccountOptions {
+  /** Tests only. */
+  client?: SyncClient;
+  /** Checked after the sync: once stopped, nothing more is recorded on the device. */
+  isStopped?: () => boolean;
+}
+
+/**
+ * Syncs the account. Every caller (triggers, Retry, sign-out) goes through
+ * here, so the first upload is attempted again until it has fully succeeded once:
+ *
+ * First sign-in on this device for this account. Pull everything first, so
+ * records the cloud already has keep the cloud copy, then upload only what
+ * exists solely on this device (data saved as a guest or before sync).
+ * Marking every local record dirty instead would let a fresh device's
+ * defaults overwrite the account (review finding on #66).
+ */
+export async function syncAccount(
+  userId: string,
+  options: SyncAccountOptions = {},
+): Promise<{ result: SyncResult; firstUpload: boolean }> {
+  // An empty registry would "succeed" without uploading anything.
+  await startSyncCollections();
+  const firstUpload = await isFirstUploadPending(userId);
+  if (options.isStopped?.()) return { result: { pulled: 0, pushed: 0, failed: 0 }, firstUpload: false };
+  const result = await syncAll(userId, { client: options.client, ...(firstUpload ? { uploadLocalOnly: true } : {}) });
+  if (firstUpload && result.failed === 0 && !options.isStopped?.()) await markUploaded(userId);
+  return { result, firstUpload };
+}
+
 let stopCurrent: (() => void) | null = null;
 
 /**
@@ -62,11 +100,29 @@ export function startSync(userId: string, options: StartSyncOptions = {}): () =>
   let running = false;
   let followUp = false;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let firstUploadPushed = 0;
+  let firstUploadFailureShown = false;
   const cleanups: Array<() => void> = [];
 
-  const runOnce = async (): Promise<SyncResult | null> => {
-    if (stopped || isOffline() || !(await confirmHealthSyncConsent()) || stopped) return null;
-    return syncAll(userId, { client: options.client });
+  const announceFirstUpload = (result: SyncResult) => {
+    firstUploadPushed += result.pushed;
+    if (result.failed === 0) {
+      if (firstUploadPushed > 0) {
+        toast.success(translate('sync.first_upload', 'Your training on this device is now backed up to your account.'));
+      }
+    } else if (!firstUploadFailureShown) {
+      // It's retried on every trigger; say so once, not each time.
+      firstUploadFailureShown = true;
+      toast.error(
+        translate('sync.first_upload_failed', "Some of your training couldn't be backed up yet. We'll keep trying."),
+      );
+    }
+  };
+
+  const runOnce = async (): Promise<void> => {
+    if (stopped || isOffline() || !(await confirmHealthSyncConsent()) || stopped) return;
+    const { result, firstUpload } = await syncAccount(userId, { client: options.client, isStopped: () => stopped });
+    if (firstUpload && !stopped) announceFirstUpload(result);
   };
 
   const requestSync = async (): Promise<void> => {
@@ -82,48 +138,6 @@ export function startSync(userId: string, options: StartSyncOptions = {}): () =>
       running = false;
     }
     if (followUp && !stopped) {
-      followUp = false;
-      await requestSync();
-    }
-  };
-
-  const firstSync = async () => {
-    await startSyncCollections();
-    if (stopped) return;
-
-    const uploaded = (await readUploadedUsers()).includes(userId);
-    if (uploaded) {
-      await requestSync();
-      return;
-    }
-
-    // First sign-in on this device for this account. Pull everything first, so
-    // records the cloud already has keep the cloud copy, then upload only what
-    // exists solely on this device (data saved as a guest or before sync).
-    // Marking every local record dirty instead would let a fresh device's
-    // defaults overwrite the account (review finding on #66).
-    running = true;
-    let result: SyncResult | null = null;
-    try {
-      if (!stopped && !isOffline() && (await confirmHealthSyncConsent()) && !stopped) {
-        result = await syncAll(userId, { client: options.client, uploadLocalOnly: true });
-      }
-    } finally {
-      running = false;
-    }
-    if (!result || stopped) return; // Offline: try again on the next sign-in or start.
-
-    if (result.failed === 0) {
-      await markUploaded(userId);
-      if (result.pushed > 0) {
-        toast.success(translate('sync.first_upload', 'Your training on this device is now backed up to your account.'));
-      }
-    } else {
-      toast.error(
-        translate('sync.first_upload_failed', "Some of your training couldn't be backed up yet. We'll keep trying."),
-      );
-    }
-    if (followUp) {
       followUp = false;
       await requestSync();
     }
@@ -168,7 +182,7 @@ export function startSync(userId: string, options: StartSyncOptions = {}): () =>
     cleanups.push(() => document.removeEventListener('visibilitychange', onVisible));
   }
 
-  void firstSync().catch((error) => console.error('[FitWizard] First sync failed.', error));
+  void requestSync().catch((error) => console.error('[FitWizard] First sync failed.', error));
 
   const stop = () => {
     if (stopped) return;
@@ -189,5 +203,5 @@ export function stopSync(): void {
 /** Runs a sync now for the signed-in user, for the Profile Retry button. */
 export async function retrySync(userId: string): Promise<SyncResult> {
   if (!(await confirmHealthSyncConsent())) return { pulled: 0, pushed: 0, failed: 0 };
-  return syncAll(userId);
+  return (await syncAccount(userId)).result;
 }

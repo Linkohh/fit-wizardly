@@ -3,9 +3,8 @@ import { confirmHealthSyncConsent } from '@/lib/healthConsent';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { clearLocalUserData } from '@/lib/storage/clearLocalUserData';
 import { translate } from '@/lib/translate';
-import { syncAll, waitForRunningSync } from '@/lib/sync/engine';
-import { countPendingChanges, loadOutbox } from '@/lib/sync/outbox';
-import { stopSync } from '@/lib/sync/triggers';
+import { countNotBackedUp, waitForRunningSync } from '@/lib/sync/engine';
+import { isFirstUploadPending, stopSync, syncAccount } from '@/lib/sync/triggers';
 import { useAuthStore } from '@/stores/authStore';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 
@@ -27,7 +26,7 @@ function isOffline(): boolean {
 export async function prepareSignOut(userId: string): Promise<{ pending: number }> {
   if (isSupabaseConfigured() && !isOffline()) {
     try {
-      if (await confirmHealthSyncConsent()) await syncAll(userId);
+      if (await confirmHealthSyncConsent()) await syncAccount(userId);
     } catch (error) {
       console.error('[FitWizard] Sync before sign-out failed.', error);
     }
@@ -39,8 +38,8 @@ export async function prepareSignOut(userId: string): Promise<{ pending: number 
       console.error('[FitWizard] Preferences sync before sign-out failed.', error);
     }
   }
-  await loadOutbox();
-  return { pending: countPendingChanges() + usePreferencesStore.getState().offlineQueue.length };
+  const unsent = await countNotBackedUp(userId, { firstUploadPending: await isFirstUploadPending(userId) });
+  return { pending: unsent + usePreferencesStore.getState().offlineQueue.length };
 }
 
 /** Signs out and erases this device's copy of the training data. */
