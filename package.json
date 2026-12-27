@@ -23,6 +23,7 @@
     "test:db": "bash supabase/tests/run.sh",
     "test:exercise-library": "vitest run src/features/exercise-library src/hooks/use-mobile.test.tsx",
     "test:playwright": "playwright test",
+    "test:playwright:3d": "playwright test -c playwright.exercise3d.config.ts",
     "test:playwright:headed": "playwright test --headed",
     "ios:dev": "npx cap run ios",
     "ios:live": "node scripts/dev-ios-live.mjs",

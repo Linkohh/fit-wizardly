@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "docs/**", ".claude/worktrees/**", "ios/DerivedData.backup.*/**", "ios/DerivedData/**", "ios/**/.build/**", "android/**/build/**"] },
+  { ignores: ["dist", "dist-3d-e2e", "dist-3d-assets", "docs/**", ".claude/worktrees/**", "ios/DerivedData.backup.*/**", "ios/DerivedData/**", "ios/**/.build/**", "android/**/build/**"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

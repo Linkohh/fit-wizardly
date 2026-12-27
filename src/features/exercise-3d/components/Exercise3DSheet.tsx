@@ -45,6 +45,8 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
           <p className="text-sm leading-relaxed text-white/80">{t('exerciseGuide.notice3d')}</p>
           <Button
             type="button"
+            // Fixed violet: the sheet is always dark, and the theme's primary is too light for white text.
+            className="bg-violet-700 text-white hover:bg-violet-600"
             onClick={() => {
               acceptExercise3DNotice();
               setAccepted(true);

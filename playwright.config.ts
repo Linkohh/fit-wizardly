@@ -8,6 +8,8 @@ const chromiumExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 
 export default defineConfig({
   testDir: './playwright',
+  // Needs its own build with the 3D flag on: playwright.exercise3d.config.ts.
+  testIgnore: 'exercise-3d.smoke.spec.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

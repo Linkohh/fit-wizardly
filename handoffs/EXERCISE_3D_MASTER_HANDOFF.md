@@ -9,7 +9,7 @@
 - **Companion Files:**
   - Phase A session snapshot: [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](./2026-12-26_22-06_exercise-3d-phase-a.md)
   - Project index mirror: [`docs/project/EXERCISE_3D.md`](../docs/project/EXERCISE_3D.md)
-- **Current State:** **Stages 1–6 (`R-01`..`R-31`) complete. Next: Stage 7 (`R-32`..`R-35`).**
+- **Current State:** **Stages 1–6 complete and Stage 7 `R-32` done. Next: `R-33` (beta rollout), then the `R-34` phone sign-off.**
 
 ---
 
@@ -226,11 +226,14 @@ If running multiple AI agents simultaneously on separate `git worktree` branches
 
 ### Stage 7 (Phase 5) — Playwright E2E Suite, `preview_b` Beta Rollout & Physical Phone Gate
 *Est. 5-hour burn: **+12% to +16%** · Weekly: **+2% to +3%***
-- [ ] `R-32` Create `playwright/exercise-3d.smoke.spec.ts` (Chromium + WebKit, desktop + 390×844 phone):
+- [x] `R-32` Create `playwright/exercise-3d.smoke.spec.ts` (Chromium + WebKit, desktop + 390×844 phone):
   - Verifies **0 requests** to the 3D asset origin before clicking `3D`.
   - Verifies `only3D` quick-filter, `3D` tab playback, muscle badge & chip isolation, `Mistake` vs `Correct form` toggle, frame scrubber, and `Female`/`Male` persistence.
   - Verifies opening & closing `Exercise3DSheet` from `/plan` and `/workout` (including clicking an `"Avoid: <mistake>"` chip) and confirms clean fallback to static media on HTTP 503.
   - Runs `@axe-core/playwright` contrast & keyboard-focus checks on all 3D controls in light & dark themes.
+
+**`R-32` notes (2026-12-27):** run with `npm run test:playwright:3d` (own config and build with the flag on; excluded from the default Playwright run, so CI does not run it yet). 20 tests pass: Chromium and WebKit, desktop and 390×844. They use the live asset host, so they need network. On this Mac Chromium needed `PLAYWRIGHT_CHROMIUM_EXECUTABLE` pointed at the installed 1243 headless shell. They caught a dark-theme contrast failure on `Show 3D guide`, now fixed. The airplane-mode check stays in `R-34`.
+
 - [ ] `R-33` Deploy companion `fitwizard-3d-assets` repo to Cloudflare Pages Free (or GitHub Pages) and enable `VITE_FEATURE_3D_EXERCISES=true` + `VITE_EXERCISE_3D_BASE_URL=https://<your-3d-assets-domain>/v2-f28f0b3` on **`preview_b` (Vercel Beta)** (**D8** — keeping `main` / v1 store flag `false` until `R-34` passes).
 - [ ] `R-34` **Lincoln Physical Device Sign-Off Gate:**
   - Test on physical **iPhone** (Safari PWA + Capacitor build) and physical **mid-range Android**: verify 60fps playback, touch-orbit inside the phone drawer (`data-vaul-no-drag`), thermal/battery behavior over ~2 minutes, cellular first-clip load time, and airplane-mode offline replay of a previously viewed lift.

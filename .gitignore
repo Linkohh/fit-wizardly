@@ -18,6 +18,7 @@ node_modules
 dist
 dist-ssr
 dist-3d-assets
+dist-3d-e2e
 *.local
 *.tsbuildinfo
 marketing/
