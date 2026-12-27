@@ -43,12 +43,9 @@ export function DemoFinder({ initial, onSelect }: { initial: string; onSelect: S
   const parsed = demoQuery.safeParse(text);
   return (
     <div className="grid gap-3 border-b border-border px-4 py-3 text-sm text-foreground/80">
-      <details>
-        <summary className="cursor-pointer py-2 marker:text-primary">
-          {t('exerciseGuide.searchPrivacy')}
-        </summary>
-        <p id={notice}>{t('exerciseGuide.demoSearchNotice')}</p>
-      </details>
+      <p id={notice} className="sr-only">
+        {t('exerciseGuide.demoSearchNotice')}
+      </p>
       <form
         className="flex gap-2"
         onSubmit={(event) => {

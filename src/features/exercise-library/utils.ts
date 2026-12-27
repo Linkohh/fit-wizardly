@@ -1,3 +1,4 @@
+import { stripSourceLinks } from './sourceLinks';
 import { formatIdentifierLabel } from '@/lib/displayText';
 
 const HTML_ENTITY_MAP: Record<string, string> = {
@@ -27,10 +28,10 @@ export function decodeHtmlEntities(value: string) {
 }
 
 const TRANSLATION_WATERMARK_PATTERN =
-  /\s*Translated with DeepL\.com(?:\s*\(free version\))?\.?/gi;
+  /\s*Translated with (?:www\.)?DeepL\.com(?:\/Translator)?(?:\s*\(free version\))?\.?/gi;
 
 export function stripTranslationWatermark(value: string) {
-  return value.replace(TRANSLATION_WATERMARK_PATTERN, '').trim();
+  return stripSourceLinks(value.replace(TRANSLATION_WATERMARK_PATTERN, '').trim());
 }
 
 export function stripHtml(value: string) {
