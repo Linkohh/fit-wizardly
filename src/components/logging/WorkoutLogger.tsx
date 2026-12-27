@@ -4,6 +4,10 @@ import { ExerciseSetup } from '@/components/plan/ExerciseSetup';
 import { ExerciseSwapModal } from '@/components/plan/ExerciseSwapModal';
 import { usedMovements } from '@/lib/workoutSwap';
 import { useState, useEffect } from 'react';
+import { getAvailableExercise3D } from '@/features/exercise-3d/availability';
+import { Exercise3DMistakeChips } from '@/features/exercise-3d/components/Exercise3DMistakeChips';
+import { Exercise3DSheet, type Exercise3DTarget } from '@/features/exercise-3d/components/Exercise3DSheet';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useParams, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -21,6 +25,8 @@ import {
     Trophy,
     Flame,
     SkipForward,
+    Box,
+    ChevronDown,
 } from 'lucide-react';
 import { usePlanStore } from '@/stores/planStore';
 import { SetLogger } from './SetLogger';
@@ -50,6 +56,7 @@ import type { ReadinessEntry } from '@/types/readiness';
 export function WorkoutLogger() {
     const { t, i18n } = useTranslation();
     const [swapping, setSwapping] = useState(false);
+    const [target3d, setTarget3d] = useState<Exercise3DTarget | null>(null);
     const { planId, dayIndex } = useParams();
     const navigate = useNavigate();
     const haptics = useHaptics();
@@ -223,6 +230,7 @@ export function WorkoutLogger() {
     const currentExercise = activeWorkout.exercises[currentExerciseIndex];
     const prescription =
         activeWorkout.replacements?.[currentExerciseIndex] ?? workoutDay.exercises[currentExerciseIndex];
+    const form3d = getAvailableExercise3D(prescription?.exercise);
 
     const totalExercises = activeWorkout.exercises.length;
     const completedExercises = activeWorkout.exercises.filter(
@@ -428,12 +436,46 @@ export function WorkoutLogger() {
                         selections={plan.selections}
                         excluded={activeWorkout.excluded}
                     />
-                    {currentExercise.sets.some((set) => !set.completed) && (
-                        <Button variant="outline" onClick={() => setSwapping(true)}>
-                            {t('gear.busy')}
-                        </Button>
+                    <div className="flex flex-wrap gap-2">
+                        {currentExercise.sets.some((set) => !set.completed) && (
+                            <Button variant="outline" onClick={() => setSwapping(true)}>
+                                {t('gear.busy')}
+                            </Button>
+                        )}
+                        {form3d && (
+                            <Button
+                                variant="outline"
+                                className="gap-2"
+                                onClick={() => setTarget3d({ exercise: prescription.exercise })}
+                            >
+                                <Box aria-hidden="true" className="h-4 w-4" />
+                                {t('exerciseGuide.form3d')}
+                            </Button>
+                        )}
+                    </div>
+                    {form3d && (
+                        <Collapsible key={currentExerciseIndex} className="mt-2">
+                            <CollapsibleTrigger asChild>
+                                <Button variant="ghost" className="group w-full justify-between px-2 text-sm">
+                                    {t('exerciseGuide.formCues')}
+                                    <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" />
+                                </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent className="space-y-2 px-2">
+                                {Boolean(prescription.exercise.cues?.length) && (
+                                    <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                                        {prescription.exercise.cues?.map((cue) => <li key={cue}>{cue}</li>)}
+                                    </ul>
+                                )}
+                                <Exercise3DMistakeChips
+                                    mistakes={form3d.motion.mistakes}
+                                    onPick={(mistakeId) => setTarget3d({ exercise: prescription.exercise, mistakeId })}
+                                />
+                            </CollapsibleContent>
+                        </Collapsible>
                     )}
                 </div>
+                <Exercise3DSheet target={target3d} onClose={() => setTarget3d(null)} />
                 {swapping && (
                     <ExerciseSwapModal
                         session

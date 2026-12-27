@@ -9,7 +9,7 @@
 - **Companion Files:**
   - Phase A session snapshot: [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](./2026-12-26_22-06_exercise-3d-phase-a.md)
   - Project index mirror: [`docs/project/EXERCISE_3D.md`](../docs/project/EXERCISE_3D.md)
-- **Current State:** **Stages 1, 2 & 3 (`R-01`..`R-16`) COMPLETED & COMMITTED. Ready for Stage 4 (`R-17`) or remaining parallel Wave 2 lanes (`Stage 4`, `Stage 5 R-23..R-24`, `Stage 6`).**
+- **Current State:** **Stages 1–4 (`R-01`..`R-21`) COMPLETED & COMMITTED. Next: Stage 5 (`R-22`..`R-25`), Stage 6 (`R-26`..`R-31`), then Stage 7.**
 
 ---
 
@@ -34,6 +34,7 @@
 | `2026-12-27 08:24 EST` | **Stage 1 COMPLETED** (`4702f63`, `R-05`..`R-07`) | **~6% / ~94%** *(est.)* | **~40% / ~60%** *(est.)* | DeepL watermark scrubbed; repo-wide `npm run lint` now `0 errors, 0 warnings` |
 | `2026-12-27 08:30 EST` | **Stage 2 COMPLETED** (`36f8d71`, `R-08`..`R-13`) | **~16–18% / ~82–84%** *(est.)* | **~42% / ~58%** *(est.)* | Static `pinnedMotionManifest.json` (0 pre-click fetches), SW precache -540 KiB, `data-vaul-no-drag`, reduced-motion/scrubber/context-loss, `Details` MIT credits |
 | `2026-12-27 13:20 EST` | **Stage 3 COMPLETED** (`R-14`..`R-16`) | **~6–8% / ~92–94%** *(new 5-hr window est.)* | **~43–44% / ~56–57%** *(est.)* | O(1) `3D` card badge, `only3D` (`3D guides`) quick-filter chip, interactive *Muscles worked* badges jumping into 3D muscle isolation |
+| `2026-12-27` | **Stage 4 COMPLETED** (`R-17`..`R-21`) | not measured | not measured | `Exercise3DSheet` on `/plan` & `/workout`; lint, typecheck, full tests, build clean; checked in the browser at desktop and 375px |
 
 ---
 
@@ -150,17 +151,25 @@ If running multiple AI agents simultaneously on separate `git worktree` branches
 
 ---
 
-### Stage 4 (Phase 2) — Universal Surfaces: Plan View & Active Workout Logger (`Exercise3DSheet`)
+### Stage 4 (Phase 2) — Universal Surfaces: Plan View & Active Workout Logger (`Exercise3DSheet`) (`COMPLETED 2026-12-27`)
 *Est. 5-hour burn: **+18% to +24%** (run `/compact` before starting if >70% 5-hr used) · Weekly: **+4%***
-- [ ] `R-17` Extend `resolveExercise3DMotionId` in `src/features/exercise-3d/motionMap.ts` to accept `Exercise | ExerciseLibraryRecord` and resolve in 3-tier order (**D5**): `exercise.id` → `movementId(exercise)` (from `src/lib/equipmentRules.ts`) → `slug`. Add mappings for every canonical `movementId` family in `equipmentRules.ts` (`bench_press`, `incline_bench`, `close_grip_barbell_bench_press`, `dumbbell_bench_press`, `incline_dumbbell_press`, `push_up`, `barbell_row`, `barbell_rear_delt_row`, `dumbbell_row`, `bent_over_two_dumbbell_row`, `seated_cable_row`, `face_pull`, `lat_pulldown`, `pull_up`, `chinup`, `overhead_press`, `dumbbell_shoulder_press`, `pike_pushup`, `leg_press`, `smith_machine_squat`, `squat`, `front_squat`, `bodyweight_squat`, `cossack_squat`, `goblet_squat`, `deadlift`, `romanian_deadlift`, `hip_thrust`, `kettlebell_swing`, `single_leg_rdl`, `glute_bridge`, `band_good_morning`, etc.) and re-run `scripts/build-3d-motion-manifest.mjs`.
-- [ ] `R-18` Build `src/features/exercise-3d/components/Exercise3DSheet.tsx`: single-instance responsive modal (`vaul` `Drawer` on phone with `data-vaul-no-drag`, `Dialog` on tablet/desktop) that lazy-loads `Exercise3DViewer` with optional `initialMistakeId`, displays MIT attribution footer, and calls `dispose()` on close.
-- [ ] `R-19` Wire **`src/components/plan/WorkoutDayCard.tsx` (`/plan`)** (**D4**, outside `ExerciseSetup`):
+- [x] `R-17` Extend `resolveExercise3DMotionId` in `src/features/exercise-3d/motionMap.ts` to accept `Exercise | ExerciseLibraryRecord` and resolve in 3-tier order (**D5**): `exercise.id` → `movementId(exercise)` (from `src/lib/equipmentRules.ts`) → `slug`. Add mappings for every canonical `movementId` family in `equipmentRules.ts` (`bench_press`, `incline_bench`, `close_grip_barbell_bench_press`, `dumbbell_bench_press`, `incline_dumbbell_press`, `push_up`, `barbell_row`, `barbell_rear_delt_row`, `dumbbell_row`, `bent_over_two_dumbbell_row`, `seated_cable_row`, `face_pull`, `lat_pulldown`, `pull_up`, `chinup`, `overhead_press`, `dumbbell_shoulder_press`, `pike_pushup`, `leg_press`, `smith_machine_squat`, `squat`, `front_squat`, `bodyweight_squat`, `cossack_squat`, `goblet_squat`, `deadlift`, `romanian_deadlift`, `hip_thrust`, `kettlebell_swing`, `single_leg_rdl`, `glute_bridge`, `band_good_morning`, etc.) and re-run `scripts/build-3d-motion-manifest.mjs`.
+- [x] `R-18` Build `src/features/exercise-3d/components/Exercise3DSheet.tsx`: single-instance responsive modal (`vaul` `Drawer` on phone with `data-vaul-no-drag`, `Dialog` on tablet/desktop) that lazy-loads `Exercise3DViewer` with optional `initialMistakeId`, displays MIT attribution footer, and calls `dispose()` on close.
+- [x] `R-19` Wire **`src/components/plan/WorkoutDayCard.tsx` (`/plan`)** (**D4**, outside `ExerciseSetup`):
   - Render a `"3D Form"` ghost action button right next to `Tips` and `Swap` when 3D is available for `ex.exercise`.
   - Inside `<CollapsibleContent>` (*Coaching cues*), render clickable `"Avoid: <mistake.label>"` pills from `pinnedMotionManifest` that open `Exercise3DSheet` directly on that mistake comparison.
-- [ ] `R-20` Wire **`src/components/logging/WorkoutLogger.tsx` (`/workout/:planId/:dayIndex`)** (**D4**, lines 425–436 outside `ExerciseSetup`):
+- [x] `R-20` Wire **`src/components/logging/WorkoutLogger.tsx` (`/workout/:planId/:dayIndex`)** (**D4**, lines 425–436 outside `ExerciseSetup`):
   - Render a `"3D Form"` outline button right beside `"Equipment busy? Swap"` (`t('gear.busy')`).
   - Add a compact collapsible *"Form cues & common mistakes"* bar with `prescription.exercise.cues` + clickable `"Avoid: <mistake.label>"` chips launching `Exercise3DSheet` on that mistake.
-- [ ] `R-21` Add unit/integration tests in `WorkoutDayCard.test.tsx`, `WorkoutLogger.exercises.test.tsx`, and `Exercise3DSheet.test.tsx`; run full quality gates, commit Stage 4, and update Section 1 ledger.
+- [x] `R-21` Add unit/integration tests in `WorkoutDayCard.test.tsx`, `WorkoutLogger.exercises.test.tsx`, and `Exercise3DSheet.test.tsx`; run full quality gates, commit Stage 4, and update Section 1 ledger.
+
+**Stage 4 build notes (where the code differs from the tasks above):**
+- Plan and logger use a synchronous `getAvailableExercise3D()` (`availability.ts`), so list rows need no per-row hook or loading state.
+- Only movement families with a clip of the same movement and equipment are mapped (108 clips in the manifest). Unmapped lifts, e.g. `wger:1652` dumbbell Romanian deadlift, show no 3D controls.
+- `Tips` on `/plan` now also appears for exercises with mistake chips but no coaching cues.
+- The logger's cues bar only renders when 3D is available, so production is unchanged while the flag is off.
+- The sheet shows the download/IP notice after opening; the library modal offers it before the tap. Decide in Stage 6 (`R-29`) whether plan/logger need it up front.
+- `movementId()` now accepts `Pick<Exercise, 'id' | 'canonicalId'>`.
 
 ---
 

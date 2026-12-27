@@ -24,6 +24,67 @@ describe('EXERCISE_3D_MOTION_MAP', () => {
   });
 });
 
+describe('resolveExercise3DMotionId for plan and logger exercises', () => {
+  const families: ReadonlyArray<[string, string]> = [
+    ['bench_press', 'barbell-bench-press'],
+    ['incline_bench', 'barbell-incline-bench-press'],
+    ['close_grip_barbell_bench_press', 'barbell-close-grip-bench-press'],
+    ['dumbbell_bench_press', 'dumbbell-bench-press'],
+    ['incline_dumbbell_press', 'dumbbell-incline-bench-press'],
+    ['push_up', 'push-up'],
+    ['barbell_row', 'barbell-bent-over-row'],
+    ['barbell_rear_delt_row', 'barbell-rear-delt-row'],
+    ['dumbbell_row', 'dumbbell-single-arm-row'],
+    ['bent_over_two_dumbbell_row', 'dumbbell-row-bilateral'],
+    ['seated_cable_row', 'machine-seated-cable-row'],
+    ['face_pull', 'cable-rope-face-pulls'],
+    ['lat_pulldown', 'lat-pulldown'],
+    ['pull_up', 'pull-ups'],
+    ['chinup', 'chin-ups'],
+    ['overhead_press', 'barbell-overhead-press'],
+    ['dumbbell_shoulder_press', 'standing-dumbbell-overhead-press'],
+    ['pike_pushup', 'pike-push-up'],
+    ['leg_press', 'machine-leg-press'],
+    ['smith_machine_squat', 'smith-machine-squat'],
+    ['squat', 'barbell-squat'],
+    ['front_squat', 'front-squat'],
+    ['bodyweight_squat', 'bodyweight-squat'],
+    ['cossack_squat', 'cossack-squat'],
+    ['goblet_squat', 'dumbbell-goblet-squat'],
+    ['deadlift', 'barbell-deadlift'],
+    ['romanian_deadlift', 'barbell-romanian-deadlift'],
+    ['hip_thrust', 'barbell-hip-thrust'],
+    ['kettlebell_swing', 'kettlebell-swing'],
+    ['single_leg_rdl', 'single-leg-dumbbell-romanian-deadlift'],
+    ['glute_bridge', 'glute-bridge'],
+    ['band_good_morning', 'band-good-morning'],
+    ['wger:1218', 'bodyweight-knee-push-ups'],
+  ];
+
+  it.each(families)('maps the %s movement family', (id, motionId) => {
+    expect(resolveExercise3DMotionId({ id, name: 'Unrelated name' })).toBe(motionId);
+  });
+
+  it('follows the movement family for a provider or catalog variant', () => {
+    expect(resolveExercise3DMotionId({ id: 'wger:2700', name: 'Bench Press (Custom)' })).toBe(
+      'barbell-bench-press'
+    );
+    expect(
+      resolveExercise3DMotionId({ id: 'custom:9', canonicalId: 'face_pull', name: 'My pull' })
+    ).toBe('cable-rope-face-pulls');
+  });
+
+  it('falls back to the slugified name when there is no slug', () => {
+    expect(resolveExercise3DMotionId({ id: 'custom:2', name: 'Barbell Bench Press' })).toBe(
+      'barbell-bench-press'
+    );
+  });
+
+  it('never treats object prototype names as mapped clips', () => {
+    expect(resolveExercise3DMotionId({ id: 'constructor', name: 'toString' })).toBeNull();
+  });
+});
+
 describe('mapMotionMuscleToAnatomyKeys', () => {
   it('maps 3D catalog muscle labels to FitWizard anatomy keys', () => {
     expect(mapMotionMuscleToAnatomyKeys('Quads')).toEqual(['quads']);

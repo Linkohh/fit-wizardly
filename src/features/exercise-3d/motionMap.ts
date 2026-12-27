@@ -1,4 +1,5 @@
-import type { ExerciseLibraryRecord } from '@/features/exercise-library/types';
+import { slugify } from '@/features/exercise-library/utils';
+import { movementId } from '@/lib/equipmentRules';
 
 /**
  * Hand-reviewed mapping from FitWizard exercise `id` or `slug` to pinned
@@ -58,6 +59,7 @@ export const EXERCISE_3D_MOTION_MAP: Readonly<Record<string, string>> = {
   'wger:1551': 'push-up',
   'wger:1964': 'wide-push-up',
   'wger:386': 'diamond-push-ups',
+  'wger:1218': 'bodyweight-knee-push-ups',
   'wger:194': 'parallel-bar-dips',
 
   // Vertical press & shoulder staples
@@ -142,11 +144,93 @@ export const EXERCISE_3D_MOTION_MAP: Readonly<Record<string, string>> = {
   'bird-dog': 'bird-dog',
   'hollow-body-hold': 'hollow-body-hold',
   'pallof-press': 'pallof-press',
+
+  // Movement families from `src/lib/equipmentRules.ts` (plan & logger exercises).
+  // Only families with a clip of the same movement and equipment are listed.
+  incline_bench: 'barbell-incline-bench-press',
+  close_grip_barbell_bench_press: 'barbell-close-grip-bench-press',
+  incline_dumbbell_press: 'dumbbell-incline-bench-press',
+  dumbbell_bench_press_with_neutral_grip: 'neutral-grip-dumbbell-bench-press',
+  smith_machine_bench_press: 'smith-machine-bench-press',
+  machine_bench_press: 'machine-chest-press',
+  incline_push_up: 'incline-push-up',
+  decline_push_up: 'decline-push-up',
+  barbell_row: 'barbell-bent-over-row',
+  barbell_rear_delt_row: 'barbell-rear-delt-row',
+  dumbbell_row: 'dumbbell-single-arm-row',
+  bent_over_two_dumbbell_row: 'dumbbell-row-bilateral',
+  seated_cable_row: 'machine-seated-cable-row',
+  face_pull: 'cable-rope-face-pulls',
+  lat_pulldown: 'lat-pulldown',
+  pull_up: 'pull-ups',
+  chinup: 'chin-ups',
+  overhead_press: 'barbell-overhead-press',
+  dumbbell_shoulder_press: 'standing-dumbbell-overhead-press',
+  pike_pushup: 'pike-push-up',
+  leg_press: 'machine-leg-press',
+  smith_machine_squat: 'smith-machine-squat',
+  squat: 'barbell-squat',
+  front_squat: 'front-squat',
+  bodyweight_squat: 'bodyweight-squat',
+  cossack_squat: 'cossack-squat',
+  squat_jump: 'jump-squats',
+  goblet_squat: 'dumbbell-goblet-squat',
+  deadlift: 'barbell-deadlift',
+  romanian_deadlift: 'barbell-romanian-deadlift',
+  hip_thrust: 'barbell-hip-thrust',
+  barbell_glute_bridge: 'barbell-glute-bridge',
+  kettlebell_swing: 'kettlebell-swing',
+  single_leg_rdl: 'single-leg-dumbbell-romanian-deadlift',
+  glute_bridge: 'glute-bridge',
+  band_good_morning: 'band-good-morning',
+  walking_lunge: 'walking-lunge',
+  bulgarian_split_squat: 'bulgarian-split-squat',
+  farmers_carry: 'dumbbell-farmer-carry',
+  russian_twist_basic: 'bodyweight-russian-twist',
+  bicycle_crunch: 'bicycle-crunches',
+  plank: 'front-plank-on-elbows',
+  crunch: 'crunches',
+  dead_bug: 'dead-bug',
+  bird_dog_basic: 'bird-dog',
+  hollow_body_hold: 'hollow-body-hold',
+  barbell_curl: 'barbell-curl',
+  barbell_shrug: 'barbell-shrug',
+  dumbbell_curl: 'dumbbell-curl',
+  hammer_curl: 'dumbbell-hammer-curl',
+  lateral_raise: 'dumbbell-lateral-raise',
+  tricep_pushdown: 'cable-bar-pushdown',
+  cable_crunch: 'kneeling-cable-crunch',
+  hanging_leg_raise: 'hanging-leg-raise',
+  seated_leg_curl: 'seated-leg-curl',
+  leg_curl: 'lying-leg-curl',
+  leg_extensions: 'machine-leg-extension',
+  seated_calf_raise: 'seated-calf-raise',
+  butterfly: 'machine-pec-fly',
+  clamshells: 'banded-clamshell',
 };
 
+/** The parts of a library record or a plan exercise that identify its movement. */
+export interface Exercise3DRef {
+  id: string;
+  name?: string;
+  slug?: string;
+  canonicalId?: string;
+}
+
+function lookup(key: string): string | null {
+  return Object.prototype.hasOwnProperty.call(EXERCISE_3D_MOTION_MAP, key)
+    ? EXERCISE_3D_MOTION_MAP[key]
+    : null;
+}
+
+/** Resolves by exercise `id`, then movement family, then slug or slugified name. */
 export function resolveExercise3DMotionId(
-  exercise: Pick<ExerciseLibraryRecord, 'id' | 'slug'> | null | undefined
+  exercise: Exercise3DRef | null | undefined
 ): string | null {
   if (!exercise) return null;
-  return EXERCISE_3D_MOTION_MAP[exercise.id] ?? EXERCISE_3D_MOTION_MAP[exercise.slug] ?? null;
+  return (
+    lookup(exercise.id) ??
+    lookup(movementId(exercise)) ??
+    lookup(exercise.slug ?? slugify(exercise.name ?? ''))
+  );
 }

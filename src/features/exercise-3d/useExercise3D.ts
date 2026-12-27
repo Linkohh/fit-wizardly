@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { ExerciseLibraryRecord } from '@/features/exercise-library/types';
 import { getExercise3DBaseUrl, isExercise3DEnabled } from '@/lib/featureFlags';
 import {
   getPinnedMotionExercise,
   loadMotionCatalog,
   type MotionExercise,
 } from './motionCatalog';
-import { resolveExercise3DMotionId } from './motionMap';
+import { resolveExercise3DMotionId, type Exercise3DRef } from './motionMap';
 import { isWebGLSupported } from './webgl';
 
 export type Exercise3DAvailability =
@@ -38,7 +37,7 @@ const UNAVAILABLE: Exercise3DAvailability = {
  * user explicitly opens the 3D tab (or for unbundled experimental motion IDs).
  */
 export function useExercise3D(
-  exercise: Pick<ExerciseLibraryRecord, 'id' | 'slug'> | null
+  exercise: Exercise3DRef | null
 ): Exercise3DAvailability {
   const enabled = isExercise3DEnabled();
   const baseUrl = enabled ? getExercise3DBaseUrl() : null;

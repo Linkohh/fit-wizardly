@@ -1,10 +1,17 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
 import { EXERCISE_DATABASE } from '@/test/fixtures/exercises';
 import type { WorkoutDay } from '@/types/fitness';
+import { resetWebGLSupportCacheForTests } from '@/features/exercise-3d/webgl';
 import { WorkoutDayCard } from './WorkoutDayCard';
+
+vi.mock('@/features/exercise-3d/components/Exercise3DViewer', () => ({
+  default: (props: { motion: { id: string }; initialMistakeId?: string | null }) => (
+    <div data-testid="viewer">{props.motion.id}|{props.initialMistakeId ?? 'none'}</div>
+  ),
+}));
 
 const bench = EXERCISE_DATABASE.find((exercise) => exercise.id === 'barbell_bench_press');
 
@@ -32,5 +39,41 @@ describe('WorkoutDayCard', () => {
     expect(screen.getByText('RIR 2')).toBeInTheDocument();
     expect(screen.getByText('90s rest')).toBeInTheDocument();
     expect(container.textContent ?? '').not.toMatch(/\{\{/);
+  });
+});
+
+describe('WorkoutDayCard 3D form guide', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    resetWebGLSupportCacheForTests();
+  });
+
+  const renderCard = () =>
+    render(<WorkoutDayCard day={buildDay()} planId="plan_test" onSwap={vi.fn()} />, { wrapper: MemoryRouter });
+
+  function enable3d() {
+    vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.test/v2');
+    resetWebGLSupportCacheForTests(true);
+  }
+
+  it('shows nothing 3D while the feature is off', () => {
+    renderCard();
+    expect(screen.queryByRole('button', { name: '3D Form' })).not.toBeInTheDocument();
+  });
+
+  it('opens the guide from the 3D Form button', async () => {
+    enable3d();
+    renderCard();
+    fireEvent.click(screen.getByRole('button', { name: '3D Form' }));
+    expect(await screen.findByTestId('viewer')).toHaveTextContent('barbell-bench-press|none');
+  });
+
+  it('opens the guide on a mistake chosen under Tips, even without coaching cues', async () => {
+    enable3d();
+    renderCard();
+    fireEvent.click(screen.getByRole('button', { name: 'Tips' }));
+    fireEvent.click(screen.getAllByRole('button', { name: /^Avoid: / })[0]);
+    expect((await screen.findByTestId('viewer')).textContent).toMatch(/^barbell-bench-press\|(?!none)/);
   });
 });

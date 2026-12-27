@@ -1,9 +1,16 @@
 import { useSyncExternalStore } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SetLog } from '@/types/fitness';
+import { resetWebGLSupportCacheForTests } from '@/features/exercise-3d/webgl';
 import { WorkoutLogger } from '../WorkoutLogger';
+
+vi.mock('@/features/exercise-3d/components/Exercise3DViewer', () => ({
+    default: (props: { motion: { id: string }; initialMistakeId?: string | null }) => (
+        <div data-testid="viewer">{props.motion.id}|{props.initialMistakeId ?? 'none'}</div>
+    ),
+}));
 
 /**
  * Real SetLogger rows inside WorkoutLogger, with a small stateful stand-in for the plan
@@ -48,7 +55,7 @@ const planFixture = {
             dayIndex: 0,
             name: 'Upper A',
             exercises: [
-                { exercise: { name: 'Bench Press' }, reps: '8-12', rir: 2, restSeconds: 90 },
+                { exercise: { id: 'barbell-bench-press', name: 'Bench Press' }, reps: '8-12', rir: 2, restSeconds: 90 },
                 { exercise: { name: 'Barbell Row' }, reps: '8-12', rir: 2, restSeconds: 90 },
             ],
         },
@@ -227,5 +234,37 @@ describe('WorkoutLogger across exercises', () => {
         renderLogger();
 
         expect(screen.getByRole('button', { name: 'Finish workout' })).toBeEnabled();
+    });
+});
+
+describe('WorkoutLogger 3D form guide', () => {
+    beforeEach(() => store.set(freshWorkout()));
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        resetWebGLSupportCacheForTests();
+    });
+
+    function enable3d() {
+        vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
+        vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.test/v2');
+        resetWebGLSupportCacheForTests(true);
+    }
+
+    it('adds nothing while the feature is off', () => {
+        renderLogger();
+        expect(screen.queryByRole('button', { name: /3d form/i })).not.toBeInTheDocument();
+        expect(screen.queryByText(/common mistakes/i)).not.toBeInTheDocument();
+    });
+
+    it('opens the guide from the 3D Form button and from a mistake chip', async () => {
+        enable3d();
+        renderLogger();
+        fireEvent.click(screen.getByRole('button', { name: /form3d|3D Form/ }));
+        expect(await screen.findByTestId('viewer')).toHaveTextContent('barbell-bench-press|none');
+        fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+        fireEvent.click(screen.getByRole('button', { name: /formCues|common mistakes/i }));
+        fireEvent.click(screen.getAllByRole('button', { name: /avoidMistake|^Avoid: / })[0]);
+        expect((await screen.findByTestId('viewer')).textContent).toMatch(/^barbell-bench-press\|(?!none)/);
     });
 });
