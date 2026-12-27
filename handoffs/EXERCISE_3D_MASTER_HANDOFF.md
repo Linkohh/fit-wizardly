@@ -212,10 +212,10 @@ If running multiple AI agents simultaneously on separate `git worktree` branches
 
 **Stage 6 build notes (2026-12-27):**
 - `R-27` is **not done**: `vercel.json` needs the real asset origin (see `docs/SECURITY.md` → *3D guide file host*). Until then a deployed build with the flag on is blocked by the CSP.
-- `R-26`: `npm run export:3d-assets` refuses any source commit except `f28f0b3`. The local clone in `/tmp/talktofit-3d-exercises` is at `af19398`, so no publishable bundle exists yet. A trial on `af19398` data measured 124 MB raw / 67 MB gzip, 1,150 files (above the 95 / 55 MB estimate).
+- `R-26`: the publishable bundle is built in `dist-3d-assets/` (git-ignored) from `f28f0b3`: 1,153 files, 124 MB raw / 66 MB gzip, largest 1.2 MB (above the 95 / 55 MB estimate). All 528 clips (264 × 2 body models) loaded through the vendored player from the bundle. Rebuild with `npm run export:3d-assets -- /path/to/clone-at-f28f0b3`; `/tmp/talktofit-3d-exercises` is a different commit (`af19398`) and is refused.
 - `_headers` is written to the root of `dist-3d-assets/` (Cloudflare Pages reads it there), not inside `v2-f28f0b3/`.
 - The export omits `catalog.json`: every mapped clip is in the bundled manifest.
-- The manifest and motion map were built from `af19398` data. The 84 original clips' metadata and the list of 680 clip ids are unchanged, but re-run `build:3d-manifest` against `f28f0b3` before release.
+- Checked against `f28f0b3`: the bundled manifest is byte-identical, all 264 clips use the same rig and equipment as the `af19398` data, and the 680 clip ids match the test fixture.
 - Legal text names **Cloudflare** as the host; change it in all four locales, `docs/privacy-policy.md` and `DATA_INVENTORY.md` if another host is used.
 - Still open from Stage 4: plan and logger show the download notice after the sheet opens, not before the tap.
 
