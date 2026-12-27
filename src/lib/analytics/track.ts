@@ -91,7 +91,7 @@ export function sanitizeProps(props: Record<string, unknown> | undefined): Analy
  * listed here: that fails safe.
  */
 export const KNOWN_PATH_SEGMENTS: ReadonlySet<string> = new Set([
-  'about', 'analytics', 'challenges', 'circles', 'clients', 'exercises', 'feed', 'guide',
+  'about', 'analytics', 'challenges', 'circles', 'clients', 'credits', 'exercises', 'feed', 'guide',
   'history', 'join', 'leaderboard', 'legal', 'mcl', 'members', 'nutrition', 'onboarding',
   'plan', 'profile', 'revenue', 'settings', 'templates', 'wizard', 'workout',
 ]);

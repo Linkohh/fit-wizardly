@@ -43,6 +43,8 @@ Read this first. Sections 1–4.5 are kept as the original plan and history; whe
 
 Fixed during the audit: unfold/rotate reset the guide (sheet and library modal); 3D view only 164px tall on a landscape phone; 8px frame slider; phone sheet had no close button; close button and title styling now match the library modal; the guide and exercise detail window were dark in light mode and now follow the theme (video players and the muscle-map art stay dark); **CI Android builds did not receive the 3D variables**.
 
+**Credits moved (Lincoln, 2026-12-27; replaces the placement in `R-12` and `R-18`):** no source or license text shows in the exercise detail window or the 3D sheet. It all lives at **`/legal/credits`** (linked from the Legal page): 3D model licences, demo video licences, and per-exercise source, authors, license, photo and video credits. Demo privacy notices stay for screen readers only; the 3D tab in the library now uses the same one-time download notice as `/plan` and `/workout`. Include the placement in the legal review.
+
 ### 0.3 Rollout checklist
 
 - [ ] Push `feature/3d-exercise-player`; merge into `preview_b` (merged cleanly on 2026-12-27; re-run `npm run test:run` after merging, `preview_b` had 5 newer commits).

@@ -26,6 +26,16 @@ async function skipOnboarding(page: Page) {
   await expect(page).not.toHaveURL(/\/onboarding$/);
 }
 
+/** Opens the 3D tab, accepting the one-time download notice if it shows. */
+async function choose3d(page: Page) {
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: '3D', exact: true }).click();
+  const show = dialog.getByRole('button', { name: 'Show 3D guide' });
+  const viewer = page.getByTestId('exercise-3d-viewer');
+  await expect(show.or(viewer)).toBeVisible();
+  if (await show.isVisible()) await show.click();
+}
+
 async function openLibraryGuide(page: Page) {
   await page.goto('/exercises');
   const filter = page.getByRole('button', { name: '3D guides' });
@@ -80,6 +90,9 @@ test('library: nothing loads before 3D, then every control works', async ({ page
   expect(requests).toEqual([]);
 
   await dialog.getByRole('button', { name: '3D', exact: true }).click();
+  await expect(dialog).toContainText('receives your IP address');
+  expect(requests).toEqual([]);
+  await dialog.getByRole('button', { name: 'Show 3D guide' }).click();
   const viewer = page.getByTestId('exercise-3d-viewer');
   await expect(viewer.locator('canvas')).toBeVisible();
   await expect.poll(() => requests.some((url) => url.endsWith('-female.bin'))).toBe(true);
@@ -113,7 +126,7 @@ test('library: nothing loads before 3D, then every control works', async ({ page
   await viewer.getByRole('button', { name: 'Male', exact: true }).click();
   await page.reload();
   const again = await openLibraryGuide(page);
-  await again.getByRole('button', { name: '3D', exact: true }).click();
+  await choose3d(page);
   await expect(
     page.getByTestId('exercise-3d-viewer').getByRole('button', { name: 'Male', exact: true })
   ).toHaveAttribute('aria-pressed', 'true');
@@ -152,7 +165,7 @@ test('falls back cleanly when the file host is down', async ({ page }) => {
   await page.route(`https://${HOST}/**`, (route) => route.fulfill({ status: 503, body: 'down' }));
   await skipOnboarding(page);
   const dialog = await openLibraryGuide(page);
-  await dialog.getByRole('button', { name: '3D', exact: true }).click();
+  await choose3d(page);
   await expect(page.getByTestId('exercise-3d-viewer')).toBeHidden();
   await expect(dialog.getByRole('button', { name: '3D', exact: true })).toBeHidden();
   await expect(dialog.getByRole('heading', { name: 'How to perform' })).toBeVisible();
@@ -204,9 +217,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
       return results.violations.flatMap((v) => v.nodes.map((n) => `${n.target.join(' ')}: ${n.any[0]?.message}`));
     };
     expect(await scan()).toEqual([]);
-    await dialog.getByRole('button', { name: '3D', exact: true }).click();
+    await choose3d(page);
     await expect(page.getByTestId('exercise-3d-viewer').locator('canvas')).toBeVisible();
     expect(await scan()).toEqual([]);
+    await expect(dialog).not.toContainText('Source and license');
 
     // Light theme means a light window, dark means dark.
     const lightness = await dialog.evaluate((node) => {
@@ -216,3 +230,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(lightness > 128).toBe(colorScheme === 'light');
   });
 }
+
+test('sources and licenses live on the credits page under Legal', async ({ page }) => {
+  await skipOnboarding(page);
+  await page.goto('/legal');
+  await page.getByRole('link', { name: 'Exercise credits' }).click();
+  await expect(page.getByText(/Mustafa Cihat Aykaş/)).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search exercises' }).fill('arnold');
+  await page.getByRole('button', { name: /Arnold/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Source and license' })).toBeVisible();
+});

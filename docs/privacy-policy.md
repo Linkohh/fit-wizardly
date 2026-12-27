@@ -243,7 +243,7 @@ When using FitWizard, you must not engage in any of the following activities.
 
 You may use FitWizard for personal, noncommercial purposes. Exercise and food information from wger and Open Food Facts remains subject to the respective providers’ licenses. We cannot guarantee the accuracy or completeness of third-party content.
 
-CrossFitOS and wger provide optional exercise demonstrations. Each demonstration identifies its source and the applicable CC BY-SA 4.0 license.
+CrossFitOS and wger provide optional exercise demonstrations. Sources and licenses for exercise text, photos, demonstrations and 3D guides are listed on the Exercise credits page. Demonstrations are shared under CC BY-SA 4.0.
 
 3D exercise guides use a player, movements and body models © 2026 Mustafa Cihat Aykaş, and gym equipment models © 2026 devteamdrew (gym3d), each under the MIT License. The TalktoFit name and logo are not part of that license and are not used.
 

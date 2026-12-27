@@ -677,7 +677,7 @@
         },
         "terms": {
             "licence": {
-                "demos": "As demonstrações opcionais são do CrossFitOS e do wger. Consulte a fonte e a licença CC BY-SA 4.0 em cada demonstração.",
+                "demos": "As demonstrações opcionais são do CrossFitOS e do wger. As fontes e licenças dos textos, fotos, demonstrações e guias 3D estão na página Créditos dos exercícios. As demonstrações são partilhadas sob CC BY-SA 4.0.",
                 "exercise3d": "Os guias de exercícios em 3D usam um reprodutor, movimentos e modelos corporais © 2026 Mustafa Cihat Aykaş e modelos de equipamentos © 2026 devteamdrew (gym3d), todos sob a licença MIT. O nome e o logotipo da TalktoFit não fazem parte dessa licença e não são usados.",
                 "title": "Licença e conteúdo de terceiros",
                 "p1": "Você pode usar o FitWizard para fins pessoais e não comerciais. Informações de exercícios e alimentos do wger e do Open Food Facts seguem as licenças desses provedores. Não garantimos a exatidão ou integridade de conteúdo de terceiros."
@@ -1275,5 +1275,15 @@
             "sitting-too-high": "Sentado alto demais",
             "back-leaves-the-wall": "As costas saem da parede"
         }
+    },
+    "credits_page": {
+        "title": "Créditos dos exercícios",
+        "intro": "Fontes, autores e licenças dos textos, fotos, demonstrações e guias 3D dos exercícios.",
+        "models_title": "Guias 3D",
+        "demos_title": "Vídeos de demonstração",
+        "demos_text": "Os vídeos vêm do CrossFitOS e do wger e são partilhados sob CC BY-SA 4.0.",
+        "exercises_title": "Exercícios",
+        "search": "Buscar exercícios",
+        "no_results": "Nenhum exercício corresponde."
     }
 }

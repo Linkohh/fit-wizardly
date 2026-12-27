@@ -830,7 +830,7 @@
         },
         "terms": {
             "licence": {
-                "demos": "Optionale Demos stammen von CrossFitOS und wger. Quelle und Lizenz CC BY-SA 4.0 findest du bei jeder Demo.",
+                "demos": "Optionale Demos stammen von CrossFitOS und wger. Quellen und Lizenzen für Übungstexte, Fotos, Demonstrationen und 3D-Anleitungen stehen auf der Seite Übungsnachweise. Die Demonstrationen stehen unter CC BY-SA 4.0.",
                 "exercise3d": "Die 3D-Übungsanleitungen nutzen Player, Bewegungen und Körpermodelle © 2026 Mustafa Cihat Aykaş sowie Gerätemodelle © 2026 devteamdrew (gym3d), jeweils unter der MIT-Lizenz. Name und Logo von TalktoFit sind nicht Teil dieser Lizenz und werden nicht verwendet.",
                 "title": "Lizenz und Inhalte Dritter",
                 "p1": "Du darfst FitWizard für persönliche, nicht kommerzielle Zwecke nutzen. Übungs- und Lebensmittelinformationen von wger und Open Food Facts unterliegen den Lizenzen dieser Anbieter. Für Richtigkeit und Vollständigkeit von Inhalten Dritter können wir nicht garantieren."
@@ -1275,5 +1275,15 @@
             "sitting-too-high": "Zu hoch gesessen",
             "back-leaves-the-wall": "Rücken löst sich von der Wand"
         }
+    },
+    "credits_page": {
+        "title": "Übungsnachweise",
+        "intro": "Quellen, Autoren und Lizenzen für Übungstexte, Fotos, Demonstrationen und 3D-Anleitungen.",
+        "models_title": "3D-Anleitungen",
+        "demos_title": "Demonstrationsvideos",
+        "demos_text": "Die Videos stammen von CrossFitOS und wger und stehen unter CC BY-SA 4.0.",
+        "exercises_title": "Übungen",
+        "search": "Übungen suchen",
+        "no_results": "Keine passende Übung."
     }
 }

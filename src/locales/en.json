@@ -1195,7 +1195,7 @@
             "licence": {
                 "title": "License and third-party content",
                 "p1": "You may use FitWizard for personal, noncommercial purposes. Exercise and food information from wger and Open Food Facts remains subject to the respective providers’ licenses. We cannot guarantee the accuracy or completeness of third-party content.",
-                "demos": "CrossFitOS and wger provide optional exercise demonstrations. Each demonstration identifies its source and the applicable CC BY-SA 4.0 license.",
+                "demos": "CrossFitOS and wger provide optional exercise demonstrations. Sources and licenses for exercise text, photos, demonstrations and 3D guides are listed on the Exercise credits page. Demonstrations are shared under CC BY-SA 4.0.",
                 "exercise3d": "3D exercise guides use a player, movements and body models © 2026 Mustafa Cihat Aykaş, and gym equipment models © 2026 devteamdrew (gym3d), each under the MIT License. The TalktoFit name and logo are not part of that license and are not used."
             },
             "warranty": {
@@ -1719,5 +1719,15 @@
             "sitting-too-high": "Sitting too high",
             "back-leaves-the-wall": "Back leaves the wall"
         }
+    },
+    "credits_page": {
+        "title": "Exercise credits",
+        "intro": "Sources, authors and licenses for the exercise text, photos, demonstrations and 3D guides.",
+        "models_title": "3D guides",
+        "demos_title": "Demonstration videos",
+        "demos_text": "Videos come from CrossFitOS and wger and are shared under CC BY-SA 4.0.",
+        "exercises_title": "Exercises",
+        "search": "Search exercises",
+        "no_results": "No matching exercise."
     }
 }

@@ -76,13 +76,13 @@ describe('Exercise3DSheet', () => {
     expect(await screen.findByTestId('viewer')).toHaveTextContent('flare');
   });
 
-  it('opens the viewer on the chosen mistake, with credits and the download notice', async () => {
+  it('opens the viewer on the chosen mistake, without inline credits', async () => {
     render(<Exercise3DSheet target={{ exercise: bench, mistakeId: 'flare' }} onClose={vi.fn()} />);
     showGuide();
     expect(await screen.findByTestId('viewer')).toHaveTextContent('barbell-bench-press|flare');
     expect(screen.getByRole('dialog', { name: 'Bench Press' })).toBeInTheDocument();
-    expect(screen.getByText(/Mustafa Cihat Aykaş/)).toBeInTheDocument();
-    expect(screen.getByText(/receives your IP address/)).toBeInTheDocument();
+    expect(screen.queryByText(/Mustafa Cihat Aykaş/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/receives your IP address/)).not.toBeInTheDocument();
   });
 
   it('says so when the viewer cannot load', async () => {

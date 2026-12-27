@@ -3,12 +3,11 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
-import { Button } from '@/components/ui/button';
 import { useViewportTier } from '@/hooks/use-mobile';
 import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { getAvailableExercise3D } from '../availability';
 import type { Exercise3DRef } from '../motionMap';
-import { acceptExercise3DNotice, hasAcceptedExercise3DNotice } from '../noticeConsent';
+import { Exercise3DNoticeGate } from './Exercise3DNoticeGate';
 
 const LazyExercise3DViewer = lazy(() => import('./Exercise3DViewer'));
 
@@ -28,7 +27,6 @@ const surfaceClassName =
 function SheetBody({ target, title }: { target: Exercise3DTarget; title: string }) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
-  const [accepted, setAccepted] = useState(hasAcceptedExercise3DNotice);
   const available = getAvailableExercise3D(target.exercise);
   const message = (text: string) => (
     <div role="status" className="flex min-h-40 items-center justify-center px-4 text-center text-sm text-foreground/80">
@@ -40,44 +38,20 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
     <>
       {!available || failed ? (
         message(t('exerciseGuide.viewer3dFailed'))
-      ) : !accepted ? (
-        // Nothing is downloaded until this button is pressed.
-        <div className="flex min-h-40 flex-col items-center justify-center gap-4 px-6 text-center">
-          <p className="text-sm leading-relaxed text-foreground/80">{t('exerciseGuide.notice3d')}</p>
-          <Button
-            type="button"
-            // Fixed violet: the dark theme's primary is too light for white text.
-            className="bg-violet-700 text-white hover:bg-violet-600"
-            onClick={() => {
-              acceptExercise3DNotice();
-              setAccepted(true);
-            }}
-          >
-            {t('exerciseGuide.load3d')}
-          </Button>
-        </div>
       ) : (
-        <Suspense fallback={message(t('exerciseGuide.loading3d'))}>
-          <LazyExercise3DViewer
-            motion={available.motion}
-            baseUrl={available.baseUrl}
-            exerciseName={title}
-            heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)]"
-            initialMistakeId={target.mistakeId}
-            onUnavailable={() => setFailed(true)}
-          />
-        </Suspense>
+        <Exercise3DNoticeGate>
+          <Suspense fallback={message(t('exerciseGuide.loading3d'))}>
+            <LazyExercise3DViewer
+              motion={available.motion}
+              baseUrl={available.baseUrl}
+              exerciseName={title}
+              heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)]"
+              initialMistakeId={target.mistakeId}
+              onUnavailable={() => setFailed(true)}
+            />
+          </Suspense>
+        </Exercise3DNoticeGate>
       )}
-      <div className="space-y-1 p-4 text-xs leading-relaxed text-muted-foreground">
-        {accepted ? <p>{t('exerciseGuide.notice3d')}</p> : null}
-        <p>
-          {t('exerciseGuide.credits3d')}
-          {' · '}
-          <a className="underline" href="https://opensource.org/licenses/MIT" target="_blank" rel="noreferrer">
-            MIT
-          </a>
-        </p>
-      </div>
     </>
   );
 }
