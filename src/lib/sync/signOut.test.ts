@@ -5,7 +5,7 @@ const calls: string[] = [];
 const mocks = vi.hoisted(() => ({
   configured: true,
   pending: 0,
-  syncAll: vi.fn(),
+  syncAccount: vi.fn(),
   signOut: vi.fn(),
   clearLocalUserData: vi.fn(),
   stopSync: vi.fn(),
@@ -19,9 +19,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/healthConsent', () => ({ confirmHealthSyncConsent: mocks.consented }));
 
 vi.mock('@/lib/supabase', () => ({ isSupabaseConfigured: () => mocks.configured }));
-vi.mock('@/lib/sync/engine', () => ({ syncAll: mocks.syncAll, waitForRunningSync: mocks.waitForRunningSync }));
-vi.mock('@/lib/sync/outbox', () => ({ loadOutbox: async () => undefined, countPendingChanges: () => mocks.pending }));
-vi.mock('@/lib/sync/triggers', () => ({ stopSync: mocks.stopSync }));
+vi.mock('@/lib/sync/engine', () => ({ countNotBackedUp: async () => mocks.pending, waitForRunningSync: mocks.waitForRunningSync }));
+vi.mock('@/lib/sync/triggers', () => ({
+  stopSync: mocks.stopSync,
+  syncAccount: mocks.syncAccount,
+  isFirstUploadPending: async () => false,
+}));
 vi.mock('@/lib/storage/clearLocalUserData', () => ({ clearLocalUserData: mocks.clearLocalUserData }));
 vi.mock('@/stores/authStore', () => ({ useAuthStore: { getState: () => ({ signOut: mocks.signOut }) } }));
 vi.mock('sonner', () => ({ toast: { success: mocks.toastSuccess } }));
@@ -36,7 +39,7 @@ describe('safe sign-out', () => {
     calls.length = 0;
     mocks.configured = true;
     mocks.pending = 0;
-    mocks.syncAll.mockReset().mockImplementation(async () => calls.push('sync'));
+    mocks.syncAccount.mockReset().mockImplementation(async () => calls.push('sync'));
     mocks.signOut.mockReset().mockImplementation(async () => calls.push('signOut'));
     mocks.clearLocalUserData.mockReset().mockImplementation(async () => calls.push('erase'));
     mocks.stopSync.mockReset().mockImplementation(() => calls.push('stopSync'));
@@ -50,14 +53,14 @@ describe('safe sign-out', () => {
   it('syncs one last time and reports unsent changes', async () => {
     mocks.pending = 3;
     await expect(prepareSignOut('user-1')).resolves.toEqual({ pending: 3 });
-    expect(mocks.syncAll).toHaveBeenCalledWith('user-1');
+    expect(mocks.syncAccount).toHaveBeenCalledWith('user-1');
   });
 
   it("doesn't upload on sign-out when consent was withdrawn elsewhere", async () => {
     mocks.consented.mockResolvedValueOnce(false);
     mocks.pending = 2;
     await expect(prepareSignOut('user-1')).resolves.toEqual({ pending: 2 });
-    expect(mocks.syncAll).not.toHaveBeenCalled();
+    expect(mocks.syncAccount).not.toHaveBeenCalled();
   });
 
   it('also sends and counts queued exercise-favourite changes', async () => {
@@ -71,7 +74,7 @@ describe('safe sign-out', () => {
     Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
     mocks.pending = 2;
     await expect(prepareSignOut('user-1')).resolves.toEqual({ pending: 2 });
-    expect(mocks.syncAll).not.toHaveBeenCalled();
+    expect(mocks.syncAccount).not.toHaveBeenCalled();
   });
 
   it('stops sync before signing out and erasing, so the erase is never pushed', async () => {

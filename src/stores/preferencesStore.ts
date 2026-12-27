@@ -5,8 +5,10 @@ import { useAuthStore } from '@/stores/authStore';
 import type {
   ExerciseCollection,
   ExerciseSettings,
+  UserExercisePreferences,
 } from '@/types/supabase';
 import { normalizeSettings, DEFAULT_EXERCISE_SETTINGS } from '@/lib/preferences/preferencesMigrations';
+import { applyQueuedChanges } from '@/lib/preferences/preferencesMerge';
 import { createQueuedAction, type QueuedAction } from '@/lib/preferences/preferencesSyncQueue';
 import {
   loadPreferencesRecord,
@@ -60,6 +62,22 @@ function createCloudSnapshot(state: PreferencesState): PreferencesCloudSnapshot 
     recentlyViewed: state.recentlyViewed,
   };
 }
+
+/** The account's saved copy, with old or missing settings filled in. */
+function readCloudRow(row: UserExercisePreferences) {
+  const { settings, shouldPersistNormalization } = normalizeSettings((row.settings as ExerciseSettings | null) ?? null);
+  const cloud: PreferencesCloudSnapshot = {
+    favorites: row.favorites || [],
+    collections: parseCollections(row.collections),
+    filterPresets: parseFilterPresets(row.filter_presets),
+    settings,
+    recentlyViewed: row.recently_viewed || [],
+  };
+  return { cloud, shouldPersistNormalization };
+}
+
+/** The upload in progress, if any. A second one waits, so an older copy can't land last. */
+let uploading: Promise<void> | null = null;
 
 function createCollectionRecord(name: string, color?: string): ExerciseCollection {
   return {
@@ -199,35 +217,53 @@ export const usePreferencesStore = create<PreferencesState>()(
       },
       _clearQueue: () => set({ offlineQueue: [] }),
       syncToCloud: async () => {
-        if (!isSupabaseConfigured()) {
-          return;
-        }
+        const upload = async () => {
+          if (!isSupabaseConfigured()) {
+            return;
+          }
 
-        const user = useAuthStore.getState().user;
-        if (!user) {
-          return;
-        }
+          const user = useAuthStore.getState().user;
+          if (!user) {
+            return;
+          }
 
-        set({ isSyncing: true });
+          set({ isSyncing: true });
 
-        // Only the changes captured in this snapshot are acknowledged by a
-        // successful sync. Anything queued while the request is in flight stays
-        // queued so the next sync uploads it.
-        const snapshot = createCloudSnapshot(get());
-        const syncedIds = new Set(get().offlineQueue.map((action) => action.id));
+          // Only the changes captured in this snapshot are acknowledged by a
+          // successful sync. Anything queued while the request is in flight stays
+          // queued so the next sync uploads it.
+          const device = createCloudSnapshot(get());
+          const queue = get().offlineQueue;
+          const syncedIds = new Set(queue.map((action) => action.id));
+          const isSameUser = () => useAuthStore.getState().user?.id === user.id;
 
-        try {
-          await syncPreferencesRecord(user.id, snapshot);
-          if (useAuthStore.getState().user?.id !== user.id) return;
-          set((state) => ({
-            lastSyncedAt: new Date().toISOString(),
-            offlineQueue: state.offlineQueue.filter((action) => !syncedIds.has(action.id)),
-          }));
-        } catch (error) {
-          console.error('Failed to sync preferences:', error);
-        } finally {
-          set({ isSyncing: false });
-        }
+          try {
+            // The row is saved whole, so start from what the account has now. Uploading
+            // this device's copy as it is would undo changes made on another device.
+            const row = await loadPreferencesRecord(user.id);
+            if (!isSameUser()) return;
+            const merged = row ? applyQueuedChanges(readCloudRow(row).cloud, queue, device) : device;
+            await syncPreferencesRecord(user.id, merged);
+            if (!isSameUser()) return;
+            set((state) => {
+              const unsent = state.offlineQueue.filter((action) => !syncedIds.has(action.id));
+              return {
+                ...applyQueuedChanges(merged, unsent, createCloudSnapshot(state)),
+                lastSyncedAt: new Date().toISOString(),
+                offlineQueue: unsent,
+              };
+            });
+          } catch (error) {
+            console.error('Failed to sync preferences:', error);
+          } finally {
+            set({ isSyncing: false });
+          }
+        };
+
+        const current = uploading ? uploading.then(upload) : upload();
+        uploading = current;
+        await current;
+        if (uploading === current) uploading = null;
       },
       loadFromCloud: async () => {
         if (!isSupabaseConfigured()) {
@@ -240,6 +276,7 @@ export const usePreferencesStore = create<PreferencesState>()(
         }
 
         set({ isSyncing: true });
+        const syncedBefore = get().lastSyncedAt;
 
         try {
           const data = await loadPreferencesRecord(user.id);
@@ -248,24 +285,20 @@ export const usePreferencesStore = create<PreferencesState>()(
           if (!data || useAuthStore.getState().user?.id !== user.id) {
             return;
           }
+          // An upload finished in the meantime. It started from the account's copy too,
+          // so the device is already newer than this response.
+          if (get().lastSyncedAt !== syncedBefore) {
+            return;
+          }
 
-          const cloudSettings = (data.settings as ExerciseSettings | null) ?? null;
-          const {
-            settings: normalizedSettings,
-            shouldPersistNormalization,
-          } = normalizeSettings(cloudSettings);
-
-          set({
-            favorites: data.favorites || [],
-            collections: parseCollections(data.collections),
-            filterPresets: parseFilterPresets(data.filter_presets),
-            settings: normalizedSettings,
-            recentlyViewed: data.recently_viewed || [],
-            lastSyncedAt: data.updated_at,
-          });
+          const { cloud, shouldPersistNormalization } = readCloudRow(data);
+          // Changes that haven't been uploaded yet (made offline, or while this was
+          // loading) stay, on top of the account's copy.
+          const merged = applyQueuedChanges(cloud, get().offlineQueue, createCloudSnapshot(get()));
+          set({ ...merged, lastSyncedAt: data.updated_at });
 
           if (shouldPersistNormalization) {
-            get()._queueAction({ type: 'settings', payload: normalizedSettings });
+            get()._queueAction({ type: 'settings', payload: merged.settings });
           }
         } catch (error) {
           console.error('Failed to load preferences:', error);
