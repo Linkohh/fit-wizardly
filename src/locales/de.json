@@ -1167,6 +1167,18 @@
             "tibialis": "Schienbeinmuskel"
         },
         "mistakes": {
+            "arms-go-too-far-back": "Arme gehen zu weit nach hinten",
+            "back-stays-straight": "Rücken bleibt gerade",
+            "chest-rolls-forward": "Brust rollt nach vorn",
+            "eyes-leave-the-weight": "Blick löst sich vom Gewicht",
+            "head-lifts-out-of-the-water": "Kopf hebt sich aus dem Wasser",
+            "heel-comes-off-the-floor": "Ferse hebt vom Boden ab",
+            "hips-drop": "Hüfte sackt ab",
+            "knees-bend": "Knie beugen sich",
+            "leaning-over-to-push-off": "Zum Abstoßen nach vorn lehnen",
+            "leaning-too-far-back": "Zu weit zurücklehnen",
+            "legs-close-only-halfway": "Beine schließen nur halb",
+            "legs-sink": "Beine sinken ab",
             "rushing-the-reps": "Wiederholungen zu hastig",
             "back-rounds": "Rücken wird rund",
             "knees-cave-in": "Knie knicken nach innen",

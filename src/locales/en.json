@@ -1611,6 +1611,18 @@
             "tibialis": "Tibialis"
         },
         "mistakes": {
+            "arms-go-too-far-back": "Arms go too far back",
+            "back-stays-straight": "Back stays straight",
+            "chest-rolls-forward": "Chest rolls forward",
+            "eyes-leave-the-weight": "Eyes leave the weight",
+            "head-lifts-out-of-the-water": "Head lifts out of the water",
+            "heel-comes-off-the-floor": "Heel comes off the floor",
+            "hips-drop": "Hips drop",
+            "knees-bend": "Knees bend",
+            "leaning-over-to-push-off": "Leaning over to push off",
+            "leaning-too-far-back": "Leaning too far back",
+            "legs-close-only-halfway": "Legs close only halfway",
+            "legs-sink": "Legs sink",
             "rushing-the-reps": "Rushing the reps",
             "back-rounds": "Back rounds",
             "knees-cave-in": "Knees cave in",

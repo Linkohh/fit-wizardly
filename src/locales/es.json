@@ -1470,6 +1470,18 @@
             "tibialis": "Tibial anterior"
         },
         "mistakes": {
+            "arms-go-too-far-back": "Los brazos van demasiado atrás",
+            "back-stays-straight": "La espalda se queda recta",
+            "chest-rolls-forward": "El pecho se va hacia delante",
+            "eyes-leave-the-weight": "La mirada se aparta del peso",
+            "head-lifts-out-of-the-water": "La cabeza sale del agua",
+            "heel-comes-off-the-floor": "El talón se despega del suelo",
+            "hips-drop": "La cadera se hunde",
+            "knees-bend": "Las rodillas se doblan",
+            "leaning-over-to-push-off": "Inclinarte para impulsarte",
+            "leaning-too-far-back": "Inclinarte demasiado hacia atrás",
+            "legs-close-only-halfway": "Las piernas solo se cierran a medias",
+            "legs-sink": "Las piernas se hunden",
             "rushing-the-reps": "Repeticiones con prisa",
             "back-rounds": "La espalda se redondea",
             "knees-cave-in": "Las rodillas se van hacia dentro",

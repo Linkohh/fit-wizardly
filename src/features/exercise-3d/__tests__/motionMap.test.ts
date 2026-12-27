@@ -90,6 +90,16 @@ describe('reviewed catalog coverage', () => {
     expect(Object.keys(EXERCISE_3D_MOTION_MAP).length).toBeGreaterThanOrEqual(250);
   });
 
+  it.each([
+    ['wger:591', 'sit-up'],
+    ['wger:222', 'cable-rope-face-pulls'],
+    ['wger:1270', 'cable-low-to-high-fly'],
+    ['dumbbell_floor_press', 'floor-press'],
+    ['preacher_curl', 'ez-bar-preacher-curl'],
+  ])('resolves the second matching pass entry %s', (id, motionId) => {
+    expect(resolveExercise3DMotionId({ id, name: 'Unrelated name' })).toBe(motionId);
+  });
+
   it('uses a barbell clip for the barbell floor press', () => {
     expect(resolveExercise3DMotionId({ id: 'floor_press', name: 'Floor Press' })).toBe(
       'barbell-floor-press'
