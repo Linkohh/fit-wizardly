@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { assertPinnedCommit, exportAssets, PINNED_COMMIT } from './export-3d-assets.mjs';
+import { assertPinnedCommit, exportAssets, listMotionIds, PINNED_COMMIT } from './export-3d-assets.mjs';
 
 function clip(header: object) {
   const json = Buffer.from(JSON.stringify(header));
@@ -46,6 +46,10 @@ describe('export-3d-assets', () => {
   afterEach(() => rm(root, { recursive: true, force: true }));
 
   const run = () => exportAssets({ dataDir, outDir, motionIds: ['bench'], license: 'MIT text' });
+
+  it('exports every movement the browse screen lists', async () => {
+    expect(new Set(await listMotionIds(process.cwd())).size).toBe(680);
+  });
 
   it('copies only the files the mapped clips load', async () => {
     await run();

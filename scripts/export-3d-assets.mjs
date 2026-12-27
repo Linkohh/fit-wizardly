@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Builds the static bundle for the 3D asset host: only the files that the
- * clips mapped in `motionMap.ts` load, from the pinned upstream commit.
+ * Builds the static bundle for the 3D asset host: the files that every clip in
+ * `fullMotionCatalog.json` loads, from the pinned upstream commit.
  *
  * Usage:
  *   npm run export:3d-assets [-- /path/to/talktofit-3d-exercises]
@@ -37,6 +37,12 @@ function clipHeader(bytes, name) {
     throw new Error(`${name} is not a TTF1 clip`);
   }
   return JSON.parse(bytes.toString('utf8', 8, bytes.readUInt32LE(4)));
+}
+
+/** Every movement the app can show: the full list behind the browse screen. */
+export async function listMotionIds(repoRoot) {
+  const file = path.join(repoRoot, 'src/features/exercise-3d/data/fullMotionCatalog.json');
+  return JSON.parse(await readFile(file, 'utf8')).map((motion) => motion.id);
 }
 
 export async function exportAssets({ dataDir, outDir, motionIds, license }) {
@@ -91,8 +97,7 @@ async function main() {
   const source = path.resolve(process.argv[2] || '/tmp/talktofit-3d-exercises');
   assertPinnedCommit(execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim());
 
-  const map = await readFile(path.join(repoRoot, 'src/features/exercise-3d/motionMap.ts'), 'utf8');
-  const motionIds = [...map.matchAll(/:\s*'([a-z0-9-]+)'/g)].map((match) => match[1]);
+  const motionIds = await listMotionIds(repoRoot);
   const license = await readFile(path.join(repoRoot, 'src/features/exercise-3d/vendor/LICENSE.md'), 'utf8');
 
   const stats = await exportAssets({

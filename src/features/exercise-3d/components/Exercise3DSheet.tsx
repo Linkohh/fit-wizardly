@@ -5,7 +5,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { useViewportTier } from '@/hooks/use-mobile';
 import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
-import { getAvailableExercise3D } from '../availability';
+import { getAvailableExercise3D, getBrowsedExercise3D } from '../availability';
+import type { MotionExercise } from '../motionCatalog';
 import type { Exercise3DRef } from '../motionMap';
 import { Exercise3DNoticeGate } from './Exercise3DNoticeGate';
 
@@ -14,6 +15,8 @@ const LazyExercise3DViewer = lazy(() => import('./Exercise3DViewer'));
 export interface Exercise3DTarget {
   exercise: Exercise3DRef & { name: string; localizedNames?: Record<string, string> };
   mistakeId?: string;
+  /** Set by the browse screen, whose movements need no matching exercise. */
+  motion?: MotionExercise;
 }
 
 interface Exercise3DSheetProps {
@@ -27,7 +30,9 @@ const surfaceClassName =
 function SheetBody({ target, title }: { target: Exercise3DTarget; title: string }) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
-  const available = getAvailableExercise3D(target.exercise);
+  const available = target.motion
+    ? getBrowsedExercise3D(target.motion)
+    : getAvailableExercise3D(target.exercise);
   const message = (text: string) => (
     <div role="status" className="flex min-h-40 items-center justify-center px-4 text-center text-sm text-foreground/80">
       {text}

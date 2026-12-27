@@ -3,7 +3,7 @@ import de from '@/locales/de.json';
 import en from '@/locales/en.json';
 import es from '@/locales/es.json';
 import pt from '@/locales/pt.json';
-import manifest from '../data/pinnedMotionManifest.json';
+import manifest from '../data/fullMotionCatalog.json';
 import { localizeMistake, localizeMuscle } from '../localize3D';
 
 const muscles = [...new Set(manifest.flatMap((motion) => motion.muscles.map((m) => m.name)))];

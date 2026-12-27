@@ -239,6 +239,7 @@ If running multiple AI agents simultaneously on separate `git worktree` branches
 **Stage 5 build notes:**
 - `motionMap.ts` has 437 entries over 264 clips. New matches were reviewed by hand for movement and equipment (clip `prop` header); `floor_press` maps to the barbell clip, and `wger:1392`, `wger:1638` and `squat_with_bands` stay unmapped on purpose.
 - Second matching pass (27 December 2026): 131 more entries and 56 more clips, so 568 entries over 320 clips. Exercise library records with a guide went from 188 to 275 of 986; the older built-in list from 229 to 273 of 956. Same movement and same equipment only; no existing match changed. **The bundle must be redeployed to Cloudflare before these 56 clips load** (1,420 files, 150 MB raw).
+- Browse screen (27 December 2026): `/exercises/3d` lists all 680 movements from `data/fullMotionCatalog.json` (animation, muscles and mistakes; no written steps; names in English). The export now ships every movement: 2,930 files, 283 MB, deployed to Cloudflare and all responding.
 - All 21 muscle names in the bundled clips and all 106 distinct mistake labels are translated under `motion3d.*`, keyed by the English label (ids are not unique across clips).
 - The manifest is now about 104 KB compact (lazy exercise chunk). Initial download went from 446.0 to 454.5 KB gzip, mostly translations.
 - The body-model setting is in Profile → About & Support. It is a display setting, so "Erase data on this device" leaves it, like theme and language (note for `R-30`).

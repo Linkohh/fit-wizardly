@@ -1,6 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Database, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useInteractionLifecycle } from '@/hooks/useExerciseInteraction';
 import { isExercise3DEnabled } from '@/lib/featureFlags';
@@ -368,6 +369,12 @@ export function ExerciseLibraryPage() {
         }}
         hasActiveFilters={hasActiveFilters}
       />
+
+      {canFilterBy3D && (
+        <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto">
+          <Link to="/exercises/3d">{t('browse3d.link')}</Link>
+        </Button>
+      )}
 
       <section aria-labelledby="exercise-list-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
