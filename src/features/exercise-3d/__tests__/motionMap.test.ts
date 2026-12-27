@@ -85,6 +85,26 @@ describe('resolveExercise3DMotionId for plan and logger exercises', () => {
   });
 });
 
+describe('reviewed catalog coverage', () => {
+  it('maps at least 250 exercise ids', () => {
+    expect(Object.keys(EXERCISE_3D_MOTION_MAP).length).toBeGreaterThanOrEqual(250);
+  });
+
+  it('uses a barbell clip for the barbell floor press', () => {
+    expect(resolveExercise3DMotionId({ id: 'floor_press', name: 'Floor Press' })).toBe(
+      'barbell-floor-press'
+    );
+  });
+
+  it.each([
+    ['wger:1392', 'Good Morning'],
+    ['squat_with_bands', 'Squat with Bands'],
+    ['wger:1638', 'Barbell Clean and press'],
+  ])('leaves %s unmapped because its equipment does not match the clip', (id, name) => {
+    expect(resolveExercise3DMotionId({ id, name })).toBeNull();
+  });
+});
+
 describe('mapMotionMuscleToAnatomyKeys', () => {
   it('maps 3D catalog muscle labels to FitWizard anatomy keys', () => {
     expect(mapMotionMuscleToAnatomyKeys('Quads')).toEqual(['quads']);

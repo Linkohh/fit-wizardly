@@ -9,7 +9,7 @@
 - **Companion Files:**
   - Phase A session snapshot: [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](./2026-12-26_22-06_exercise-3d-phase-a.md)
   - Project index mirror: [`docs/project/EXERCISE_3D.md`](../docs/project/EXERCISE_3D.md)
-- **Current State:** **Stages 1–4 (`R-01`..`R-21`) COMPLETED & COMMITTED. Next: Stage 5 (`R-22`..`R-25`), Stage 6 (`R-26`..`R-31`), then Stage 7.**
+- **Current State:** **Stages 1–5 (`R-01`..`R-25`) COMPLETED & COMMITTED. Next: Stage 6 (`R-26`..`R-31`), then Stage 7.**
 
 ---
 
@@ -35,6 +35,7 @@
 | `2026-12-27 08:30 EST` | **Stage 2 COMPLETED** (`36f8d71`, `R-08`..`R-13`) | **~16–18% / ~82–84%** *(est.)* | **~42% / ~58%** *(est.)* | Static `pinnedMotionManifest.json` (0 pre-click fetches), SW precache -540 KiB, `data-vaul-no-drag`, reduced-motion/scrubber/context-loss, `Details` MIT credits |
 | `2026-12-27 13:20 EST` | **Stage 3 COMPLETED** (`R-14`..`R-16`) | **~6–8% / ~92–94%** *(new 5-hr window est.)* | **~43–44% / ~56–57%** *(est.)* | O(1) `3D` card badge, `only3D` (`3D guides`) quick-filter chip, interactive *Muscles worked* badges jumping into 3D muscle isolation |
 | `2026-12-27` | **Stage 4 COMPLETED** (`R-17`..`R-21`) | not measured | not measured | `Exercise3DSheet` on `/plan` & `/workout`; lint, typecheck, full tests, build clean; checked in the browser at desktop and 375px |
+| `2026-12-27` | **Stage 5 COMPLETED** (`R-22`..`R-25`) | ~3% at start of stage | ~2% at start | Catalog expansion, 4-locale muscle/mistake names, body-model setting; lint, typecheck, 1,978 tests, build clean |
 
 ---
 
@@ -173,14 +174,20 @@ If running multiple AI agents simultaneously on separate `git worktree` branches
 
 ---
 
-### Stage 5 (Phase 3) — 250+ Mapped Exercises, Multilingual Mistake/Muscle Cues & Settings Toggle
+### Stage 5 (Phase 3) — 250+ Mapped Exercises, Multilingual Mistake/Muscle Cues & Settings Toggle (`COMPLETED 2026-12-27`)
 *Est. 5-hour burn: **+18% to +25%** (run `/compact` first) · Weekly: **+4% to +5%***
-- [ ] `R-22` Run `node scripts/suggest-3d-motion-map.mjs /tmp/talktofit-3d-exercises/data/catalog.json`, manually verify and approve ~130+ additional exact/high-confidence WGER & legacy mappings in `motionMap.ts` (reaching **250+ total mapped entries** with zero ambiguous movement attachments), and regenerate `pinnedMotionManifest.json`.
-- [ ] `R-23` Create `src/features/exercise-3d/localize3D.ts` and add translations across `src/locales/{en,es,de,pt}.json` for:
+- [x] `R-22` Run `node scripts/suggest-3d-motion-map.mjs /tmp/talktofit-3d-exercises/data/catalog.json`, manually verify and approve ~130+ additional exact/high-confidence WGER & legacy mappings in `motionMap.ts` (reaching **250+ total mapped entries** with zero ambiguous movement attachments), and regenerate `pinnedMotionManifest.json`.
+- [x] `R-23` Create `src/features/exercise-3d/localize3D.ts` and add translations across `src/locales/{en,es,de,pt}.json` for:
   - All 22 fixed 3D muscle labels (`Quads`, `Glutes`, `Adductors`, `Hamstrings`, `Lower Back`, `Core`, `Upper Back`, `Forearms`, `Traps`, `Front Delts`, `Triceps`, `Side Delts`, `Hip Flexors`, `Biceps`, `Calves`, `Abductors`, `Obliques`, `Rear Delts`, `Tibialis`, `Chest`, `Lats`, `Neck`).
   - The ~60 recurring mistake cue IDs/labels (`knees`, `heels`, `back`, `flare`, `half`, `lean`, `hips`, `tempo`, `arch`, `shrug`, `swing`, `lockout`, etc.), falling back cleanly to `mistake.label` for rare one-off cues.
-- [ ] `R-24` Expose a default 3D Body Model selector (`Female` / `Male`, reading/writing `useExercise3DBodyPref()` — **D7**, independent of Nutrition profile) in Settings / About alongside `ExerciseLibraryStatus` (visible when `isExercise3DEnabled()` is true).
-- [ ] `R-25` Verify `localeParity.test.ts`, `coachWording.test.ts`, `motionMap.test.ts`, and full test suite pass; commit Stage 5 and update Section 1 ledger.
+- [x] `R-24` Expose a default 3D Body Model selector (`Female` / `Male`, reading/writing `useExercise3DBodyPref()` — **D7**, independent of Nutrition profile) in Settings / About alongside `ExerciseLibraryStatus` (visible when `isExercise3DEnabled()` is true).
+- [x] `R-25` Verify `localeParity.test.ts`, `coachWording.test.ts`, `motionMap.test.ts`, and full test suite pass; commit Stage 5 and update Section 1 ledger.
+
+**Stage 5 build notes:**
+- `motionMap.ts` has 437 entries over 264 clips. New matches were reviewed by hand for movement and equipment (clip `prop` header); `floor_press` maps to the barbell clip, and `wger:1392`, `wger:1638` and `squat_with_bands` stay unmapped on purpose.
+- All 21 muscle names in the bundled clips and all 106 distinct mistake labels are translated under `motion3d.*`, keyed by the English label (ids are not unique across clips).
+- The manifest is now about 104 KB compact (lazy exercise chunk). Initial download went from 446.0 to 454.5 KB gzip, mostly translations.
+- The body-model setting is in Profile → About & Support. It is a display setting, so "Erase data on this device" leaves it, like theme and language (note for `R-30`).
 
 ---
 

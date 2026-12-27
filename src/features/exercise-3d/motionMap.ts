@@ -207,6 +207,265 @@ export const EXERCISE_3D_MOTION_MAP: Readonly<Record<string, string>> = {
   seated_calf_raise: 'seated-calf-raise',
   butterfly: 'machine-pec-fly',
   clamshells: 'banded-clamshell',
+
+  // Reviewed catalog matches: the same movement and the same equipment as the clip.
+  ab_crunch_machine: 'machine-crunch', // Ab Crunch Machine
+  anti_gravity_press: 'anti-gravity-press', // Anti-Gravity Press
+  arnold_dumbbell_press: 'arnold-press', // Arnold Dumbbell Press
+  ball_leg_curl: 'stability-ball-leg-curl', // Ball Leg Curl
+  band_assisted_pull_up: 'band-assisted-pull-up', // Band Assisted Pull-Up
+  barbell_deadlift: 'barbell-deadlift', // Barbell Deadlift
+  barbell_full_squat: 'barbell-squat', // Barbell Full Squat
+  barbell_hack_squat: 'barbell-hack-squat', // Barbell Hack Squat
+  barbell_hip_thrust: 'barbell-hip-thrust', // Barbell Hip Thrust
+  barbell_incline_bench_press_medium_grip: 'barbell-incline-bench-press', // Barbell Incline Bench Press - Medium Grip
+  barbell_squat: 'barbell-squat', // Barbell Squat
+  barbell_walking_lunge: 'barbell-walking-lunge', // Barbell Walking Lunge
+  bench_dips: 'bench-dips', // Bench Dips
+  bent_over_barbell_row: 'barbell-bent-over-row', // Bent Over Barbell Row
+  bicep_curl: 'barbell-curl', // Barbell Bicep Curl
+  bird_dog: 'bird-dog', // Bird Dog
+  box_jump: 'box-jump', // Box Jump
+  cable_chest_press: 'cable-chest-press', // Cable Chest Press
+  cable_fly: 'cable-pec-fly', // Cable Fly
+  cable_hammer_curls_rope_attachment: 'cable-rope-hammer-curl', // Cable Hammer Curls - Rope Attachment
+  cable_rear_delt_fly: 'cable-crossover-rear-delt-fly', // Cable Rear Delt Fly
+  cable_rope_overhead_triceps_extension: 'cable-rope-overhead-tricep-extension', // Cable Rope Overhead Triceps Extension
+  cable_wrist_curl: 'cable-wrist-curl', // Cable Wrist Curl
+  calf_press: 'calf-press', // Calf Press
+  clean_and_jerk: 'barbell-clean-and-jerk', // Clean and Jerk
+  clean_and_press: 'barbell-clean-and-press', // Clean and Press
+  close_grip_standing_barbell_curl: 'close-grip-barbell-curl', // Close-Grip Standing Barbell Curl
+  concentration_curls: 'dumbbell-concentration-curl', // Concentration Curls
+  cross_body_hammer_curl: 'cross-body-hammer-curl', // Cross Body Hammer Curl
+  crunches: 'crunches', // Crunches
+  cuban_press: 'cuban-press', // Cuban Press
+  decline_barbell_bench_press: 'decline-barbell-bench-press', // Decline Barbell Bench Press
+  decline_bench: 'decline-barbell-bench-press', // Decline Bench Press
+  decline_crunch: 'decline-crunch', // Decline Crunch
+  decline_dumbbell_bench_press: 'dumbbell-decline-bench-press', // Decline Dumbbell Bench Press
+  decline_dumbbell_flyes: 'dumbbell-decline-chest-fly', // Decline Dumbbell Flyes
+  decline_smith_press: 'smith-machine-decline-bench-press', // Decline Smith Press
+  deficit_deadlift: 'deficit-deadlift', // Deficit Deadlift
+  dip_machine: 'machine-dips', // Dip Machine
+  drag_curl: 'barbell-drag-curl', // Drag Curl
+  dumbbell_bicep_curl: 'dumbbell-curl', // Dumbbell Bicep Curl
+  dumbbell_flyes: 'dumbbell-chest-fly', // Dumbbell Flyes
+  dumbbell_lying_one_arm_rear_lateral_raise: 'dumbbell-lying-single-arm-rear-lateral-raise', // Dumbbell Lying One-Arm Rear Lateral Raise
+  dumbbell_one_arm_upright_row: 'dumbbell-single-arm-upright-row', // Dumbbell One-Arm Upright Row
+  dumbbell_side_bend: 'dumbbell-side-bend', // Dumbbell Side Bend
+  dumbbell_squat: 'dumbbell-squat', // Dumbbell Squat
+  external_rotation_with_band: 'band-external-rotation', // External Rotation with Band
+  external_rotation_with_cable: 'cable-external-rotation', // External Rotation with Cable
+  ez_bar_skullcrusher: 'ez-bar-skullcrusher', // EZ-Bar Skullcrusher
+  flat_bench_cable_flyes: 'cable-bench-chest-fly', // Flat Bench Cable Flyes
+  floor_press: 'barbell-floor-press', // Floor Press (barbell)
+  front_cable_raise: 'cable-front-raise', // Front Cable Raise
+  front_dumbbell_raise: 'dumbbell-front-raise', // Front Dumbbell Raise
+  front_incline_dumbbell_raise: 'dumbbell-incline-front-raise', // Front Incline Dumbbell Raise
+  front_plate_raise: 'plate-front-raise', // Front Plate Raise
+  front_raise_and_pullover: 'front-raise-and-pullover', // Front Raise And Pullover
+  front_two_dumbbell_raise: 'dumbbell-front-raise', // Front Two-Dumbbell Raise
+  frontal_raise: 'dumbbell-front-raise', // Front Raise
+  good_morning: 'good-mornings', // Good Morning
+  hammer_curls: 'dumbbell-hammer-curl', // Hammer Curls
+  hang_clean: 'hang-clean', // Hang Clean
+  hang_snatch: 'hang-snatch', // Hang Snatch
+  incline_dumbbell_curl: 'dumbbell-incline-curl', // Incline Dumbbell Curl
+  incline_dumbbell_flyes: 'dumbbell-incline-chest-fly', // Incline Dumbbell Flyes
+  incline_dumbbell_flyes_with_a_twist: 'incline-dumbbell-fly-with-twist', // Incline Dumbbell Flyes - With A Twist
+  incline_hammer_curls: 'dumbbell-incline-hammer-curl', // Incline Hammer Curls
+  incline_push_up_close_grip: 'close-grip-incline-push-up', // Incline Push-Up Close-Grip
+  incline_push_up_depth_jump: 'incline-push-up-depth-jump', // Incline Push-Up Depth Jump
+  incline_push_up_medium: 'incline-push-up', // Incline Push-Up Medium
+  incline_push_up_reverse_grip: 'reverse-grip-incline-push-up', // Incline Push-Up Reverse Grip
+  incline_push_up_wide: 'wide-incline-push-up', // Incline Push-Up Wide
+  inverted_row: 'inverted-row', // Inverted Row
+  jm_press: 'jm-press', // JM Press
+  jump_rope: 'jump-rope', // Jump Rope
+  kettlebell_seated_press: 'kettlebell-seated-overhead-press', // Kettlebell Seated Press
+  kettlebell_thruster: 'kettlebell-thruster', // Kettlebell Thruster
+  kettlebell_windmill: 'kettlebell-windmill', // Kettlebell Windmill
+  knee_tuck_jump: 'tuck-jump', // Knee Tuck Jump
+  landmine_press: 'landmine-press', // Landmine Press
+  lateral_raise_with_bands: 'band-lateral-raise', // Lateral Raise - With Bands
+  leverage_decline_chest_press: 'decline-machine-chest-press', // Leverage Decline Chest Press
+  leverage_incline_chest_press: 'incline-machine-chest-press', // Leverage Incline Chest Press
+  lunge_sprint: 'lunge-sprint', // Lunge Sprint
+  lying_cambered_barbell_row: 'lying-cambered-barbell-row', // Lying Cambered Barbell Row
+  lying_leg_curls: 'lying-leg-curl', // Lying Leg Curls
+  lying_one_arm_lateral_raise: 'lying-single-arm-lateral-raise', // Lying One-Arm Lateral Raise
+  machine_preacher_curls: 'machine-preacher-curl', // Machine Preacher Curls
+  machine_triceps_extension: 'machine-tricep-extension', // Machine Triceps Extension
+  mountain_climbers: 'mountain-climber', // Mountain Climbers
+  muscle_snatch: 'barbell-muscle-snatch', // Muscle Snatch
+  muscle_up: 'muscle-up', // Muscle Up
+  one_arm_dumbbell_row: 'dumbbell-single-arm-row', // One-Arm Dumbbell Row
+  one_arm_incline_lateral_raise: 'single-arm-incline-lateral-raise', // One-Arm Incline Lateral Raise
+  one_arm_kettlebell_military_press_to_the_side: 'single-arm-kettlebell-military-press-to-side', // One-Arm Kettlebell Military Press To The Side
+  one_arm_kettlebell_row: 'kettlebell-single-arm-row', // One-Arm Kettlebell Row
+  one_arm_lat_pulldown: 'single-arm-lat-pulldown', // One Arm Lat Pulldown
+  pallof_press: 'pallof-press', // Pallof Press
+  parallel_bar_dip: 'parallel-bar-dips', // Parallel Bar Dip
+  plate_pinch: 'plate-pinch', // Plate Pinch
+  power_snatch: 'barbell-power-snatch', // Power Snatch
+  preacher_hammer_dumbbell_curl: 'dumbbell-hammer-preacher-curl', // Preacher Hammer Dumbbell Curl
+  press_sit_up: 'press-sit-up', // Press Sit-Up
+  pullups: 'pull-ups', // Pullups
+  push_up_wide: 'wide-push-up', // Push-Up Wide
+  pushups: 'push-up', // Pushups
+  rack_pulls: 'barbell-rack-pull', // Rack Pulls
+  reverse_barbell_curl: 'reverse-grip-barbell-curl', // Reverse Barbell Curl
+  reverse_cable_curl: 'cable-bar-reverse-grip-curl', // Reverse Cable Curl
+  reverse_crunch: 'reverse-crunch', // Reverse Crunch
+  reverse_grip_triceps_pushdown: 'reverse-grip-tricep-pushdown', // Reverse Grip Triceps Pushdown
+  reverse_hyperextension: 'reverse-hyperextension', // Reverse Hyperextension
+  rkc_plank: 'rkc-plank', // RKC Plank
+  romanian_deadlift_from_deficit: 'deficit-barbell-romanian-deadlift', // Romanian Deadlift from Deficit
+  rope_straight_arm_pulldown: 'straight-arm-lat-pulldown', // Rope Straight-Arm Pulldown
+  scapular_pull_up: 'scapular-pull-up', // Scapular Pull-Up
+  seated_barbell_military_press: 'seated-barbell-military-press', // Seated Barbell Military Press
+  seated_dumbbell_curl: 'seated-dumbbell-curl', // Seated Dumbbell Curl
+  seated_dumbbell_press: 'dumbbell-seated-overhead-press', // Seated Dumbbell Press
+  seated_side_lateral_raise: 'dumbbell-seated-lateral-raises', // Seated Side Lateral Raise
+  shrug: 'dumbbell-shrug', // Dumbbell Shrug
+  side_laterals_to_front_raise: 'lateral-raise-to-front-raise', // Side Laterals to Front Raise
+  single_arm_cable_crossover: 'single-arm-cable-fly', // Single-Arm Cable Crossover
+  single_leg_glute_bridge: 'single-leg-glute-bridge', // Single Leg Glute Bridge
+  sit_up: 'sit-up', // Sit-Up
+  smith_machine_bent_over_row: 'smith-machine-bent-over-row', // Smith Machine Bent Over Row
+  smith_machine_calf_raise: 'smith-machine-calf-raise', // Smith Machine Calf Raise
+  smith_machine_close_grip_bench_press: 'smith-machine-close-grip-bench-press', // Smith Machine Close-Grip Bench Press
+  smith_machine_decline_press: 'smith-machine-decline-bench-press', // Smith Machine Decline Press
+  smith_machine_incline_bench_press: 'smith-machine-incline-bench-press', // Smith Machine Incline Bench Press
+  snatch_deadlift: 'snatch-grip-deadlift', // Snatch Deadlift
+  snatch_pull: 'snatch-pull', // Snatch Pull
+  spider_curl: 'spider-curl', // Spider Curl
+  split_jerk: 'split-jerk', // Split Jerk
+  squats_with_bands: 'band-squat', // Squats - With Bands
+  standing_alternating_dumbbell_press: 'standing-alternating-dumbbell-overhead-press', // Standing Alternating Dumbbell Press
+  standing_barbell_press_behind_neck: 'behind-the-neck-press', // Standing Barbell Press Behind Neck
+  standing_dumbbell_press: 'standing-dumbbell-overhead-press', // Standing Dumbbell Press
+  standing_dumbbell_upright_row: 'dumbbell-upright-row', // Standing Dumbbell Upright Row
+  stiff_legged_barbell_deadlift: 'barbell-stiff-leg-deadlifts', // Stiff-Legged Barbell Deadlift
+  stiff_legged_dumbbell_deadlift: 'dumbbell-stiff-leg-deadlift', // Stiff-Legged Dumbbell Deadlift
+  straight_arm_pulldown: 'straight-arm-lat-pulldown', // Straight-Arm Pulldown
+  straight_bar_bench_mid_rows: 'straight-bar-bench-mid-row', // Straight Bar Bench Mid Rows
+  sumo_deadlift: 'sumo-deadlift', // Sumo Deadlift
+  superman: 'supermans', // Superman
+  tate_press: 'tate-press', // Tate Press
+  tibialis_raise: 'tibialis-raise', // Tibialis Raise
+  trap_bar_deadlift: 'trap-bar-deadlift', // Trap Bar Deadlift
+  tricep_dumbbell_kickback: 'dumbbell-tricep-kickback', // Tricep Dumbbell Kickback
+  triceps_overhead_extension_with_rope: 'cable-rope-overhead-tricep-extension', // Triceps Overhead Extension with Rope
+  two_arm_dumbbell_preacher_curl: 'dumbbell-preacher-curl', // Two-Arm Dumbbell Preacher Curl
+  two_arm_kettlebell_military_press: 'two-arm-kettlebell-military-press', // Two-Arm Kettlebell Military Press
+  upright_barbell_row: 'barbell-upright-row', // Upright Barbell Row
+  upright_cable_row: 'cable-upright-row', // Upright Cable Row
+  weighted_pull_ups: 'weighted-pull-ups', // Weighted Pull Ups
+  'wger:1020': 'pistol-squat', // Pistol squats right
+  'wger:1028': 'quadruped-thoracic-rotation', // Quadruped thoracic rotation left
+  'wger:1029': 'quadruped-thoracic-rotation', // Quadruped thoracic rotation right
+  'wger:1100': 'wall-ball', // Wall balls
+  'wger:1116': 'dumbbell-farmer-carry', // Dumbbell farmer's carry
+  'wger:1198': 'inverted-row', // Inverted Rows
+  'wger:1200': 'tibialis-raise', // Tibialis raises
+  'wger:1205': 'dumbbell-wrist-curl', // Wrist curl, dumbbells
+  'wger:1262': 'suspension-single-arm-biceps-curl', // Trx Single Arm Bicep Curl
+  'wger:1283': 'chest-supported-dumbbell-row', // Incline Chest-Supported Dumbbell Row
+  'wger:1289': 'seated-dumbbell-curl', // Seated Dumbbell Curls
+  'wger:1290': 'reverse-grip-barbell-curl', // Reverse Grip Barbell Curls
+  'wger:1302': 'jm-press', // JM Press
+  'wger:1307': 'front-plank-on-elbows', // Front Plank
+  'wger:1312': 'bodyweight-squat', // Bodyweight Squat HD
+  'wger:1314': 'jumping-jack', // Jumping Jack HD
+  'wger:132': 'burpee', // Burpees
+  'wger:1360': 'double-kettlebell-clean-and-press', // Double Kettlebell Clean and Press
+  'wger:1373': 'box-jump', // box jumps
+  'wger:142': 'cable-external-rotation', // Cable External Rotation
+  'wger:1446': 'barbell-clean-and-jerk', // Clean and Jerk OL
+  'wger:1502': 'cross-body-hammer-curl', // DB Cross Body Hammer Curls
+  'wger:1524': 'battle-ropes', // Battle Ropes
+  'wger:1531': 'cable-bar-curl', // Cable Curls
+  'wger:1556': 'devil-press', // Devil’s Press
+  'wger:1640': 'dumbbell-front-squat', // Dumbbell Front Squat
+  'wger:1650': 'dumbbell-side-bend', // Dumbbell Side Bend
+  'wger:1659': 'single-arm-lat-pulldown', // Lat Pulldown - Cross Body Single Arm
+  'wger:1670': 'leg-swings-front-to-back', // Leg Swings (Front–Back)
+  'wger:1684': 'dumbbell-thruster', // Dumbbell Thruster
+  'wger:1699': 'underhand-barbell-row', // Barbell Row (Underhand)
+  'wger:172': 'machine-crunch', // Crunches on Machine
+  'wger:1723': 'glute-kickback-machine', // Glute Kickback (Machine)
+  'wger:1726': 'straight-arm-lat-pulldown', // Straight-Arm Pulldown (Cable)
+  'wger:1731': 'cable-front-raise', // Front Raise (Cable)
+  'wger:1741': 'l-sit-pull-up', // L-Sit Pull-ups
+  'wger:1744': 'machine-lateral-raise', // Machine Side Lateral Raises
+  'wger:1748': 'machine-hip-abduction', // Machine Hip Abduction
+  'wger:1751': 'cable-pull-through', // Cable pull through
+  'wger:1771': 'cable-wrist-curl', // Wrist curl, cable
+  'wger:1776': 'dumbbell-suitcase-carry', // Suitcase Carry
+  'wger:1801': 'barbell-squat', // Barbell Full Squat
+  'wger:1808': 'parallel-bar-support-hold', // Parallel Bar Hold
+  'wger:1809': 'reverse-hyperextension', // Reverse Hyperextension
+  'wger:1822': 'open-book-rotation', // Open Book
+  'wger:1824': 'tate-press', // Dumbell Tate Press
+  'wger:1842': 'banded-clamshell', // Banded Clamshell
+  'wger:1862': 'hip-circles', // Hip Circles
+  'wger:1881': 'dumbbell-wrist-extension', // DB Wrist Extension
+  'wger:1893': 'barbell-overhead-press', // Overhead Barbell Press
+  'wger:1901': 'barbell-clean-and-press', // Clean and Press
+  'wger:238': 'dumbbell-chest-fly', // Fly With Dumbbells
+  'wger:245': 'dumbbell-skullcrusher', // Skullcrusher Dumbbells
+  'wger:254': 'plate-front-raise', // Front Raises with Plates
+  'wger:257': 'front-squat', // Front Squats
+  'wger:2613': '90-90-hip-switches', // 90/90 Hip Switches
+  'wger:2633': 'machine-preacher-curl', // Preacher Curl Machine
+  'wger:2665': 'banded-monster-walk', // Banded Monster Walk
+  'wger:2674': 'captains-chair-knee-raise', // Captain's Chair Knee Raise
+  'wger:2689': 'v-up', // V-Up
+  'wger:2707': 'hanging-leg-raise', // Hanging Leg Raises (Custom)
+  'wger:2713': 'wide-grip-lat-pulldown', // Wide-grip Pulldown (Custom)
+  'wger:2720': 'machine-seated-cable-row', // Seated Row (Machine) (Custom)
+  'wger:2740': 'wrist-roller', // Wrist Roller
+  'wger:2755': 'seated-dumbbell-curl', // Seated Dumbbell Biceps Curl (Custom)
+  'wger:2771': 'broad-jump', // Standing Broad Jump
+  'wger:2779': 'frog-pump', // Bodyweight Frog Pumps
+  'wger:283': 'hanging-leg-raise', // Hanging Leg Raises
+  'wger:297': 'hollow-body-hold', // Hollow Hold
+  'wger:308': 'dumbbell-incline-chest-fly', // Incline Dumbbell Fly
+  'wger:320': 'jumping-jack', // Jumping Jacks
+  'wger:331': 'kettlebell-swing', // Kettlebell Swings
+  'wger:351': 'lateral-raise-to-front-raise', // Lateral-to-Front Raises
+  'wger:377': 'lying-straight-leg-raise', // Leg Raises, Lying
+  'wger:423': 'muscle-up', // Muscle up
+  'wger:43': 'barbell-hack-squat', // Barbell Hack Squats
+  'wger:530': 'treadmill-run', // Run - Treadmill
+  'wger:538': 'barbell-incline-bench-press', // Incline Bench Press - Barbell
+  'wger:571': 'barbell-shrug', // Shrugs, Barbells
+  'wger:572': 'dumbbell-shrug', // Shrugs, Dumbbells
+  'wger:614': 'jump-squats', // Squat Jumps
+  'wger:616': 'squat-thrusts', // Squat Thrust
+  'wger:636': 'supermans', // Superman
+  'wger:655': 'dumbbell-tricep-kickback', // Tricep Dumbbell Kickback
+  'wger:693': 'ez-bar-upright-row', // Upright Row, SZ-bar
+  'wger:694': 'dumbbell-upright-row', // Upright Row w/ Dumbbells
+  'wger:723': 'wide-grip-lat-pulldown', // Wide-grip Pulldown
+  'wger:81': 'dumbbell-single-arm-row', // Bent Over Dumbbell Rows (Single Arm)
+  'wger:822': 'cable-crossover-rear-delt-fly', // Cable Rear Delt Fly
+  'wger:910': 'nordic-hamstring-curl', // Nordic Curl
+  'wger:912': 'cable-bar-curl', // Straight Bar Cable Curls
+  'wger:918': 'dumbbell-seated-lateral-raises', // Seated Dumbbell Side Lateral
+  'wger:962': 'elliptical', // Elliptical
+  'wger:978': 'hanging-knee-raises', // Knee Raises
+  'wger:983': 'high-knees-running', // High knees
+  'wger:996': 'mountain-climber', // Mountain climbers
+  wide_grip_barbell_bench_press: 'wide-grip-barbell-bench-press', // Wide-Grip Barbell Bench Press
+  wide_grip_lat_pulldown: 'wide-grip-lat-pulldown', // Wide-Grip Lat Pulldown
+  wide_grip_standing_barbell_curl: 'wide-grip-barbell-curl', // Wide-Grip Standing Barbell Curl
+  world_s_greatest_stretch: 'worlds-greatest-stretch', // World's Greatest Stretch
+  wrist_roller: 'wrist-roller', // Wrist Roller
+  zercher_squats: 'zercher-squat', // Zercher Squats
+  zottman_curl: 'zottman-curl', // Zottman Curl
 };
 
 /** The parts of a library record or a plan exercise that identify its movement. */

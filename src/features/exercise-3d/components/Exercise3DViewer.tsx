@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { useExercise3DBodyPref } from '../bodyPrefs';
+import { localizeMistake, localizeMuscle } from '../localize3D';
 import type { MotionExercise, MotionMistake } from '../motionCatalog';
 import { ExercisePlayer } from '../vendor/player';
 
@@ -524,7 +525,7 @@ export function Exercise3DViewer({
                       : 'border-white/12 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
                   )}
                 >
-                  {muscle.name}
+                  {localizeMuscle(t, muscle.name)}
                 </button>
               );
             })}
@@ -605,7 +606,7 @@ export function Exercise3DViewer({
                         : 'border-white/12 bg-white/5 text-white/75 hover:bg-white/10 hover:text-white'
                     )}
                   >
-                    {mistake.label}
+                    {localizeMistake(t, mistake.label)}
                   </button>
                 );
               })}

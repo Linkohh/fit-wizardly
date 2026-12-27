@@ -4,6 +4,7 @@ import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, ChevronRight, Info, LifeBuoy, Scale } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { Exercise3DBodySetting } from '@/features/exercise-3d/components/Exercise3DBodySetting';
 import { AndroidUpdateCheck } from '@/components/install/AndroidUpdateCheck';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExerciseLibraryStatus } from '@/features/exercise-library/components/ExerciseLibraryStatus';
@@ -70,6 +71,7 @@ export function AboutSupportCard() {
         ))}
 
         <ExerciseLibraryStatus />
+        <Exercise3DBodySetting />
 
         <button
           type="button"

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { localizeMistake } from '../localize3D';
 import type { MotionMistake } from '../motionCatalog';
 
 interface Exercise3DMistakeChipsProps {
@@ -23,7 +24,7 @@ export function Exercise3DMistakeChips({ mistakes, onPick }: Exercise3DMistakeCh
           className="h-auto min-h-9 whitespace-normal rounded-full text-left text-xs"
           onClick={() => onPick(mistake.id)}
         >
-          {t('exerciseGuide.avoidMistake', { mistake: mistake.label })}
+          {t('exerciseGuide.avoidMistake', { mistake: localizeMistake(t, mistake.label) })}
         </Button>
       ))}
     </div>

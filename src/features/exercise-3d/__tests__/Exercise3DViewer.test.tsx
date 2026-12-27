@@ -30,7 +30,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, string>) => {
       const labels: Record<string, string> = en.exerciseGuide;
-      const template = labels[key.replace(/^exerciseGuide\./, '')] ?? key;
+      const template = labels[key.replace(/^exerciseGuide\./, '')] ?? params?.defaultValue ?? key;
       return params?.name ? template.replace('{{name}}', params.name) : template;
     },
   }),
