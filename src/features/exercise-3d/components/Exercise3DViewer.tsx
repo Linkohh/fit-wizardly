@@ -120,6 +120,8 @@ export function Exercise3DViewer({
   const maxFrame = Math.max(0, motion.frames - 1);
   const peakFrame = Math.floor(motion.frames / 2);
 
+  const playbackKeyRef = useRef<string | null>(null);
+
   const syncEffectivePlayback = useCallback(() => {
     const player = playerRef.current;
     if (!player) return;
@@ -227,11 +229,17 @@ export function Exercise3DViewer({
     setSelectedMuscle(nextMuscle);
     setActiveMistake(nextMistake);
     setShowWrongForm(true);
-    setSpeed(1);
 
-    const autoPlay = !reducedMotionRef.current;
-    setIsPlaying(autoPlay);
-    userWantsPlayRef.current = autoPlay;
+    // Playback starts over for a new exercise only: a muscle badge or a body
+    // change must not undo a pause or slow speed the person chose.
+    const playbackKey = `${baseUrl}::${motion.id}`;
+    if (playbackKeyRef.current !== playbackKey) {
+      playbackKeyRef.current = playbackKey;
+      setSpeed(1);
+      const autoPlay = !reducedMotionRef.current;
+      setIsPlaying(autoPlay);
+      userWantsPlayRef.current = autoPlay;
+    }
 
     const player = playerRef.current;
     if (player && loadedMotionKeyRef.current === `${baseUrl}::${motion.id}::${sex}`) {

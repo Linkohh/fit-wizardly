@@ -172,6 +172,23 @@ describe('Exercise3DViewer', () => {
     expect(screen.getByRole('button', { name: 'Play animation' })).toBeInTheDocument();
   });
 
+  it('keeps pause and slow speed when another muscle is requested', async () => {
+    const props = {
+      motion: MOTION,
+      baseUrl: 'https://assets.example.com/3d',
+      exerciseName: 'Barbell Squat',
+      onUnavailable: vi.fn(),
+    };
+    const { rerender } = render(<Exercise3DViewer {...props} />);
+    await waitFor(() => expect(playerMocks.load).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Speed: 1×' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause animation' }));
+    rerender(<Exercise3DViewer {...props} initialMuscleIndex={1} />);
+    expect(playerMocks.select).toHaveBeenCalledWith(1);
+    expect(screen.getByRole('button', { name: 'Play animation' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Speed: 0.5×' })).toBeInTheDocument();
+  });
+
   it('falls back cleanly via onUnavailable on clip load failure or WebGL context loss', async () => {
     const onUnavailable = vi.fn();
     render(

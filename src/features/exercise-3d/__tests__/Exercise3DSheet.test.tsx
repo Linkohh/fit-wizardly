@@ -8,12 +8,18 @@ import { getPinnedMotionExercise } from '../motionCatalog';
 import { EXERCISE_3D_MOTION_MAP } from '../motionMap';
 import { resetWebGLSupportCacheForTests } from '../webgl';
 
+// Throwing on render is how React reports a lazy chunk that failed to download.
+const viewerChunk = vi.hoisted(() => ({ missing: false }));
+
 vi.mock('../components/Exercise3DViewer', () => ({
-  default: (props: { motion: { id: string }; initialMistakeId?: string | null; onUnavailable: () => void }) => (
+  default: (props: { motion: { id: string }; initialMistakeId?: string | null; onUnavailable: () => void }) => {
+    if (viewerChunk.missing) throw new Error('Failed to fetch dynamically imported module');
+    return (
     <button type="button" data-testid="viewer" onClick={props.onUnavailable}>
       {props.motion.id}|{props.initialMistakeId ?? 'none'}
     </button>
-  ),
+    );
+  },
 }));
 
 const bench = { id: 'bench_press', name: 'Bench Press' };
@@ -91,6 +97,16 @@ describe('Exercise3DSheet', () => {
     fireEvent.click(await screen.findByTestId('viewer'));
     expect(screen.getByRole('status')).toHaveTextContent('3D guide couldn’t load');
     expect(screen.queryByTestId('viewer')).not.toBeInTheDocument();
+  });
+
+  it('stays on the screen underneath when the player cannot be downloaded', async () => {
+    viewerChunk.missing = true;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<Exercise3DSheet target={{ exercise: bench }} onClose={vi.fn()} />);
+    showGuide();
+    expect(await screen.findByText(/3D guide couldn’t load/)).toBeInTheDocument();
+    viewerChunk.missing = false;
+    vi.mocked(console.error).mockRestore();
   });
 
   it('asks to close', async () => {

@@ -8,6 +8,7 @@ import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { getAvailableExercise3D, getBrowsedExercise3D } from '../availability';
 import type { MotionExercise } from '../motionCatalog';
 import type { Exercise3DRef } from '../motionMap';
+import { Exercise3DLoadBoundary } from './Exercise3DLoadBoundary';
 import { Exercise3DNoticeGate } from './Exercise3DNoticeGate';
 
 const LazyExercise3DViewer = lazy(() => import('./Exercise3DViewer'));
@@ -45,16 +46,18 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
         message(t('exerciseGuide.viewer3dFailed'))
       ) : (
         <Exercise3DNoticeGate>
-          <Suspense fallback={message(t('exerciseGuide.loading3d'))}>
-            <LazyExercise3DViewer
-              motion={available.motion}
-              baseUrl={available.baseUrl}
-              exerciseName={title}
-              heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)]"
-              initialMistakeId={target.mistakeId}
-              onUnavailable={() => setFailed(true)}
-            />
-          </Suspense>
+          <Exercise3DLoadBoundary onError={() => setFailed(true)}>
+            <Suspense fallback={message(t('exerciseGuide.loading3d'))}>
+              <LazyExercise3DViewer
+                motion={available.motion}
+                baseUrl={available.baseUrl}
+                exerciseName={title}
+                heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)]"
+                initialMistakeId={target.mistakeId}
+                onUnavailable={() => setFailed(true)}
+              />
+            </Suspense>
+          </Exercise3DLoadBoundary>
         </Exercise3DNoticeGate>
       )}
     </>
