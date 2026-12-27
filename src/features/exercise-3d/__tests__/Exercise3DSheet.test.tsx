@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
 import { Exercise3DSheet } from '../components/Exercise3DSheet';
 import { getAvailableExercise3D } from '../availability';
+import { resetExercise3DNoticeForTests } from '../noticeConsent';
 import { getPinnedMotionExercise } from '../motionCatalog';
 import { EXERCISE_3D_MOTION_MAP } from '../motionMap';
 import { resetWebGLSupportCacheForTests } from '../webgl';
@@ -23,7 +24,11 @@ function enable3d() {
   resetWebGLSupportCacheForTests(true);
 }
 
-beforeEach(enable3d);
+beforeEach(() => {
+  enable3d();
+  resetExercise3DNoticeForTests();
+});
+const showGuide = () => fireEvent.click(screen.getByRole('button', { name: 'Show 3D guide' }));
 afterEach(() => {
   vi.unstubAllEnvs();
   resetWebGLSupportCacheForTests();
@@ -52,8 +57,28 @@ describe('Exercise3DSheet', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('shows the download notice first and loads nothing until asked', async () => {
+    render(<Exercise3DSheet target={{ exercise: bench }} onClose={vi.fn()} />);
+    expect(screen.getByText(/receives your IP address/)).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByTestId('viewer')).not.toBeInTheDocument();
+    showGuide();
+    expect(await screen.findByTestId('viewer')).toBeInTheDocument();
+  });
+
+  it('does not ask again for the rest of the visit', async () => {
+    const { rerender } = render(<Exercise3DSheet target={{ exercise: bench }} onClose={vi.fn()} />);
+    showGuide();
+    await screen.findByTestId('viewer');
+    rerender(<Exercise3DSheet target={null} onClose={vi.fn()} />);
+    rerender(<Exercise3DSheet target={{ exercise: bench, mistakeId: 'flare' }} onClose={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Show 3D guide' })).not.toBeInTheDocument();
+    expect(await screen.findByTestId('viewer')).toHaveTextContent('flare');
+  });
+
   it('opens the viewer on the chosen mistake, with credits and the download notice', async () => {
     render(<Exercise3DSheet target={{ exercise: bench, mistakeId: 'flare' }} onClose={vi.fn()} />);
+    showGuide();
     expect(await screen.findByTestId('viewer')).toHaveTextContent('barbell-bench-press|flare');
     expect(screen.getByRole('dialog', { name: 'Bench Press' })).toBeInTheDocument();
     expect(screen.getByText(/Mustafa Cihat Aykaş/)).toBeInTheDocument();
@@ -62,6 +87,7 @@ describe('Exercise3DSheet', () => {
 
   it('says so when the viewer cannot load', async () => {
     render(<Exercise3DSheet target={{ exercise: bench }} onClose={vi.fn()} />);
+    showGuide();
     fireEvent.click(await screen.findByTestId('viewer'));
     expect(screen.getByRole('status')).toHaveTextContent('3D guide couldn’t load');
     expect(screen.queryByTestId('viewer')).not.toBeInTheDocument();
@@ -70,7 +96,6 @@ describe('Exercise3DSheet', () => {
   it('asks to close', async () => {
     const onClose = vi.fn();
     render(<Exercise3DSheet target={{ exercise: bench }} onClose={onClose} />);
-    await screen.findByTestId('viewer');
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });

@@ -2,10 +2,12 @@ import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
+import { Button } from '@/components/ui/button';
 import { useViewportTier } from '@/hooks/use-mobile';
 import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { getAvailableExercise3D } from '../availability';
 import type { Exercise3DRef } from '../motionMap';
+import { acceptExercise3DNotice, hasAcceptedExercise3DNotice } from '../noticeConsent';
 
 const LazyExercise3DViewer = lazy(() => import('./Exercise3DViewer'));
 
@@ -25,6 +27,7 @@ const surfaceClassName =
 function SheetBody({ target, title }: { target: Exercise3DTarget; title: string }) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
+  const [accepted, setAccepted] = useState(hasAcceptedExercise3DNotice);
   const available = getAvailableExercise3D(target.exercise);
   const message = (text: string) => (
     <div role="status" className="flex min-h-40 items-center justify-center px-4 text-center text-sm text-white/80">
@@ -36,6 +39,20 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
     <>
       {!available || failed ? (
         message(t('exerciseGuide.viewer3dFailed'))
+      ) : !accepted ? (
+        // Nothing is downloaded until this button is pressed.
+        <div className="flex min-h-40 flex-col items-center justify-center gap-4 px-6 text-center">
+          <p className="text-sm leading-relaxed text-white/80">{t('exerciseGuide.notice3d')}</p>
+          <Button
+            type="button"
+            onClick={() => {
+              acceptExercise3DNotice();
+              setAccepted(true);
+            }}
+          >
+            {t('exerciseGuide.load3d')}
+          </Button>
+        </div>
       ) : (
         <Suspense fallback={message(t('exerciseGuide.loading3d'))}>
           <LazyExercise3DViewer
@@ -49,7 +66,7 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
         </Suspense>
       )}
       <div className="space-y-1 p-4 text-xs leading-relaxed text-white/60">
-        <p>{t('exerciseGuide.notice3d')}</p>
+        {accepted ? <p>{t('exerciseGuide.notice3d')}</p> : null}
         <p>
           {t('exerciseGuide.credits3d')}
           {' · '}

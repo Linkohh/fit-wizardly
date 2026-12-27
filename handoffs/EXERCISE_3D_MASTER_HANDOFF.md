@@ -220,7 +220,7 @@ If running multiple AI agents simultaneously on separate `git worktree` branches
 - The export omits `catalog.json`: every mapped clip is in the bundled manifest.
 - Checked against `f28f0b3`: the bundled manifest is byte-identical, all 264 clips use the same rig and equipment as the `af19398` data, and the 680 clip ids match the test fixture.
 - Legal text names **Cloudflare** as the host; change it in all four locales, `docs/privacy-policy.md` and `DATA_INVENTORY.md` if another host is used.
-- Still open from Stage 4: plan and logger show the download notice after the sheet opens, not before the tap.
+- Resolved 2026-12-27: on `/plan` and `/workout` the sheet shows the download notice with a `Show 3D guide` button and fetches nothing until it is pressed; remembered in memory for the visit only (no new stored data).
 
 ---
 

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
 import { EXERCISE_DATABASE } from '@/test/fixtures/exercises';
 import type { WorkoutDay } from '@/types/fitness';
+import { resetExercise3DNoticeForTests } from '@/features/exercise-3d/noticeConsent';
 import { resetWebGLSupportCacheForTests } from '@/features/exercise-3d/webgl';
 import { WorkoutDayCard } from './WorkoutDayCard';
 
@@ -46,6 +47,7 @@ describe('WorkoutDayCard 3D form guide', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     resetWebGLSupportCacheForTests();
+    resetExercise3DNoticeForTests();
   });
 
   const renderCard = () =>
@@ -66,6 +68,7 @@ describe('WorkoutDayCard 3D form guide', () => {
     enable3d();
     renderCard();
     fireEvent.click(screen.getByRole('button', { name: '3D Form' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show 3D guide' }));
     expect(await screen.findByTestId('viewer')).toHaveTextContent('barbell-bench-press|none');
   });
 
@@ -74,6 +77,7 @@ describe('WorkoutDayCard 3D form guide', () => {
     renderCard();
     fireEvent.click(screen.getByRole('button', { name: 'Tips' }));
     fireEvent.click(screen.getAllByRole('button', { name: /^Avoid: / })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Show 3D guide' }));
     expect((await screen.findByTestId('viewer')).textContent).toMatch(/^barbell-bench-press\|(?!none)/);
   });
 });
