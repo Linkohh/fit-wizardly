@@ -30,8 +30,8 @@ import type { SyncClient, SyncCollection, SyncResult, SyncRow } from '@/lib/sync
  * The next pull also returns this device's own uploads, stamped with the time
  * the server saved them. That can be later than an edit made here while the
  * upload was on its way (or on a device whose clock is slow), so the engine
- * remembers a fingerprint of what it last sent and never treats that version
- * coming back as somebody else's newer edit.
+ * remembers a fingerprint of what it last sent, and which records it has already
+ * merged at the cursor, and never treats either as somebody else's newer edit.
  */
 
 export const CURSOR_STORAGE_KEY = 'fitwizard-sync-cursor';
@@ -41,14 +41,16 @@ const UPSERT_BATCH_SIZE = 200;
 interface CursorState {
   userId: string;
   cursors: Record<string, string>;
-  /** Per table: record key to a fingerprint of the version this device last sent. */
+  /** Per table: record key to a fingerprint of the version this device last sent, until a pull returns that record. */
   sent: Record<string, Record<string, string>>;
+  /** Per table: the records already merged at the cursor's time. The next pull returns them again. */
+  atCursor: Record<string, string[]>;
   /** Tables whose device-only records have been queued, so their first upload isn't repeated. */
   initialized: string[];
 }
 
 async function readCursorState(userId: string): Promise<CursorState> {
-  const empty: CursorState = { userId, cursors: {}, sent: {}, initialized: [] };
+  const empty: CursorState = { userId, cursors: {}, sent: {}, atCursor: {}, initialized: [] };
   const raw = await appStorage.getItem(CURSOR_STORAGE_KEY);
   if (!raw) return empty;
   try {
@@ -60,6 +62,7 @@ async function readCursorState(userId: string): Promise<CursorState> {
       cursors: saved.cursors && typeof saved.cursors === 'object' ? saved.cursors : {},
       // Missing in state saved by 1.3.0 and earlier.
       sent: saved.sent && typeof saved.sent === 'object' ? saved.sent : {},
+      atCursor: saved.atCursor && typeof saved.atCursor === 'object' ? saved.atCursor : {},
       initialized: Array.isArray(saved.initialized) ? saved.initialized : [],
     };
   } catch {
@@ -108,6 +111,11 @@ function fingerprint<T>(collection: SyncCollection<T>, row: object, userId: stri
   }
 }
 
+/** The fingerprint of a delete this device sent: the time it wrote as `deleted_at`. */
+function deletePrint(deletedAt: string): string {
+  return `deleted:${toTime(deletedAt)}`;
+}
+
 function toTime(value: string | null | undefined): number {
   if (!value) return 0;
   const time = Date.parse(value);
@@ -146,14 +154,14 @@ function keyOfTombstone<T>(collection: SyncCollection<T>, row: SyncRow, byKey: M
 function mergeRows<T>(
   collection: SyncCollection<T>,
   rows: SyncRow[],
-  sent: Record<string, string>,
-  userId: string,
-  preferRemote = false,
+  { state, cursor, preferRemote }: { state: CursorState; cursor: string | undefined; preferRemote: boolean },
 ): { changes: number; remoteKeys: Set<string> } {
   const remoteKeys = new Set<string>();
   const byKey = new Map<string, T>();
   for (const item of collection.readLocal()) byKey.set(collection.key(item), item);
   const pending = getOutboxEntries(collection.table);
+  const sent = state.sent[collection.table] ?? {};
+  const merged = new Set(state.atCursor[collection.table] ?? []);
   let changes = 0;
 
   for (const row of rows) {
@@ -185,6 +193,19 @@ function mergeRows<T>(
     const remoteTime = toTime(row.updated_at);
     const localTime = local ? toTime(collection.getUpdatedAt(local)) : 0;
 
+    // Not news: a version merged by the last pull, or this device's own upload or
+    // delete coming back. The unsent change was made on top of it, so it stays.
+    if (entry) {
+      const isMerged = cursor !== undefined && row.updated_at === cursor && merged.has(key);
+      const isOwn =
+        sent[key] !== undefined &&
+        sent[key] === (row.deleted_at ? deletePrint(row.deleted_at) : fingerprint(collection, row, state.userId));
+      if (isMerged || isOwn) {
+        rebaseOutboxEntry(collection.table, key, Math.max(remoteTime, toTime(row.deleted_at)));
+        continue;
+      }
+    }
+
     if (row.deleted_at) {
       const deletedTime = toTime(row.deleted_at);
       const localEditIsNewer = entry && !entry.deleted && toTime(entry.at) > deletedTime;
@@ -196,12 +217,6 @@ function mergeRows<T>(
       continue;
     }
     if (remoteItem === null) continue; // unreachable: only tombstones skip parsing
-
-    // This device's own upload coming back: the unsent change was made on top of it, so it stays.
-    if (entry && sent[key] !== undefined && sent[key] === fingerprint(collection, row, userId)) {
-      rebaseOutboxEntry(collection.table, key, remoteTime);
-      continue;
-    }
 
     if (entry?.deleted) {
       // Deleted here; a remote edit made after that deletion brings it back.
@@ -246,22 +261,24 @@ function markLocalOnlyDirty<T>(collection: SyncCollection<T>, remoteKeys: Set<st
   }
 }
 
-/**
- * Forgets fingerprints that can't matter any more: the pull has moved past the
- * row. The row at the cursor is pulled again next time, so its one is kept.
- */
-function pruneSent<T>(collection: SyncCollection<T>, rows: SyncRow[], sent: Record<string, string>, cursor: string | undefined): void {
-  for (const row of rows) {
-    if (toTime(row.updated_at) >= toTime(cursor)) continue;
-    const value = collection.keyColumn ? row[collection.keyColumn] : null;
-    // One-row tables keep their single fingerprint; the next upload replaces it.
-    if (typeof value === 'string') delete sent[value];
-  }
+/** Records what a pull has dealt with: which rows sit at the new cursor, and which sent versions have come back. */
+function rememberPull<T>(collection: SyncCollection<T>, rows: SyncRow[], remoteKeys: Set<string>, state: CursorState): void {
+  const { table } = collection;
+  const cursor = state.cursors[table];
+  const keys = rows
+    .filter((row) => row.updated_at === cursor)
+    // One-row tables: the row belongs to the single local key.
+    .flatMap((row) => (collection.keyColumn ? [String(row[collection.keyColumn])] : [...remoteKeys]));
+  // Nothing pulled leaves the cursor, and what is known about it, as it was.
+  if (rows.length > 0) state.atCursor[table] = keys;
+  const sent = state.sent[table] ?? {};
+  state.sent[table] = Object.fromEntries(Object.entries(sent).filter(([key]) => !remoteKeys.has(key)));
 }
 
 /** Pushes the collection's outbox. Returns how many changes were sent. */
 async function pushChanges<T>(client: SyncClient, collection: SyncCollection<T>, state: CursorState): Promise<number> {
   const { userId } = state;
+  const sent = (state.sent[collection.table] ??= {});
   const entries = Object.entries(getOutboxEntries(collection.table));
   if (entries.length === 0) return 0;
 
@@ -273,6 +290,8 @@ async function pushChanges<T>(client: SyncClient, collection: SyncCollection<T>,
 
   for (const [key, entry] of entries) {
     if (entry.deleted) {
+      sent[key] = deletePrint(entry.at);
+      await writeCursorState(state);
       // One-row-per-user tables (keyColumn null) are identified by user_id alone.
       let deletion = client.from(collection.table).update({ deleted_at: entry.at }).eq('user_id', userId);
       if (collection.keyColumn) deletion = deletion.eq(collection.keyColumn, key);
@@ -295,7 +314,6 @@ async function pushChanges<T>(client: SyncClient, collection: SyncCollection<T>,
   for (let start = 0; start < upserts.length; start += UPSERT_BATCH_SIZE) {
     const batch = upserts.slice(start, start + UPSERT_BATCH_SIZE);
     // Saved before sending: the upload can succeed even if its reply never arrives or the app is closed.
-    const sent = (state.sent[collection.table] ??= {});
     for (const change of batch) {
       const print = fingerprint(collection, change.row, userId);
       if (print === null) delete sent[change.key];
@@ -378,8 +396,7 @@ export function syncAll(userId: string, options: SyncOptions = {}): Promise<Sync
           const firstUpload = options.uploadLocalOnly === true && !state.initialized.includes(collection.table);
           const cursor = firstUpload ? undefined : cursors[collection.table];
           const rows = await pullRows(client, collection.table, userId, cursor);
-          const sent = (state.sent[collection.table] ??= {});
-          const { remoteKeys } = mergeRows(collection, rows, sent, userId, firstUpload);
+          const { remoteKeys } = mergeRows(collection, rows, { state, cursor, preferRemote: firstUpload });
           if (firstUpload) {
             markLocalOnlyDirty(collection, remoteKeys);
             // The queue must be on the device before the collection counts as done.
@@ -392,7 +409,7 @@ export function syncAll(userId: string, options: SyncOptions = {}): Promise<Sync
             cursors[collection.table],
           );
           if (newest) cursors[collection.table] = newest;
-          pruneSent(collection, rows, sent, newest);
+          rememberPull(collection, rows, remoteKeys, state);
           await writeCursorState(state);
           result.pushed += await pushChanges(client, collection, state);
         } catch (error) {

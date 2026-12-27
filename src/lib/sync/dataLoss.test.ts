@@ -196,6 +196,62 @@ describe('sync never drops local data', () => {
     consoleError.mockRestore();
   });
 
+  it("keeps a record added again after its delete was sent, when this device's clock is slow", async () => {
+    const sync = await loadSync();
+    const local = { items: [{ id: 'day', text: 'v1' }] };
+    sync.registerCollection(noteCollection('notes', local));
+    sync.markDirty('notes', 'day');
+    // The delete is made on top of v1 coming back, so it is stamped with the server's (later) time.
+    serverAheadMs = 60_000;
+    await sync.syncAll(USER, { client: server.client() });
+    local.items = [];
+    sync.markDirty('notes', 'day', { deleted: true });
+    await sync.syncAll(USER, { client: server.client() });
+    expect(server.rows('notes')[0].deleted_at).not.toBeNull();
+
+    local.items = [{ id: 'day', text: 'logged again' }];
+    sync.markDirty('notes', 'day');
+    await sync.syncAll(USER, { client: server.client() });
+    expect(local.items[0]?.text).toBe('logged again');
+    expect(textOf(server.rows('notes')[0])).toBe('logged again');
+    expect(server.rows('notes')[0].deleted_at).toBeNull();
+  });
+
+  it('keeps edits made after a failed upload and a restart, on top of a delete that was already sent', async () => {
+    let sync = await loadSync();
+    const local = { items: [] as Note[] };
+    serverAheadMs = 60_000;
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const save = (text: string) => {
+      local.items = [{ id: 'day', text }];
+      sync.markDirty('notes', 'day');
+    };
+    sync.registerCollection(noteCollection('notes', local));
+    save('v1');
+    await sync.syncAll(USER, { client: server.client() });
+    local.items = [];
+    sync.markDirty('notes', 'day', { deleted: true });
+    await sync.syncAll(USER, { client: server.client() });
+    await sync.syncAll(USER, { client: server.client() });
+
+    // The server still holds the delete, and every pull returns it again.
+    save('added again');
+    server.failNextUpsert = true;
+    await sync.syncAll(USER, { client: server.client() });
+    await sync.flushOutboxWrites();
+
+    sync = await loadSync();
+    sync.registerCollection(noteCollection('notes', local));
+    save('and changed'); // Before the saved outbox has loaded.
+    server.failNextUpsert = true;
+    await sync.syncAll(USER, { client: server.client() });
+    expect(local.items[0]?.text).toBe('and changed');
+    await sync.syncAll(USER, { client: server.client() });
+    expect(local.items[0]?.text).toBe('and changed');
+    expect(textOf(server.rows('notes')[0])).toBe('and changed');
+    consoleError.mockRestore();
+  });
+
   it('still lets a newer edit from another device win', async () => {
     const sync = await loadSync();
     const local = { items: [{ id: 'day', text: 'v1' }] };

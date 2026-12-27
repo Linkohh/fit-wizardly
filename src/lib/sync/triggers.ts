@@ -59,6 +59,8 @@ export async function isFirstUploadPending(userId: string): Promise<boolean> {
 export interface SyncAccountOptions {
   /** Tests only. */
   client?: SyncClient;
+  /** The caller already knows the first upload has succeeded, so the saved record isn't read again. */
+  firstUploadDone?: boolean;
   /** Checked after the sync: once stopped, nothing more is recorded on the device. */
   isStopped?: () => boolean;
 }
@@ -79,7 +81,7 @@ export async function syncAccount(
 ): Promise<{ result: SyncResult; firstUpload: boolean }> {
   // An empty registry would "succeed" without uploading anything.
   await startSyncCollections();
-  const firstUpload = await isFirstUploadPending(userId);
+  const firstUpload = !options.firstUploadDone && (await isFirstUploadPending(userId));
   if (options.isStopped?.()) return { result: { pulled: 0, pushed: 0, failed: 0 }, firstUpload: false };
   const result = await syncAll(userId, { client: options.client, ...(firstUpload ? { uploadLocalOnly: true } : {}) });
   if (firstUpload && result.failed === 0 && !options.isStopped?.()) await markUploaded(userId);
@@ -100,6 +102,8 @@ export function startSync(userId: string, options: StartSyncOptions = {}): () =>
   let running = false;
   let followUp = false;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  // Kept here, not in the module: signing out erases the saved record, and the next startSync() must read it.
+  let firstUploadDone = false;
   let firstUploadPushed = 0;
   let firstUploadFailureShown = false;
   const cleanups: Array<() => void> = [];
@@ -121,7 +125,12 @@ export function startSync(userId: string, options: StartSyncOptions = {}): () =>
 
   const runOnce = async (): Promise<void> => {
     if (stopped || isOffline() || !(await confirmHealthSyncConsent()) || stopped) return;
-    const { result, firstUpload } = await syncAccount(userId, { client: options.client, isStopped: () => stopped });
+    const { result, firstUpload } = await syncAccount(userId, {
+      client: options.client,
+      firstUploadDone,
+      isStopped: () => stopped,
+    });
+    if (!firstUpload || result.failed === 0) firstUploadDone = true;
     if (firstUpload && !stopped) announceFirstUpload(result);
   };
 
