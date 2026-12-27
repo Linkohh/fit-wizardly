@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useExercise3D } from '@/features/exercise-3d';
+import { findMatchingMotionMuscleIndex, useExercise3D } from '@/features/exercise-3d';
 import { usePreferencesStore } from '@/hooks/useUserPreferences';
 import { useTrackExerciseView } from '@/hooks/useExerciseInteraction';
 import { useHaptics } from '@/hooks/useHaptics';
@@ -66,6 +66,7 @@ function DetailBody({
   const notice3dId = useId();
   const [demoInfo, setDemoInfo] = useState<HTMLDivElement | null>(null);
   const [activeMediaTab, setActiveMediaTab] = useState<'standard' | '3d'>('standard');
+  const [requested3dMuscleIndex, setRequested3dMuscleIndex] = useState(0);
   const [viewer3dFailed, setViewer3dFailed] = useState(false);
   const availability3d = useExercise3D(exercise);
   const canShow3d = availability3d.status === 'ready' && !viewer3dFailed;
@@ -195,6 +196,7 @@ function DetailBody({
               baseUrl={availability3d.baseUrl}
               exerciseName={displayContent.name}
               heroClassName={getDetailHeroClassName(surfaceMode)}
+              initialMuscleIndex={requested3dMuscleIndex}
               onUnavailable={handle3dUnavailable}
             />
           </Suspense>
@@ -278,14 +280,45 @@ function DetailBody({
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {exercise.primaryMuscles.length > 0 ? (
-                      exercise.primaryMuscles.map((item, index) => (
-                        <Badge
-                          key={`${item}-${index}`}
-                          className="bg-primary/90 text-primary-foreground"
-                        >
-                          {item}
-                        </Badge>
-                      ))
+                      exercise.primaryMuscles.map((item, index) => {
+                        const matched3dIndex =
+                          canShow3d && availability3d.status === 'ready'
+                            ? findMatchingMotionMuscleIndex(item, availability3d.motion.muscles)
+                            : null;
+                        if (matched3dIndex !== null) {
+                          const isSelected =
+                            show3dTab && requested3dMuscleIndex === matched3dIndex;
+                          return (
+                            <button
+                              key={`${item}-${index}`}
+                              type="button"
+                              aria-label={t('exerciseGuide.highlightMuscle3d', { muscle: item })}
+                              aria-pressed={isSelected}
+                              onClick={() => {
+                                setRequested3dMuscleIndex(isSelected ? 0 : matched3dIndex);
+                                setActiveMediaTab('3d');
+                              }}
+                              className={cn(
+                                'inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                                isSelected
+                                  ? 'border-violet-300 bg-primary text-primary-foreground ring-2 ring-violet-300/60'
+                                  : 'border-transparent bg-primary/90 text-primary-foreground hover:bg-primary hover:ring-1 hover:ring-violet-300/50'
+                              )}
+                            >
+                              <Box aria-hidden="true" className="h-3 w-3" />
+                              {item}
+                            </button>
+                          );
+                        }
+                        return (
+                          <Badge
+                            key={`${item}-${index}`}
+                            className="bg-primary/90 text-primary-foreground"
+                          >
+                            {item}
+                          </Badge>
+                        );
+                      })
                     ) : (
                       <span className="text-sm text-white/70">{t('exerciseGuide.unspecified')}</span>
                     )}
@@ -297,15 +330,46 @@ function DetailBody({
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {exercise.secondaryMuscles.length > 0 ? (
-                      exercise.secondaryMuscles.map((item, index) => (
-                        <Badge
-                          key={`${item}-${index}`}
-                          variant="outline"
-                          className="border-white/15 bg-white/5 text-white/75"
-                        >
-                          {item}
-                        </Badge>
-                      ))
+                      exercise.secondaryMuscles.map((item, index) => {
+                        const matched3dIndex =
+                          canShow3d && availability3d.status === 'ready'
+                            ? findMatchingMotionMuscleIndex(item, availability3d.motion.muscles)
+                            : null;
+                        if (matched3dIndex !== null) {
+                          const isSelected =
+                            show3dTab && requested3dMuscleIndex === matched3dIndex;
+                          return (
+                            <button
+                              key={`${item}-${index}`}
+                              type="button"
+                              aria-label={t('exerciseGuide.highlightMuscle3d', { muscle: item })}
+                              aria-pressed={isSelected}
+                              onClick={() => {
+                                setRequested3dMuscleIndex(isSelected ? 0 : matched3dIndex);
+                                setActiveMediaTab('3d');
+                              }}
+                              className={cn(
+                                'inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300',
+                                isSelected
+                                  ? 'border-violet-300/70 bg-violet-500/25 text-violet-100'
+                                  : 'border-white/15 bg-white/5 text-white/75 hover:border-violet-300/40 hover:bg-white/10 hover:text-white'
+                              )}
+                            >
+                              <Box aria-hidden="true" className="h-3 w-3" />
+                              {item}
+                            </button>
+                          );
+                        }
+                        return (
+                          <Badge
+                            key={`${item}-${index}`}
+                            variant="outline"
+                            className="border-white/15 bg-white/5 text-white/75"
+                          >
+                            {item}
+                          </Badge>
+                        );
+                      })
                     ) : (
                       <span className="text-sm text-white/70">{t('exerciseGuide.unspecified')}</span>
                     )}

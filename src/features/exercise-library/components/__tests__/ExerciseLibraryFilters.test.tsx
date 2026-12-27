@@ -79,4 +79,27 @@ describe('ExerciseLibraryFilters', () => {
     expect(screen.getByRole('button', { name: 'Favorites' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Fits my setup' })).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('renders and toggles the 3D guides chip only when 3D filtering is enabled', () => {
+    const { unmount } = render(
+      <ExerciseLibraryFilters
+        filters={baseFilters}
+        categories={[]}
+        muscles={[]}
+        equipment={[]}
+        onChange={vi.fn()}
+        onClear={vi.fn()}
+        canFilterBy3D={false}
+      />
+    );
+    expect(screen.queryByRole('button', { name: '3D guides' })).not.toBeInTheDocument();
+    unmount();
+
+    const onToggle3D = vi.fn();
+    renderFilters({ canFilterBy3D: true, only3D: true, onToggle3D });
+    const chip = screen.getByRole('button', { name: '3D guides' });
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(chip);
+    expect(onToggle3D).toHaveBeenCalledTimes(1);
+  });
 });

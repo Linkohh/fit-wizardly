@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISE_3D_MOTION_MAP, resolveExercise3DMotionId } from '../motionMap';
-import { mapMotionMuscleToAnatomyKeys } from '../muscles';
+import { findMatchingMotionMuscleIndex, mapMotionMuscleToAnatomyKeys } from '../muscles';
 import pinnedCatalogIds from './fixtures/pinnedMotionCatalogIds.json';
 
 describe('EXERCISE_3D_MOTION_MAP', () => {
@@ -33,5 +33,18 @@ describe('mapMotionMuscleToAnatomyKeys', () => {
     expect(mapMotionMuscleToAnatomyKeys('Core')).toEqual(['abs']);
     expect(mapMotionMuscleToAnatomyKeys('Tibialis')).toEqual(['calves']);
     expect(mapMotionMuscleToAnatomyKeys('Unknown Muscle')).toEqual([]);
+  });
+
+  it('matches WGER and legacy muscle badge labels to 1-based 3D clip muscle indices', () => {
+    const clipMuscles = [
+      { name: 'Chest' },
+      { name: 'Front Delts' },
+      { name: 'Triceps' },
+    ];
+
+    expect(findMatchingMotionMuscleIndex('Pectorals', clipMuscles)).toBe(1);
+    expect(findMatchingMotionMuscleIndex('Anterior deltoid', clipMuscles)).toBe(2);
+    expect(findMatchingMotionMuscleIndex('Triceps brachii', clipMuscles)).toBe(3);
+    expect(findMatchingMotionMuscleIndex('Quadriceps femoris', clipMuscles)).toBeNull();
   });
 });

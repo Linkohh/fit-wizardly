@@ -5,10 +5,11 @@
 - **Active Branch:** `feature/3d-exercise-player` (branched from `preview_b` @ `85dc681`)
 - **Phase A Code Commit:** `f4d88a6` (`Add flagged 3D exercise player spike`)
 - **Stage 1 Code Commit:** `4702f63` (`Scrub DeepL watermarks and clear ESLint warnings`)
+- **Stage 2 Code Commit:** `36f8d71` (`Harden 3D exercise viewer and offline manifest`)
 - **Companion Files:**
   - Phase A session snapshot: [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](./2026-12-26_22-06_exercise-3d-phase-a.md)
   - Project index mirror: [`docs/project/EXERCISE_3D.md`](../docs/project/EXERCISE_3D.md)
-- **Current State:** **Stages 1 & 2 (`R-01`..`R-13`) COMPLETED & COMMITTED. Ready for Stage 3 (`R-14`) or parallel Wave 2.**
+- **Current State:** **Stages 1, 2 & 3 (`R-01`..`R-16`) COMPLETED & COMMITTED. Ready for Stage 4 (`R-17`) or remaining parallel Wave 2 lanes (`Stage 4`, `Stage 5 R-23..R-24`, `Stage 6`).**
 
 ---
 
@@ -31,7 +32,8 @@
 | `2026-12-26 22:36 EST` | **`/grill-me` Finalization Complete** (all 8 design & codebase consistency decisions locked) | **~63–64% / ~36–37%** *(est.)* | **~39% / ~61%** *(est.)* | Zero open ambiguities remaining; ready to execute Stage 1 next |
 | `2026-12-27 08:22 EST` | **Started Stage 1 & Stage 2 run** (new 5-hr window) | **~2% / ~98%** *(new 5-hr window est.)* | **~39% / ~61%** *(est.)* | Executing `R-05`..`R-13` sequentially with live checklist updates |
 | `2026-12-27 08:24 EST` | **Stage 1 COMPLETED** (`4702f63`, `R-05`..`R-07`) | **~6% / ~94%** *(est.)* | **~40% / ~60%** *(est.)* | DeepL watermark scrubbed; repo-wide `npm run lint` now `0 errors, 0 warnings` |
-| `2026-12-27 08:30 EST` | **Stage 2 COMPLETED** (`R-08`..`R-13`) | **~16–18% / ~82–84%** *(est.)* | **~42% / ~58%** *(est.)* | Static `pinnedMotionManifest.json` (0 pre-click fetches), SW precache -540 KiB, `data-vaul-no-drag`, reduced-motion/scrubber/context-loss, `Details` MIT credits |
+| `2026-12-27 08:30 EST` | **Stage 2 COMPLETED** (`36f8d71`, `R-08`..`R-13`) | **~16–18% / ~82–84%** *(est.)* | **~42% / ~58%** *(est.)* | Static `pinnedMotionManifest.json` (0 pre-click fetches), SW precache -540 KiB, `data-vaul-no-drag`, reduced-motion/scrubber/context-loss, `Details` MIT credits |
+| `2026-12-27 13:20 EST` | **Stage 3 COMPLETED** (`R-14`..`R-16`) | **~6–8% / ~92–94%** *(new 5-hr window est.)* | **~43–44% / ~56–57%** *(est.)* | O(1) `3D` card badge, `only3D` (`3D guides`) quick-filter chip, interactive *Muscles worked* badges jumping into 3D muscle isolation |
 
 ---
 
@@ -140,11 +142,11 @@ If running multiple AI agents simultaneously on separate `git worktree` branches
 
 ---
 
-### Stage 3 (Side Quest 2) — `/exercises` 3D Discovery Filter, Card Badge & Interactive Muscle Badges
+### Stage 3 (Side Quest 2) — `/exercises` 3D Discovery Filter, Card Badge & Interactive Muscle Badges (`COMPLETED 2026-12-27T18:20Z`)
 *Est. 5-hour burn: **+5% to +8%** · Weekly: **+1% to +2%***
-- [ ] `R-14` In `src/features/exercise-library/components/ExerciseLibraryCard.tsx`, show a compact `3D` pill badge when `isExercise3DEnabled() && resolveExercise3DMotionId(exercise) !== null` (O(1) synchronous lookup, zero Three.js import, zero WebGL on cards).
-- [ ] `R-15` In `src/features/exercise-library/catalogView.ts` & `components/ExerciseLibraryPage.tsx`, add an `only3D` (`"3D guides"`) quick-filter toggle chip alongside `Favorites` (`onlyFavorites`) and `Fits my setup` (`onlyFitsSetup`) whenever `isExercise3DEnabled()` is true (+ 4-locale keys & `catalogView.test.ts` / `ExerciseLibraryPage.test.tsx` tests).
-- [ ] `R-16` In `src/features/exercise-library/components/ExerciseLibraryDetailModal.tsx`, make *Muscles worked* badges interactive when `canShow3d` is true: tapping a muscle badge switches to the `3D` tab and selects the matching 3D muscle group via `muscles.ts` (`initialMuscleIndex`). Commit Stage 3 and update Section 1 ledger.
+- [x] `R-14` (`2026-12-27T18:20Z`) In `src/features/exercise-library/components/ExerciseLibraryCard.tsx`, added a compact `3D` pill badge (`data-testid="exercise-card-3d-badge"`) when `isExercise3DEnabled() && resolveExercise3DMotionId(exercise) !== null` (O(1) synchronous lookup, zero Three.js import, zero WebGL on cards), covered by `ExerciseLibraryCard.test.tsx`.
+- [x] `R-15` (`2026-12-27T18:20Z`) In `src/features/exercise-library/catalogView.ts`, `components/ExerciseLibraryFilters.tsx`, and `components/ExerciseLibraryPage.tsx`, added the `only3D` (`"3D guides"`) quick-filter `ToggleChip` (`fillWhenPressed={false}`) alongside `Favorites` and `Fits my setup` when `isExercise3DEnabled()` is true (+ 4-locale keys & `catalogView.test.ts` / `ExerciseLibraryFilters.test.tsx` tests).
+- [x] `R-16` (`2026-12-27T18:20Z`) Expanded `findMatchingMotionMuscleIndex()` in `src/features/exercise-3d/muscles.ts` and made primary & secondary *Muscles worked* badges interactive in `src/features/exercise-library/components/ExerciseLibraryDetailModal.tsx` when matching a 3D clip muscle: tapping switches to the `3D` tab and isolates the matching 3D muscle (`initialMuscleIndex`), with toggle-back to all muscles (`0`). Verified `lint` (`0 errors, 0 warnings`), `typecheck`, 33/33 targeted suites (398 tests), `build`, and `bundle:report`.
 
 ---
 

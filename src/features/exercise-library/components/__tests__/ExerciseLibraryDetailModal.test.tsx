@@ -24,9 +24,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => {
-      const labels: Record<string,string> = en.exerciseGuide;
-      return labels[key.replace(/^exerciseGuide\./, '')] ?? key;
+    t: (key: string, params?: Record<string, string>) => {
+      const labels: Record<string, string> = en.exerciseGuide;
+      const template = labels[key.replace(/^exerciseGuide\./, '')] ?? key;
+      return params?.muscle ? template.replace('{{muscle}}', params.muscle) : template;
     },
     i18n: {
       language: mocks.language,
@@ -115,22 +116,34 @@ vi.mock('../ExerciseLibraryMedia', () => ({
   ),
 }));
 
-vi.mock('@/features/exercise-3d', () => ({
-  useExercise3D: () => mocks.availability3d,
-}));
+vi.mock('@/features/exercise-3d', async () => {
+  const actual = await vi.importActual<typeof import('@/features/exercise-3d')>(
+    '@/features/exercise-3d'
+  );
+  return {
+    ...actual,
+    useExercise3D: () => mocks.availability3d,
+  };
+});
 
 vi.mock('@/features/exercise-3d/components/Exercise3DViewer', () => ({
   default: ({
     exerciseName,
+    initialMuscleIndex,
     onUnavailable,
   }: {
     exerciseName: string;
+    initialMuscleIndex?: number;
     onUnavailable: () => void;
   }) => {
     if (mocks.viewerShouldFail) {
       queueMicrotask(onUnavailable);
     }
-    return <div data-testid="mock-3d-viewer">{exerciseName} 3D</div>;
+    return (
+      <div data-testid="mock-3d-viewer" data-muscle-index={initialMuscleIndex ?? 0}>
+        {exerciseName} 3D
+      </div>
+    );
   },
 }));
 
@@ -369,6 +382,43 @@ describe('ExerciseLibraryDetailModal', () => {
       expect(screen.queryByRole('group', { name: 'Exercise visual mode' })).toBeNull();
       expect(screen.getByTestId('exercise-library-media')).toBeInTheDocument();
     });
+  });
+
+  it('opens the 3D tab and isolates the tapped muscle badge under Muscles worked', async () => {
+    mocks.availability3d = {
+      status: 'ready',
+      baseUrl: 'https://assets.example.com/3d',
+      motion: {
+        id: 'push-up',
+        name: 'Push Up',
+        muscles: [
+          { name: 'Chest', share: 1 },
+          { name: 'Triceps', share: 0.7 },
+        ],
+        mistakes: [],
+        frames: 90,
+        fps: 30,
+      },
+    };
+
+    render(
+      <ExerciseLibraryDetailModal
+        exercise={buildExercise({
+          primaryMuscles: ['Pectorals'],
+          secondaryMuscles: ['Triceps brachii', 'Serratus'],
+        })}
+        relatedExercises={[]}
+        onClose={vi.fn()}
+        onSelectRelated={vi.fn()}
+      />
+    );
+
+    const tricepsButton = screen.getByRole('button', { name: 'Show Triceps brachii in 3D' });
+    fireEvent.click(tricepsButton);
+
+    const viewer = await screen.findByTestId('mock-3d-viewer');
+    expect(viewer).toHaveAttribute('data-muscle-index', '2');
+    expect(tricepsButton).toHaveAttribute('aria-pressed', 'true');
   });
 });
 
