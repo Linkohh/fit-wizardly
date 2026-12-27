@@ -4,7 +4,7 @@
 - **Active branch:** `feature/3d-exercise-player` (branched from `preview_b` @ `85dc681`)
 - **PRIMARY MASTER BLUEPRINT & RUN-ON LIST:** **[`handoffs/EXERCISE_3D_MASTER_HANDOFF.md`](../../handoffs/EXERCISE_3D_MASTER_HANDOFF.md)**
 - **Phase A session snapshot:** [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](../../handoffs/2026-12-26_22-06_exercise-3d-phase-a.md)
-- **Current status:** **Stages 1–5 COMPLETED · Stage 6 done except `R-27`/`R-31` (needs the asset host address)**.
+- **Current status:** **Stages 1–6 (`R-01`..`R-31`) COMPLETED · Next: Stage 7 (`R-32`)**. Asset host: `https://fitwizard-3d-assets.pages.dev`.
 
 ---
 
@@ -22,5 +22,5 @@
    - [x] **Stage 3 (`R-14`..`R-16`, DONE):** Side Quest 2 — O(1) `3D` card badge, `only3D` (`3D guides`) quick-filter chip, interactive *Muscles worked* badges.
    - [x] **Stage 4 (`R-17`..`R-21`, DONE):** Phase 2 — `movementId` mapping + `Exercise3DSheet` in `/plan` & `/workout`.
    - [x] **Stage 5 (`R-22`..`R-25`, DONE):** Phase 3 — 437 reviewed mappings + 4-locale muscle/mistake names + body selector.
-   - **Stage 6 (`R-26`..`R-31`, +15–20% 5-hr):** Phase 4 — `export:3d-assets` pruned bundle, CSP, Workbox `CacheFirst`, `/legal` + `DATA_INVENTORY.md`.
+   - [x] **Stage 6 (`R-26`..`R-31`, DONE):** Phase 4 — asset bundle on Cloudflare Pages, CSP, Workbox `CacheFirst`, `/legal` + `DATA_INVENTORY.md`.
    - **Stage 7 (`R-32`..`R-35`, +12–16% 5-hr):** Phase 5 — Playwright E2E, `preview_b` beta rollout first, physical iPhone + Android gate before `main`/stores.

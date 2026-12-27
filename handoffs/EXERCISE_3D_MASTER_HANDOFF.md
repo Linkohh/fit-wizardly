@@ -9,7 +9,7 @@
 - **Companion Files:**
   - Phase A session snapshot: [`handoffs/2026-12-26_22-06_exercise-3d-phase-a.md`](./2026-12-26_22-06_exercise-3d-phase-a.md)
   - Project index mirror: [`docs/project/EXERCISE_3D.md`](../docs/project/EXERCISE_3D.md)
-- **Current State:** **Stages 1–5 complete. Stage 6 code complete except `R-27` (CSP), which waits for the asset host address; `R-31` stays open until then.**
+- **Current State:** **Stages 1–6 (`R-01`..`R-31`) complete. Next: Stage 7 (`R-32`..`R-35`).**
 
 ---
 
@@ -37,6 +37,7 @@
 | `2026-12-27` | **Stage 4 COMPLETED** (`R-17`..`R-21`) | not measured | not measured | `Exercise3DSheet` on `/plan` & `/workout`; lint, typecheck, full tests, build clean; checked in the browser at desktop and 375px |
 | `2026-12-27` | **Stage 5 COMPLETED** (`R-22`..`R-25`) | ~3% at start of stage | ~2% at start | Catalog expansion, 4-locale muscle/mistake names, body-model setting; lint, typecheck, 1,978 tests, build clean |
 | `2026-12-27` | **Stage 6 partly complete** (`R-26`, `R-28`..`R-30`) | not measured | not measured | Export script, offline caching, legal text, data inventory; `R-27`/`R-31` wait for the asset host |
+| `2026-12-27` | **Stage 6 COMPLETED** (`R-27`, `R-31`) | not measured | not measured | Assets uploaded and verified, CSP updated, tested against the live host |
 
 ---
 
@@ -197,7 +198,7 @@ If running multiple AI agents simultaneously on separate `git worktree` branches
 - [x] `R-26` Build `scripts/export-3d-assets.mjs` (`npm run export:3d-assets`):
   - Reads `EXERCISE_3D_MOTION_MAP`, parses each mapped clip's TTF1 header (`clips/<id>-female.bin` & `clips/<id>-male.bin`), collects **only** the referenced `rigs/*.{json,bin}`, `skins/{female,male}.jpg`, and `equipment/*.{json,bin}` (~50–95 MB raw / ~30–55 MB gzip instead of 295 MB).
   - Writes a clean static bundle to an output directory (`dist-3d-assets/v2-f28f0b3/`) complete with SHA-256 `manifest.json`, `LICENSE.txt` (`Mustafa Cihat Aykaş` + `devteamdrew/gym3d`), and Cloudflare Pages `_headers` (`Access-Control-Allow-Origin: *` + `Cache-Control: public, max-age=31536000, immutable` — **D1, D2**).
-- [ ] `R-27` Update `vercel.json` `Content-Security-Policy` (`connect-src` for `.json`/`.bin` and `img-src` for `skins/*.jpg`) with the chosen `$0` Cloudflare Pages / GitHub Pages asset origin and update `docs/SECURITY.md`.
+- [x] `R-27` Update `vercel.json` `Content-Security-Policy` (`connect-src` for `.json`/`.bin` and `img-src` for `skins/*.jpg`) with the chosen `$0` Cloudflare Pages / GitHub Pages asset origin and update `docs/SECURITY.md`.
 - [x] `R-28` Add Workbox `runtimeCaching` `CacheFirst` rules in `vite.config.ts` (**D2**):
   - `Exercise3DViewer-*.js` lazy chunk cached on first 3D open.
   - 3D asset origin (`/v2-f28f0b3/`) cached in `cacheName: 'exercise-3d-assets'` (`maxEntries: 80`, `maxAgeSeconds: 30 * 24 * 60 * 60`, `cacheableResponse: { statuses: [200] }`) for offline gym replay on Web/PWA and Android (paired with immutable `NSURLCache` on iOS).
@@ -208,10 +209,12 @@ If running multiple AI agents simultaneously on separate `git worktree` branches
   1. *Consent & app settings:* `fitwizard.exercise3d.prefs.v1` (`localStorage`, device-only UI body toggle, sent to Nobody).
   2. *Caches:* `exercise-3d-assets` (Service Worker Cache Storage / HTTP cache, public 3D rigs & clips, no personal data).
   3. *Data sent off the device:* 3D exercise asset fetches (requested clip/rig URL + IP address sent to static asset host only on explicit `3D` tap).
-- [ ] `R-31` Run `policyLanguages.test.tsx`, `localeParity.test.ts`, `npm run lint`, `npm run typecheck`, `npm run test:run`, and `npm run build`; commit Stage 6 and update Section 1 ledger.
+- [x] `R-31` Run `policyLanguages.test.tsx`, `localeParity.test.ts`, `npm run lint`, `npm run typecheck`, `npm run test:run`, and `npm run build`; commit Stage 6 and update Section 1 ledger.
 
 **Stage 6 build notes (2026-12-27):**
-- `R-27` is **not done**: `vercel.json` needs the real asset origin (see `docs/SECURITY.md` → *3D guide file host*). Until then a deployed build with the flag on is blocked by the CSP.
+- Asset host is live: `https://fitwizard-3d-assets.pages.dev` (Cloudflare Pages project `fitwizard-3d-assets`, production branch `main`). All 1,150 files matched the bundle by SHA-256 with `immutable` caching. Redeploy with `npx wrangler pages deploy dist-3d-assets --project-name=fitwizard-3d-assets --branch=main`.
+- `R-27`: `vercel.json` allows that origin in `connect-src` and `img-src`. A production build served with that policy loaded a guide from the live host with no violations, fetched nothing before the tap, and cached the files in `exercise-3d-assets`.
+- For `R-33`: set `VITE_FEATURE_3D_EXERCISES=true` and `VITE_EXERCISE_3D_BASE_URL=https://fitwizard-3d-assets.pages.dev/v2-f28f0b3`.
 - `R-26`: the publishable bundle is built in `dist-3d-assets/` (git-ignored) from `f28f0b3`: 1,153 files, 124 MB raw / 66 MB gzip, largest 1.2 MB (above the 95 / 55 MB estimate). All 528 clips (264 × 2 body models) loaded through the vendored player from the bundle. Rebuild with `npm run export:3d-assets -- /path/to/clone-at-f28f0b3`; `/tmp/talktofit-3d-exercises` is a different commit (`af19398`) and is refused.
 - `_headers` is written to the root of `dist-3d-assets/` (Cloudflare Pages reads it there), not inside `v2-f28f0b3/`.
 - The export omits `catalog.json`: every mapped clip is in the bundled manifest.

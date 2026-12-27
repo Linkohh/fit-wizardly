@@ -122,7 +122,7 @@ Set for every path in `vercel.json`:
 
 | Header | Value (summary) |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'`; `style-src 'self' 'unsafe-inline'`; `font-src 'self'`; `img-src 'self' data:` + `*.supabase.co`, `images.openfoodfacts.org`, `wger.de`; `connect-src 'self'` + `https://*.supabase.co`, `wss://*.supabase.co`, `world.openfoodfacts.org`, `wger.de`; `frame-ancestors 'none'` |
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'`; `style-src 'self' 'unsafe-inline'`; `font-src 'self'`; `img-src 'self' data:` + `fitwizard-3d-assets.pages.dev`, `*.supabase.co`, `images.openfoodfacts.org`, `wger.de`; `connect-src 'self'` + `https://fitwizard-3d-assets.pages.dev`, `https://*.supabase.co`, `wss://*.supabase.co`, `world.openfoodfacts.org`, `wger.de`; `frame-ancestors 'none'` |
 | `X-Frame-Options` | `DENY` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
@@ -137,14 +137,9 @@ Set for every path in `vercel.json`:
 
 ---
 
-### 3D guide file host (pending)
+### 3D guide file host
 
-The 3D guides are off in production. Before `VITE_FEATURE_3D_EXERCISES` is turned on for a deployment, `vercel.json` needs the file host's **exact origin**:
-
-- `connect-src`: add `https://<3d-asset-host>` (clips, rigs and equipment are fetched).
-- `img-src`: add `https://<3d-asset-host>` (body textures).
-
-Add it only after the host exists and we control it: never a wildcard such as `*.pages.dev`, and never an unclaimed project name. The host must send `Access-Control-Allow-Origin: *`; `npm run export:3d-assets` writes that in `_headers`. The files are public and versioned (`/v2-f28f0b3/`), and the service worker caches them only on HTTP 200.
+`vercel.json` allows exactly `https://fitwizard-3d-assets.pages.dev` in `connect-src` (clips, rigs, equipment) and `img-src` (body textures), and nowhere else. It is our Cloudflare Pages project, uploaded from `npm run export:3d-assets`. Never widen it to `*.pages.dev`; if the host changes, change the policy, the legal text and `DATA_INVENTORY.md` together. The guides stay off in production until `VITE_FEATURE_3D_EXERCISES=true` and `VITE_EXERCISE_3D_BASE_URL=https://fitwizard-3d-assets.pages.dev/v2-f28f0b3` are set.
 
 ## Consent
 
