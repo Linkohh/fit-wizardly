@@ -26,6 +26,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4.0',
+    name: '3D exercises',
+    date: '2026-12',
+    highlights: {
+      new: [
+        'Browse and search 680 exercises in 3D, and filter them by muscle',
+        'Watch the movement, the muscles it works and common mistakes, with pause, slow motion and a timeline you can drag',
+        'Open the 3D view from the exercise library, your plan or a workout, and choose the 3D body in Profile',
+        'Tap the heart on a 3D exercise to save it, and show only your favorites on the 3D screen',
+        'Your favorites now sit near the top of Exercises, under the search and filters',
+      ],
+    },
+  },
+  {
     version: '1.3.0',
     name: 'Guided exercises',
     date: '2026-12',

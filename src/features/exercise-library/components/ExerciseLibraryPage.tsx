@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useInteractionLifecycle } from '@/hooks/useExerciseInteraction';
+import { Exercise3DSheet } from '@/features/exercise-3d/components/Exercise3DSheet';
+import { motionFavoriteId, useFavoriteMotions } from '@/features/exercise-3d/favorites';
+import type { MotionExercise } from '@/features/exercise-3d/motionCatalog';
 import { isExercise3DEnabled } from '@/lib/featureFlags';
 import { useCustomExerciseStore } from '@/stores/customExerciseStore';
 import { usePreferencesStore } from '@/stores/preferencesStore';
@@ -43,6 +46,7 @@ import { usePreconnect } from '../usePreconnect';
 import { ExerciseLibraryCard } from './ExerciseLibraryCard';
 import { ExerciseLibraryDetailModal } from './ExerciseLibraryDetailModal';
 import { ExerciseLibraryFilters } from './ExerciseLibraryFilters';
+import { FavoritesStrip, type FavoriteItem } from './FavoritesStrip';
 
 const INITIAL_FILTERS: ExerciseLibraryFilterState = {
   search: '',
@@ -101,6 +105,8 @@ export function ExerciseLibraryPage() {
     event.preventDefault();
     card.focus({ preventScroll: true });
   }
+
+  const [selectedMotion, setSelectedMotion] = useState<MotionExercise | null>(null);
 
   const [showCustomComposer, setShowCustomComposer] = useState(false);
   const [customName, setCustomName] = useState('');
@@ -224,6 +230,29 @@ export function ExerciseLibraryPage() {
     return () => cancelIdleCallback(handle);
   }, [records]);
 
+  // The strip shows on the unfiltered screen. With only the Favorites filter on, the grid
+  // below already holds library favorites, so the strip carries the 3D ones.
+  const favoriteMotions = useFavoriteMotions(favorites);
+  const narrowed =
+    filters.category !== 'all' ||
+    filters.muscle !== 'all' ||
+    filters.equipment !== 'all' ||
+    onlyFitsSetup ||
+    activeOnly3D;
+  const search = filters.search.trim().toLowerCase();
+  const favoriteItems = useMemo(() => {
+    if (narrowed || (!onlyFavorites && search)) return [];
+    const recordsById = new Map(records.concat(customRecords).map((record) => [record.id, record]));
+    const motionsById = new Map(favoriteMotions.map((motion) => [motionFavoriteId(motion.id), motion]));
+    // Newest first.
+    return [...favorites].reverse().flatMap((id): FavoriteItem[] => {
+      const motion = motionsById.get(id);
+      if (motion) return motion.name.toLowerCase().includes(search) ? [{ id, motion }] : [];
+      const record = onlyFavorites ? undefined : recordsById.get(id);
+      return record ? [{ id, record }] : [];
+    });
+  }, [narrowed, onlyFavorites, search, records, customRecords, favoriteMotions, favorites]);
+
   const filteredCustomRecords = useMemo(
     () => buildCatalogView(customRecords, { filters: deferredFilters }),
     [customRecords, deferredFilters]
@@ -322,6 +351,8 @@ export function ExerciseLibraryPage() {
     ? t(`exercises.library.status.reason_${failure.key}`, { code: failure.key === 'http' ? failure.code : undefined })
     : null;
   const noFavoritesYet = onlyFavorites && favorites.length === 0;
+  // Only 3D movements match the Favorites filter: the strip is the result, not an empty list.
+  const onlyMotionsMatch = onlyFavorites && filteredRecords.length === 0 && favoriteItems.length > 0;
 
   return (
     <div className="container-full space-y-6 py-8">
@@ -376,12 +407,14 @@ export function ExerciseLibraryPage() {
         </Button>
       )}
 
+      <FavoritesStrip items={favoriteItems} onSelectRecord={openFromCard} onSelectMotion={setSelectedMotion} />
+
       <section aria-labelledby="exercise-list-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="exercise-list-heading" className="sr-only">
             {t('exercises.library.list.heading')}
           </h2>
-          <p ref={resultsCountRef} tabIndex={-1} className="text-sm text-muted-foreground" aria-live="polite">
+          <p ref={resultsCountRef} tabIndex={-1} className={onlyMotionsMatch ? 'sr-only' : 'text-sm text-muted-foreground'} aria-live="polite">
             {t('exercises.library.showing', { shown: pagedRecords.length, total: filteredRecords.length })}
           </p>
         </div>
@@ -427,7 +460,7 @@ export function ExerciseLibraryPage() {
               </div>
             ) : null}
           </>
-        ) : (
+        ) : onlyMotionsMatch ? null : (
           <StateCard
             title={
               noFavoritesYet
@@ -600,6 +633,15 @@ export function ExerciseLibraryPage() {
         onClose={() => setSelectedExercise(null)}
         onCloseAutoFocus={restoreCardFocus}
         onSelectRelated={setSelectedExercise}
+      />
+      <Exercise3DSheet
+        target={
+          selectedMotion && {
+            exercise: { id: motionFavoriteId(selectedMotion.id), name: selectedMotion.name },
+            motion: selectedMotion,
+          }
+        }
+        onClose={() => setSelectedMotion(null)}
       />
     </div>
   );

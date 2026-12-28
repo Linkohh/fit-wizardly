@@ -694,6 +694,9 @@
     },
     "exercises": {
         "library": {
+            "favorites_strip": {
+                "title": "Your favorites"
+            },
             "title": "Exercise library",
             "subtitle": "Search by name, muscle or equipment. Your favorites and exercises that fit your setup come first.",
             "showing": "Showing {{shown}} of {{total}} exercises",
@@ -1587,6 +1590,8 @@
         "stopped": "Cloud backup stopped and you are signed out. Your data stays on this device."
     },
     "browse3d": {
+        "favorite_add": "Add {{name}} to favorites",
+        "favorite_remove": "Remove {{name}} from favorites",
         "title": "3D exercises",
         "intro": "Watch the form, muscles and common mistakes for every movement in the 3D set. These have no written instructions.",
         "search": "Search 3D exercises",
