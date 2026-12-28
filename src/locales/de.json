@@ -537,6 +537,9 @@
     },
     "exercises": {
         "library": {
+            "favorites_strip": {
+                "title": "Deine Favoriten"
+            },
             "title": "Übungsbibliothek",
             "subtitle": "Suche nach Name, Muskel oder Ausrüstung. Deine Favoriten und Übungen, die zu deinem Equipment passen, stehen zuerst.",
             "showing": "{{shown}} von {{total}} Übungen angezeigt",
@@ -1143,6 +1146,8 @@
         "stopped": "Die Cloud-Sicherung wurde beendet und du bist abgemeldet. Deine Daten bleiben auf diesem Gerät."
     },
     "browse3d": {
+        "favorite_add": "{{name}} zu Favoriten hinzufügen",
+        "favorite_remove": "{{name}} aus Favoriten entfernen",
         "title": "3D-Übungen",
         "intro": "Sieh dir Ausführung, Muskeln und häufige Fehler zu jeder Bewegung in 3D an. Ohne schriftliche Anleitung.",
         "search": "3D-Übungen suchen",

@@ -639,6 +639,9 @@
     },
     "exercises": {
         "library": {
+            "favorites_strip": {
+                "title": "Tus favoritos"
+            },
             "title": "Biblioteca de ejercicios",
             "subtitle": "Busca por nombre, músculo o equipamiento. Tus favoritos y los ejercicios que encajan con tu equipo aparecen primero.",
             "showing": "Mostrando {{shown}} de {{total}} ejercicios",
@@ -1446,6 +1449,8 @@
         "stopped": "La copia en la nube se detuvo y cerraste sesión. Tus datos siguen en este dispositivo."
     },
     "browse3d": {
+        "favorite_add": "Añadir {{name}} a favoritos",
+        "favorite_remove": "Quitar {{name}} de favoritos",
         "title": "Ejercicios en 3D",
         "intro": "Mira la técnica, los músculos y los errores comunes de cada movimiento en 3D. No incluyen instrucciones escritas.",
         "search": "Buscar ejercicios en 3D",

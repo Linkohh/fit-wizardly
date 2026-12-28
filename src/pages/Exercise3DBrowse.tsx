@@ -1,13 +1,19 @@
 import { useState } from 'react';
+import { Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
 import { BackButton } from '@/components/navigation/BackButton';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Exercise3DFavoriteButton } from '@/features/exercise-3d/components/Exercise3DFavoriteButton';
 import { Exercise3DSheet } from '@/features/exercise-3d/components/Exercise3DSheet';
 import catalog from '@/features/exercise-3d/data/fullMotionCatalog.json';
+import { motionFavoriteId } from '@/features/exercise-3d/favorites';
 import { localizeMuscle } from '@/features/exercise-3d/localize3D';
 import type { MotionExercise } from '@/features/exercise-3d/motionCatalog';
 import { isExercise3DEnabled } from '@/lib/featureFlags';
+import { cn } from '@/lib/utils';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 
 const motions: MotionExercise[] = [...catalog].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 const muscleNames = [...new Set(motions.flatMap((motion) => motion.muscles.map((m) => m.name)))];
@@ -18,12 +24,18 @@ export default function Exercise3DBrowsePage() {
   const [query, setQuery] = useState('');
   const [muscle, setMuscle] = useState('');
   const [selected, setSelected] = useState<MotionExercise | null>(null);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const favorites = usePreferencesStore((state) => state.favorites);
 
   if (!isExercise3DEnabled()) return <Navigate to="/exercises" replace />;
 
   const needle = query.trim().toLowerCase();
+  const saved = new Set(favorites);
+  const noFavoritesYet =
+    onlyFavorites && !motions.some((motion) => saved.has(motionFavoriteId(motion.id)));
   const matches = motions.filter(
     (motion) =>
+      (!onlyFavorites || saved.has(motionFavoriteId(motion.id))) &&
       motion.name.toLowerCase().includes(needle) &&
       (!muscle || motion.muscles.some((m) => m.name === muscle))
   );
@@ -60,20 +72,35 @@ export default function Exercise3DBrowsePage() {
             </option>
           ))}
         </select>
+        <Button
+          type="button"
+          variant="outline"
+          aria-pressed={onlyFavorites}
+          onClick={() => setOnlyFavorites((value) => !value)}
+          className={cn('min-h-11 gap-2', onlyFavorites && 'border-primary bg-primary/10 text-foreground')}
+        >
+          <Heart aria-hidden="true" className={cn('h-4 w-4', onlyFavorites && 'fill-current text-primary')} />
+          {t('exercises.library.filters.favorites')}
+        </Button>
       </div>
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {t('browse3d.count', { total: matches.length })}
       </p>
       {matches.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('browse3d.empty')}</p>
+        <p className="text-sm text-muted-foreground">
+          {t(noFavoritesYet ? 'exercises.library.list.no_favorites_description' : 'browse3d.empty')}
+        </p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {matches.map((motion) => (
-            <li key={motion.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_4rem]">
+            <li
+              key={motion.id}
+              className="flex items-center rounded-lg border border-border bg-card pr-1 hover:bg-muted [content-visibility:auto] [contain-intrinsic-size:auto_4rem]"
+            >
               <button
                 type="button"
                 onClick={() => setSelected(motion)}
-                className="flex min-h-16 w-full flex-col justify-center rounded-lg border border-border bg-card px-4 py-2 text-left hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex min-h-16 min-w-0 flex-1 flex-col justify-center self-stretch rounded-lg px-4 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               >
                 <span className="text-sm font-semibold">{motion.name}</span>
                 <span className="text-xs text-muted-foreground">
@@ -83,6 +110,7 @@ export default function Exercise3DBrowsePage() {
                     .join(' · ')}
                 </span>
               </button>
+              <Exercise3DFavoriteButton motionId={motion.id} name={motion.name} />
             </li>
           ))}
         </ul>

@@ -6,7 +6,7 @@
 |---|---|---|
 | Bundle / application id | `com.fitwizardly.app` | `com.fitwizardly.app` |
 | Display name | FitWizard | FitWizard |
-| Base version | `MARKETING_VERSION = 1.3.0`, build `4` (`ios/App/App.xcodeproj/project.pbxproj`) | `versionName "1.3.0"`, `versionCode 4` (`android/app/build.gradle`) |
+| Base version | `MARKETING_VERSION = 1.4.0`, build `5` (`ios/App/App.xcodeproj/project.pbxproj`) | `versionName "1.4.0"`, `versionCode 5` (`android/app/build.gradle`) |
 | Where it's built | Your Mac, in Xcode | GitHub Actions (`android` job in `.github/workflows/ci.yml`) or your machine |
 | Needs from you | Apple Developer account (L4), team set in Xcode | Play Console account, upload keystore |
 

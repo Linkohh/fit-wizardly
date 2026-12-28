@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 import { ExerciseLibraryPage } from '../ExerciseLibraryPage';
@@ -217,6 +218,8 @@ describe('ExerciseLibraryPage', () => {
   const shownNames = () =>
     screen
       .getAllByText(/^Exercise \d\d$/)
+      // The favorites strip repeats saved exercises above the list; this reads the list.
+      .filter((element) => !element.closest('[aria-labelledby="favorites-heading"]'))
       .map((element) => element.textContent);
 
   it('has a single search box, with category tucked behind "More filters"', () => {
@@ -497,5 +500,60 @@ describe('ExerciseLibraryPage', () => {
 
     expect(screen.queryByText(/answered with an error/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/couldn’t update the library/i)).not.toBeInTheDocument();
+  });
+
+  describe('favorites strip', () => {
+    const strip = () => screen.queryByRole('region', { name: 'Your favorites' });
+    const searchFor = (value: string) =>
+      fireEvent.change(screen.getByPlaceholderText(/Search exercises or muscles/i), { target: { value } });
+
+    beforeEach(() => {
+      vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
+      vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.test/v2');
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('lists library, custom and 3D favorites newest first, and steps aside while searching', async () => {
+      usePreferencesStore.setState({
+        favorites: ['wger:1', 'custom_row', 'motion:barbell-curl', 'motion:not-a-movement', 'wger:999'],
+      });
+      render(<ExerciseLibraryPage />, { wrapper: MemoryRouter });
+
+      await screen.findByText('Barbell Curl', undefined, { timeout: 5000 });
+      expect(within(strip()!).getAllByRole('listitem').map((item) => item.querySelector('span')!.textContent)).toEqual([
+        'Barbell Curl',
+        'Custom Row',
+        'Bench Press',
+      ]);
+
+      searchFor('row');
+      expect(strip()).not.toBeInTheDocument();
+    });
+
+    it('is absent with no favorites', () => {
+      render(<ExerciseLibraryPage />, { wrapper: MemoryRouter });
+      expect(strip()).not.toBeInTheDocument();
+    });
+
+    it('shows 3D favorites with the Favorites filter instead of claiming there are none', async () => {
+      usePreferencesStore.setState({ favorites: ['motion:barbell-curl'] });
+      render(<ExerciseLibraryPage />, { wrapper: MemoryRouter });
+      fireEvent.click(screen.getByRole('button', { name: 'Favorites' }));
+
+      await screen.findByText('Barbell Curl', undefined, { timeout: 5000 });
+      expect(screen.queryByText('No favorites yet')).not.toBeInTheDocument();
+
+      searchFor('zzz');
+      expect(strip()).not.toBeInTheDocument();
+    });
+
+    it('hides 3D favorites when 3D is off', () => {
+      vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'false');
+      usePreferencesStore.setState({ favorites: ['motion:barbell-curl'] });
+      render(<ExerciseLibraryPage />, { wrapper: MemoryRouter });
+      expect(strip()).not.toBeInTheDocument();
+    });
   });
 });

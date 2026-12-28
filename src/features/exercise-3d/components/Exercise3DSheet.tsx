@@ -8,6 +8,7 @@ import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { getAvailableExercise3D, getBrowsedExercise3D } from '../availability';
 import type { MotionExercise } from '../motionCatalog';
 import type { Exercise3DRef } from '../motionMap';
+import { Exercise3DFavoriteButton } from './Exercise3DFavoriteButton';
 import { Exercise3DLoadBoundary } from './Exercise3DLoadBoundary';
 import { Exercise3DNoticeGate } from './Exercise3DNoticeGate';
 
@@ -80,6 +81,9 @@ export function Exercise3DSheet({ target, onClose }: Exercise3DSheetProps) {
 
   const title = getExerciseDisplayName(target.exercise, i18n.language);
   const body: ReactNode = <SheetBody key={`${target.exercise.id}:${target.mistakeId ?? ''}`} target={target} title={title} />;
+  const heart = target.motion && (
+    <Exercise3DFavoriteButton motionId={target.motion.id} name={title} />
+  );
   const focusProps = {
     onOpenAutoFocus: () => {
       openerRef.current = document.activeElement as HTMLElement | null;
@@ -98,7 +102,8 @@ export function Exercise3DSheet({ target, onClose }: Exercise3DSheetProps) {
       <Drawer open onOpenChange={onOpenChange}>
         <DrawerContent {...focusProps} className={`max-h-[92dvh] ${surfaceClassName}`}>
           <div className="flex items-center justify-between gap-3 px-4 py-2">
-            <DrawerTitle className="font-display text-lg font-semibold">{title}</DrawerTitle>
+            <DrawerTitle className="min-w-0 flex-1 font-display text-lg font-semibold">{title}</DrawerTitle>
+            {heart}
             <button
               type="button"
               onClick={onClose}
@@ -118,7 +123,10 @@ export function Exercise3DSheet({ target, onClose }: Exercise3DSheetProps) {
   return (
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent {...focusProps} className={`[&>button]:rounded-full [&>button]:bg-background/85 [&>button]:opacity-100 max-h-[90dvh] max-w-2xl gap-0 overflow-y-auto p-0 sm:p-0 ${surfaceClassName}`}>
-        <DialogTitle className="flex min-h-16 items-center px-4 py-3 pr-16 font-display">{title}</DialogTitle>
+        <div className="flex items-center gap-2 py-4 pl-4 pr-16">
+          <DialogTitle className="min-w-0 flex-1 font-display">{title}</DialogTitle>
+          {heart}
+        </div>
         <DialogDescription className="sr-only">{title}</DialogDescription>
         {body}
       </DialogContent>
