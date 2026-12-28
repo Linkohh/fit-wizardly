@@ -1,6 +1,5 @@
 import { Play, RotateCcw } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { demoMovement, demoSchema, type ExerciseDemo } from '@/lib/exerciseDemo';
@@ -9,7 +8,6 @@ import { useDemoRequest } from '../useDemoRequest';
 import { DemoFinder, demoButton, type SelectedDemo } from './DemoFinder';
 
 interface Props {
-  infoTarget: HTMLDivElement | null;
   id: string;
   name: string;
   searchName?: string;
@@ -184,17 +182,16 @@ export function ExerciseDemonstration(props: Props) {
   const notice = catalogVideo ? 'exerciseGuide.wgerDemoNotice' : 'exerciseGuide.findDemo';
   return (
     <>
-      {props.infoTarget &&
-        createPortal(
-          <p id={noticeId}>{t(movement ? 'exerciseGuide.demoNotice' : notice)}</p>,
-          props.infoTarget
-        )}
+      {/* Read out with the load button; the privacy policy covers it in print. */}
+      <p id={noticeId} className="sr-only">
+        {t(movement ? 'exerciseGuide.demoNotice' : notice)}
+      </p>
       <DemoRequest key={props.id} {...props} noticeId={noticeId} movement={movement} />
     </>
   );
 }
 
-function CatalogVideo({ id, name, mediaClassName, children, infoTarget }: Props) {
+function CatalogVideo({ id, name, mediaClassName, children }: Props) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const credit = catalogVideoFor(id);
@@ -202,7 +199,7 @@ function CatalogVideo({ id, name, mediaClassName, children, infoTarget }: Props)
     return (
       <>
         <div className={mediaClassName}>{children}</div>
-        <div className="flex items-center gap-2 px-4 py-3 text-sm text-white/80">
+        <div className="flex items-center gap-2 px-4 py-3 text-sm text-foreground/80">
           <p role="status">{t('exerciseGuide.demoUnavailable')}</p>
           <button type="button" className={demoButton} onClick={() => setFailed(false)}>
             {t('exerciseGuide.retryDemo')}
@@ -220,7 +217,6 @@ function CatalogVideo({ id, name, mediaClassName, children, infoTarget }: Props)
           demo={{ clip: { url }, frames: [] }}
           onFailure={() => setFailed(true)}
         />
-        <DemoCredits target={infoTarget} href={url} label={`wger · ${credit.author}`} />
       </div>
     </div>
   );
@@ -272,7 +268,7 @@ function DemoRequest(props: Props & { noticeId: string; movement?: string }) {
           <DemoFinder initial={query} onSelect={setSelection} />
         </>
       ) : (
-        <div className="border-b border-white/10 px-4 py-3">
+        <div className="border-b border-border px-4 py-3">
           <button
             type="button"
             className={demoButton + ' flex w-full items-center justify-center gap-2'}
@@ -291,7 +287,6 @@ function DemoRequest(props: Props & { noticeId: string; movement?: string }) {
 type RequestProps = Props & { movement: string; selection?: SelectedDemo; retry: () => void };
 
 function RequestedDemo({
-  infoTarget,
   id,
   name,
   children,
@@ -312,7 +307,7 @@ function RequestedDemo({
     return (
       <>
         <div className={mediaClassName}>{children}</div>
-        <div className="flex items-center gap-2 px-4 pt-3 text-sm text-white/80">
+        <div className="flex items-center gap-2 px-4 pt-3 text-sm text-foreground/80">
           <p role="status">
             {t(demo === undefined ? 'common.loading' : 'exerciseGuide.demoUnavailable')}
           </p>
@@ -335,45 +330,7 @@ function RequestedDemo({
         ) : (
           <ClipViewer demo={demo} name={demoName} onFailure={onFailure} />
         )}
-        <DemoCredits
-          target={infoTarget}
-          href={`https://crossfitos.com/exercises/${demo.id}`}
-          label="CrossFitOS"
-          attribution={demo.attribution.text}
-        />
       </div>
     </div>
-  );
-}
-
-function DemoCredits({
-  target,
-  href,
-  label,
-  attribution,
-}: {
-  target: HTMLDivElement | null;
-  href: string;
-  label: string;
-  attribution?: string;
-}) {
-  if (!target) return null;
-  return createPortal(
-    <div className="leading-relaxed">
-      {attribution && attribution !== label && <span>{attribution} </span>}
-      <a className="underline" href={href} target="_blank" rel="noreferrer">
-        {label}
-      </a>
-      {' · '}
-      <a
-        className="underline"
-        href="https://creativecommons.org/licenses/by-sa/4.0/"
-        target="_blank"
-        rel="noreferrer"
-      >
-        CC BY-SA 4.0
-      </a>
-    </div>,
-    target
   );
 }

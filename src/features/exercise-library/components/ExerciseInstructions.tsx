@@ -17,7 +17,7 @@ import type { ExerciseLibraryRecord } from '../types';
 const spanishCatalog = new Map(Object.entries(spanishCatalogGuides));
 
 const demoButton =
-  'grid size-11 place-items-center rounded-lg bg-violet-400/20 text-white disabled:opacity-40';
+  'grid size-11 place-items-center rounded-lg bg-primary/15 text-foreground disabled:opacity-40';
 
 const guides = new Map([
   ['wger:1748', ['setup', 'pressOut', 'return']],
@@ -35,7 +35,7 @@ function SourceText({ description }: { description: string }) {
   const parts = splitInstructions(description);
   if (parts.length > 1)
     return (
-      <ol className="list-decimal space-y-3 pl-5 marker:text-violet-300">
+      <ol className="list-decimal space-y-3 pl-5 marker:text-primary">
         {parts.map((part, i) => (
           <li key={i}>
             {instructionParagraphs(part).map((sentence, j) => (
@@ -88,7 +88,7 @@ function selectGuide(
   return { guide: spanish ?? english, variation, fallback, sourceInEnglish };
 }
 
-const disclosure = 'cursor-pointer py-3 text-sm font-semibold text-white/90 marker:text-violet-300';
+const disclosure = 'cursor-pointer py-3 text-sm font-semibold text-foreground/90 marker:text-primary';
 type GuideProps = { exercise: ExerciseLibraryRecord; locale: string; description: string };
 
 function useGuide({ exercise, locale, description }: GuideProps) {
@@ -134,9 +134,9 @@ export function ExerciseWalkthrough(props: GuideProps) {
   const text = steps[index]?.text ?? prose ?? props.description;
   if (!hasInstructions(text)) return null;
   return (
-    <section className="border-b border-white/10 bg-violet-400/10 px-4 py-3">
+    <section className="border-b border-border bg-primary/10 px-4 py-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-violet-200">
+        <h3 className="text-sm font-semibold text-violet-700 dark:text-violet-300">
           {t('exerciseGuide.walkthrough')} {steps.length > 1 && `· ${index + 1} / ${steps.length}`}
         </h3>
         {steps.length > 1 && (
@@ -167,7 +167,7 @@ export function ExerciseWalkthrough(props: GuideProps) {
         aria-live="polite"
         aria-atomic="true"
         lang={fallback ? 'en' : undefined}
-        className="mt-2 text-sm leading-relaxed text-white"
+        className="mt-2 text-sm leading-relaxed text-foreground"
       >
         {steps[index]?.label && <strong className="block">{steps[index].label}</strong>}
         {text}
@@ -191,10 +191,10 @@ export function ExerciseInstructions(props: GuideProps) {
     steps,
   } = useGuide(props);
   return (
-    <section className="min-w-0 space-y-4 break-words text-[15px] leading-relaxed text-white/85">
-      <h3 className="text-xl font-bold tracking-tight text-white">{t('exerciseGuide.how')}</h3>
+    <section className="min-w-0 space-y-4 break-words text-[15px] leading-relaxed text-foreground/85">
+      <h3 className="text-xl font-bold tracking-tight text-foreground">{t('exerciseGuide.how')}</h3>
       {fallback && (steps.length > 0 || hasInstructions(description)) && (
-        <p className="text-sm text-white/75">{t('exerciseGuide.englishFallback')}</p>
+        <p className="text-sm text-muted-foreground">{t('exerciseGuide.englishFallback')}</p>
       )}
       {intro && <SourceText description={intro} />}
       {steps.length > 0 ? (
@@ -203,12 +203,12 @@ export function ExerciseInstructions(props: GuideProps) {
             <li key={index} className="flex gap-3">
               <span
                 aria-hidden
-                className="grid size-7 shrink-0 place-content-center rounded-full border border-violet-400/30 bg-violet-400/15 text-sm font-bold text-violet-200"
+                className="grid size-7 shrink-0 place-content-center rounded-full border border-primary/30 bg-primary/15 text-sm font-bold text-violet-700 dark:text-violet-300"
               >
                 {index + 1}
               </span>
               <div>
-                {label && <strong className="block text-base text-white">{label}</strong>}
+                {label && <strong className="block text-base text-foreground">{label}</strong>}
                 {instructionParagraphs(text).map((part, i) => (
                   <p className="mb-2 last:mb-0" key={i}>
                     {part}
@@ -228,15 +228,15 @@ export function ExerciseInstructions(props: GuideProps) {
         <p>{t('exerciseGuide.missing')}</p>
       )}
       {labels && (
-        <div className="flex gap-3 rounded-2xl bg-violet-400/10 p-4">
-          <Lightbulb aria-hidden className="mt-1 size-5 shrink-0 text-violet-300" />
+        <div className="flex gap-3 rounded-2xl bg-primary/10 p-4">
+          <Lightbulb aria-hidden className="mt-1 size-5 shrink-0 text-violet-700 dark:text-violet-300" />
           <div>
-            <strong className="block text-violet-200">{t('exerciseGuide.tip')}</strong>
+            <strong className="block text-violet-700 dark:text-violet-300">{t('exerciseGuide.tip')}</strong>
             {t(prefix + 'tip')}
           </div>
         </div>
       )}
-      <div className="divide-y divide-white/10">
+      <div className="divide-y divide-border">
         {labels && (
           <details>
             <summary className={disclosure}>{t('exerciseGuide.mistakes')}</summary>

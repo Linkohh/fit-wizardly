@@ -5,7 +5,7 @@ import type {
   ExerciseLibraryRecord,
 } from './types';
 import { normalizeExerciseLibraryLocale } from './locales';
-import { uniqueStrings } from './utils';
+import { stripTranslationWatermark, uniqueStrings } from './utils';
 
 function hasLocalizedValue(
   content: ExerciseLibraryLocalizedEntry | undefined
@@ -69,7 +69,7 @@ function reviewedDescription(id: string, description: string) {
     )
   )
     return '';
-  return description;
+  return stripTranslationWatermark(description);
 }
 
 export function resolveExerciseLibraryDisplayContent(

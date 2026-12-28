@@ -1,8 +1,10 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Database, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useInteractionLifecycle } from '@/hooks/useExerciseInteraction';
+import { isExercise3DEnabled } from '@/lib/featureFlags';
 import { useCustomExerciseStore } from '@/stores/customExerciseStore';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 import { useWizardStore } from '@/stores/wizardStore';
@@ -81,6 +83,9 @@ export function ExerciseLibraryPage() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [onlyFitsSetup, setOnlyFitsSetup] = useState(false);
+  const [only3D, setOnly3D] = useState(false);
+  const canFilterBy3D = isExercise3DEnabled();
+  const activeOnly3D = canFilterBy3D && only3D;
   const [page, setPage] = useState(1);
   const [selectedExercise, setSelectedExercise] = useState<ExerciseLibraryRecord | null>(null);
   const detailTrigger = useRef<HTMLElement | null>(null);
@@ -175,8 +180,18 @@ export function ExerciseLibraryPage() {
         onlyFavorites,
         setupScores,
         onlyFitsSetup,
+        only3D: activeOnly3D,
       }),
-    [records, deferredFilters, orderingFavorites, liveFavoriteIds, onlyFavorites, setupScores, onlyFitsSetup]
+    [
+      records,
+      deferredFilters,
+      orderingFavorites,
+      liveFavoriteIds,
+      onlyFavorites,
+      setupScores,
+      onlyFitsSetup,
+      activeOnly3D,
+    ]
   );
   const pagedRecords = useMemo(
     () => filteredRecords.slice(0, page * PAGE_SIZE),
@@ -224,7 +239,8 @@ export function ExerciseLibraryPage() {
     filters.muscle !== 'all' ||
     filters.equipment !== 'all' ||
     onlyFavorites ||
-    onlyFitsSetup;
+    onlyFitsSetup ||
+    activeOnly3D;
 
   // Online suggestions only make sense for a plain text search, not alongside other filters.
   const onlineQuery =
@@ -232,7 +248,8 @@ export function ExerciseLibraryPage() {
     deferredFilters.muscle === 'all' &&
     deferredFilters.equipment === 'all' &&
     !onlyFavorites &&
-    !onlyFitsSetup
+    !onlyFitsSetup &&
+    !activeOnly3D
       ? deferredFilters.search
       : '';
   const localNames = useMemo(
@@ -255,6 +272,7 @@ export function ExerciseLibraryPage() {
     setFilters(INITIAL_FILTERS);
     setOnlyFavorites(false);
     setOnlyFitsSetup(false);
+    setOnly3D(false);
     resetListPosition();
   };
 
@@ -343,8 +361,20 @@ export function ExerciseLibraryPage() {
           setOnlyFitsSetup((value) => !value);
           resetListPosition();
         }}
+        canFilterBy3D={canFilterBy3D}
+        only3D={activeOnly3D}
+        onToggle3D={() => {
+          setOnly3D((value) => !value);
+          resetListPosition();
+        }}
         hasActiveFilters={hasActiveFilters}
       />
+
+      {canFilterBy3D && (
+        <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto">
+          <Link to="/exercises/3d">{t('browse3d.link')}</Link>
+        </Button>
+      )}
 
       <section aria-labelledby="exercise-list-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

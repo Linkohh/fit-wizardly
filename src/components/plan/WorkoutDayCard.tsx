@@ -1,4 +1,8 @@
 import {checkedExercise} from '@/lib/equipmentRules';
+import { useState } from 'react';
+import { getAvailableExercise3D } from '@/features/exercise-3d/availability';
+import { Exercise3DMistakeChips } from '@/features/exercise-3d/components/Exercise3DMistakeChips';
+import { Exercise3DSheet, type Exercise3DTarget } from '@/features/exercise-3d/components/Exercise3DSheet';
 import {EquipmentChecklist,ExerciseSetup} from './ExerciseSetup';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -7,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { PlayCircle, AlertTriangle, Lightbulb, ArrowLeftRight } from 'lucide-react';
+import { PlayCircle, AlertTriangle, Lightbulb, ArrowLeftRight, Box } from 'lucide-react';
 import { ExerciseQuickStats } from '@/components/plan/ExerciseQuickStats';
 import type { Plan, ExercisePrescription, Constraint } from '@/types/fitness';
 import { MUSCLE_DATA } from '@/types/fitness';
@@ -40,6 +44,8 @@ const getMuscleLabel = (id: string) => MUSCLE_DATA.find(m => m.id === id)?.name 
 export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCardProps) {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
+
+    const [target3d, setTarget3d] = useState<Exercise3DTarget | null>(null);
 
     const primaryMuscle = day.focusTags?.[0];
 
@@ -152,6 +158,8 @@ export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCar
 
                                             const hasCues = ex.exercise.cues && ex.exercise.cues.length > 0;
                                             const hasContraindications = ex.exercise.contraindications && ex.exercise.contraindications.length > 0;
+                                            const form3d = getAvailableExercise3D(ex.exercise);
+                                            const hasMistakes = Boolean(form3d?.motion.mistakes.length);
 
                                             return (
                                                 <Collapsible key={i} className="py-2">
@@ -197,13 +205,25 @@ export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCar
                                                             <Badge variant="outline">{t('plan.workout_day.rest', { seconds: ex.restSeconds })}</Badge>
 
                                                             {/* Expand cues button */}
-                                                            {hasCues && (
+                                                            {(hasCues || hasMistakes) && (
                                                                 <CollapsibleTrigger asChild>
                                                                     <Button variant="ghost" size="sm" className="h-7 px-2 gap-1 text-muted-foreground hover:text-foreground">
                                                                         <Lightbulb className="h-3.5 w-3.5" />
                                                                         <span className="text-xs">{t('plan.workout_day.tips')}</span>
                                                                     </Button>
                                                                 </CollapsibleTrigger>
+                                                            )}
+
+                                                            {form3d && (
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    className="h-7 px-2 gap-1 text-muted-foreground hover:text-foreground"
+                                                                    onClick={() => setTarget3d({ exercise: ex.exercise })}
+                                                                >
+                                                                    <Box aria-hidden="true" className="h-3.5 w-3.5" />
+                                                                    <span className="text-xs">{t('exerciseGuide.form3d')}</span>
+                                                                </Button>
                                                             )}
 
                                                             {/* Swap exercise button */}
@@ -226,20 +246,29 @@ export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCar
                                                         animate={{ height: 'auto', opacity: 1 }}
                                                         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                                                     >
-                                                        <div className="pl-0 sm:pl-4 py-2 px-3 bg-muted/30 rounded-lg border-l-2 border-primary/30">
-                                                            <p className="text-xs font-medium text-primary mb-1 flex items-center gap-1">
-                                                                <Lightbulb className="h-3 w-3" />
-                                                                {t('plan.workout_day.coaching_cues')}
-                                                            </p>
-                                                            <ul className="text-sm text-muted-foreground space-y-1">
-                                                                {ex.exercise.cues?.map((cue: string, cueIndex: number) => (
-                                                                    <li key={cueIndex} className="flex items-start gap-2">
-                                                                        <span className="text-primary">•</span>
-                                                                        <span>{cue}</span>
-                                                                    </li>
-                                                                ))}
-                                                            </ul>
-                                                        </div>
+                                                        {hasCues && (
+                                                            <div className="pl-0 sm:pl-4 py-2 px-3 bg-muted/30 rounded-lg border-l-2 border-primary/30">
+                                                                <p className="text-xs font-medium text-primary mb-1 flex items-center gap-1">
+                                                                    <Lightbulb className="h-3 w-3" />
+                                                                    {t('plan.workout_day.coaching_cues')}
+                                                                </p>
+                                                                <ul className="text-sm text-muted-foreground space-y-1">
+                                                                    {ex.exercise.cues?.map((cue: string, cueIndex: number) => (
+                                                                        <li key={cueIndex} className="flex items-start gap-2">
+                                                                            <span className="text-primary">•</span>
+                                                                            <span>{cue}</span>
+                                                                        </li>
+                                                                    ))}
+                                                                </ul>
+                                                            </div>
+                                                        )}
+
+                                                        {form3d && (
+                                                            <Exercise3DMistakeChips
+                                                                mistakes={form3d.motion.mistakes}
+                                                                onPick={(mistakeId) => setTarget3d({ exercise: ex.exercise, mistakeId })}
+                                                            />
+                                                        )}
 
                                                         {/* Rationale for exercise selection */}
                                                         {ex.rationale && (
@@ -262,6 +291,7 @@ export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCar
                     </div>
                 </div>
             </CardContent>
+            <Exercise3DSheet target={target3d} onClose={() => setTarget3d(null)} />
         </Card>
     );
 }

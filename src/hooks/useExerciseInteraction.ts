@@ -57,6 +57,7 @@ interface InteractionState {
 
 // Create store
 let trendingInFlight: Promise<void> | null = null;
+let lastTrendingErrorAt = 0;
 
 export const useInteractionStore = create<InteractionState>((set, get) => ({
     viewedExercises: new Set(),
@@ -182,11 +183,10 @@ export const useInteractionStore = create<InteractionState>((set, get) => ({
             });
         } catch (error) {
             // Only log detailed error once to avoid spamming console during network issues
-            const now = Date.now();
-            const lastError = (window as any).__lastTrendingError;
-            if (!lastError || now - lastError > 30000) {
+            const errorTime = Date.now();
+            if (!lastTrendingErrorAt || errorTime - lastTrendingErrorAt > 30000) {
                 console.warn('Unable to fetch trending exercises (likely offline or network issue):', error);
-                (window as any).__lastTrendingError = now;
+                lastTrendingErrorAt = errorTime;
             }
         }
         })();

@@ -56,6 +56,9 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ vars.ANDROID_PREVIEW_SUPABASE_ANON_KEY }}
           # Public value. Crash reports stay off when the variable is unset.
           VITE_SENTRY_DSN: ${{ vars.ANDROID_PREVIEW_SENTRY_DSN }}
+          # 3D form guides stay off while these variables are unset.
+          VITE_FEATURE_3D_EXERCISES: ${{ vars.ANDROID_PREVIEW_FEATURE_3D_EXERCISES }}
+          VITE_EXERCISE_3D_BASE_URL: ${{ vars.ANDROID_PREVIEW_EXERCISE_3D_BASE_URL }}
         run: npm run android:preview
       - uses: actions/upload-artifact@v4
         with:
@@ -283,6 +286,8 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_PUBLIC_APP_ORIGIN: ${{ vars.VITE_PUBLIC_APP_ORIGIN }}
+          VITE_FEATURE_3D_EXERCISES: ${{ vars.VITE_FEATURE_3D_EXERCISES }}
+          VITE_EXERCISE_3D_BASE_URL: ${{ vars.VITE_EXERCISE_3D_BASE_URL }}
         run: |
           if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ] || [ -z "$VITE_PUBLIC_APP_ORIGIN" ]; then
             echo "::warning title=Android bundle not release-ready::VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY or VITE_PUBLIC_APP_ORIGIN is not set as a repository variable. Don't upload this .aab to Play. See docs/RELEASE_MOBILE.md."

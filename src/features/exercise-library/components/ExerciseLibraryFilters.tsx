@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Box, Heart, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +29,10 @@ interface ExerciseLibraryFiltersProps {
   canFilterBySetup?: boolean;
   onlyFitsSetup?: boolean;
   onToggleFitsSetup?: () => void;
+  /** Hide the "3D guides" toggle when the 3D feature flag is off. */
+  canFilterBy3D?: boolean;
+  only3D?: boolean;
+  onToggle3D?: () => void;
   hasActiveFilters?: boolean;
 }
 
@@ -36,11 +40,13 @@ function ToggleChip({
   pressed,
   onClick,
   icon: Icon,
+  fillWhenPressed = true,
   children,
 }: {
   pressed: boolean;
   onClick?: () => void;
   icon: typeof Heart;
+  fillWhenPressed?: boolean;
   children: string;
 }) {
   return (
@@ -54,7 +60,12 @@ function ToggleChip({
         pressed && 'border-primary bg-primary/10 text-foreground'
       )}
     >
-      <Icon className={cn('h-4 w-4', pressed && 'fill-current text-primary')} />
+      <Icon
+        className={cn(
+          'h-4 w-4',
+          pressed && (fillWhenPressed ? 'fill-current text-primary' : 'text-primary')
+        )}
+      />
       {children}
     </Button>
   );
@@ -77,6 +88,9 @@ export function ExerciseLibraryFilters({
   canFilterBySetup = false,
   onlyFitsSetup = false,
   onToggleFitsSetup,
+  canFilterBy3D = false,
+  only3D = false,
+  onToggle3D,
   hasActiveFilters = false,
 }: ExerciseLibraryFiltersProps) {
   const { t } = useTranslation();
@@ -140,6 +154,16 @@ export function ExerciseLibraryFilters({
           {canFilterBySetup ? (
             <ToggleChip pressed={onlyFitsSetup} onClick={onToggleFitsSetup} icon={Sparkles}>
               {t('exercises.library.filters.fits_setup')}
+            </ToggleChip>
+          ) : null}
+          {canFilterBy3D ? (
+            <ToggleChip
+              pressed={only3D}
+              onClick={onToggle3D}
+              icon={Box}
+              fillWhenPressed={false}
+            >
+              {t('exercises.library.filters.guides_3d')}
             </ToggleChip>
           ) : null}
           <Button

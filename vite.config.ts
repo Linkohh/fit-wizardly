@@ -85,10 +85,10 @@ export default defineConfig(({ mode }) => {
         'robots.txt',
       ],
       workbox: {
-        // The PostHog SDK (vendor-posthog) loads only with VITE_POSTHOG_KEY and
-        // analytics consent, so it is never precached on install. The first
-        // entry is workbox's default, kept because setting globIgnores replaces it.
-        globIgnores: ['**/node_modules/**/*', '**/vendor-posthog-*.js'],
+        // The PostHog SDK (vendor-posthog) and lazy Three.js 3D exercise player
+        // (Exercise3DViewer) load only on demand, so neither is precached on install.
+        // The first entry is workbox's default, kept because setting globIgnores replaces it.
+        globIgnores: ['**/node_modules/**/*', '**/vendor-posthog-*.js', '**/Exercise3DViewer-*.js'],
         // Exercise data is fetched on demand and cached after the
         // first online load, instead of being precached on install. The files
         // carry a content hash in their name (scripts/exercise-data-assets.mjs),
@@ -102,6 +102,28 @@ export default defineConfig(({ mode }) => {
             options: {
               cacheName: 'exercise-data',
               expiration: { maxEntries: 4 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          // The lazy 3D player chunk is not precached; keep it after the first
+          // open so a viewed guide still works offline.
+          {
+            urlPattern: ({ url }) => /\/assets\/Exercise3DViewer-[^/]*\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-3d-player',
+              expiration: { maxEntries: 2 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          // 3D clips, rigs, skins and equipment on the asset host. The path is
+          // versioned, so a cached copy is never out of date.
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/v2-f28f0b3/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-3d-assets',
+              expiration: { maxEntries: 80, maxAgeSeconds: 30 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [200] },
             },
           },

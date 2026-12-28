@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveExerciseLibraryDisplayContent, reviewLibraryRecord } from '../display';
 import type { ExerciseLibraryRecord } from '../types';
+import { stripHtml } from '../utils';
 
 function buildExercise(
   overrides: Partial<ExerciseLibraryRecord> = {}
@@ -79,6 +80,23 @@ describe('resolveExerciseLibraryDisplayContent', () => {
     );
 
     expect(resolved.aliases).toEqual(['Chair steps']);
+  });
+
+  it('strips machine-translation watermarks from bundled and newly synced descriptions', () => {
+    const resolved = resolveExerciseLibraryDisplayContent(
+      buildExercise({
+        id: 'wger:75',
+        localizedContent: {},
+        description:
+          'Exhale as you lift. Translated with DeepL.com (free version)',
+      }),
+      'en'
+    );
+
+    expect(resolved.description).toBe('Exhale as you lift.');
+    expect(
+      stripHtml('<p>Lower under control. Translated with DeepL.com (free version).</p>')
+    ).toBe('Lower under control.');
   });
 });
 

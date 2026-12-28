@@ -275,7 +275,7 @@ it('shows Spanish steps with the original English behind a labelled disclosure',
 it('offers the same demo control on every catalog entry before requesting any media', () => {
   for (const record of records) {
     const html = renderToStaticMarkup(
-      <ExerciseDemonstration infoTarget={null} id={record.id} name={record.name}>
+      <ExerciseDemonstration id={record.id} name={record.name}>
         Diagram
       </ExerciseDemonstration>
     );

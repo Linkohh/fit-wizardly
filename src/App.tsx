@@ -56,6 +56,8 @@ const HistoryPage = lazy(() => import("./pages/History"));
 const CirclesPage = lazy(() => import("./pages/Circles"));
 const UserGuide = lazy(() => import("./pages/UserGuide"));
 const LegalPage = lazy(() => import("./pages/Legal"));
+const ExerciseCreditsPage = lazy(() => import("./pages/ExerciseCredits"));
+const Exercise3DBrowsePage = lazy(() => import("./pages/Exercise3DBrowse"));
 const AboutPage = lazy(() => import("./pages/About"));
 const TemplateLibrary = lazy(() => import("./pages/TemplateLibrary"));
 const Revenue = lazy(() => import("./pages/Revenue"));
@@ -256,6 +258,7 @@ function AnimatedRoutes() {
                   <Route path="/analytics" element={<Analytics />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/exercises" element={<ExerciseLibraryPage />} />
+                  <Route path="/exercises/3d" element={<Exercise3DBrowsePage />} />
   
                   {/* Auth-backed trainer routes (coach feature flag) */}
                   {coachEnabled && (
@@ -322,6 +325,7 @@ function AnimatedRoutes() {
                   )}
   
                   <Route path="/legal" element={<LegalPage />} />
+                  <Route path="/legal/credits" element={<ExerciseCreditsPage />} />
                   <Route path="/guide" element={<UserGuide />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="*" element={<NotFound />} />

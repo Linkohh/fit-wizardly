@@ -17,6 +17,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-3d-assets
+dist-3d-e2e
 *.local
 *.tsbuildinfo
 marketing/
@@ -60,3 +62,4 @@ marketing/
 
 # Store screenshots (scripts/store-screenshots.mjs)
 docs/store/screenshots/
+.wrangler

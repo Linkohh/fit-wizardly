@@ -1,11 +1,13 @@
 import { memo, useCallback } from 'react';
-import { Heart } from 'lucide-react';
+import { Box, Heart } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
+import { resolveExercise3DMotionId } from '@/features/exercise-3d/motionMap';
 import { useHaptics } from '@/hooks/useHaptics';
 import { usePreferencesStore } from '@/hooks/useUserPreferences';
 import { useInteractionStore } from '@/hooks/useExerciseInteraction';
+import { isExercise3DEnabled } from '@/lib/featureFlags';
 import { cn } from '@/lib/utils';
 import { resolveExerciseLibraryDisplayContent } from '../display';
 import type { ExerciseLibraryRecord } from '../types';
@@ -34,6 +36,8 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
     exercise,
     i18n.language
   );
+  const has3dGuide =
+    isExercise3DEnabled() && resolveExercise3DMotionId(exercise) !== null;
 
   const handleSelect = useCallback((event: React.SyntheticEvent<HTMLElement>) => {
     // Read at click time: no per-card subscription, timer or listener.
@@ -114,6 +118,15 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
             {exercise.primaryMuscles[0] ? (
               <Badge className="rounded-full border border-white/20 bg-black/70 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white">
                 {exercise.primaryMuscles[0]}
+              </Badge>
+            ) : null}
+            {has3dGuide ? (
+              <Badge
+                data-testid="exercise-card-3d-badge"
+                className="inline-flex items-center gap-1 rounded-full border border-violet-300/35 bg-black/75 px-2.5 py-1 text-[11px] uppercase tracking-[0.18em] text-violet-100 backdrop-blur-md"
+              >
+                <Box aria-hidden="true" className="h-3 w-3" />
+                {t('exerciseGuide.tab3d')}
               </Badge>
             ) : null}
           </div>

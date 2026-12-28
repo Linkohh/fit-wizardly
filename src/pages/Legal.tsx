@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { DraftNotice, PolicySections } from "@/components/legal/PolicySections";
 import { DELETE_ACCOUNT_SECTION_ID, PRIVACY_SECTIONS, TERMS_SECTIONS } from "@/components/legal/policyData";
 import { BackButton } from "@/components/navigation/BackButton";
@@ -138,6 +138,12 @@ export default function LegalPage() {
                     </TabsContent>
                 </div>
             </Tabs>
+
+            <p className="mt-6 text-center text-sm">
+                <Link to="/legal/credits" className="underline underline-offset-2 text-muted-foreground hover:text-foreground">
+                    {t('credits_page.title')}
+                </Link>
+            </p>
 
             {/* Liability note for generated plans; the site footer carries the copyright. */}
             <p className="mx-auto mt-12 max-w-md pb-8 text-center text-sm text-muted-foreground">

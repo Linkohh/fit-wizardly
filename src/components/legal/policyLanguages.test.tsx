@@ -15,5 +15,8 @@ describe('policy documents', () => {
     // No raw translation keys or unfilled placeholders reach a reader.
     expect(container.textContent).not.toMatch(/legal\.(privacy|terms)\.|\{\{\w+\}\}/);
     expect(container).toHaveTextContent('patch.linc@dotmail.com');
+    // The 3D guides' file host and both asset licences are disclosed.
+    expect(container).toHaveTextContent('Cloudflare');
+    expect(container).toHaveTextContent('devteamdrew');
   });
 });

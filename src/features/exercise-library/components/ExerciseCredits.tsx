@@ -96,12 +96,12 @@ export function ExerciseCredits({
       ? galleryPhotos(imageUrl, exercise.imageUrls ?? [])
       : [];
   return (
-    <section className="rounded-[28px] border border-white/10 bg-black/25 p-5">
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-white/80">
+    <section className="rounded-[28px] border border-border bg-muted/60 p-5">
+      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-foreground/80">
         <ShieldCheck aria-hidden className="h-4 w-4" />
         {t('exerciseGuide.credits')}
       </h3>
-      <div className="space-y-3 break-words text-sm text-white/80">
+      <div className="space-y-3 break-words text-sm text-foreground/80">
         {wger ? (
           <a
             className="underline"

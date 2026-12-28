@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "docs/**", ".claude/worktrees/**", "ios/DerivedData.backup.*/**", "ios/DerivedData/**", "ios/**/.build/**", "android/**/build/**"] },
+  { ignores: ["dist", "dist-3d-e2e", "dist-3d-assets", "docs/**", ".claude/worktrees/**", "ios/DerivedData.backup.*/**", "ios/DerivedData/**", "ios/**/.build/**", "android/**/build/**"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -31,9 +31,10 @@ export default tseslint.config(
     },
   },
   {
-    // shadcn/ui and Radix wrappers often export helpers/hooks alongside components;
-    // this rule is about Fast Refresh ergonomics (dev-only), not runtime correctness.
-    files: ["src/components/ui/**/*.{ts,tsx}"],
+    // shadcn/ui, Radix wrappers, and small colocated UI helpers export pure
+    // formatting functions alongside components; this rule is about Fast Refresh
+    // ergonomics (dev-only), not runtime correctness.
+    files: ["src/components/ui/**/*.{ts,tsx}", "src/components/logging/SupersetIndicator.tsx"],
     rules: {
       "react-refresh/only-export-components": "off",
     },
