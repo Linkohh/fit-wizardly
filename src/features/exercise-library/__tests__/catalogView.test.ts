@@ -134,6 +134,16 @@ describe('buildCatalogView filters', () => {
   it('returns nothing, not everything, when "fits my setup" has no setup', () => {
     expect(buildCatalogView(records, { filters: ALL, onlyFitsSetup: true })).toEqual([]);
   });
+
+  it('filters down to curated 3D exercises when only3D is enabled', () => {
+    const withMapped = [...records, record(73, 'Bench Press')];
+    const view = buildCatalogView(withMapped, {
+      filters: ALL,
+      only3D: true,
+    });
+
+    expect(names(view)).toEqual(['Bench Press']);
+  });
 });
 
 describe('getSetupScores', () => {

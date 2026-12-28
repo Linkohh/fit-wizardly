@@ -244,7 +244,7 @@ export function applyEquipmentRules(exercise: Exercise): Exercise {
   return result;
 }
 
-export function movementId(exercise: Exercise) {
+export function movementId(exercise: Pick<Exercise, 'id' | 'canonicalId'>) {
   return rules.get(exercise.id)?.family ?? exercise.canonicalId ?? exercise.id;
 }
 

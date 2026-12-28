@@ -1,13 +1,17 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { CloudOff, Database, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Database, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useInteractionLifecycle } from '@/hooks/useExerciseInteraction';
+import { Exercise3DSheet } from '@/features/exercise-3d/components/Exercise3DSheet';
+import { motionFavoriteId, useFavoriteMotions } from '@/features/exercise-3d/favorites';
+import type { MotionExercise } from '@/features/exercise-3d/motionCatalog';
+import { isExercise3DEnabled } from '@/lib/featureFlags';
 import { useCustomExerciseStore } from '@/stores/customExerciseStore';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 import { useWizardStore } from '@/stores/wizardStore';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -35,12 +39,14 @@ import { buildCatalogView, getSetupScores } from '../catalogView';
 import { getRecordSearchIndex } from '../recordSearch';
 import { adaptCustomExerciseRecord } from '../legacy';
 import { useExerciseLibrary } from '../useExerciseLibrary';
+import { useCatalogRefresh } from '../useCatalogRefresh';
 import { describeSyncError } from '../syncErrorReason';
 import { useLiveTopUp } from '../useLiveTopUp';
 import { usePreconnect } from '../usePreconnect';
 import { ExerciseLibraryCard } from './ExerciseLibraryCard';
 import { ExerciseLibraryDetailModal } from './ExerciseLibraryDetailModal';
 import { ExerciseLibraryFilters } from './ExerciseLibraryFilters';
+import { FavoritesStrip, type FavoriteItem } from './FavoritesStrip';
 
 const INITIAL_FILTERS: ExerciseLibraryFilterState = {
   search: '',
@@ -76,68 +82,14 @@ function getRelatedExercises(current: ExerciseLibraryRecord, records: ExerciseLi
     .map((entry) => entry.record);
 }
 
-function SourceDetails({
-  source,
-  isStale,
-  syncStatus,
-  lastSyncedAt,
-  onRefresh,
-}: {
-  source: string;
-  isStale: boolean;
-  syncStatus: string;
-  lastSyncedAt: string | null;
-  onRefresh: () => void;
-}) {
-  const { t } = useTranslation();
-  const isRefreshing = syncStatus === 'refreshing' || syncStatus === 'loading';
-  const isOfflineSource = source === 'snapshot' || source === 'legacy' || source === 'cache';
-
-  return (
-    <div className="grid gap-4 md:grid-cols-[1.35fr_1fr]">
-      <StateCard
-        title={isOfflineSource ? t('exercises.library.status.backup_title') : t('exercises.library.status.live_title')}
-        description={
-          isOfflineSource
-            ? t('exercises.library.status.backup_description')
-            : t('exercises.library.status.live_description')
-        }
-        icon={isOfflineSource ? CloudOff : Database}
-        variant={isOfflineSource ? 'empty' : 'success'}
-      />
-
-      <Card className="border-border/50 bg-muted/50 dark:border-white/10 dark:bg-black/20">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-base">{t('exercises.library.status.source_title')}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 text-sm text-muted-foreground">
-          <div className="flex items-center justify-between">
-            <span>{t('exercises.library.status.stale')}</span>
-            <span>{isStale ? t('exercises.library.status.yes') : t('exercises.library.status.no')}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>{t('exercises.library.status.sync_status')}</span>
-            <span>{syncStatus}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span>{t('exercises.library.status.last_synced')}</span>
-            <span>{lastSyncedAt ? new Date(lastSyncedAt).toLocaleString() : t('exercises.library.status.never')}</span>
-          </div>
-          <Button variant="outline" className="w-full" onClick={onRefresh} disabled={isRefreshing}>
-            <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-            {t('exercises.library.status.refresh')}
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
 export function ExerciseLibraryPage() {
   const { t } = useTranslation();
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [onlyFitsSetup, setOnlyFitsSetup] = useState(false);
+  const [only3D, setOnly3D] = useState(false);
+  const canFilterBy3D = isExercise3DEnabled();
+  const activeOnly3D = canFilterBy3D && only3D;
   const [page, setPage] = useState(1);
   const [selectedExercise, setSelectedExercise] = useState<ExerciseLibraryRecord | null>(null);
   const detailTrigger = useRef<HTMLElement | null>(null);
@@ -154,14 +106,19 @@ export function ExerciseLibraryPage() {
     card.focus({ preventScroll: true });
   }
 
+  const [selectedMotion, setSelectedMotion] = useState<MotionExercise | null>(null);
+
   const [showCustomComposer, setShowCustomComposer] = useState(false);
   const [customName, setCustomName] = useState('');
   const [customPrimaryMuscle, setCustomPrimaryMuscle] = useState<MuscleGroup>('chest');
   const [customEquipment, setCustomEquipment] = useState<Equipment>('bodyweight');
   const [customCues, setCustomCues] = useState('');
   const [customDescription, setCustomDescription] = useState('');
-  const { records: sourceRecords, syncStatus, source, isStale, lastSyncedAt, error, refresh } = useExerciseLibrary();
+  const { records: sourceRecords, syncStatus, error, refresh } = useExerciseLibrary();
   const records = useMemo(() => sourceRecords.map(reviewLibraryRecord), [sourceRecords]);
+  const { isRefreshPending, refreshCatalog } = useCatalogRefresh(refresh);
+  const resultsCountRef = useRef<HTMLParagraphElement>(null);
+  const retryButtonRef = useRef<HTMLButtonElement>(null);
   const targetMuscles = useWizardStore((state) => state.selections.targetMuscles);
   const wizardEquipment = useWizardStore((state) => state.selections.equipment);
   const customExercises = useCustomExerciseStore((state) => state.customExercises);
@@ -229,8 +186,18 @@ export function ExerciseLibraryPage() {
         onlyFavorites,
         setupScores,
         onlyFitsSetup,
+        only3D: activeOnly3D,
       }),
-    [records, deferredFilters, orderingFavorites, liveFavoriteIds, onlyFavorites, setupScores, onlyFitsSetup]
+    [
+      records,
+      deferredFilters,
+      orderingFavorites,
+      liveFavoriteIds,
+      onlyFavorites,
+      setupScores,
+      onlyFitsSetup,
+      activeOnly3D,
+    ]
   );
   const pagedRecords = useMemo(
     () => filteredRecords.slice(0, page * PAGE_SIZE),
@@ -263,6 +230,29 @@ export function ExerciseLibraryPage() {
     return () => cancelIdleCallback(handle);
   }, [records]);
 
+  // The strip shows on the unfiltered screen. With only the Favorites filter on, the grid
+  // below already holds library favorites, so the strip carries the 3D ones.
+  const favoriteMotions = useFavoriteMotions(favorites);
+  const narrowed =
+    filters.category !== 'all' ||
+    filters.muscle !== 'all' ||
+    filters.equipment !== 'all' ||
+    onlyFitsSetup ||
+    activeOnly3D;
+  const search = filters.search.trim().toLowerCase();
+  const favoriteItems = useMemo(() => {
+    if (narrowed || (!onlyFavorites && search)) return [];
+    const recordsById = new Map(records.concat(customRecords).map((record) => [record.id, record]));
+    const motionsById = new Map(favoriteMotions.map((motion) => [motionFavoriteId(motion.id), motion]));
+    // Newest first.
+    return [...favorites].reverse().flatMap((id): FavoriteItem[] => {
+      const motion = motionsById.get(id);
+      if (motion) return motion.name.toLowerCase().includes(search) ? [{ id, motion }] : [];
+      const record = onlyFavorites ? undefined : recordsById.get(id);
+      return record ? [{ id, record }] : [];
+    });
+  }, [narrowed, onlyFavorites, search, records, customRecords, favoriteMotions, favorites]);
+
   const filteredCustomRecords = useMemo(
     () => buildCatalogView(customRecords, { filters: deferredFilters }),
     [customRecords, deferredFilters]
@@ -278,7 +268,8 @@ export function ExerciseLibraryPage() {
     filters.muscle !== 'all' ||
     filters.equipment !== 'all' ||
     onlyFavorites ||
-    onlyFitsSetup;
+    onlyFitsSetup ||
+    activeOnly3D;
 
   // Online suggestions only make sense for a plain text search, not alongside other filters.
   const onlineQuery =
@@ -286,7 +277,8 @@ export function ExerciseLibraryPage() {
     deferredFilters.muscle === 'all' &&
     deferredFilters.equipment === 'all' &&
     !onlyFavorites &&
-    !onlyFitsSetup
+    !onlyFitsSetup &&
+    !activeOnly3D
       ? deferredFilters.search
       : '';
   const localNames = useMemo(
@@ -309,15 +301,15 @@ export function ExerciseLibraryPage() {
     setFilters(INITIAL_FILTERS);
     setOnlyFavorites(false);
     setOnlyFitsSetup(false);
+    setOnly3D(false);
     resetListPosition();
   };
 
-  const handleRefresh = async () => {
-    const nextState = await refresh(true);
-    if (nextState?.source === 'live') {
-      toast.success(t('exercises.library.toast.refreshed'));
-    } else {
-      toast.warning(t('exercises.library.toast.refresh_failed'));
+  const handleRetry = async () => {
+    if (isRefreshPending) return;
+    const didRefresh = await refreshCatalog();
+    if (didRefresh && document.activeElement === retryButtonRef.current) {
+      resultsCountRef.current?.focus();
     }
   };
 
@@ -352,13 +344,15 @@ export function ExerciseLibraryPage() {
     toast.success(t('exercises.library.toast.saved'));
   };
 
-  const refreshUnavailable = Boolean(error) && hasLocalCatalog;
+  const showRefreshNotice = hasLocalCatalog && (Boolean(error) || isRefreshPending);
   // A plain sentence for why the last refresh failed. The raw message stays in the console.
   const failure = describeSyncError(error);
   const failureText = failure
     ? t(`exercises.library.status.reason_${failure.key}`, { code: failure.key === 'http' ? failure.code : undefined })
     : null;
   const noFavoritesYet = onlyFavorites && favorites.length === 0;
+  // Only 3D movements match the Favorites filter: the strip is the result, not an empty list.
+  const onlyMotionsMatch = onlyFavorites && filteredRecords.length === 0 && favoriteItems.length > 0;
 
   return (
     <div className="container-full space-y-6 py-8">
@@ -398,18 +392,51 @@ export function ExerciseLibraryPage() {
           setOnlyFitsSetup((value) => !value);
           resetListPosition();
         }}
+        canFilterBy3D={canFilterBy3D}
+        only3D={activeOnly3D}
+        onToggle3D={() => {
+          setOnly3D((value) => !value);
+          resetListPosition();
+        }}
         hasActiveFilters={hasActiveFilters}
       />
+
+      {canFilterBy3D && (
+        <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto">
+          <Link to="/exercises/3d">{t('browse3d.link')}</Link>
+        </Button>
+      )}
+
+      <FavoritesStrip items={favoriteItems} onSelectRecord={openFromCard} onSelectMotion={setSelectedMotion} />
 
       <section aria-labelledby="exercise-list-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="exercise-list-heading" className="sr-only">
             {t('exercises.library.list.heading')}
           </h2>
-          <p className="text-sm text-muted-foreground" aria-live="polite">
+          <p ref={resultsCountRef} tabIndex={-1} className={onlyMotionsMatch ? 'sr-only' : 'text-sm text-muted-foreground'} aria-live="polite">
             {t('exercises.library.showing', { shown: pagedRecords.length, total: filteredRecords.length })}
           </p>
         </div>
+
+        {showRefreshNotice && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md bg-muted/40 px-3 py-1 text-sm text-foreground">
+            <p role="status">
+              {t(isRefreshPending
+                ? 'exercises.library.status.refreshing_saved'
+                : 'exercises.library.status.showing_saved')}
+            </p>
+            <Button
+              ref={retryButtonRef}
+              variant="ghost"
+              className="min-h-11 aria-disabled:opacity-50"
+              aria-disabled={isRefreshPending}
+              onClick={handleRetry}
+            >
+              {t('exercises.library.status.retry')}
+            </Button>
+          </div>
+        )}
 
         {syncStatus === 'loading' && records.length === 0 ? (
           <ExerciseSkeletonGrid count={8} />
@@ -433,7 +460,7 @@ export function ExerciseLibraryPage() {
               </div>
             ) : null}
           </>
-        ) : (
+        ) : onlyMotionsMatch ? null : (
           <StateCard
             title={
               noFavoritesYet
@@ -600,38 +627,21 @@ export function ExerciseLibraryPage() {
         )}
       </section>
 
-      {/* Technical detail about where the catalog came from: useful for support, noise for everyone else. */}
-      <details className="rounded-[28px] border border-border/40 bg-muted/30 p-4 text-sm" data-testid="catalog-source-details">
-        <summary className="cursor-pointer select-none text-muted-foreground">
-          {refreshUnavailable
-            ? t('exercises.library.status.summary_refresh_unavailable')
-            : t('exercises.library.status.summary')}
-        </summary>
-        <div className="mt-4 space-y-4">
-          {refreshUnavailable ? (
-            <StateCard
-              title={t('exercises.library.status.error_title')}
-              description={`${failureText ?? ''} ${t('exercises.library.status.error_description')}`.trim()}
-              icon={ShieldCheck}
-              variant="empty"
-            />
-          ) : null}
-          <SourceDetails
-            source={source}
-            isStale={isStale}
-            syncStatus={syncStatus}
-            lastSyncedAt={lastSyncedAt}
-            onRefresh={handleRefresh}
-          />
-        </div>
-      </details>
-
       <ExerciseLibraryDetailModal
         exercise={selectedExercise}
         relatedExercises={relatedExercises}
         onClose={() => setSelectedExercise(null)}
         onCloseAutoFocus={restoreCardFocus}
         onSelectRelated={setSelectedExercise}
+      />
+      <Exercise3DSheet
+        target={
+          selectedMotion && {
+            exercise: { id: motionFavoriteId(selectedMotion.id), name: selectedMotion.name },
+            motion: selectedMotion,
+          }
+        }
+        onClose={() => setSelectedMotion(null)}
       />
     </div>
   );

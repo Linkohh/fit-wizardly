@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isFeatureEnabled } from './featureFlags';
+import { getExercise3DBaseUrl, isExercise3DEnabled, isFeatureEnabled } from './featureFlags';
 
 describe('isFeatureEnabled', () => {
   afterEach(() => {
@@ -36,5 +36,52 @@ describe('isFeatureEnabled', () => {
 
     expect(isFeatureEnabled('circles')).toBe(true);
     expect(isFeatureEnabled('coach')).toBe(false);
+  });
+});
+
+describe('isExercise3DEnabled', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('requires both VITE_FEATURE_3D_EXERCISES=true and a valid base URL', () => {
+    vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', '');
+    expect(isExercise3DEnabled()).toBe(false);
+
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.com/3d/');
+    expect(getExercise3DBaseUrl()).toBe('https://assets.example.com/3d');
+    expect(isExercise3DEnabled()).toBe(true);
+
+    vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'false');
+    expect(isExercise3DEnabled()).toBe(false);
+  });
+
+  it('allows http only for loopback hosts and rejects unsafe or malformed URLs', () => {
+    vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
+
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'http://localhost:8090/');
+    expect(getExercise3DBaseUrl()).toBe('http://localhost:8090');
+    expect(isExercise3DEnabled()).toBe(true);
+
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'http://127.0.0.1:8090/data/');
+    expect(getExercise3DBaseUrl()).toBe('http://127.0.0.1:8090/data');
+
+    vi.stubEnv('DEV', true);
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'http://192.168.1.42:8090/');
+    expect(getExercise3DBaseUrl()).toBe('http://192.168.1.42:8090');
+
+    vi.stubEnv('DEV', false);
+    expect(getExercise3DBaseUrl()).toBeNull();
+
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'http://assets.example.com/3d');
+    expect(getExercise3DBaseUrl()).toBeNull();
+    expect(isExercise3DEnabled()).toBe(false);
+
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'not-a-url');
+    expect(getExercise3DBaseUrl()).toBeNull();
+
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.com/3d?token=abc');
+    expect(getExercise3DBaseUrl()).toBeNull();
   });
 });

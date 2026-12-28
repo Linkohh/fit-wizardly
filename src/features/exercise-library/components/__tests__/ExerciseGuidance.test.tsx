@@ -23,7 +23,7 @@ function ExerciseWithInfo({ id }: { id: string }) {
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   return (
     <>
-      <ExerciseDemonstration id={id} name="Exercise" infoTarget={target}>
+      <ExerciseDemonstration id={id} name="Exercise">
         Original diagram
       </ExerciseDemonstration>
       <details>
@@ -66,11 +66,9 @@ it('respects reduced motion and falls back through frames to the original diagra
   const video = await screen.findByLabelText('exerciseGuide.demo');
   expect(video).not.toHaveAttribute('autoplay');
   expect(video).toHaveAttribute('controls');
-  expect(screen.getByText('CC BY-SA 4.0')).not.toBeVisible();
-  expect(screen.queryByText('exerciseGuide.demoDetails')).toBeNull();
-  fireEvent.click(screen.getByText('Details'));
-  expect(screen.getByRole('link', { name: 'CrossFitOS' })).toBeVisible();
-  expect(screen.getByText('CC BY-SA 4.0')).toBeVisible();
+  // Credits live on the Exercise credits page, not under the video.
+  expect(screen.queryByText('CC BY-SA 4.0')).toBeNull();
+  expect(screen.queryByRole('link', { name: 'CrossFitOS' })).toBeNull();
   expect(screen.getByRole('status')).toHaveTextContent('common.loading');
   fireEvent.loadedData(video);
   expect(screen.queryByRole('status')).toBeNull();
@@ -198,7 +196,7 @@ it('requests only the selected demo and resets consent on exercise change', asyn
   expect(await screen.findByText('exerciseGuide.demoUnavailable')).toBeVisible();
   expect(screen.getByText('Original diagram')).toBeVisible();
   rerender(
-    <ExerciseDemonstration infoTarget={null} id="wger:458" name="Plank">
+    <ExerciseDemonstration id="wger:458" name="Plank">
       Plank diagram
     </ExerciseDemonstration>
   );
@@ -215,7 +213,7 @@ it('offers a choice without automatically playing a different movement', async (
   vi.stubGlobal('fetch', request);
   render(
     <ExerciseDemonstration
-      infoTarget={null}
+     
       id="wger:203"
       name="Exercise"
       searchName="Dumbbell Goblet Squat"
@@ -275,10 +273,7 @@ it('loads the attached wger video only after consent and recovers on media error
   const video = screen.getByLabelText('exerciseGuide.demo');
   expect(video.getAttribute('src')).toMatch(/^https:\/\/wger.de\/media\/exercise-video\/12\//);
   expect(video).not.toHaveAttribute('autoplay');
-  expect(screen.getByText(/wger · Goulart/)).not.toBeVisible();
-  expect(screen.queryByText('exerciseGuide.demoDetails')).toBeNull();
-  fireEvent.click(screen.getByText('Details'));
-  expect(screen.getByText(/wger · Goulart/)).toBeVisible();
+  expect(screen.queryByText(/wger · Goulart/)).toBeNull();
   fireEvent.error(video);
   expect(screen.getByText('Original diagram')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.retryDemo' }));

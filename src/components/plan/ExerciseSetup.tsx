@@ -80,7 +80,7 @@ export function ExerciseSetup({
         {demoMovement(demoId) && (
           <Suspense fallback={<p role="status">{t('common.loading')}</p>}>
             <p>{t('exerciseGuide.demoNotice')}</p>
-            <Demo id={demoId} name={exercise.name} infoTarget={null}>
+            <Demo id={demoId} name={exercise.name}>
               <span className="sr-only">{exercise.name}</span>
             </Demo>
           </Suspense>

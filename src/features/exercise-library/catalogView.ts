@@ -1,3 +1,4 @@
+import { resolveExercise3DMotionId } from '@/features/exercise-3d/motionMap';
 import { getRecordSearchIndex, searchRecords } from './recordSearch';
 import type { ExerciseLibraryFilterState, ExerciseLibraryRecord } from './types';
 import { normalizeFilterValue } from './utils';
@@ -16,6 +17,9 @@ export interface CatalogViewOptions {
   /** Score per record id for how well it fits the user's wizard muscles and equipment. */
   setupScores?: ReadonlyMap<string, number>;
   onlyFitsSetup?: boolean;
+  /** Only keep exercises that have a curated 3D demonstration. */
+  only3D?: boolean;
+  has3D?: (record: ExerciseLibraryRecord) => boolean;
 }
 
 function matchesFilterValue(filterValue: string, candidate: string[]) {
@@ -68,6 +72,8 @@ export function buildCatalogView(
     liveFavoriteIds,
     setupScores,
     onlyFitsSetup = false,
+    only3D = false,
+    has3D,
   }: CatalogViewOptions
 ): ExerciseLibraryRecord[] {
   const hasSearch = filters.search.trim() !== '';
@@ -95,6 +101,9 @@ export function buildCatalogView(
     if (!matchesFilterValue(filters.equipment, record.equipment)) return false;
     if (onlyFavorites && !(liveFavoriteIds ?? favoriteIds)?.has(record.id)) return false;
     if (onlyFitsSetup && !setupScores?.has(record.id)) return false;
+    if (only3D && !(has3D ? has3D(record) : resolveExercise3DMotionId(record) !== null)) {
+      return false;
+    }
     return true;
   });
 }

@@ -1,6 +1,15 @@
 import { appStorage } from '@/lib/storage/appStorage';
 import { supabase } from '@/lib/supabase';
-import { clearOutboxEntry, getOutboxEntries, loadOutbox, markDirty, type OutboxEntry } from '@/lib/sync/outbox';
+import {
+  clearOutboxEntry,
+  countPendingChanges,
+  flushOutboxWrites,
+  getOutboxEntries,
+  loadOutbox,
+  markDirty,
+  rebaseOutboxEntry,
+  type OutboxEntry,
+} from '@/lib/sync/outbox';
 import { getRegisteredCollections } from '@/lib/sync/registry';
 import { syncStateStore } from '@/lib/sync/status';
 import type { SyncClient, SyncCollection, SyncResult, SyncRow } from '@/lib/sync/types';
@@ -18,8 +27,11 @@ import type { SyncClient, SyncCollection, SyncResult, SyncRow } from '@/lib/sync
  * local edit times are compared against server times; small clock skew only
  * matters when the same record is edited on two devices within seconds.
  *
- * Nothing calls syncAll() yet: the triggers (sign-in, online, resume,
- * debounce) arrive on Lane E Day 6.
+ * The next pull also returns this device's own uploads, stamped with the time
+ * the server saved them. That can be later than an edit made here while the
+ * upload was on its way (or on a device whose clock is slow), so the engine
+ * remembers a fingerprint of what it last sent, and which records it has already
+ * merged at the cursor, and never treats either as somebody else's newer edit.
  */
 
 export const CURSOR_STORAGE_KEY = 'fitwizard-sync-cursor';
@@ -29,22 +41,79 @@ const UPSERT_BATCH_SIZE = 200;
 interface CursorState {
   userId: string;
   cursors: Record<string, string>;
+  /** Per table: record key to a fingerprint of the version this device last sent, until a pull returns that record. */
+  sent: Record<string, Record<string, string>>;
+  /** Per table: the records already merged at the cursor's time. The next pull returns them again. */
+  atCursor: Record<string, string[]>;
+  /** Tables whose device-only records have been queued, so their first upload isn't repeated. */
+  initialized: string[];
 }
 
-async function readCursors(userId: string): Promise<Record<string, string>> {
+async function readCursorState(userId: string): Promise<CursorState> {
+  const empty: CursorState = { userId, cursors: {}, sent: {}, atCursor: {}, initialized: [] };
   const raw = await appStorage.getItem(CURSOR_STORAGE_KEY);
-  if (!raw) return {};
+  if (!raw) return empty;
   try {
     const saved = JSON.parse(raw) as Partial<CursorState>;
     // A different account must start from scratch.
-    return saved.userId === userId && saved.cursors && typeof saved.cursors === 'object' ? saved.cursors : {};
+    if (saved.userId !== userId) return empty;
+    return {
+      userId,
+      cursors: saved.cursors && typeof saved.cursors === 'object' ? saved.cursors : {},
+      // Missing in state saved by 1.3.0 and earlier.
+      sent: saved.sent && typeof saved.sent === 'object' ? saved.sent : {},
+      atCursor: saved.atCursor && typeof saved.atCursor === 'object' ? saved.atCursor : {},
+      initialized: Array.isArray(saved.initialized) ? saved.initialized : [],
+    };
   } catch {
-    return {};
+    return empty;
   }
 }
 
-async function writeCursors(userId: string, cursors: Record<string, string>): Promise<void> {
-  await appStorage.setItem(CURSOR_STORAGE_KEY, JSON.stringify({ userId, cursors } satisfies CursorState));
+async function writeCursorState(state: CursorState): Promise<void> {
+  await appStorage.setItem(CURSOR_STORAGE_KEY, JSON.stringify(state));
+}
+
+/** JSON with sorted keys: Postgres JSONB doesn't keep key order. */
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, inner: unknown) =>
+    inner && typeof inner === 'object' && !Array.isArray(inner)
+      ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : inner,
+  );
+}
+
+/** Small non-cryptographic hash (cyrb53), so the content itself isn't stored twice. */
+function hash(text: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+/**
+ * Identifies a row's content. Sent and pulled rows both go through fromRow()
+ * and toRow(), so server-side formatting and added columns make no difference.
+ * Returns null when the row can't be read.
+ */
+function fingerprint<T>(collection: SyncCollection<T>, row: object, userId: string): string | null {
+  try {
+    const plain = JSON.parse(JSON.stringify(row)) as SyncRow;
+    return hash(stableJson(collection.toRow(collection.fromRow({ ...plain, updated_at: '' }), userId)));
+  } catch {
+    return null;
+  }
+}
+
+/** The fingerprint of a delete this device sent: the time it wrote as `deleted_at`. */
+function deletePrint(deletedAt: string): string {
+  return `deleted:${toTime(deletedAt)}`;
 }
 
 function toTime(value: string | null | undefined): number {
@@ -85,12 +154,14 @@ function keyOfTombstone<T>(collection: SyncCollection<T>, row: SyncRow, byKey: M
 function mergeRows<T>(
   collection: SyncCollection<T>,
   rows: SyncRow[],
-  preferRemote = false,
+  { state, cursor, preferRemote }: { state: CursorState; cursor: string | undefined; preferRemote: boolean },
 ): { changes: number; remoteKeys: Set<string> } {
   const remoteKeys = new Set<string>();
   const byKey = new Map<string, T>();
   for (const item of collection.readLocal()) byKey.set(collection.key(item), item);
   const pending = getOutboxEntries(collection.table);
+  const sent = state.sent[collection.table] ?? {};
+  const merged = new Set(state.atCursor[collection.table] ?? []);
   let changes = 0;
 
   for (const row of rows) {
@@ -121,6 +192,19 @@ function mergeRows<T>(
     const entry: OutboxEntry | undefined = preferRemote ? undefined : pending[key];
     const remoteTime = toTime(row.updated_at);
     const localTime = local ? toTime(collection.getUpdatedAt(local)) : 0;
+
+    // Not news: a version merged by the last pull, or this device's own upload or
+    // delete coming back. The unsent change was made on top of it, so it stays.
+    if (entry) {
+      const isMerged = cursor !== undefined && row.updated_at === cursor && merged.has(key);
+      const isOwn =
+        sent[key] !== undefined &&
+        sent[key] === (row.deleted_at ? deletePrint(row.deleted_at) : fingerprint(collection, row, state.userId));
+      if (isMerged || isOwn) {
+        rebaseOutboxEntry(collection.table, key, Math.max(remoteTime, toTime(row.deleted_at)));
+        continue;
+      }
+    }
 
     if (row.deleted_at) {
       const deletedTime = toTime(row.deleted_at);
@@ -177,8 +261,24 @@ function markLocalOnlyDirty<T>(collection: SyncCollection<T>, remoteKeys: Set<st
   }
 }
 
+/** Records what a pull has dealt with: which rows sit at the new cursor, and which sent versions have come back. */
+function rememberPull<T>(collection: SyncCollection<T>, rows: SyncRow[], remoteKeys: Set<string>, state: CursorState): void {
+  const { table } = collection;
+  const cursor = state.cursors[table];
+  const keys = rows
+    .filter((row) => row.updated_at === cursor)
+    // One-row tables: the row belongs to the single local key.
+    .flatMap((row) => (collection.keyColumn ? [String(row[collection.keyColumn])] : [...remoteKeys]));
+  // Nothing pulled leaves the cursor, and what is known about it, as it was.
+  if (rows.length > 0) state.atCursor[table] = keys;
+  const sent = state.sent[table] ?? {};
+  state.sent[table] = Object.fromEntries(Object.entries(sent).filter(([key]) => !remoteKeys.has(key)));
+}
+
 /** Pushes the collection's outbox. Returns how many changes were sent. */
-async function pushChanges<T>(client: SyncClient, collection: SyncCollection<T>, userId: string): Promise<number> {
+async function pushChanges<T>(client: SyncClient, collection: SyncCollection<T>, state: CursorState): Promise<number> {
+  const { userId } = state;
+  const sent = (state.sent[collection.table] ??= {});
   const entries = Object.entries(getOutboxEntries(collection.table));
   if (entries.length === 0) return 0;
 
@@ -190,6 +290,8 @@ async function pushChanges<T>(client: SyncClient, collection: SyncCollection<T>,
 
   for (const [key, entry] of entries) {
     if (entry.deleted) {
+      sent[key] = deletePrint(entry.at);
+      await writeCursorState(state);
       // One-row-per-user tables (keyColumn null) are identified by user_id alone.
       let deletion = client.from(collection.table).update({ deleted_at: entry.at }).eq('user_id', userId);
       if (collection.keyColumn) deletion = deletion.eq(collection.keyColumn, key);
@@ -211,6 +313,13 @@ async function pushChanges<T>(client: SyncClient, collection: SyncCollection<T>,
 
   for (let start = 0; start < upserts.length; start += UPSERT_BATCH_SIZE) {
     const batch = upserts.slice(start, start + UPSERT_BATCH_SIZE);
+    // Saved before sending: the upload can succeed even if its reply never arrives or the app is closed.
+    for (const change of batch) {
+      const print = fingerprint(collection, change.row, userId);
+      if (print === null) delete sent[change.key];
+      else sent[change.key] = print;
+    }
+    await writeCursorState(state);
     const { error } = await client
       .from(collection.table)
       .upsert(batch.map((change) => change.row), { onConflict: collection.onConflict });
@@ -220,6 +329,24 @@ async function pushChanges<T>(client: SyncClient, collection: SyncCollection<T>,
   }
 
   return pushed;
+}
+
+/**
+ * How many changes on this device aren't in the account yet. Before the first
+ * upload has run for a collection that includes records nothing was queued for
+ * (saved as a guest or before sync existed).
+ */
+export async function countNotBackedUp(userId: string, options: { firstUploadPending: boolean }): Promise<number> {
+  await loadOutbox();
+  let count = countPendingChanges();
+  if (!options.firstUploadPending) return count;
+  const { initialized } = await readCursorState(userId);
+  for (const collection of getRegisteredCollections()) {
+    if (initialized.includes(collection.table)) continue;
+    const pending = getOutboxEntries(collection.table);
+    count += collection.readLocal().filter((item) => !pending[collection.key(item)] && !collection.isEmpty?.(item)).length;
+  }
+  return count;
 }
 
 let running: Promise<SyncResult> | null = null;
@@ -238,7 +365,9 @@ export interface SyncOptions {
   client?: SyncClient;
   /**
    * First sync of this device for this account: also upload local records the
-   * cloud doesn't have (data saved as a guest or before sync existed).
+   * cloud doesn't have (data saved as a guest or before sync existed). Done once
+   * per collection, so repeating it after a partial failure is safe: a collection
+   * that got through syncs normally and keeps edits made since.
    */
   uploadLocalOnly?: boolean;
 }
@@ -257,24 +386,32 @@ export function syncAll(userId: string, options: SyncOptions = {}): Promise<Sync
 
     try {
       await loadOutbox();
-      const cursors = await readCursors(userId);
+      const state = await readCursorState(userId);
+      const { cursors } = state;
 
       for (const collection of getRegisteredCollections()) {
         try {
           // A first upload pulls everything, so "the cloud didn't send it" really
           // means the cloud doesn't have it (an earlier attempt may have left a cursor).
-          const cursor = options.uploadLocalOnly ? undefined : cursors[collection.table];
+          const firstUpload = options.uploadLocalOnly === true && !state.initialized.includes(collection.table);
+          const cursor = firstUpload ? undefined : cursors[collection.table];
           const rows = await pullRows(client, collection.table, userId, cursor);
-          const { remoteKeys } = mergeRows(collection, rows, options.uploadLocalOnly === true);
-          if (options.uploadLocalOnly) markLocalOnlyDirty(collection, remoteKeys);
+          const { remoteKeys } = mergeRows(collection, rows, { state, cursor, preferRemote: firstUpload });
+          if (firstUpload) {
+            markLocalOnlyDirty(collection, remoteKeys);
+            // The queue must be on the device before the collection counts as done.
+            await flushOutboxWrites();
+            state.initialized.push(collection.table);
+          }
           result.pulled += rows.length;
           const newest = rows.reduce<string | undefined>(
             (latest, row) => (!latest || toTime(row.updated_at) > toTime(latest) ? row.updated_at : latest),
             cursors[collection.table],
           );
           if (newest) cursors[collection.table] = newest;
-          await writeCursors(userId, cursors);
-          result.pushed += await pushChanges(client, collection, userId);
+          rememberPull(collection, rows, remoteKeys, state);
+          await writeCursorState(state);
+          result.pushed += await pushChanges(client, collection, state);
         } catch (error) {
           result.failed += 1;
           errors.push(error instanceof Error ? error.message : String(error));

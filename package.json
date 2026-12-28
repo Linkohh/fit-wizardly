@@ -1,7 +1,7 @@
 {
   "name": "fitwizard",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "packageManager": "npm@11.12.1",
   "type": "module",
   "scripts": {
@@ -13,6 +13,9 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p api/tsconfig.json --noEmit",
     "preview": "vite preview",
     "sync:exercise-library": "node scripts/sync-wger-snapshot.mjs",
+    "serve:3d-data": "node scripts/serve-3d-dev.mjs",
+    "export:3d-assets": "node scripts/export-3d-assets.mjs",
+    "build:3d-manifest": "node scripts/build-3d-motion-manifest.mjs",
     "exercise-data:hash": "node scripts/exercise-data-assets.mjs",
     "bundle:report": "node scripts/bundle-report.mjs",
     "test": "vitest",
@@ -20,6 +23,7 @@
     "test:db": "bash supabase/tests/run.sh",
     "test:exercise-library": "vitest run src/features/exercise-library src/hooks/use-mobile.test.tsx",
     "test:playwright": "playwright test",
+    "test:playwright:3d": "playwright test -c playwright.exercise3d.config.ts",
     "test:playwright:headed": "playwright test --headed",
     "ios:dev": "npx cap run ios",
     "ios:live": "node scripts/dev-ios-live.mjs",
@@ -45,6 +49,7 @@
     "@types/node": "^22.19.17",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react-swc": "^3.11.0",
     "eslint": "^9.39.4",
     "eslint-plugin-react-hooks": "^5.2.0",
@@ -140,6 +145,7 @@
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0",
     "tailwindcss-animate": "^1.0.7",
+    "three": "^0.188.0",
     "vaul": "^1.1.2",
     "zod": "^4.4.2",
     "zustand": "^5.0.12"

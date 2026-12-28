@@ -30,6 +30,8 @@ export interface SyncCollection<T> {
   writeLocal(items: T[]): void;
   /** ISO timestamp of the item's last local edit; '' when unknown (treated as oldest). */
   getUpdatedAt(item: T): string;
+  /** True for an item with nothing worth backing up (a one-row table that always has a row). */
+  isEmpty?(item: T): boolean;
 }
 
 export interface SyncResult {

@@ -4,7 +4,7 @@ import { demoQuery, demoResults, type DemoChoice } from '@/lib/exerciseDemo';
 import { useDemoRequest } from '../useDemoRequest';
 
 export const demoButton =
-  'min-h-11 rounded-lg bg-violet-400/20 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-400/30 focus-visible:outline focus-visible:outline-violet-300';
+  'min-h-11 rounded-lg bg-primary/15 px-4 py-2 text-sm font-semibold text-foreground hover:bg-primary/15 focus-visible:outline focus-visible:outline-ring';
 
 export type SelectedDemo = { query: string; choice: DemoChoice };
 type Select = (selection: SelectedDemo) => void;
@@ -42,13 +42,10 @@ export function DemoFinder({ initial, onSelect }: { initial: string; onSelect: S
   }));
   const parsed = demoQuery.safeParse(text);
   return (
-    <div className="grid gap-3 border-b border-white/10 px-4 py-3 text-sm text-white/80">
-      <details>
-        <summary className="cursor-pointer py-2 marker:text-violet-300">
-          {t('exerciseGuide.searchPrivacy')}
-        </summary>
-        <p id={notice}>{t('exerciseGuide.demoSearchNotice')}</p>
-      </details>
+    <div className="grid gap-3 border-b border-border px-4 py-3 text-sm text-foreground/80">
+      <p id={notice} className="sr-only">
+        {t('exerciseGuide.demoSearchNotice')}
+      </p>
       <form
         className="flex gap-2"
         onSubmit={(event) => {
@@ -61,7 +58,7 @@ export function DemoFinder({ initial, onSelect }: { initial: string; onSelect: S
           aria-label={t('exerciseGuide.demoSearch')}
           aria-describedby={notice}
           placeholder={t('exerciseGuide.demoSearch')}
-          className="min-w-0 flex-1 rounded-lg border border-white/30 bg-black/20 px-3 text-base text-white"
+          className="min-w-0 flex-1 rounded-lg border border-border bg-muted/60 px-3 text-base text-foreground"
           value={text}
           maxLength={80}
           onChange={(event) => setText(event.target.value)}
