@@ -613,7 +613,7 @@ export function Header() {
             <BrandTicker className="mx-2 sm:mx-4" paused={mobileOpen} />
             <nav
               ref={navRef}
-              className="hidden xl:flex items-center gap-1 relative"
+              className="header-inline-nav hidden xl:flex items-center gap-1 relative"
               role="navigation"
               aria-label="Main navigation"
             >

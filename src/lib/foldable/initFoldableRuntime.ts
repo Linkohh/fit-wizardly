@@ -177,7 +177,27 @@ async function startNative(run: number): Promise<void> {
 
   const seenBars = barEvents;
   const initialBars = await Foldable.getBarPlacement();
-  if (run === generation && barEvents === seenBars) applyBars(initialBars);
+  if (run !== generation) return;
+  if (barEvents === seenBars) applyBars(initialBars);
+
+  // iOS suspends the web view while the app moves between displays, so events
+  // can be late or missed. Ask again on the way back.
+  const refresh = () => {
+    if (document.visibilityState !== 'visible') return;
+    void Promise.all([Foldable.getFoldState(), Foldable.getBarPlacement()])
+      .then(([nextFold, nextBars]) => {
+        if (run !== generation) return;
+        applyFold(nextFold);
+        applyBars(nextBars);
+      })
+      .catch((error: unknown) => console.error('[Foldable] Could not refresh:', error));
+  };
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('focus', refresh);
+  teardown.push(() => {
+    document.removeEventListener('visibilitychange', refresh);
+    window.removeEventListener('focus', refresh);
+  });
 }
 
 export function initFoldableRuntime(): Promise<void> {

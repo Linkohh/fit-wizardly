@@ -3067,3 +3067,29 @@ html[data-posture='book'] [role='dialog'][class~='inset-x-0'][class~='bottom-0']
   right: auto;
   width: var(--fold-left);
 }
+
+/* One navigation at a time: AdaptiveNavigationShell replaces the header links. */
+html[data-app-rail] .header-inline-nav {
+  display: none;
+}
+
+/* Android asks for 48dp targets. Native only, so the web keeps its sizes. */
+.app-shell-native .touch-target {
+  min-height: 3rem;
+  min-width: 3rem;
+}
+
+html.folding .brand-ticker__track {
+  animation-play-state: paused;
+}
+
+/* Taller hit area for the small theme buttons; sideways would overlap. */
+.app-shell-native .header-theme-button {
+  position: relative;
+}
+
+.app-shell-native .header-theme-button::after {
+  content: '';
+  position: absolute;
+  inset: -10px 0;
+}

@@ -75,7 +75,7 @@ export function RestTimer() {
             variant="outline"
             size="icon"
             onClick={() => adjustRestTimer(-10)}
-            className="h-10 w-10 border-primary/30 hover:border-primary/60 hover:bg-primary/10 transition-colors"
+            className="h-10 w-10 [.app-shell-native_&]:h-12 [.app-shell-native_&]:w-12 border-primary/30 hover:border-primary/60 hover:bg-primary/10 transition-colors"
             data-click-feedback="off"
             data-interaction-feedback="explicit"
           >
@@ -85,7 +85,7 @@ export function RestTimer() {
             variant="outline"
             size="icon"
             onClick={() => adjustRestTimer(30)}
-            className="h-10 w-10 border-primary/30 hover:border-primary/60 hover:bg-primary/10 transition-colors"
+            className="h-10 w-10 [.app-shell-native_&]:h-12 [.app-shell-native_&]:w-12 border-primary/30 hover:border-primary/60 hover:bg-primary/10 transition-colors"
             data-click-feedback="off"
             data-interaction-feedback="explicit"
           >
@@ -95,7 +95,7 @@ export function RestTimer() {
             variant="ghost"
             size="sm"
             onClick={() => cancelRestTimer()}
-            className="ml-2 text-muted-foreground hover:text-foreground border-primary/30 hover:border-primary/60 hover:bg-primary/10 transition-colors"
+            className="ml-2 [.app-shell-native_&]:min-h-12 text-muted-foreground hover:text-foreground border-primary/30 hover:border-primary/60 hover:bg-primary/10 transition-colors"
             data-click-feedback="off"
             data-interaction-feedback="explicit"
           >

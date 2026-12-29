@@ -32,8 +32,14 @@ const OFFSET_PROPERTIES = {
 
 type Placement = keyof typeof OFFSET_PROPERTIES;
 
+/** Where the system bars are at the side, its strip already is the safe area. */
+const SYSTEM_STRIP = {
+  leading: 'max(5rem, env(safe-area-inset-left, 0px))',
+  trailing: 'max(5rem, env(safe-area-inset-right, 0px))',
+};
+
 const ITEM_CLASS =
-  'flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-center text-[11px] leading-tight';
+  'flex min-h-12 flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-center text-[11px] leading-tight';
 
 export function AdaptiveNavigationShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -48,15 +54,22 @@ export function AdaptiveNavigationShell({ children }: { children: ReactNode }) {
   const active = foldable && !FOCUSED_ROUTES.some((route) => matchPath(route, pathname));
   let placement: Placement = compact ? 'bottom' : 'leading';
   if (barPlacement !== 'bottom') placement = barPlacement;
+  // Icons only, inside the strip the system reserved (iPhone Duo).
+  const strip = barPlacement !== 'bottom';
 
   useEffect(() => {
     if (!active) return;
-    const [property, value] = OFFSET_PROPERTIES[placement];
-    document.documentElement.style.setProperty(property, value);
+    const [property, added] = OFFSET_PROPERTIES[placement];
+    const value = strip && placement !== 'bottom' ? SYSTEM_STRIP[placement] : added;
+    const root = document.documentElement;
+    root.style.setProperty(property, value);
+    // Lets the header drop its own links while this is on screen.
+    root.dataset.appRail = placement;
     return () => {
-      document.documentElement.style.removeProperty(property);
+      root.style.removeProperty(property);
+      delete root.dataset.appRail;
     };
-  }, [active, placement]);
+  }, [active, placement, strip]);
 
   const translate = useCallback(
     (key: string, fallback?: string) => t(key, fallback ?? key),
@@ -79,10 +92,11 @@ export function AdaptiveNavigationShell({ children }: { children: ReactNode }) {
         to={path}
         onClick={() => setMoreOpen(false)}
         aria-current={current ? 'page' : undefined}
+        title={strip ? label : undefined}
         className={cn(ITEM_CLASS, current ? 'font-medium text-primary' : 'text-muted-foreground')}
       >
         <Icon aria-hidden="true" className="h-5 w-5" />
-        <span>{label}</span>
+        <span className={cn(strip && 'sr-only')}>{label}</span>
       </Link>
     );
   };
@@ -97,9 +111,14 @@ export function AdaptiveNavigationShell({ children }: { children: ReactNode }) {
           className={cn(
             'fixed z-40 border-border/50 bg-background/95 backdrop-blur print:hidden',
             bottom && 'inset-x-0 bottom-0 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom,0px)]',
-            !bottom && 'inset-y-0 flex flex-col gap-1 overflow-y-auto pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)]',
-            placement === 'leading' && 'left-0 w-[var(--app-shell-nav-leading)] border-r pl-[env(safe-area-inset-left,0px)]',
-            placement === 'trailing' && 'right-0 w-[var(--app-shell-nav-trailing)] border-l pr-[env(safe-area-inset-right,0px)]',
+            !bottom && 'inset-y-0 flex flex-col gap-1 overflow-y-auto pt-[env(safe-area-inset-top,0px)]',
+            !bottom && !strip && 'pb-[env(safe-area-inset-bottom,0px)]',
+            // Clears the corner camera; the plugin measures it.
+            strip && '[&>:first-child]:mt-auto pb-[var(--vertical-tab-bar-bottom,24px)]',
+            placement === 'leading' && 'left-0 w-[var(--app-shell-nav-leading)] border-r',
+            placement === 'leading' && !strip && 'pl-[env(safe-area-inset-left,0px)]',
+            placement === 'trailing' && 'right-0 w-[var(--app-shell-nav-trailing)] border-l',
+            placement === 'trailing' && !strip && 'pr-[env(safe-area-inset-right,0px)]',
           )}
         >
           {tabs.map(renderItem)}
@@ -112,7 +131,7 @@ export function AdaptiveNavigationShell({ children }: { children: ReactNode }) {
         </nav>
       )}
       <Sheet open={active && bottom && moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent side="bottom" className="max-h-[80dvh] overflow-y-auto rounded-t-3xl">
+        <SheetContent side="bottom" className="max-h-[80dvh] overflow-y-auto rounded-t-3xl sm:mx-auto sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>{moreLabel}</SheetTitle>
           </SheetHeader>

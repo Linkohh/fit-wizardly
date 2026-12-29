@@ -344,7 +344,7 @@ export function WorkoutLogger() {
                             variant="ghost"
                             size="sm"
                             onClick={() => setShowCancelDialog(true)}
-                            className="shrink-0"
+                            className="shrink-0 [.app-shell-native_&]:min-h-12 [.app-shell-native_&]:min-w-12"
                         >
                             <ArrowLeft className="h-4 w-4 sm:mr-2" />
                             <span className="hidden sm:inline">{t('workout.cancel')}</span>

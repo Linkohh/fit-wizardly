@@ -1,4 +1,8 @@
 {
+  "foldable": {
+    "view_pane": "Exercise details",
+    "controls_pane": "Workout controls"
+  },
     "gear": {
         "choose": "Select your stations or cable attachments below the equipment card.",
         "stations": "Keep what you have",

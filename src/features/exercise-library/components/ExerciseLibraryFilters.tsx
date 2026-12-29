@@ -107,6 +107,12 @@ export function ExerciseLibraryFilters({
         <Input
           value={filters.search}
           onChange={(event) => onChange('search', event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return;
+            // First Esc clears, the next one leaves the field.
+            if (filters.search) onChange('search', '');
+            else event.currentTarget.blur();
+          }}
           placeholder={t('exercises.library.search.placeholder')}
           aria-label={t('exercises.library.search.label')}
           className="h-12 pl-10 text-base"

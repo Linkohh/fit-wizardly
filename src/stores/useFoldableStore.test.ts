@@ -206,6 +206,23 @@ describe('foldable runtime on native', () => {
     expect(native.remove).toHaveBeenCalledTimes(2);
   });
 
+  it('reads the fold and bars again when the app comes back to the screen', async () => {
+    await initFoldableRuntime();
+    const hingeBounds = { x: 456, y: 0, width: 40, height: 669 };
+    native.getFoldState.mockResolvedValue({ state: 'half-opened', posture: 'book', hingeBounds });
+    native.getBarPlacement.mockResolvedValue({ verticalBarEdge: 'trailing', inset: 84 });
+
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    await vi.waitFor(() =>
+      expect(useFoldableStore.getState()).toMatchObject({
+        posture: 'book',
+        barPlacement: 'trailing',
+        barInset: 84,
+      }),
+    );
+  });
+
   it('still resolves when the plugin fails', async () => {
     native.install.mockRejectedValueOnce(new Error('unavailable'));
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});

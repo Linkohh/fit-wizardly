@@ -1,4 +1,8 @@
 {
+  "foldable": {
+    "view_pane": "Detalhes do exercício",
+    "controls_pane": "Controles do treino"
+  },
     "gear": {
         "choose": "Escolha as máquinas ou acessórios abaixo do cartão.",
         "stations": "Mantenha o que tem",

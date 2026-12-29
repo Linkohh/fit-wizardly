@@ -1,5 +1,6 @@
 package com.fitwizardly.app;
 
+import android.view.InputDevice;
 import android.view.View;
 
 import com.getcapacitor.BridgeActivity;
@@ -28,8 +29,23 @@ public class MainActivity extends BridgeActivity {
             return;
         }
 
-        bridge.getWebView().setVerticalScrollBarEnabled(false);
-        bridge.getWebView().setHorizontalScrollBarEnabled(false);
+        // Touch screens scroll without bars; a mouse or trackpad wants them.
+        boolean pointer = hasPointer();
+        bridge.getWebView().setVerticalScrollBarEnabled(pointer);
+        bridge.getWebView().setHorizontalScrollBarEnabled(pointer);
         bridge.getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
+    }
+
+    private boolean hasPointer() {
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice device = InputDevice.getDevice(id);
+            if (device == null || device.isVirtual()) {
+                continue;
+            }
+            if (device.supportsSource(InputDevice.SOURCE_MOUSE) || device.supportsSource(InputDevice.SOURCE_TOUCHPAD)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -4,10 +4,12 @@
  * same elements mounted.
  */
 import type { CSSProperties, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useFoldableStore } from '@/stores/useFoldableStore';
 import { useContainerRect } from './useContainerRect';
 
 export function TabletopSplitView({ top, bottom }: { top: ReactNode; bottom: ReactNode }) {
+  const { t } = useTranslation();
   const posture = useFoldableStore((state) => state.posture);
   const hinge = useFoldableStore((state) => state.hingeRect);
   const [ref, rect] = useContainerRect(hinge);
@@ -36,10 +38,14 @@ export function TabletopSplitView({ top, bottom }: { top: ReactNode; bottom: Rea
     }
   }
 
+  // Each pane scrolls on its own, so the keyboard has to be able to reach it.
+  const region = (label: string) =>
+    topPane ? ({ role: 'region', 'aria-label': label, tabIndex: 0 } as const) : {};
+
   return (
     <div ref={ref} style={container}>
-      <div style={topPane}>{top}</div>
-      <div style={bottomPane}>{bottom}</div>
+      <div style={topPane} {...region(t('foldable.view_pane', 'Exercise details'))}>{top}</div>
+      <div style={bottomPane} {...region(t('foldable.controls_pane', 'Workout controls'))}>{bottom}</div>
     </div>
   );
 }

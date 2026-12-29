@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -312,7 +313,9 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
   }
 
   // Desktop: Custom animated modal with shrinking exit effect
-  return (
+  // In <body>: the page transition's transform would otherwise anchor `fixed` to
+  // the page, cutting the dialog off when scrolled and shifting it past the fold.
+  return createPortal(
     <AnimatePresence mode="wait">
       {isOpen && (
         <>
@@ -330,7 +333,7 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
           />
 
           {/* Modal centering wrapper - uses flex to avoid transform conflicts */}
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-8 sm:p-12 md:p-16 pointer-events-none">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-8 sm:p-12 md:p-16 pointer-events-none book:right-auto book:w-[var(--fold-left)] book:p-4">
             {/* Modal container */}
             <motion.div
               key="modal-container"
@@ -362,6 +365,7 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
           </div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

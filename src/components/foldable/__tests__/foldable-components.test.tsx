@@ -64,6 +64,21 @@ describe('AdaptiveNavigationShell', () => {
   });
 });
 
+describe('AdaptiveNavigationShell in the system bar strip', () => {
+  it('sits inside the safe area as icons, without adding to it', () => {
+    setFold({ barPlacement: 'trailing', barInset: 84 });
+    renderShell();
+
+    expect(root.style.getPropertyValue('--app-shell-nav-trailing')).toBe(
+      'max(5rem, env(safe-area-inset-right, 0px))',
+    );
+    const link = screen.getByRole('link', { name: 'Home' });
+    expect(link).toHaveAttribute('title', 'Home');
+    expect(link.querySelector('span')).toHaveClass('sr-only');
+    expect(root.dataset.appRail).toBe('trailing');
+  });
+});
+
 function stubRect(element: Element, { left = 0, top = 0, width = 0 }) {
   Object.defineProperties(element, {
     offsetLeft: { configurable: true, value: left },
@@ -114,8 +129,12 @@ describe('TabletopSplitView', () => {
     expect(container.style.getPropertyValue('--pane-hinge-height')).toBe('20px');
     expect(input.parentElement!.style.overflowY).toBe('auto');
     expect(input.parentElement!.style.paddingBottom).toBe('8rem');
+    const panes = screen.getAllByRole('region');
+    expect(panes).toHaveLength(2);
+    panes.forEach((pane) => expect(pane).toHaveAttribute('tabindex', '0'));
 
     setFold({ posture: 'flat', hingeRect: null });
+    expect(screen.queryByRole('region')).toBeNull();
     expect(container.style.display).toBe('');
     expect(screen.getByRole('textbox')).toBe(input);
   });

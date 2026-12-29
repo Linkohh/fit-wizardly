@@ -1,4 +1,8 @@
 {
+  "foldable": {
+    "view_pane": "Übungsdetails",
+    "controls_pane": "Trainingssteuerung"
+  },
     "gear": {
         "choose": "Wähle Geräte oder Kabelzubehör unter der Karte.",
         "stations": "Verfügbare Optionen wählen",
