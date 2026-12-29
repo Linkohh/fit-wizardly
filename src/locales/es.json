@@ -237,7 +237,6 @@
         "tagline": "Planes de entrenamiento basados en la ciencia, hechos para ti."
     },
     "nav": {
-        "more": "Más",
         "app_sections": "Secciones de la app",
         "home": "Inicio",
         "wizard": "Asistente",
@@ -247,7 +246,16 @@
         "circles": "Círculos",
         "clients": "Clientes",
         "create_plan": "Crear Plan",
-        "view_plan": "Ver Plan"
+        "view_plan": "Ver Plan",
+        "analytics": "Analíticas",
+        "nutrition": "Nutrición",
+        "templates": "Plantillas",
+        "revenue": "Ingresos",
+        "short": {
+            "home": "Inicio",
+            "create": "Crear",
+            "plan": "Plan"
+        }
     },
     "hero": {
         "badge": "Enciende Tu Viaje Fitness",
@@ -624,6 +632,23 @@
             "help": "Ayuda",
             "legal": "Legal",
             "new": "Nuevo"
+        },
+        "account_menu": "Cuenta y ajustes",
+        "account_menu_description": "Perfil y controles rápidos",
+        "mobile_drawer": {
+            "guest_name": "Invitado",
+            "guest_subtitle": "Cuenta local",
+            "personal_mode": "Modo personal",
+            "trainer_badge": "Modo Coach",
+            "trainer_hint": "Activa o desactiva las herramientas para clientes",
+            "trainer_section": "Herramientas Coach",
+            "trainer_subtitle": "Espacio de Coach",
+            "trainer_toggle_label": "Modo Coach",
+            "user_subtitle": "Modo de entrenamiento personal",
+            "footer_brand": "FitWizard",
+            "footer_caption": "Controles rápidos",
+            "title": "Menú de FitWizard",
+            "description": "Navegación y controles rápidos"
         }
     },
     "footer": {

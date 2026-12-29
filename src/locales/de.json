@@ -237,13 +237,25 @@
         "tagline": "Wissenschaftlich fundierte Trainingspläne, auf dich zugeschnitten."
     },
     "nav": {
-        "more": "Mehr",
         "app_sections": "App-Bereiche",
         "home": "Startseite",
         "wizard": "Assistent",
         "plan": "Mein Plan",
         "history": "Verlauf",
-        "clients": "Kunden"
+        "clients": "Kunden",
+        "create_plan": "Plan erstellen",
+        "view_plan": "Plan ansehen",
+        "exercises": "Übungen",
+        "analytics": "Analyse",
+        "circles": "Kreise",
+        "nutrition": "Ernährung",
+        "templates": "Vorlagen",
+        "revenue": "Umsatz",
+        "short": {
+            "home": "Start",
+            "create": "Erstellen",
+            "plan": "Plan"
+        }
     },
     "plan": {
         "export_not_saved": "PDF nicht gespeichert. Versuche es erneut und wähle einen Speicherort.",
@@ -701,6 +713,23 @@
             "help": "Hilfe",
             "legal": "Rechtliches",
             "new": "Neu"
+        },
+        "account_menu": "Konto und Einstellungen",
+        "account_menu_description": "Profil und Schnellzugriffe",
+        "mobile_drawer": {
+            "guest_name": "Gast",
+            "guest_subtitle": "Lokales Konto",
+            "personal_mode": "Persönlicher Modus",
+            "trainer_badge": "Coach-Modus",
+            "trainer_hint": "Kundenwerkzeuge ein- oder ausschalten",
+            "trainer_section": "Coach-Werkzeuge",
+            "trainer_subtitle": "Coach-Bereich",
+            "trainer_toggle_label": "Coach-Modus",
+            "user_subtitle": "Persönlicher Trainingsmodus",
+            "footer_brand": "FitWizard",
+            "footer_caption": "Schnellzugriff",
+            "title": "FitWizard-Menü",
+            "description": "Navigation und Schnellzugriffe"
         }
     },
     "navigation": {

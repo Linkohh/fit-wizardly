@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { ThemeModePill } from '@/components/theme/ThemeModePill';
 import { AnimatedMenuIcon } from '@/components/ui/animated-menu-icon';
 import { BrandTicker } from '@/components/brand/BrandTicker';
+import { useNavigationSurface } from '@/components/foldable/useNavigationSurface';
 import { DrawerQuickLinks } from '@/components/header/DrawerQuickLinks';
 import { getNativePlatform, isNativeApp } from '@/lib/platform';
 import { isFeatureEnabled } from '@/lib/featureFlags';
@@ -104,6 +105,8 @@ export function Header() {
   const [dragOriginPath, setDragOriginPath] = useState<string | null>(null);
   const isWizardRoute = location.pathname.startsWith('/wizard');
   const isScrolledPastTop = useScrolledPastTop();
+  // With a rail or pill on screen, the menu keeps only the account controls.
+  const controlsOnly = useNavigationSurface() !== null;
 
   const user = useAuthStore((state) => state.user);
   const profile = useAuthStore((state) => state.profile);
@@ -434,12 +437,13 @@ export function Header() {
       clearTimeout(timeoutId);
       window.removeEventListener('resize', handleResize);
     };
-  }, [activeNavPath]);
+  }, [activeNavPath, controlsOnly]);
 
   useEffect(() => () => clearDragSelectTimer(), [clearDragSelectTimer]);
 
   useEffect(() => {
-    if (!mobileOpen || !window.matchMedia) return;
+    // The account panel has no desktop twin to hand over to, so it stays open.
+    if (!mobileOpen || controlsOnly || !window.matchMedia) return;
     const desktop = window.matchMedia(DESKTOP_NAV_QUERY);
     const dismissAtDesktopWidth = () => {
       if (desktop.matches) setMobileOpen(false);
@@ -447,7 +451,7 @@ export function Header() {
     dismissAtDesktopWidth();
     desktop.addEventListener('change', dismissAtDesktopWidth);
     return () => desktop.removeEventListener('change', dismissAtDesktopWidth);
-  }, [mobileOpen]);
+  }, [mobileOpen, controlsOnly]);
 
   // Lets CSS pause the living background while the menu is open (see living-background.module.css).
   useEffect(() => {
@@ -611,6 +615,7 @@ export function Header() {
         ) : (
           <>
             <BrandTicker className="mx-2 sm:mx-4" paused={mobileOpen} />
+            {!controlsOnly && (
             <nav
               ref={navRef}
               className="header-inline-nav hidden xl:flex items-center gap-1 relative"
@@ -664,7 +669,9 @@ export function Header() {
                 );
               })}
             </nav>
+            )}
 
+            {!controlsOnly && (
             <div className="hidden xl:flex items-center gap-2 ml-4">
               <ThemeModePill
                 mode={mode}
@@ -706,15 +713,20 @@ export function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
+            )}
 
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <MotionButton
                   variant="ghost"
                   size="icon"
-                  className="touch-target xl:hidden transition-colors active:scale-100"
+                  className={cn('touch-target transition-colors active:scale-100', !controlsOnly && 'xl:hidden')}
                   data-click-feedback-event="navigation"
-                  aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                  aria-label={
+                    controlsOnly
+                      ? t('header.account_menu', 'Account and settings')
+                      : mobileOpen ? 'Close menu' : 'Open menu'
+                  }
                   aria-expanded={mobileOpen}
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
                   whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
@@ -724,12 +736,22 @@ export function Header() {
                       : { type: 'spring', stiffness: 420, damping: 32, mass: 0.85 }
                   }
                 >
-                  <AnimatedMenuIcon isOpen={mobileOpen} size={24} strokeWidth={2} />
+                  {controlsOnly ? (
+                    <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary/10 ring-2 ring-primary/20">
+                      {renderAvatar('h-full w-full', 'text-xs font-semibold text-primary')}
+                    </span>
+                  ) : (
+                    <AnimatedMenuIcon isOpen={mobileOpen} size={24} strokeWidth={2} />
+                  )}
                 </MotionButton>
               </SheetTrigger>
               <SheetContent
                 side="right"
-                className="aetheric-drawer aetheric-drawer--scooped w-[20rem] max-w-[92vw] h-[100svh] supports-[height:100dvh]:h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden overflow-x-hidden p-0 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]"
+                className={
+                  controlsOnly
+                    ? 'aetheric-drawer aetheric-drawer--panel w-[20rem] max-w-[92vw] h-auto flex flex-col overflow-hidden p-0 pb-3'
+                    : 'aetheric-drawer aetheric-drawer--scooped w-[20rem] max-w-[92vw] h-[100svh] supports-[height:100dvh]:h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden overflow-x-hidden p-0 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]'
+                }
                 data-theme-mode={mode}
                 data-resolved-theme={resolvedTheme}
                 data-platform={platform}
@@ -737,13 +759,26 @@ export function Header() {
                 enableGestures
                 gestureMode="full-panel"
                 motionPreset="mobileDrawer"
-                showDragHandle
+                showDragHandle={!controlsOnly}
                 closeButtonClassName={mobileDrawerCloseButtonClassName}
-                title={t('header.mobile_drawer.title', 'FitWizard menu')}
-                description={t('header.mobile_drawer.description', 'Navigation and quick controls')}
+                title={
+                  controlsOnly
+                    ? t('header.account_menu', 'Account and settings')
+                    : t('header.mobile_drawer.title', 'FitWizard menu')
+                }
+                description={
+                  controlsOnly
+                    ? t('header.account_menu_description', 'Profile and quick controls')
+                    : t('header.mobile_drawer.description', 'Navigation and quick controls')
+                }
                 onGestureClose={() => setMobileOpen(false)}
               >
-            <div className="aetheric-drawer__inner flex min-h-0 flex-1 flex-col px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+1rem)]">
+            <div
+              className={cn(
+                'aetheric-drawer__inner flex min-h-0 flex-col px-4 pb-2',
+                controlsOnly ? 'overflow-y-auto pt-4' : 'flex-1 pt-[calc(env(safe-area-inset-top,0px)+1rem)]',
+              )}
+            >
               <motion.section
                 data-testid="mobile-drawer-profile"
                 className="aetheric-drawer__profile shrink-0"
@@ -773,6 +808,7 @@ export function Header() {
                 </div>
               </motion.section>
 
+              {!controlsOnly && (
               <ScrollArea
                 data-testid="mobile-drawer-scroll-area"
                 className="aetheric-drawer__scroll-area mt-1.5 flex-1 min-h-0 overflow-hidden"
@@ -797,7 +833,7 @@ export function Header() {
                   animate="visible"
                   variants={shouldReduceMotion ? reducedMotionMobileNavVariants : mobileNavVariants}
                 >
-                  <div className="space-y-1.5 pb-3">
+                  <div className="aetheric-drawer__nav-grid space-y-1.5 pb-3">
                     {primaryNavItems.map(renderMobileNavItem)}
 
                     {trainerNavItems.length > 0 ? (
@@ -806,7 +842,7 @@ export function Header() {
                           <span className="aetheric-drawer__section-line" />
                           <span>{t('header.mobile_drawer.trainer_section', 'Coach Tools')}</span>
                         </div>
-                        <div className="mt-2.5 space-y-1.5">
+                        <div className="aetheric-drawer__nav-grid mt-2.5 space-y-1.5">
                           {trainerNavItems.map(renderMobileNavItem)}
                         </div>
                       </motion.section>
@@ -814,10 +850,11 @@ export function Header() {
                   </div>
                 </motion.nav>
               </ScrollArea>
+              )}
 
               <motion.div
                 data-testid="mobile-drawer-footer"
-                className="aetheric-drawer__footer sticky bottom-0 mt-auto shrink-0"
+                className={cn('aetheric-drawer__footer shrink-0', !controlsOnly && 'sticky bottom-0 mt-auto')}
                 initial={showDrawerImmediately ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.12, duration: 0.2, ease: [0.32, 0.72, 0, 1] }}

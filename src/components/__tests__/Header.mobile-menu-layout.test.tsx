@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from '@/components/Header';
+import { INITIAL_FOLDABLE_STATE, useFoldableStore } from '@/stores/useFoldableStore';
 
 const mocks = vi.hoisted(() => ({
   isNative: false,
@@ -816,5 +817,41 @@ describe('Header mobile menu layout', () => {
     expect(viewPlanLink).toHaveClass('is-drag-preview');
     expect(mobileNav.querySelectorAll('.aetheric-drawer__nav-link.is-active')).toHaveLength(1);
     expect(mobileNav.querySelectorAll('.aetheric-drawer__nav-link.is-drag-preview')).toHaveLength(1);
+  });
+
+  describe('while the navigation rail is showing', () => {
+    const uprightFold = { x: 440, y: 0, width: 20, height: 800 };
+
+    beforeEach(() => {
+      useFoldableStore.setState({ windowSizeClass: 'expanded', hingeRect: uprightFold });
+    });
+    afterEach(() => useFoldableStore.setState(INITIAL_FOLDABLE_STATE));
+
+    it('replaces the menu with an account button and lists no destinations', () => {
+      renderHeader();
+
+      expect(screen.queryByRole('button', { name: /open menu/i })).toBeNull();
+      expect(screen.queryByRole('navigation', { name: 'Main navigation' })).toBeNull();
+      expect(screen.queryByTestId('desktop-header-theme-toggle')).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Account and settings' }));
+
+      const panel = screen.getByTestId('mobile-sheet-content');
+      expect(panel).toHaveClass('aetheric-drawer--panel', 'h-auto');
+      expect(panel.className).not.toContain('h-[100svh]');
+      expect(screen.queryByTestId('mobile-drawer-nav')).toBeNull();
+      expect(within(panel).getByTestId('mobile-drawer-profile')).toBeInTheDocument();
+      expect(within(panel).getByTestId('mobile-drawer-theme-toggle')).toBeInTheDocument();
+      expect(within(panel).getByRole('link', { name: /settings & profile/i })).toBeInTheDocument();
+    });
+
+    it('brings the full menu back when the rail leaves', () => {
+      renderHeader();
+      act(() => useFoldableStore.setState({ hingeRect: null }));
+
+      fireEvent.click(screen.getByRole('button', { name: /open menu/i }));
+
+      expect(screen.getByTestId('mobile-drawer-nav')).toBeInTheDocument();
+    });
   });
 });

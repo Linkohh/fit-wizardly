@@ -237,13 +237,25 @@
         "tagline": "Planos de treino baseados em ciência, feitos para você."
     },
     "nav": {
-        "more": "Mais",
         "app_sections": "Seções do app",
         "home": "Início",
         "wizard": "Assistente",
         "plan": "Meu Plano",
         "history": "Histórico",
-        "clients": "Clientes"
+        "clients": "Clientes",
+        "create_plan": "Criar Plano",
+        "view_plan": "Ver Plano",
+        "exercises": "Exercícios",
+        "analytics": "Análises",
+        "circles": "Círculos",
+        "nutrition": "Nutrição",
+        "templates": "Modelos",
+        "revenue": "Receita",
+        "short": {
+            "home": "Início",
+            "create": "Criar",
+            "plan": "Plano"
+        }
     },
     "plan": {
         "export_not_saved": "O PDF não foi salvo. Tente de novo e escolha onde guardá-lo.",
@@ -810,6 +822,23 @@
             "help": "Ajuda",
             "legal": "Jurídico",
             "new": "Novo"
+        },
+        "account_menu": "Conta e configurações",
+        "account_menu_description": "Perfil e controles rápidos",
+        "mobile_drawer": {
+            "guest_name": "Visitante",
+            "guest_subtitle": "Conta local",
+            "personal_mode": "Modo pessoal",
+            "trainer_badge": "Modo Coach",
+            "trainer_hint": "Ative ou desative as ferramentas de clientes",
+            "trainer_section": "Ferramentas de Coach",
+            "trainer_subtitle": "Espaço do Coach",
+            "trainer_toggle_label": "Modo Coach",
+            "user_subtitle": "Modo de treino pessoal",
+            "footer_brand": "FitWizard",
+            "footer_caption": "Controles rápidos",
+            "title": "Menu do FitWizard",
+            "description": "Navegação e controles rápidos"
         }
     },
     "commands": {

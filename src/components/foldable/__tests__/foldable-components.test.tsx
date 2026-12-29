@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INITIAL_FOLDABLE_STATE, useFoldableStore } from '@/stores/useFoldableStore';
+import { useTrainerStore } from '@/stores/trainerStore';
 import { AdaptiveNavigationShell } from '../AdaptiveNavigationShell';
 import { FoldableSplitPane } from '../FoldableSplitPane';
 import { TabletopSplitView } from '../TabletopSplitView';
@@ -24,58 +25,75 @@ function renderShell(path = '/') {
 
 afterEach(() => useFoldableStore.setState(INITIAL_FOLDABLE_STATE));
 
+const uprightFold = { x: 440, y: 0, width: 20, height: 800 };
+const sidewaysFold = { x: 0, y: 440, width: 800, height: 20 };
+const openUpright = { windowSizeClass: 'expanded' as const, hingeRect: uprightFold };
+
 describe('AdaptiveNavigationShell', () => {
-  it('leaves ordinary web unchanged', () => {
-    renderShell();
-    expect(screen.queryByRole('navigation')).toBeNull();
+  afterEach(() => {
+    useTrainerStore.setState({ isTrainerMode: false });
+    vi.unstubAllEnvs();
   });
 
-  it('shows four tabs plus More on a compact native app', () => {
-    setFold({ isNativeCapacitor: true });
+  it.each([
+    ['ordinary web', {}],
+    ['a compact native app', { isNativeCapacitor: true }],
+    ['a large screen with no fold', { isNativeCapacitor: true, windowSizeClass: 'expanded' as const }],
+    ['a sideways fold', { windowSizeClass: 'medium' as const, posture: 'tabletop' as const, hingeRect: sidewaysFold }],
+    ['a compact window with a fold', { hingeRect: uprightFold }],
+  ])('shows nothing on %s', (_, state) => {
+    setFold(state);
     renderShell();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(root.style.getPropertyValue('--app-shell-nav-leading')).toBe('');
+  });
 
-    const nav = screen.getByRole('navigation');
-    expect(nav.querySelectorAll('a')).toHaveLength(4);
-    expect(nav).not.toHaveAttribute('data-nav-rail');
-    expect(root.style.getPropertyValue('--app-shell-bottom-nav-offset')).not.toBe('');
+  it('shows a labelled rail on an open upright fold, and keeps it as the device bends', () => {
+    renderShell();
+    const input = screen.getByRole('textbox');
 
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    expect(screen.getByRole('dialog').querySelectorAll('a').length).toBeGreaterThan(0);
+    setFold(openUpright);
+    const rail = screen.getByRole('navigation');
+    expect(rail).toHaveAttribute('data-nav-rail', 'leading');
+    expect(rail).toHaveClass('aetheric-rail');
+    expect(screen.getByRole('link', { name: 'Create' }).textContent).toBe('Create');
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    expect(root.style.getPropertyValue('--app-shell-nav-leading')).not.toBe('');
+
+    setFold({ posture: 'book', segmentCount: 2 });
+    expect(screen.getByRole('navigation')).toBe(rail);
+    expect(screen.getByRole('textbox')).toBe(input);
   });
 
   it.each(['/onboarding', '/wizard', '/workout/abc/0'])('is hidden on %s', (path) => {
-    setFold({ isNativeCapacitor: true });
+    setFold(openUpright);
     renderShell(path);
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
-  it('moves to a rail on the side the system chose, without remounting content', () => {
+  it('separates the coach links under their own divider', () => {
+    vi.stubEnv('VITE_FEATURE_COACH', 'true');
+    useTrainerStore.setState({ isTrainerMode: true });
+    setFold(openUpright);
     renderShell();
-    const input = screen.getByRole('textbox');
 
-    setFold({ barPlacement: 'trailing' });
-    expect(screen.getByRole('navigation')).toHaveAttribute('data-nav-rail', 'trailing');
-    expect(root.style.getPropertyValue('--app-shell-nav-trailing')).not.toBe('');
-    expect(root.style.getPropertyValue('--app-shell-nav-leading')).toBe('');
-
-    setFold({ barPlacement: 'bottom', isNativeCapacitor: true, windowSizeClass: 'expanded' });
-    expect(screen.getByRole('navigation')).toHaveAttribute('data-nav-rail', 'leading');
-    expect(screen.getByRole('textbox')).toBe(input);
+    expect(screen.getByRole('link', { name: 'Clients' })).toBeInTheDocument();
+    expect(screen.getByRole('separator')).toBeInTheDocument();
   });
-});
 
-describe('AdaptiveNavigationShell in the system bar strip', () => {
-  it('sits inside the safe area as icons, without adding to it', () => {
+  it('sits inside the system bar strip as icons, without adding to it', () => {
     setFold({ barPlacement: 'trailing', barInset: 84 });
     renderShell();
 
+    const pill = screen.getByRole('navigation');
+    expect(pill).toHaveAttribute('data-nav-rail', 'trailing');
+    expect(pill).toHaveClass('aetheric-rail', 'aetheric-rail--strip');
     expect(root.style.getPropertyValue('--app-shell-nav-trailing')).toBe(
       'max(5rem, env(safe-area-inset-right, 0px))',
     );
     const link = screen.getByRole('link', { name: 'Home' });
     expect(link).toHaveAttribute('title', 'Home');
-    expect(link.querySelector('span')).toHaveClass('sr-only');
-    expect(root.dataset.appRail).toBe('trailing');
+    expect(link.querySelector('.aetheric-rail__label')).toHaveClass('sr-only');
   });
 });
 

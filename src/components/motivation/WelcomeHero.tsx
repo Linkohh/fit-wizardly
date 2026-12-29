@@ -274,7 +274,7 @@ export function WelcomeHero() {
             onPointerCancel={handlePointerCancel}
             className={cn(
                 styles.hero,
-                "relative pb-4 lg:pt-24 lg:pb-12 px-4 bg-gradient-to-b from-[#F8F5FC]/20 via-[#EDE4F5]/15 to-transparent dark:from-[#1a0a2e]/15 dark:via-[#2D1548]/10 dark:to-transparent lg:min-h-[82dvh] flex flex-col justify-center",
+                "app-shell-bleed [--app-shell-bleed-pad:1rem] relative pb-4 lg:pt-24 lg:pb-12 px-4 bg-gradient-to-b from-[#F8F5FC]/20 via-[#EDE4F5]/15 to-transparent dark:from-[#1a0a2e]/15 dark:via-[#2D1548]/10 dark:to-transparent lg:min-h-[82dvh] flex flex-col justify-center",
                 nativeApp ? "pt-12 min-h-[58dvh]" : "pt-14 min-h-[62dvh]"
             )}
         >
@@ -356,7 +356,7 @@ export function WelcomeHero() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, delay: 0.8 }}
-                    className="flex flex-col sm:flex-row items-center justify-center gap-4"
+                    className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-4"
                 >
                     <Link to="/wizard">
                         <motion.div

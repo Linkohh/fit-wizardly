@@ -23,7 +23,7 @@ export function PlanNavigation({ onStartOver }: PlanNavigationProps) {
     const { toast } = useToast();
 
     return (
-        <div className="w-full space-y-4 md:space-y-4 fixed bottom-[var(--app-shell-bottom-nav-offset,0px)] left-[var(--app-shell-nav-leading,0px)] right-[var(--app-shell-nav-trailing,0px)] p-4 bg-background/95 backdrop-blur border-t z-50 md:static md:bg-transparent md:border-none md:p-0 md:z-auto print:hidden">
+        <div className="w-full space-y-4 md:space-y-4 fixed bottom-0 left-[var(--app-shell-nav-leading,0px)] right-[var(--app-shell-nav-trailing,0px)] p-4 bg-background/95 backdrop-blur border-t z-50 md:static md:bg-transparent md:border-none md:p-0 md:z-auto print:hidden">
             <div className="flex items-center justify-between gap-4">
                 {/* Left: Start Over (Stationary Anchor) */}
                 <AlertDialog>

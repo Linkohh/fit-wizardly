@@ -569,9 +569,8 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   row-gap: max(12px, var(--fold-height, 0px));
 }
 
-/* Room for AdaptiveNavigationShell's tabs or rail; all zero without it. */
+/* Room for AdaptiveNavigationShell's rail or pill. */
 @utility app-shell-nav-insets {
-  padding-bottom: var(--app-shell-bottom-nav-offset, 0px);
   /* Without a rail, still keep clear of a landscape notch. */
   padding-left: var(--app-shell-nav-leading, env(safe-area-inset-left, 0px));
   padding-right: var(--app-shell-nav-trailing, env(safe-area-inset-right, 0px));
@@ -618,8 +617,8 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 @utility header-capsule-wrapper {
   position: fixed;
   top: 0;
-  left: var(--app-shell-nav-leading, 0px);
-  right: var(--app-shell-nav-trailing, 0px);
+  left: 0;
+  right: 0;
   z-index: 50;
   pointer-events: none;
   
@@ -627,13 +626,15 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
      Adjust the '+ 3px' mobile / '+ 10px' tablet offsets to configure the vertical empty space 
      between the phone's native status bar/notch and the floating header capsule. */
   padding-top: calc(env(safe-area-inset-top, 0px) + 3px);
-  padding-left: max(12px, calc(env(safe-area-inset-left, 0px) - var(--app-shell-nav-leading, 0px)));
-  padding-right: max(12px, calc(env(safe-area-inset-right, 0px) - var(--app-shell-nav-trailing, 0px)));
+  /* The header stays put beside the floating rail and only makes room for the
+     system's side strip (--app-shell-strip-*). */
+  padding-left: max(calc(var(--app-shell-strip-leading, 0px) + 12px), env(safe-area-inset-left, 0px));
+  padding-right: max(calc(var(--app-shell-strip-trailing, 0px) + 12px), env(safe-area-inset-right, 0px));
   
   @media (width >= --theme(--breakpoint-md)) {
     padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
-    padding-left: max(24px, calc(env(safe-area-inset-left, 0px) - var(--app-shell-nav-leading, 0px)));
-    padding-right: max(24px, calc(env(safe-area-inset-right, 0px) - var(--app-shell-nav-trailing, 0px)));
+    padding-left: max(calc(var(--app-shell-strip-leading, 0px) + 24px), env(safe-area-inset-left, 0px));
+    padding-right: max(calc(var(--app-shell-strip-trailing, 0px) + 24px), env(safe-area-inset-right, 0px));
   }
 }
 
@@ -1816,7 +1817,9 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   box-shadow: inset 0 0 80px -20px hsl(var(--primary) / 0.08);
 }
 
-.aetheric-drawer {
+/* The menu and the navigation rail share one palette. */
+.aetheric-drawer,
+.aetheric-rail {
   --aetheric-bg: #f6f0ff;
   --aetheric-surface: rgba(255, 255, 255, 0.72);
   --aetheric-card: rgba(255, 255, 255, 0.88);
@@ -1827,6 +1830,9 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   --aetheric-primary: #bd00ff;
   --aetheric-secondary: #ff83d3;
   --aetheric-highlight: #5fd7ff;
+}
+
+.aetheric-drawer {
   isolation: isolate;
   background-color: var(--aetheric-bg);
   color: var(--aetheric-text);
@@ -1838,7 +1844,8 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   top: 0.82rem;
 }
 
-.dark .aetheric-drawer {
+.dark .aetheric-drawer,
+.dark .aetheric-rail {
   --aetheric-bg: #0c0c1f;
   --aetheric-surface: rgba(17, 17, 38, 0.72);
   --aetheric-card: rgba(32, 20, 58, 0.9);
@@ -3052,25 +3059,16 @@ html[data-posture='book'] :is([role='dialog'], [role='alertdialog'])[class~='lef
   width: calc(var(--fold-left) - 1.5rem);
 }
 
-/* Toasts clear the navigation rail and bottom tabs. */
+/* Toasts clear the navigation rail. */
 [data-sonner-toaster] {
   margin-left: var(--app-shell-nav-leading, 0px);
   margin-right: var(--app-shell-nav-trailing, 0px);
-}
-
-[data-sonner-toaster][data-y-position='bottom'] {
-  margin-bottom: var(--app-shell-bottom-nav-offset, 0px);
 }
 
 /* The same for bottom sheets and drawers: stay on the first screen half. */
 html[data-posture='book'] [role='dialog'][class~='inset-x-0'][class~='bottom-0'] {
   right: auto;
   width: var(--fold-left);
-}
-
-/* One navigation at a time: AdaptiveNavigationShell replaces the header links. */
-html[data-app-rail] .header-inline-nav {
-  display: none;
 }
 
 /* Android asks for 48dp targets. Native only, so the web keeps its sizes. */
@@ -3092,4 +3090,317 @@ html.folding .brand-ticker__track {
   content: '';
   position: absolute;
   inset: -10px 0;
+}
+
+/* =====================================================
+   NAVIGATION RAIL
+   Unfolded foldables, and the icon pill in iPhone Duo's side strip.
+   ===================================================== */
+:root {
+  /* Matches the header capsule's side gutter. */
+  --app-shell-gutter: max(12px, env(safe-area-inset-left, 0px));
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --app-shell-gutter: max(24px, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* The page background flows under the rail instead of stopping beside it. The
+   main column spans the screen (it clips sideways), and so does anything marked
+   .app-shell-bleed; their content stays clear of the rail. */
+html:has([data-nav-rail]) :is(#main-content, .app-shell-bleed) {
+  width: auto;
+  margin-left: calc(-1 * var(--app-shell-nav-leading, 0px));
+  margin-right: calc(-1 * var(--app-shell-nav-trailing, 0px));
+  padding-left: calc(var(--app-shell-nav-leading, 0px) + var(--app-shell-bleed-pad, 0px));
+  padding-right: calc(var(--app-shell-nav-trailing, 0px) + var(--app-shell-bleed-pad, 0px));
+}
+
+/* Content height, centred in the space under the header. */
+.aetheric-rail {
+  position: fixed;
+  z-index: 40;
+  top: calc(env(safe-area-inset-top, 0px) + 4.75rem);
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  left: var(--app-shell-gutter);
+  width: 4.5rem;
+  height: fit-content;
+  max-height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 5.5rem);
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  color: var(--aetheric-text);
+  font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+  /* The header capsule's glass. */
+  background-color: hsl(264 44% 97% / 0.7);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 12px 32px -10px rgba(72, 46, 118, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.dark .aetheric-rail {
+  background-color: hsl(270 48% 9% / 0.65);
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 20px 40px -15px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.aetheric-rail__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0.375rem;
+  /* Fades what has scrolled out of view; at rest only the padding is affected. */
+  mask-image: linear-gradient(to bottom, transparent, #000 0.5rem, #000 calc(100% - 0.5rem), transparent);
+}
+
+.aetheric-rail__item {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 3.5rem;
+  border-radius: 0.875rem;
+  color: var(--aetheric-muted);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.aetheric-rail__item:hover,
+.aetheric-rail__item.is-active {
+  color: var(--aetheric-text);
+}
+
+.aetheric-rail__item:hover .aetheric-rail__icon:not(.is-active) {
+  color: var(--aetheric-secondary);
+}
+
+.aetheric-rail__item:focus-visible {
+  outline: 2px solid var(--aetheric-primary);
+  outline-offset: -2px;
+}
+
+/* Level with the icon tile. */
+.aetheric-rail__indicator {
+  position: absolute;
+  left: 0;
+  top: 0.375rem;
+  width: 3px;
+  height: 1.75rem;
+  border-radius: 999px;
+}
+
+.aetheric-rail__label {
+  max-width: 100%;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.aetheric-rail__divider {
+  flex: none;
+  margin: 0.25rem 0.5rem;
+}
+
+/* iPhone Duo's side strip: icons only, anchored above the camera. */
+.aetheric-rail--strip {
+  width: 3.75rem;
+  left: calc((max(5rem, env(safe-area-inset-left, 0px)) - 3.75rem) / 2);
+  bottom: var(--vertical-tab-bar-bottom, max(0.75rem, env(safe-area-inset-bottom, 0px)));
+  margin-block: auto 0;
+  border-radius: 2rem;
+}
+
+.aetheric-rail--strip.aetheric-rail--trailing {
+  left: auto;
+  right: calc((max(5rem, env(safe-area-inset-right, 0px)) - 3.75rem) / 2);
+}
+
+.aetheric-rail--strip .aetheric-rail__item {
+  min-height: 3rem;
+}
+
+.aetheric-rail--strip .aetheric-rail__indicator {
+  top: 0.625rem;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .aetheric-rail,
+  .dark .aetheric-rail {
+    background-color: var(--aetheric-bg);
+    border-color: var(--aetheric-muted);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .aetheric-rail,
+  .dark .aetheric-rail {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .aetheric-rail__item.is-active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media print {
+  .aetheric-rail {
+    display: none;
+  }
+}
+
+/* =====================================================
+   MENU ON FOLDABLES AND SHORT, WIDE SCREENS
+   ===================================================== */
+
+/* Controls only: a panel under the avatar, as tall as its content. */
+.aetheric-drawer.aetheric-drawer--panel {
+  top: calc(env(safe-area-inset-top, 0px) + 4.5rem);
+  bottom: auto;
+  right: max(calc(var(--app-shell-strip-trailing, 0px) + 12px), env(safe-area-inset-right, 0px));
+  height: auto;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 5.25rem);
+  border: 1px solid var(--aetheric-border);
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 56px -20px rgba(72, 46, 118, 0.35);
+}
+
+.dark .aetheric-drawer.aetheric-drawer--panel {
+  box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.7);
+}
+
+@media (min-width: 48rem) {
+  .aetheric-drawer.aetheric-drawer--panel {
+    right: max(calc(var(--app-shell-strip-trailing, 0px) + 24px), env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Inside the profile card's corner rather than straddling it. */
+.aetheric-drawer--panel .aetheric-drawer__close-button {
+  top: 1.625rem !important;
+  right: 1.625rem !important;
+}
+
+/* The full menu opens on the same side as iPhone Duo's trailing strip. */
+.aetheric-drawer:not(.aetheric-drawer--panel) {
+  width: calc(20rem + env(safe-area-inset-right, 0px));
+}
+
+.aetheric-drawer:not(.aetheric-drawer--panel) .aetheric-drawer__inner {
+  padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+}
+
+/* Short and wide (open foldables, landscape): two columns so nothing is cut off. */
+@media (min-width: 600px) and (max-height: 760px) {
+  .aetheric-drawer__profile {
+    padding-block: 0.4rem;
+  }
+
+  .aetheric-drawer__profile-layout {
+    align-items: center;
+  }
+
+  .aetheric-drawer__profile-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .aetheric-drawer__profile-body .aetheric-drawer__eyebrow,
+  .aetheric-drawer__subtitle,
+  .aetheric-drawer__utility-copy {
+    display: none;
+  }
+
+  .aetheric-drawer__title,
+  .aetheric-drawer__chip-row {
+    margin-top: 0;
+  }
+
+  .aetheric-drawer__nav-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.375rem;
+  }
+
+  .aetheric-drawer__nav-grid > * {
+    margin-block: 0;
+  }
+
+  .aetheric-drawer__nav-grid > section {
+    grid-column: 1 / -1;
+  }
+
+  .aetheric-drawer__nav-link {
+    gap: 0.55rem;
+    padding-inline: 0.5rem;
+  }
+
+  .aetheric-drawer__nav-label {
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .aetheric-drawer__utility-top-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .aetheric-drawer__utility-actions {
+    flex: 1;
+    max-width: 100%;
+    justify-content: space-between;
+  }
+
+  .aetheric-drawer__utility-card {
+    padding-block: 0.4rem;
+  }
+
+  .aetheric-drawer__status-card {
+    margin-top: 0.25rem;
+  }
+
+  .aetheric-drawer__profile-cta {
+    margin-top: 0.25rem;
+  }
+}
+
+/* Sideways phones: pinned controls would leave room for only a few links, so the
+   whole menu scrolls as one and every destination comes first. */
+@media (max-height: 500px) {
+  .aetheric-drawer:not(.aetheric-drawer--panel) .aetheric-drawer__inner {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .aetheric-drawer:not(.aetheric-drawer--panel) .aetheric-drawer__scroll-area {
+    flex: none;
+    overflow: visible;
+  }
+
+  .aetheric-drawer:not(.aetheric-drawer--panel) .aetheric-drawer__footer {
+    position: relative;
+    margin-top: 0.25rem;
+  }
 }

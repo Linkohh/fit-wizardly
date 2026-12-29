@@ -237,7 +237,6 @@
         "tagline": "Science-based workout plans, built around you."
     },
     "nav": {
-        "more": "More",
         "app_sections": "App sections",
         "home": "Home",
         "wizard": "Wizard",
@@ -251,7 +250,12 @@
         "templates": "Templates",
         "revenue": "Revenue",
         "create_plan": "Create Plan",
-        "view_plan": "View Plan"
+        "view_plan": "View Plan",
+        "short": {
+            "home": "Home",
+            "create": "Create",
+            "plan": "Plan"
+        }
     },
     "hero": {
         "badge": "Ignite Your Fitness Journey",
@@ -910,7 +914,9 @@
             "help": "Help",
             "legal": "Legal",
             "new": "New"
-        }
+        },
+        "account_menu": "Account and settings",
+        "account_menu_description": "Profile and quick controls"
     },
     "footer": {
         "copyright": "© {{year}} FitWizard. Built with",
