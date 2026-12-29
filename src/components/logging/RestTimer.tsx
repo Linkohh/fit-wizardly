@@ -55,7 +55,7 @@ export function RestTimer() {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-card/80 backdrop-blur-xl border-t border-primary/20 shadow-[0_-8px_32px_hsl(270_50%_5%/0.5)] animate-in slide-in-from-bottom-full duration-300 relative overflow-hidden">
+    <div className="fixed bottom-[var(--app-shell-bottom-nav-offset,0px)] left-[var(--app-shell-nav-leading,0px)] right-[var(--app-shell-nav-trailing,0px)] z-50 p-4 bg-card/80 backdrop-blur-xl border-t border-primary/20 shadow-[0_-8px_32px_hsl(270_50%_5%/0.5)] animate-in slide-in-from-bottom-full duration-300 overflow-hidden">
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
       <div className="container max-w-2xl mx-auto flex items-center justify-between gap-4">
         <div className="flex flex-col">

@@ -10,7 +10,7 @@ export default function NotFound() {
   const circlesEnabled = isFeatureEnabled('circles');
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 animate-fade-in">
+    <main className="min-h-[calc(100dvh-4rem)] flex items-center justify-center px-4 py-12 animate-fade-in">
       <div className="text-center max-w-2xl">
         {/* Floating animated 404 */}
         <div className="mb-8 animate-float">

@@ -2,6 +2,7 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStatusBarTheme } from './useStatusBarTheme';
 import { resetNativeChromeForTests, STATUS_BAR_COLORS } from './nativeChrome';
+import { useFoldableStore } from '@/stores/useFoldableStore';
 import { useThemeStore } from '@/stores/themeStore';
 
 const mocks = vi.hoisted(() => ({
@@ -51,6 +52,7 @@ describe('useStatusBarTheme', () => {
     mocks.hide.mockClear();
     mocks.startRestSync.mockClear();
     act(() => useThemeStore.getState().setMode('dark'));
+    act(() => useFoldableStore.setState({ hasResolvedInitialState: true }));
   });
 
   it('does nothing on the web', async () => {
@@ -95,6 +97,15 @@ describe('useStatusBarTheme', () => {
     renderHook(() => useStatusBarTheme());
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(mocks.hide).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the first fold reading, but not forever', async () => {
+    setNative('ios');
+    useFoldableStore.setState({ hasResolvedInitialState: false });
+    renderHook(() => useStatusBarTheme());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(mocks.hide).not.toHaveBeenCalled();
+    await waitFor(() => expect(mocks.hide).toHaveBeenCalledTimes(1));
   });
 
   it('starts the rest-notification listener once the stores have hydrated, on native only', async () => {

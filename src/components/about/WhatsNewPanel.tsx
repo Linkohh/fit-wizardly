@@ -9,6 +9,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/compone
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { CHANGELOG } from '@/data/changelog';
 import type { ChangelogEntry, ChangelogHighlights } from '@/data/changelog';
+import { useHeldWhileOpen } from '@/hooks/useHeldWhileOpen';
 import { useViewportTier } from '@/hooks/use-mobile';
 import { useMotionPreferences } from '@/hooks/use-motion-preferences';
 import { APP_VERSION, getDisplayVersion } from '@/lib/appInfo';
@@ -218,7 +219,7 @@ function ChangelogBody() {
  */
 export function WhatsNewPanel({ open, onOpenChange }: WhatsNewPanelProps) {
   const { t } = useTranslation();
-  const viewportTier = useViewportTier();
+  const viewportTier = useHeldWhileOpen(open, useViewportTier());
 
   useEffect(() => {
     if (open) markChangelogSeen(APP_VERSION);
@@ -253,7 +254,7 @@ export function WhatsNewPanel({ open, onOpenChange }: WhatsNewPanelProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-surface="desktop" className={cn('flex h-[min(80vh,44rem)] max-w-xl flex-col gap-0 p-0 pt-5', SURFACE_CLASS)}>
+      <DialogContent data-surface="desktop" className={cn('flex h-[min(80dvh,44rem)] max-w-xl flex-col gap-0 p-0 pt-5', SURFACE_CLASS)}>
         <DialogTitle className={TITLE_CLASS}>{title}</DialogTitle>
         <DialogDescription className="sr-only">{description}</DialogDescription>
         <ChangelogBody />

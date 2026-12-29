@@ -29,6 +29,7 @@ import { ExerciseSwapModal } from '@/components/plan/ExerciseSwapModal';
 import { WorkoutDayCard } from '@/components/plan/WorkoutDayCard';
 import { useAuthStore } from '@/stores/authStore';
 import { useWizardStore } from '@/stores/wizardStore';
+import { FoldableSplitPane } from '@/components/foldable/FoldableSplitPane';
 import { PlanNavigation } from '@/components/plan/PlanNavigation';
 import { SaveTemplateDialog } from '@/components/plan/SaveTemplateDialog';
 import { useTrainerStore } from '@/stores/trainerStore';
@@ -192,6 +193,7 @@ export default function PlanPage() {
         </div>
       </div>
 
+      <FoldableSplitPane primary={<>
       {/* Summary */}
       <Card className="mb-6 border-primary/20 bg-gradient-to-r from-primary/5 to-secondary/5">
         <CardContent className="p-6 flex flex-wrap gap-6">
@@ -263,6 +265,7 @@ export default function PlanPage() {
         </Card>
       )}
 
+      </>} secondary={<>
       {/* Workout Days */}
       <div className="space-y-6">
         {activePlan.workoutDays.map((day, index) => (
@@ -284,6 +287,8 @@ export default function PlanPage() {
           </motion.div>
         ))}
       </div>
+
+      </>} />
 
       {/* Motivational Footer */}
       <div className="mt-8 text-center py-6">

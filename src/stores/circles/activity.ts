@@ -7,6 +7,49 @@ import type {
 import type { CircleStoreDeps } from './types';
 
 export function createActivityActions({ set, get, supabase, isSupabaseConfigured }: CircleStoreDeps) {
+    // One live channel per circle, however many components ask for it.
+    const feeds = new Map<string, { subscribers: number; close: () => void }>();
+
+    let opened = 0;
+
+    const openFeed = (circleId: string) => {
+        const channel = supabase
+            // Named per opening: removal is asynchronous, and asking for the same name
+            // meanwhile returns the closing channel, which never delivers again.
+            .channel(`activities:${circleId}:${++opened}`)
+            .on(
+                'postgres_changes',
+                {
+                    event: 'INSERT',
+                    schema: 'public',
+                    table: 'circle_activities',
+                    filter: `circle_id=eq.${circleId}`,
+                },
+                async (payload) => {
+                    const { data } = await supabase
+                        .from('circle_activities')
+                        .select(`*, profile:profiles (*)`)
+                        .eq('id', payload.new.id)
+                        .single();
+
+                    if (data) {
+                        const activity = data as ActivityWithProfile;
+                        // A fetch may already have brought this one in.
+                        set((state) =>
+                            state.activities.some((item) => item.id === activity.id)
+                                ? {}
+                                : { activities: [activity, ...state.activities] }
+                        );
+                    }
+                }
+            )
+            .subscribe();
+
+        return () => {
+            supabase.removeChannel(channel);
+        };
+    };
+
     return {
         fetchActivities: async (circleId: string) => {
             if (!isSupabaseConfigured()) return;
@@ -48,34 +91,17 @@ export function createActivityActions({ set, get, supabase, isSupabaseConfigured
         subscribeToActivities: (circleId: string) => {
             if (!isSupabaseConfigured()) return () => {};
 
-            const channel = supabase
-                .channel(`activities:${circleId}`)
-                .on(
-                    'postgres_changes',
-                    {
-                        event: 'INSERT',
-                        schema: 'public',
-                        table: 'circle_activities',
-                        filter: `circle_id=eq.${circleId}`,
-                    },
-                    async (payload) => {
-                        const { data } = await supabase
-                            .from('circle_activities')
-                            .select(`*, profile:profiles (*)`)
-                            .eq('id', payload.new.id)
-                            .single();
+            const feed = feeds.get(circleId) ?? { subscribers: 0, close: openFeed(circleId) };
+            feed.subscribers++;
+            feeds.set(circleId, feed);
 
-                        if (data) {
-                            set((state) => ({
-                                activities: [data as ActivityWithProfile, ...state.activities],
-                            }));
-                        }
-                    }
-                )
-                .subscribe();
-
+            let released = false;
             return () => {
-                supabase.removeChannel(channel);
+                if (released) return;
+                released = true;
+                if (--feed.subscribers > 0) return;
+                feeds.delete(circleId);
+                feed.close();
             };
         },
 

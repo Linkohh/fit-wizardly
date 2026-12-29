@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, ArrowRight, X, Sparkles } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerTitle, DrawerClose } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
+import { useHeldWhileOpen } from '@/hooks/useHeldWhileOpen';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { FeatureCardFeature } from './FeatureCard';
 
@@ -54,7 +55,7 @@ interface FeatureDetailModalProps {
 export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailModalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
+  const isMobile = useHeldWhileOpen(isOpen, useIsMobile());
 
   // Lock body scroll when modal is open (desktop only - Drawer handles mobile)
   useEffect(() => {
@@ -90,7 +91,8 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
     navigate('/wizard');
   };
 
-  const ModalContent = () => (
+  // Called, not rendered as a component: a component declared here would remount on every render.
+  const renderContent = () => (
     <motion.div
       className="flex flex-col h-0 flex-1"
       initial={{ opacity: 0 }}
@@ -297,13 +299,13 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
   if (isMobile) {
     return (
       <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DrawerContent className="max-h-[90vh] overflow-hidden">
+        <DrawerContent className="max-h-[90dvh] overflow-hidden">
           <DrawerTitle className="sr-only">{feature.title}</DrawerTitle>
           <DrawerClose className="absolute right-4 top-4 z-10 rounded-full bg-black/20 p-2 text-white hover:bg-black/30 transition-colors">
             <X className="h-4 w-4" />
             <span className="sr-only">{t('features.modal.close')}</span>
           </DrawerClose>
-          <ModalContent />
+          {renderContent()}
         </DrawerContent>
       </Drawer>
     );
@@ -341,7 +343,7 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
               aria-modal="true"
               aria-labelledby="feature-modal-title"
             >
-              <div className="relative rounded-xl overflow-hidden bg-background/95 backdrop-blur-xl border border-border/50 shadow-2xl max-h-[75vh] flex flex-col overscroll-contain">
+              <div className="relative rounded-xl overflow-hidden bg-background/95 backdrop-blur-xl border border-border/50 shadow-2xl max-h-[75dvh] flex flex-col overscroll-contain">
                 {/* Close button */}
                 <motion.button
                   onClick={onClose}
@@ -354,7 +356,7 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
                   <span className="sr-only">{t('features.modal.close')}</span>
                 </motion.button>
 
-                <ModalContent />
+                {renderContent()}
               </div>
             </motion.div>
           </div>

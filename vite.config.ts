@@ -147,7 +147,7 @@ export default defineConfig(({ mode }) => {
         theme_color: '#8B5CF6',
         background_color: '#0a0a0a',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         icons: [
           {
             src: 'app-icon-192.png',

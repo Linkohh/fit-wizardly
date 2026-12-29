@@ -233,6 +233,8 @@
         "tagline": "Wissenschaftlich fundierte Trainingspläne, auf dich zugeschnitten."
     },
     "nav": {
+        "more": "Mehr",
+        "app_sections": "App-Bereiche",
         "home": "Startseite",
         "wizard": "Assistent",
         "plan": "Mein Plan",

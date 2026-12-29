@@ -29,6 +29,7 @@ import {
     ChevronDown,
 } from 'lucide-react';
 import { usePlanStore } from '@/stores/planStore';
+import { TabletopSplitView } from '@/components/foldable/TabletopSplitView';
 import { SetLogger } from './SetLogger';
 import { WorkoutSummary } from './WorkoutSummary';
 import { RestTimer } from './RestTimer';
@@ -334,9 +335,9 @@ export function WorkoutLogger() {
     const lastPerformance = getLastPerformance(currentExercise.exerciseId);
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+        <div className="min-h-dvh tabletop:min-h-0 bg-gradient-to-b from-background to-muted/20">
             {/* Header */}
-            <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border/50">
+            <header className="sticky app-shell-sticky-offset z-40 bg-background/95 backdrop-blur border-b border-border/50">
                 <div className="container max-w-2xl mx-auto px-4 py-3">
                     <div className="flex items-center justify-between gap-2">
                         <Button
@@ -374,7 +375,8 @@ export function WorkoutLogger() {
 
             {/* Main Content */}
             {/* Main Content */}
-            <main className="container max-w-2xl mx-auto px-4 py-6 pb-32">
+            <main className="container max-w-2xl mx-auto px-4 py-6 pb-32 tabletop:pb-0">
+                <TabletopSplitView top={<>
                 {/* Workout Title */}
                 <div className="mb-6">
                     <h1 className="text-2xl font-bold mb-1">{workoutDay.name}</h1>
@@ -515,6 +517,7 @@ export function WorkoutLogger() {
                         }}
                     />
                 )}
+                </>} bottom={<>
                 {/* Set Logger */}
                 <div className="space-y-4">
                     {currentExercise.sets.map((set, idx) => (
@@ -563,6 +566,8 @@ export function WorkoutLogger() {
                         rows={3}
                     />
                 </div>
+
+                </>} />
 
                 {/* Cancel Dialog */}
                 <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>

@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Fold variants. data-posture is set by src/lib/foldable/initFoldableRuntime.ts;
+   the vertical-bars-* classes come from the foldable plugin on iPhone Duo. */
+@custom-variant book (&:is(html[data-posture='book'] *));
+@custom-variant tabletop (&:is(html[data-posture='tabletop'] *));
+@custom-variant bars-leading (&:is(html.vertical-bars-leading *));
+@custom-variant bars-trailing (&:is(html.vertical-bars-trailing *));
+
 @utility container {
   margin-inline: auto;
   padding-inline: 2rem;
@@ -552,6 +559,24 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
 }
 
+/* Gap that keeps two panes clear of the fold. --fold-width is absent without a
+   fold and zero on seamless Android hinges, hence the minimum. */
+@utility hinge-gap-x {
+  column-gap: max(12px, var(--fold-width, 0px));
+}
+
+@utility hinge-gap-y {
+  row-gap: max(12px, var(--fold-height, 0px));
+}
+
+/* Room for AdaptiveNavigationShell's tabs or rail; all zero without it. */
+@utility app-shell-nav-insets {
+  padding-bottom: var(--app-shell-bottom-nav-offset, 0px);
+  /* Without a rail, still keep clear of a landscape notch. */
+  padding-left: var(--app-shell-nav-leading, env(safe-area-inset-left, 0px));
+  padding-right: var(--app-shell-nav-trailing, env(safe-area-inset-right, 0px));
+}
+
 @utility app-shell-web {
   --app-shell-header-height: 3.5rem;
   --app-shell-header-offset: calc(env(safe-area-inset-top, 0px) + 4.15rem);
@@ -593,23 +618,22 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 @utility header-capsule-wrapper {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  left: var(--app-shell-nav-leading, 0px);
+  right: var(--app-shell-nav-trailing, 0px);
   z-index: 50;
-  width: 100%;
   pointer-events: none;
   
   /* STATUS BAR CONFIGURATION SPACE:
      Adjust the '+ 3px' mobile / '+ 10px' tablet offsets to configure the vertical empty space 
      between the phone's native status bar/notch and the floating header capsule. */
   padding-top: calc(env(safe-area-inset-top, 0px) + 3px);
-  padding-left: 12px;
-  padding-right: 12px;
+  padding-left: max(12px, calc(env(safe-area-inset-left, 0px) - var(--app-shell-nav-leading, 0px)));
+  padding-right: max(12px, calc(env(safe-area-inset-right, 0px) - var(--app-shell-nav-trailing, 0px)));
   
   @media (width >= --theme(--breakpoint-md)) {
     padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: max(24px, calc(env(safe-area-inset-left, 0px) - var(--app-shell-nav-leading, 0px)));
+    padding-right: max(24px, calc(env(safe-area-inset-right, 0px) - var(--app-shell-nav-trailing, 0px)));
   }
 }
 
@@ -1257,12 +1281,13 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   html,
   body {
     overflow-x: hidden;
-    max-width: 100vw;
+    max-width: 100%;
   }
 
   body {
     min-height: 100vh;
     min-height: -webkit-fill-available;
+    min-height: 100dvh;
   }
 
   /*
@@ -3016,4 +3041,29 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   .brand-ticker__text {
     animation: none;
   }
+}
+
+/* Half open like a book: keep centred dialogs on the first screen half instead
+   of across the hinge. Matches the shadcn Dialog and AlertDialog only, so
+   drawers and side sheets stay put. Unlayered to outrank their utilities;
+   each dialog's own max-width still applies. */
+html[data-posture='book'] :is([role='dialog'], [role='alertdialog'])[class~='left-[50%]'] {
+  left: calc(var(--fold-left) / 2);
+  width: calc(var(--fold-left) - 1.5rem);
+}
+
+/* Toasts clear the navigation rail and bottom tabs. */
+[data-sonner-toaster] {
+  margin-left: var(--app-shell-nav-leading, 0px);
+  margin-right: var(--app-shell-nav-trailing, 0px);
+}
+
+[data-sonner-toaster][data-y-position='bottom'] {
+  margin-bottom: var(--app-shell-bottom-nav-offset, 0px);
+}
+
+/* The same for bottom sheets and drawers: stay on the first screen half. */
+html[data-posture='book'] [role='dialog'][class~='inset-x-0'][class~='bottom-0'] {
+  right: auto;
+  width: var(--fold-left);
 }

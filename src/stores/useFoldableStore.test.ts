@@ -1,0 +1,219 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanupFoldableRuntime, initFoldableRuntime } from '@/lib/foldable/initFoldableRuntime';
+import { useFoldableStore, windowSizeClassFor } from './useFoldableStore';
+
+const native = vi.hoisted(() => ({
+  isNative: false,
+  listeners: new Map<string, (event: unknown) => void>(),
+  remove: vi.fn(),
+  install: vi.fn(async () => {}),
+  getFoldState: vi.fn(),
+  getBarPlacement: vi.fn(),
+}));
+
+vi.mock('@/lib/platform', () => ({ isNativeApp: () => native.isNative }));
+vi.mock('@erkamyaman/capacitor-foldable', () => ({
+  installFoldablePolyfill: native.install,
+  Foldable: {
+    addListener: vi.fn(async (name: string, listener: (event: unknown) => void) => {
+      native.listeners.set(name, listener);
+      return { remove: native.remove };
+    }),
+    getFoldState: native.getFoldState,
+    getBarPlacement: native.getBarPlacement,
+  },
+}));
+
+const root = document.documentElement;
+let width = 390;
+let mediaListeners: Array<() => void> = [];
+let segments: Array<{ x: number; y: number; width: number; height: number }> = [];
+const devicePosture = Object.assign(new EventTarget(), { type: 'continuous' });
+
+function resize(next: number) {
+  width = next;
+  mediaListeners.forEach((listener) => listener());
+}
+
+function fold(type: string, next: typeof segments) {
+  segments = next;
+  devicePosture.type = type;
+  devicePosture.dispatchEvent(new Event('change'));
+}
+
+const bookSegments = [
+  { x: 0, y: 0, width: 440, height: 800 },
+  { x: 460, y: 0, width: 440, height: 800 },
+];
+
+beforeEach(() => {
+  width = 390;
+  mediaListeners = [];
+  segments = [];
+  devicePosture.type = 'continuous';
+  native.isNative = false;
+  native.listeners.clear();
+  native.remove.mockClear();
+  native.install.mockClear();
+  native.getFoldState.mockResolvedValue({ state: 'flat', posture: 'flat', isSeparating: false });
+  native.getBarPlacement.mockResolvedValue({ verticalBarEdge: null, inset: 0 });
+
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    get matches() {
+      return width >= Number(/min-width:\s*(\d+)px/.exec(query)?.[1]);
+    },
+    addEventListener: (_: string, listener: () => void) => mediaListeners.push(listener),
+    removeEventListener: (_: string, listener: () => void) => {
+      mediaListeners = mediaListeners.filter((item) => item !== listener);
+    },
+  }));
+  vi.stubGlobal('viewport', {
+    get segments() {
+      return segments;
+    },
+  });
+  Object.defineProperty(navigator, 'devicePosture', { configurable: true, value: devicePosture });
+});
+
+afterEach(() => {
+  cleanupFoldableRuntime();
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(navigator, 'devicePosture');
+});
+
+describe('windowSizeClassFor', () => {
+  it.each([
+    [599, 'compact'],
+    [600, 'medium'],
+    [839, 'medium'],
+    [840, 'expanded'],
+  ])('%ipx is %s', (px, expected) => {
+    expect(windowSizeClassFor(px >= 600, px >= 840)).toBe(expected);
+  });
+});
+
+describe('foldable runtime on the web', () => {
+  it('tracks the window size class without loading the plugin', async () => {
+    await initFoldableRuntime();
+    expect(useFoldableStore.getState()).toMatchObject({
+      windowSizeClass: 'compact',
+      isNativeCapacitor: false,
+      hasResolvedInitialState: true,
+    });
+    expect(root.dataset.windowSize).toBe('compact');
+
+    resize(900);
+    expect(useFoldableStore.getState().windowSizeClass).toBe('expanded');
+    expect(root.dataset.windowSize).toBe('expanded');
+    expect(native.install).not.toHaveBeenCalled();
+  });
+
+  it('reads book and tabletop from the device posture and segments', async () => {
+    await initFoldableRuntime();
+
+    fold('folded', bookSegments);
+    expect(useFoldableStore.getState()).toMatchObject({
+      posture: 'book',
+      segmentCount: 2,
+      hingeRect: { x: 440, y: 0, width: 20, height: 800 },
+    });
+    expect(root.dataset.posture).toBe('book');
+    expect(root.style.getPropertyValue('--fold-left')).toBe('440px');
+    expect(root.classList.contains('fold-vertical')).toBe(true);
+
+    fold('folded', [
+      { x: 0, y: 0, width: 800, height: 440 },
+      { x: 0, y: 460, width: 800, height: 440 },
+    ]);
+    expect(useFoldableStore.getState()).toMatchObject({
+      posture: 'tabletop',
+      hingeRect: { x: 0, y: 440, width: 800, height: 20 },
+    });
+    expect(root.classList.contains('fold-horizontal')).toBe(true);
+  });
+
+  it('counts trifold segments and measures the first hinge', async () => {
+    await initFoldableRuntime();
+    fold('continuous', [
+      { x: 0, y: 0, width: 340, height: 800 },
+      { x: 350, y: 0, width: 340, height: 800 },
+      { x: 700, y: 0, width: 340, height: 800 },
+    ]);
+    expect(useFoldableStore.getState()).toMatchObject({
+      posture: 'flat',
+      segmentCount: 3,
+      hingeRect: { x: 340, y: 0, width: 10, height: 800 },
+    });
+  });
+
+  it('removes stale fold properties when back to one segment', async () => {
+    await initFoldableRuntime();
+    fold('folded', bookSegments);
+    fold('continuous', []);
+
+    expect(useFoldableStore.getState()).toMatchObject({ posture: 'flat', segmentCount: 1, hingeRect: null });
+    expect(root.style.getPropertyValue('--fold-left')).toBe('');
+    expect(root.classList.contains('fold-vertical')).toBe(false);
+  });
+
+  it('starts once and cleans up its listeners and root state', async () => {
+    await initFoldableRuntime();
+    await initFoldableRuntime();
+    expect(mediaListeners).toHaveLength(2);
+
+    cleanupFoldableRuntime();
+    expect(mediaListeners).toHaveLength(0);
+    expect(root.dataset.posture).toBeUndefined();
+    expect(root.dataset.windowSize).toBeUndefined();
+  });
+});
+
+describe('foldable runtime on native', () => {
+  beforeEach(() => {
+    native.isNative = true;
+  });
+
+  it('installs the polyfill and follows native fold and bar events', async () => {
+    await initFoldableRuntime();
+    expect(native.install).toHaveBeenCalledTimes(1);
+    expect(useFoldableStore.getState()).toMatchObject({
+      isNativeCapacitor: true,
+      hasResolvedInitialState: true,
+      barPlacement: 'bottom',
+    });
+
+    const hingeBounds = { x: 0, y: 330, width: 466, height: 40 };
+    native.listeners.get('foldStateChange')?.({ state: 'half-opened', posture: 'tabletop', hingeBounds });
+    native.listeners.get('barPlacementChange')?.({ verticalBarEdge: 'trailing', inset: 68 });
+    expect(useFoldableStore.getState()).toMatchObject({
+      posture: 'tabletop',
+      hingeRect: hingeBounds,
+      barPlacement: 'trailing',
+      barInset: 68,
+    });
+    // The plugin polyfill owns --fold-* on native.
+    expect(root.style.getPropertyValue('--fold-top')).toBe('');
+
+    native.listeners.get('foldStateChange')?.({
+      state: 'flat',
+      posture: 'flat',
+      activeDisplay: 'outer',
+      hingeBounds,
+    });
+    expect(useFoldableStore.getState()).toMatchObject({ posture: 'flat', hingeRect: null });
+
+    cleanupFoldableRuntime();
+    expect(native.remove).toHaveBeenCalledTimes(2);
+  });
+
+  it('still resolves when the plugin fails', async () => {
+    native.install.mockRejectedValueOnce(new Error('unavailable'));
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await initFoldableRuntime();
+
+    expect(useFoldableStore.getState().hasResolvedInitialState).toBe(true);
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
+});

@@ -70,6 +70,8 @@ export function useEdgeSwipeBack({ enabled, onBack, onArm }: UseEdgeSwipeBackOpt
     const handleTouchStart = (event: TouchEvent) => {
       if (event.touches.length !== 1) return;
       const touch = event.touches[0];
+      // A rail on the leading edge sits where the swipe would start.
+      if (document.querySelector('[data-nav-rail="leading"]')) return;
       if (touch.clientX > EDGE_ZONE_PX || isOverlayOpen()) return;
 
       browserWentBackRef.current = false;

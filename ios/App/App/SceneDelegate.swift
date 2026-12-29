@@ -114,9 +114,10 @@ class MotionTiltPlugin: CAPPlugin, CAPBridgedPlugin {
             let roll = motion.attitude.roll * 180 / .pi
 
             DispatchQueue.main.async {
+                let screen = self.screenTilt(pitch: pitch, roll: roll)
                 self.notifyListeners("tilt", data: [
-                    "pitch": pitch,
-                    "roll": roll,
+                    "pitch": screen.pitch,
+                    "roll": screen.roll,
                     "timestamp": Int(Date().timeIntervalSince1970 * 1000)
                 ])
             }
@@ -128,6 +129,16 @@ class MotionTiltPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func stop(_ call: CAPPluginCall) {
         motionManager.stopDeviceMotionUpdates()
         call.resolve()
+    }
+
+    /// Core Motion reports tilt against the device's own axes. Turn it to match the screen.
+    private func screenTilt(pitch: Double, roll: Double) -> (pitch: Double, roll: Double) {
+        switch bridge?.viewController?.view.window?.windowScene?.interfaceOrientation {
+        case .landscapeRight: return (-roll, pitch)
+        case .landscapeLeft: return (roll, -pitch)
+        case .portraitUpsideDown: return (-pitch, -roll)
+        default: return (pitch, roll)
+        }
     }
 
     private func makeStatusPayload() -> [String: Any] {

@@ -36,7 +36,7 @@ export default function AboutPage() {
   }, []);
 
   return (
-    <div className="container max-w-3xl mx-auto px-4 py-8 min-h-screen space-y-6">
+    <div className="container max-w-3xl mx-auto px-4 py-8 min-h-dvh space-y-6">
       <ReadingProgress />
       <BackButton className="-mb-3" />
       <AboutHero />

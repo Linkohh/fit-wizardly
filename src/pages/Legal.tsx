@@ -45,7 +45,7 @@ export default function LegalPage() {
     const triggerClassName = "py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/20 data-[state=active]:to-secondary/10 data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg gap-1";
 
     return (
-        <div className="container max-w-4xl mx-auto px-4 py-8 min-h-screen">
+        <div className="container max-w-4xl mx-auto px-4 py-8 min-h-dvh">
             <BackButton className="mb-2" />
             <h1 className="text-3xl font-bold mb-6 gradient-text">{t('legal.page_title')}</h1>
 

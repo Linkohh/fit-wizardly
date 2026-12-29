@@ -20,7 +20,7 @@ export default function HistoryPage() {
     }
 
     return (
-        <div className="min-h-screen bg-background pb-20">
+        <div className="min-h-dvh bg-background pb-20">
             {/* Header */}
             <div
                 data-testid="history-sticky-header"

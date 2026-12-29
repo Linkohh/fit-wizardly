@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
+import { AdaptiveNavigationShell } from '@/components/foldable/AdaptiveNavigationShell';
 import { EdgeSwipeBack } from "@/components/navigation/EdgeSwipeBack";
 import { useAndroidBackButton } from "@/hooks/useAndroidBackButton";
 import { useStatusBarTheme } from "@/hooks/useStatusBarTheme";
@@ -436,7 +437,7 @@ const App = () => {
               <div
                 data-testid="app-shell"
                 className={cn(
-                  "theme-transition-shell min-h-screen flex flex-col transition-colors duration-300 relative app-shell-main-offset",
+                  "theme-transition-shell min-h-dvh flex flex-col transition-colors duration-300 relative app-shell-main-offset app-shell-nav-insets",
                   nativeApp ? "app-shell-native" : "app-shell-web",
                 )}
               >
@@ -453,9 +454,11 @@ const App = () => {
                     <AndroidUpdatePrompt />
                   </Suspense>
                 )}
-                <div id="main-content" className="flex-1 overflow-x-hidden">
-                  <AnimatedRoutes />
-                </div>
+                <AdaptiveNavigationShell>
+                  <div id="main-content" className="flex-1 overflow-x-clip">
+                    <AnimatedRoutes />
+                  </div>
+                </AdaptiveNavigationShell>
                 {!nativeApp && <Footer />}
               </div>
               {/* Web only (DEBT-127): Vercel Analytics has no place inside the native apps. */}

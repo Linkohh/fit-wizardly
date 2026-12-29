@@ -99,11 +99,13 @@ export function CircleLayout() {
     }, [fetchCircle]);
 
     // Subscribe to real-time activities
+    // The id, not the object: a refetch must not reopen the channel.
+    const loadedCircleId = circle?.id;
     useEffect(() => {
-        if (!circleId || !circle) return;
+        if (!circleId || !loadedCircleId) return;
         const unsubscribe = subscribeToActivities(circleId);
         return unsubscribe;
-    }, [circleId, circle, subscribeToActivities]);
+    }, [circleId, loadedCircleId, subscribeToActivities]);
 
     const copyInviteCode = () => {
         if (circle?.invite_code) {

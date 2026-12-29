@@ -6,6 +6,7 @@ import { HydrationGate } from "./components/HydrationGate";
 import "./styles/fonts.css";
 import "./index.css";
 import "./lib/i18n"; // Initialize i18n
+import { initFoldableRuntime } from "./lib/foldable/initFoldableRuntime";
 import { startInstallPromptCapture } from "./lib/install-prompt-capture";
 import { initMonitoring } from "./lib/monitoring";
 
@@ -68,6 +69,9 @@ applyInitialTheme();
 
 // Crash reporting: no-op without VITE_SENTRY_DSN and consent; the SDK loads lazily.
 initMonitoring();
+
+// Not awaited: the native splash screen covers the first fold reading.
+void initFoldableRuntime();
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>

@@ -44,7 +44,7 @@ export default function Exercise3DBrowsePage() {
     .sort((a, b) => a.label.localeCompare(b.label, i18n.language));
 
   return (
-    <div className="container mx-auto min-h-screen max-w-5xl space-y-6 px-4 py-8">
+    <div className="container mx-auto min-h-dvh max-w-5xl space-y-6 px-4 py-8">
       <div>
         <BackButton fallbackPath="/exercises" />
         <h1 className="mt-2 font-display text-3xl font-bold">{t('browse3d.title')}</h1>

@@ -233,6 +233,8 @@
         "tagline": "Planes de entrenamiento basados en la ciencia, hechos para ti."
     },
     "nav": {
+        "more": "Más",
+        "app_sections": "Secciones de la app",
         "home": "Inicio",
         "wizard": "Asistente",
         "plan": "Mi Plan",

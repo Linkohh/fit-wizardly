@@ -233,6 +233,8 @@
         "tagline": "Science-based workout plans, built around you."
     },
     "nav": {
+        "more": "More",
+        "app_sections": "App sections",
         "home": "Home",
         "wizard": "Wizard",
         "plan": "My Plan",
