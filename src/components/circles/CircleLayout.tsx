@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowLeft, Users, Copy, Check, Crown } from 'lucide-react';
+import { showsOnscreenBack } from '@/lib/platform';
 import { useAuthStore } from '@/stores/authStore';
 import { useCircleStore } from '@/stores/circleStore';
 import { CircleContext, CircleContextValue } from './CircleContext';
@@ -198,13 +199,14 @@ export function CircleLayout() {
     return (
         <CircleContext.Provider value={contextValue}>
             <main className="container-wide py-8">
-                {/* Back button */}
-                <Button variant="ghost" size="sm" asChild className="mb-6">
-                    <Link to="/circles">
-                        <ArrowLeft className="h-4 w-4 mr-2" />
-                        All Circles
-                    </Link>
-                </Button>
+                {showsOnscreenBack() && (
+                    <Button variant="ghost" size="sm" asChild className="mb-6">
+                        <Link to="/circles">
+                            <ArrowLeft className="h-4 w-4 mr-2" />
+                            All Circles
+                        </Link>
+                    </Button>
+                )}
 
                 {/* Circle Header */}
                 <Card className="mb-6">

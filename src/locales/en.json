@@ -1411,6 +1411,8 @@
         "swipe_back": "Swipe to go back"
     },
     "nutrition": {
+        "previous_day": "Previous day",
+        "next_day": "Next day",
         "shortcuts": {
             "copy_yesterday": "Copy yesterday",
             "copy_yesterday_count": "Copy yesterday ({{count}})",

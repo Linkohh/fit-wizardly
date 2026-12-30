@@ -72,6 +72,7 @@
   --radius-sm: calc(var(--radius) - 4px);
 
   --shadow-inner-lg: inset 0 2px 4px 0 rgb(0 0 0 / 0.1);
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-glow: 0 0 20px rgba(239, 68, 68, 0.3);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -614,6 +615,164 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 }
 
 
+/* =====================================================
+   LIQUID GLASS
+   Lit violet glass for floating navigation, defined once. White catches the
+   top left of the edge and the brand colour the bottom right. Never for reading
+   content, and never glass on glass.
+   ===================================================== */
+:root {
+  --glass-tint: hsl(264 44% 97% / 0.55);
+  --glass-tint-dense: hsl(264 44% 97% / 0.88);
+  --glass-solid: hsl(264 44% 97%);
+  --glass-outline: #6d6383;
+  /* Small labels on see-through glass: 4.5:1 even over two background blobs. */
+  --glass-label: #4d4266;
+  --glass-rim-top: rgb(255 255 255 / 0.65);
+  --glass-rim-bottom: rgb(255 255 255 / 0.15);
+  --glass-edge-a: rgb(255 255 255 / 0.9);
+  --glass-edge-b: rgb(189 0 255 / 0.35);
+  --glass-shadow: 0 12px 32px -10px rgb(72 46 118 / 0.12);
+}
+
+.dark {
+  --glass-tint: hsl(270 55% 14% / 0.5);
+  --glass-tint-dense: hsl(270 55% 14% / 0.82);
+  --glass-solid: hsl(270 55% 11%);
+  --glass-outline: #aaa8c2;
+  --glass-label: #d2d0e4;
+  --glass-rim-top: rgb(255 255 255 / 0.35);
+  --glass-rim-bottom: rgb(255 131 211 / 0.2);
+  --glass-edge-a: rgb(255 255 255 / 0.7);
+  --glass-edge-b: rgb(255 131 211 / 0.55);
+  --glass-shadow: 0 20px 40px -15px rgb(0 0 0 / 0.4);
+}
+
+@utility liquid-glass {
+  background-color: var(--glass-tint);
+  /* Literal values: older Safari ignores variables in -webkit-backdrop-filter. */
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: var(--glass-shadow);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--glass-tint-dense);
+  }
+}
+
+@utility liquid-glass-pill {
+  border-radius: 9999px;
+}
+
+@utility liquid-glass-panel {
+  &.liquid-glass {
+    background-color: var(--glass-tint-dense);
+  }
+}
+
+@utility liquid-glass-bar {
+  &.liquid-glass[data-scrolled='true'] {
+    background-color: var(--glass-tint-dense);
+  }
+}
+
+/* Goes on an empty child of the glass surface. */
+@utility liquid-specular-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 1px var(--glass-rim-top),
+    inset 0 -1px 1px var(--glass-rim-bottom);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--glass-edge-a), transparent 38%, transparent 62%, var(--glass-edge-b));
+    /* Keep only the 1px ring of the gradient. */
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+
+@utility liquid-press {
+  transition:
+    scale 300ms var(--ease-liquid),
+    filter 300ms var(--ease-liquid);
+
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+
+  &:active {
+    scale: 0.97;
+    filter: brightness(1.12);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active {
+      scale: 1;
+    }
+  }
+}
+
+/* Solid for Reduce Transparency and Increase Contrast. The class is set by the
+   iOS app, whose web view does not report Reduce Transparency to CSS. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .liquid-glass {
+    background: var(--glass-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .liquid-specular-rim {
+    box-shadow: inset 0 0 0 1px var(--glass-outline) !important;
+  }
+
+  .liquid-specular-rim::before {
+    content: none !important;
+  }
+}
+
+html.reduce-transparency .liquid-glass {
+  background: var(--glass-solid) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.reduce-transparency .liquid-specular-rim {
+  box-shadow: inset 0 0 0 1px var(--glass-outline) !important;
+}
+
+html.reduce-transparency .liquid-specular-rim::before {
+  content: none !important;
+}
+
+@media (forced-colors: active) {
+  .liquid-glass {
+    background: Canvas !important;
+  }
+
+  .liquid-specular-rim {
+    box-shadow: none !important;
+    border: 1px solid CanvasText;
+  }
+
+  .liquid-specular-rim::before {
+    content: none !important;
+  }
+}
+
 @utility header-capsule-wrapper {
   position: fixed;
   top: 0;
@@ -678,53 +837,20 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   max-width: 1200px;
   height: 3.5rem;
   border-radius: 1.25rem;
-  /* TWO-STATE TINT:
-     At the top of a page the capsule is light, airy glass. Once the page has
-     scrolled (data-scrolled, set by useScrolledPastTop) it eases to a denser
-     tint so content passing behind it is no longer readable. */
-  background-color: hsl(264 44% 97% / 0.7);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow:
-    0 12px 32px -10px rgba(72, 46, 118, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  /* Material: liquid-glass + liquid-glass-bar (denser once data-scrolled). */
   transition:
     background-color 0.22s ease,
-    border-color 0.22s ease,
     box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &[data-scrolled='true'] {
-    background-color: hsl(264 44% 97% / 0.88);
-    border-color: rgba(255, 255, 255, 0.55);
-  }
-
-  .dark & {
-    background-color: hsl(270 48% 9% / 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow:
-      0 20px 40px -15px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
-
-  .dark &[data-scrolled='true'] {
-    background-color: hsl(270 48% 9% / 0.82);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
 
   /* Lift on hover, only where a real pointer exists (avoids sticky hover after a tap) */
   @media (hover: hover) {
     &:hover {
       transform: translateY(-1px);
-      box-shadow:
-        0 16px 36px -8px rgba(72, 46, 118, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      box-shadow: 0 16px 36px -8px rgb(72 46 118 / 0.16);
 
       .dark & {
-        box-shadow:
-          0 24px 44px -12px rgba(0, 0, 0, 0.48),
-          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 44px -12px rgb(0 0 0 / 0.48);
       }
     }
   }
@@ -3077,6 +3203,55 @@ html[data-posture='book'] [role='dialog'][class~='inset-x-0'][class~='bottom-0']
   min-width: 3rem;
 }
 
+/* Android asks for 48dp tap targets; iOS and the web keep their 44px sizes.
+   Buttons and fields grow. Switches and checkboxes keep their shape and get an
+   invisible hit area instead. */
+/* Links styled as rows or buttons, not links inside a sentence. */
+html.platform-android a:is(.flex, .inline-flex).items-center {
+  min-height: 3rem !important;
+}
+
+/* A checkbox or radio is tapped through its label. */
+html.platform-android label:has(> input:is([type='checkbox'], [type='radio'])) {
+  min-height: 3rem;
+}
+
+html.platform-android :is(button, input, select, textarea):not(
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [type='checkbox'],
+    [type='radio'],
+    [type='range']
+  ) {
+  min-height: 3rem !important;
+}
+
+html.platform-android :is(button, a.inline-flex.justify-center):not([role='switch'], [role='checkbox'], [role='radio']) {
+  min-width: 3rem !important;
+}
+
+html.platform-android :is([role='switch'], [role='checkbox'], [role='radio']) {
+  position: relative;
+}
+
+html.platform-android :is([role='switch'], [role='checkbox'], [role='radio'])::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3rem;
+  height: 3rem;
+  translate: -50% -50%;
+}
+
+/* The theme buttons pin their own size, so they need the width and height too. */
+html.platform-android :is(.aetheric-drawer__theme-button, .profile-theme-button, .header-theme-button) {
+  flex-basis: 3rem;
+  width: 3rem;
+  height: 3rem;
+}
+
 html.folding .brand-ticker__track {
   animation-play-state: paused;
 }
@@ -3132,25 +3307,9 @@ html:has([data-nav-rail]) :is(#main-content, .app-shell-bleed) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 1.25rem;
+  border-radius: 1.75rem;
   color: var(--aetheric-text);
   font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
-  /* The header capsule's glass. */
-  background-color: hsl(264 44% 97% / 0.7);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow:
-    0 12px 32px -10px rgba(72, 46, 118, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-.dark .aetheric-rail {
-  background-color: hsl(270 48% 9% / 0.65);
-  border-color: rgba(255, 255, 255, 0.06);
-  box-shadow:
-    0 20px 40px -15px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .aetheric-rail__list {
@@ -3161,7 +3320,7 @@ html:has([data-nav-rail]) :is(#main-content, .app-shell-bleed) {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  padding: 0.375rem;
+  padding: 0.5rem 0.375rem;
   /* Fades what has scrolled out of view; at rest only the padding is affected. */
   mask-image: linear-gradient(to bottom, transparent, #000 0.5rem, #000 calc(100% - 0.5rem), transparent);
 }
@@ -3176,7 +3335,7 @@ html:has([data-nav-rail]) :is(#main-content, .app-shell-bleed) {
   gap: 0.25rem;
   min-height: 3.5rem;
   border-radius: 0.875rem;
-  color: var(--aetheric-muted);
+  color: var(--glass-label);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -3224,7 +3383,7 @@ html:has([data-nav-rail]) :is(#main-content, .app-shell-bleed) {
   left: calc((max(5rem, env(safe-area-inset-left, 0px)) - 3.75rem) / 2);
   bottom: var(--vertical-tab-bar-bottom, max(0.75rem, env(safe-area-inset-bottom, 0px)));
   margin-block: auto 0;
-  border-radius: 2rem;
+  border-radius: 9999px;
 }
 
 .aetheric-rail--strip.aetheric-rail--trailing {
@@ -3240,23 +3399,7 @@ html:has([data-nav-rail]) :is(#main-content, .app-shell-bleed) {
   top: 0.625rem;
 }
 
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .aetheric-rail,
-  .dark .aetheric-rail {
-    background-color: var(--aetheric-bg);
-    border-color: var(--aetheric-muted);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
 @media (forced-colors: active) {
-  .aetheric-rail,
-  .dark .aetheric-rail {
-    border: 1px solid CanvasText;
-    background: Canvas;
-  }
-
   .aetheric-rail__item.is-active {
     outline: 2px solid Highlight;
     outline-offset: -2px;
@@ -3280,13 +3423,35 @@ html:has([data-nav-rail]) :is(#main-content, .app-shell-bleed) {
   right: max(calc(var(--app-shell-strip-trailing, 0px) + 12px), env(safe-area-inset-right, 0px));
   height: auto;
   max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 5.25rem);
-  border: 1px solid var(--aetheric-border);
   border-radius: 1.5rem;
   box-shadow: 0 24px 56px -20px rgba(72, 46, 118, 0.35);
 }
 
 .dark .aetheric-drawer.aetheric-drawer--panel {
   box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* Over the drawer's own opaque background; all text, so the denser tint. */
+.aetheric-drawer.aetheric-drawer--panel.liquid-glass {
+  background: var(--glass-tint-dense);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  border: 0;
+}
+
+/* The full menu stays solid and unblurred so it slides smoothly: only its
+   leading edge is lit. */
+.aetheric-drawer:not(.aetheric-drawer--panel) {
+  border-left-width: 0;
+}
+
+.aetheric-drawer:not(.aetheric-drawer--panel) > .liquid-specular-rim {
+  box-shadow: inset 1px 0 1px var(--glass-rim-top);
+}
+
+.aetheric-drawer:not(.aetheric-drawer--panel) > .liquid-specular-rim::before {
+  padding: 0 0 0 1px;
+  background: linear-gradient(180deg, var(--glass-edge-a), transparent 38%, transparent 62%, var(--glass-edge-b));
 }
 
 @media (min-width: 48rem) {

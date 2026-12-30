@@ -819,6 +819,25 @@ describe('Header mobile menu layout', () => {
     expect(mobileNav.querySelectorAll('.aetheric-drawer__nav-link.is-drag-preview')).toHaveLength(1);
   });
 
+  describe('Liquid Glass', () => {
+    it('makes the header capsule a glass bar with a lit rim', () => {
+      const { container } = renderHeader();
+      const capsule = container.querySelector('.header-capsule-inner');
+
+      expect(capsule).toHaveClass('liquid-glass', 'liquid-glass-bar');
+      expect(capsule?.querySelector(':scope > .liquid-specular-rim')).not.toBeNull();
+    });
+
+    it('lights the full menu edge but leaves the menu solid', () => {
+      renderHeader();
+      fireEvent.click(screen.getByRole('button', { name: /open menu/i }));
+      const menu = screen.getByTestId('mobile-sheet-content');
+
+      expect(menu).not.toHaveClass('liquid-glass');
+      expect(menu.querySelector('.liquid-specular-rim')).not.toBeNull();
+    });
+  });
+
   describe('while the navigation rail is showing', () => {
     const uprightFold = { x: 440, y: 0, width: 20, height: 800 };
 
@@ -837,7 +856,8 @@ describe('Header mobile menu layout', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Account and settings' }));
 
       const panel = screen.getByTestId('mobile-sheet-content');
-      expect(panel).toHaveClass('aetheric-drawer--panel', 'h-auto');
+      expect(panel).toHaveClass('aetheric-drawer--panel', 'h-auto', 'liquid-glass', 'liquid-glass-panel');
+      expect(panel.querySelector('.liquid-specular-rim')).not.toBeNull();
       expect(panel.className).not.toContain('h-[100svh]');
       expect(screen.queryByTestId('mobile-drawer-nav')).toBeNull();
       expect(within(panel).getByTestId('mobile-drawer-profile')).toBeInTheDocument();

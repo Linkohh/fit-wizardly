@@ -17,6 +17,7 @@ import { ThemeModePill } from '@/components/theme/ThemeModePill';
 import { AnimatedMenuIcon } from '@/components/ui/animated-menu-icon';
 import { BrandTicker } from '@/components/brand/BrandTicker';
 import { useNavigationSurface } from '@/components/foldable/useNavigationSurface';
+import { LiquidGlassRim, LiquidGlassSurface } from '@/components/ui/LiquidGlassSurface';
 import { DrawerQuickLinks } from '@/components/header/DrawerQuickLinks';
 import { getNativePlatform, isNativeApp } from '@/lib/platform';
 import { isFeatureEnabled } from '@/lib/featureFlags';
@@ -558,7 +559,8 @@ export function Header() {
       {/* Fades in on scroll so content dissolves around the capsule's edges instead of peeking past them */}
       <div aria-hidden="true" data-scrolled={isScrolledPastTop} className="header-capsule-scrim" />
 
-      <div
+      <LiquidGlassSurface
+        variant="bar"
         data-scrolled={isScrolledPastTop}
         className="header-capsule-inner flex items-center justify-between px-4 relative z-40"
       >
@@ -720,7 +722,7 @@ export function Header() {
                 <MotionButton
                   variant="ghost"
                   size="icon"
-                  className={cn('touch-target transition-colors active:scale-100', !controlsOnly && 'xl:hidden')}
+                  className={cn('touch-target transition-colors active:scale-100 hover:brightness-110', !controlsOnly && 'xl:hidden')}
                   data-click-feedback-event="navigation"
                   aria-label={
                     controlsOnly
@@ -728,7 +730,7 @@ export function Header() {
                       : mobileOpen ? 'Close menu' : 'Open menu'
                   }
                   aria-expanded={mobileOpen}
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                   whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
                   transition={
                     shouldReduceMotion
@@ -749,7 +751,7 @@ export function Header() {
                 side="right"
                 className={
                   controlsOnly
-                    ? 'aetheric-drawer aetheric-drawer--panel w-[20rem] max-w-[92vw] h-auto flex flex-col overflow-hidden p-0 pb-3'
+                    ? 'aetheric-drawer aetheric-drawer--panel liquid-glass liquid-glass-panel w-[20rem] max-w-[92vw] h-auto flex flex-col overflow-hidden p-0 pb-3'
                     : 'aetheric-drawer aetheric-drawer--scooped w-[20rem] max-w-[92vw] h-[100svh] supports-[height:100dvh]:h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden overflow-x-hidden p-0 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]'
                 }
                 data-theme-mode={mode}
@@ -957,11 +959,12 @@ export function Header() {
                 </div>
               </motion.div>
             </div>
+            <LiquidGlassRim />
               </SheetContent>
             </Sheet>
           </>
         )}
-      </div>
+      </LiquidGlassSurface>
     </header>
   );
 }

@@ -53,6 +53,37 @@ class AppBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(MotionTiltPlugin())
+        bridge?.registerPluginInstance(GlassAccessibilityPlugin())
+    }
+}
+
+/// Web views do not report Reduce Transparency to CSS, so the web side asks here
+/// (src/lib/reduceTransparency.ts) and turns the Liquid Glass surfaces solid.
+@objc(GlassAccessibilityPlugin)
+class GlassAccessibilityPlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "GlassAccessibilityPlugin"
+    let jsName = "GlassAccessibility"
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "getReduceTransparency", returnType: CAPPluginReturnPromise)
+    ]
+
+    override func load() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(reduceTransparencyChanged),
+            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification,
+            object: nil
+        )
+    }
+
+    @objc func getReduceTransparency(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["value": UIAccessibility.isReduceTransparencyEnabled])
+        }
+    }
+
+    @objc private func reduceTransparencyChanged() {
+        notifyListeners("change", data: ["value": UIAccessibility.isReduceTransparencyEnabled])
     }
 }
 

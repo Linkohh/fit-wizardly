@@ -1,8 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
 import { BackButton } from './BackButton';
+
+const onscreenBack = vi.hoisted(() => ({ shown: true }));
+vi.mock('@/lib/platform', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/platform')>()),
+  showsOnscreenBack: () => onscreenBack.shown,
+}));
 
 function CurrentPath() {
   return <div data-testid="path">{useLocation().pathname}</div>;
@@ -25,6 +31,14 @@ describe('BackButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByTestId('path')).toHaveTextContent('/profile');
+  });
+
+  it('is left to the system Back button in the Android app', () => {
+    onscreenBack.shown = false;
+    renderAt(['/legal'], 0);
+
+    expect(screen.queryByRole('button')).toBeNull();
+    onscreenBack.shown = true;
   });
 
   it('goes home when the page was opened directly (no in-app history)', () => {

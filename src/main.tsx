@@ -7,8 +7,10 @@ import "./styles/fonts.css";
 import "./index.css";
 import "./lib/i18n"; // Initialize i18n
 import { initFoldableRuntime } from "./lib/foldable/initFoldableRuntime";
+import { followReduceTransparency } from "./lib/reduceTransparency";
 import { startInstallPromptCapture } from "./lib/install-prompt-capture";
 import { initMonitoring } from "./lib/monitoring";
+import { markPlatform } from "./lib/platform";
 
 // Catch the browser's install offer before React mounts; it fires once per load.
 startInstallPromptCapture();
@@ -66,12 +68,14 @@ if (import.meta.env.PROD) {
 }
 
 applyInitialTheme();
+markPlatform();
 
 // Crash reporting: no-op without VITE_SENTRY_DSN and consent; the SDK loads lazily.
 initMonitoring();
 
 // Not awaited: the native splash screen covers the first fold reading.
 void initFoldableRuntime();
+void followReduceTransparency();
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>

@@ -20,6 +20,20 @@ export function getNativePlatform(): NativePlatform {
   return "web";
 }
 
+/** A class on <html> for styles that only one native app needs. */
+export function markPlatform(): void {
+  const platform = getNativePlatform();
+  if (platform !== "web") document.documentElement.classList.add(`platform-${platform}`);
+}
+
+/**
+ * Android has its own Back button and gesture, and its quality guidelines ask
+ * apps not to draw another. iOS and the web still need one.
+ */
+export function showsOnscreenBack(): boolean {
+  return getNativePlatform() !== "android";
+}
+
 function getUserAgent(): string {
   if (typeof navigator === "undefined") return "";
   return navigator.userAgent ?? "";

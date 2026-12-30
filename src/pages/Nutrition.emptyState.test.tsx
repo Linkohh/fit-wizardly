@@ -36,6 +36,13 @@ describe('Nutrition page empty state', () => {
         });
     });
 
+    it('names the day arrows', () => {
+        renderNutrition();
+
+        expect(screen.getByRole('button', { name: 'Previous day' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Next day' })).toBeInTheDocument();
+    });
+
     it('says nothing is logged today and offers to log a meal', () => {
         renderNutrition();
 

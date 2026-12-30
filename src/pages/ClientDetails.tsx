@@ -10,6 +10,7 @@ import { format } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ClientProgress } from '@/components/trainer/ClientProgress';
 import { ClientMessages } from '@/components/trainer/ClientMessages';
+import { showsOnscreenBack } from '@/lib/platform';
 
 export default function ClientDetails() {
     const { clientId } = useParams<{ clientId: string }>();
@@ -59,9 +60,11 @@ export default function ClientDetails() {
         <main className="flex-1 p-8 pt-6">
             <div className="flex items-center justify-between space-y-2 mb-6">
                 <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => navigate('/clients')}>
-                        <ArrowLeft className="h-4 w-4" />
-                    </Button>
+                    {showsOnscreenBack() && (
+                        <Button variant="ghost" size="icon" aria-label="Back to clients" onClick={() => navigate('/clients')}>
+                            <ArrowLeft className="h-4 w-4" />
+                        </Button>
+                    )}
                 <div className="flex items-center gap-4">
                     <Avatar className="h-16 w-16 border-2 border-border">
                         <AvatarFallback className="bg-muted text-muted-foreground">

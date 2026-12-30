@@ -55,7 +55,9 @@ describe('AdaptiveNavigationShell', () => {
     setFold(openUpright);
     const rail = screen.getByRole('navigation');
     expect(rail).toHaveAttribute('data-nav-rail', 'leading');
-    expect(rail).toHaveClass('aetheric-rail');
+    expect(rail).toHaveClass('aetheric-rail', 'liquid-glass');
+    expect(rail.querySelector(':scope > .liquid-specular-rim')).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('liquid-press');
     expect(screen.getByRole('link', { name: 'Create' }).textContent).toBe('Create');
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     expect(root.style.getPropertyValue('--app-shell-nav-leading')).not.toBe('');
@@ -87,7 +89,7 @@ describe('AdaptiveNavigationShell', () => {
 
     const pill = screen.getByRole('navigation');
     expect(pill).toHaveAttribute('data-nav-rail', 'trailing');
-    expect(pill).toHaveClass('aetheric-rail', 'aetheric-rail--strip');
+    expect(pill).toHaveClass('aetheric-rail', 'aetheric-rail--strip', 'liquid-glass', 'liquid-glass-pill');
     expect(root.style.getPropertyValue('--app-shell-nav-trailing')).toBe(
       'max(5rem, env(safe-area-inset-right, 0px))',
     );

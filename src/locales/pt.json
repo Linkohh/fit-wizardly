@@ -1014,6 +1014,8 @@
         "permission_denied": "As notificações do FitWizard estão desativadas. Ative-as nos Ajustes do seu celular."
     },
     "nutrition": {
+        "previous_day": "Dia anterior",
+        "next_day": "Próximo dia",
         "shortcuts": {
             "copy_yesterday": "Copiar ontem",
             "copy_yesterday_count": "Copiar ontem ({{count}})",

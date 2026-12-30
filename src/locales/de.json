@@ -1014,6 +1014,8 @@
         "permission_denied": "Mitteilungen für FitWizard sind aus. Schalte sie in den Einstellungen deines Telefons ein."
     },
     "nutrition": {
+        "previous_day": "Vorheriger Tag",
+        "next_day": "Nächster Tag",
         "shortcuts": {
             "copy_yesterday": "Gestern kopieren",
             "copy_yesterday_count": "Gestern kopieren ({{count}})",
