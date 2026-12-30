@@ -26,6 +26,7 @@ vi.mock('@erkamyaman/capacitor-foldable', () => ({
 
 const root = document.documentElement;
 let width = 390;
+let height = 844;
 let mediaListeners: Array<() => void> = [];
 let segments: Array<{ x: number; y: number; width: number; height: number }> = [];
 const devicePosture = Object.assign(new EventTarget(), { type: 'continuous' });
@@ -48,6 +49,7 @@ const bookSegments = [
 
 beforeEach(() => {
   width = 390;
+  height = 844;
   mediaListeners = [];
   segments = [];
   devicePosture.type = 'continuous';
@@ -60,7 +62,8 @@ beforeEach(() => {
 
   vi.stubGlobal('matchMedia', (query: string) => ({
     get matches() {
-      return width >= Number(/min-width:\s*(\d+)px/.exec(query)?.[1]);
+      const [, side, px] = /min-(width|height):\s*(\d+)px/.exec(query) ?? [];
+      return (side === 'height' ? height : width) >= Number(px);
     },
     addEventListener: (_: string, listener: () => void) => mediaListeners.push(listener),
     removeEventListener: (_: string, listener: () => void) => {
@@ -106,6 +109,44 @@ describe('foldable runtime on the web', () => {
     expect(useFoldableStore.getState().windowSizeClass).toBe('expanded');
     expect(root.dataset.windowSize).toBe('expanded');
     expect(native.install).not.toHaveBeenCalled();
+  });
+
+  it('notes whether the window is tall enough for navigation at the side', async () => {
+    height = 390;
+    await initFoldableRuntime();
+    expect(useFoldableStore.getState().isTallWindow).toBe(false);
+
+    height = 800;
+    mediaListeners.forEach((listener) => listener());
+    expect(useFoldableStore.getState().isTallWindow).toBe(true);
+  });
+
+  it('does not count the on-screen keyboard as a shorter window', async () => {
+    const field = document.body.appendChild(document.createElement('input'));
+    height = 800;
+    await initFoldableRuntime();
+
+    // The keyboard comes up under a tablet's text field.
+    field.focus();
+    height = 424;
+    mediaListeners.forEach((listener) => listener());
+    expect(useFoldableStore.getState().isTallWindow).toBe(true);
+
+    // The same height with nothing being typed is a window that really is short.
+    field.blur();
+    mediaListeners.forEach((listener) => listener());
+    expect(useFoldableStore.getState().isTallWindow).toBe(false);
+    field.remove();
+  });
+
+  it('still notices a short window that was short before typing', async () => {
+    const field = document.body.appendChild(document.createElement('input'));
+    height = 390;
+    await initFoldableRuntime();
+    field.focus();
+    mediaListeners.forEach((listener) => listener());
+    expect(useFoldableStore.getState().isTallWindow).toBe(false);
+    field.remove();
   });
 
   it('reads book and tabletop from the device posture and segments', async () => {
@@ -159,7 +200,7 @@ describe('foldable runtime on the web', () => {
   it('starts once and cleans up its listeners and root state', async () => {
     await initFoldableRuntime();
     await initFoldableRuntime();
-    expect(mediaListeners).toHaveLength(2);
+    expect(mediaListeners).toHaveLength(3);
 
     cleanupFoldableRuntime();
     expect(mediaListeners).toHaveLength(0);

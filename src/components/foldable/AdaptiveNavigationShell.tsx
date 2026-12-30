@@ -1,6 +1,6 @@
 /**
- * The floating glass rail on an unfolded foldable, and the icon pill in iPhone
- * Duo's side strip. Everywhere else the header menu is the navigation. Makes
+ * The floating glass rail on an unfolded foldable or a large Android screen, and
+ * the icon pill in iPhone Duo's side strip. Everywhere else the header menu is the navigation. Makes
  * room through the `--app-shell-*` properties it publishes on <html>.
  */
 import { useCallback, useEffect, type ReactNode } from 'react';

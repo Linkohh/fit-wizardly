@@ -193,7 +193,7 @@ export default function PlanPage() {
         </div>
       </div>
 
-      <FoldableSplitPane primary={<>
+      <FoldableSplitPane resizable="plan" primary={<>
       {/* Summary */}
       <Card className="mb-6 border-primary/20 bg-gradient-to-r from-primary/5 to-secondary/5">
         <CardContent className="p-6 flex flex-wrap gap-6">

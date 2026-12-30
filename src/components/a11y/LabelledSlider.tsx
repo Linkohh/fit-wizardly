@@ -38,7 +38,7 @@ export const LabelledSlider = React.forwardRef<
       aria-label={thumbLabel}
       aria-valuetext={thumbValueText}
       data-hit-area="44"
-      className="relative block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors after:absolute after:-inset-3 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+      className="relative block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors after:absolute after:-inset-3 after:content-[''] pointer-fine:after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
     />
   </SliderPrimitive.Root>
 ));

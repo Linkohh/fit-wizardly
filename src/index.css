@@ -3180,7 +3180,7 @@ html.reduce-transparency .liquid-specular-rim::before {
    of across the hinge. Matches the shadcn Dialog and AlertDialog only, so
    drawers and side sheets stay put. Unlayered to outrank their utilities;
    each dialog's own max-width still applies. */
-html[data-posture='book'] :is([role='dialog'], [role='alertdialog'])[class~='left-[50%]'] {
+html[data-posture='book'] :is([role='dialog'], [role='alertdialog'])[class~='left-[50%]']:not([data-fold-spread]) {
   left: calc(var(--fold-left) / 2);
   width: calc(var(--fold-left) - 1.5rem);
 }
@@ -3192,7 +3192,7 @@ html[data-posture='book'] :is([role='dialog'], [role='alertdialog'])[class~='lef
 }
 
 /* The same for bottom sheets and drawers: stay on the first screen half. */
-html[data-posture='book'] [role='dialog'][class~='inset-x-0'][class~='bottom-0'] {
+html[data-posture='book'] [role='dialog'][class~='inset-x-0'][class~='bottom-0']:not([data-fold-spread]) {
   right: auto;
   width: var(--fold-left);
 }
@@ -3201,6 +3201,70 @@ html[data-posture='book'] [role='dialog'][class~='inset-x-0'][class~='bottom-0']
 .app-shell-native .touch-target {
   min-height: 3rem;
   min-width: 3rem;
+}
+
+/* With a mouse, rows that scroll sideways need a bar to show there is more.
+   Touch screens keep them clean. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  html.platform-android .overflow-x-auto {
+    scrollbar-width: thin !important;
+  }
+}
+
+/* Beyond phone width, buttons and fields stop at a comfortable width instead of
+   stretching across the screen. */
+@media (min-width: 600px) {
+  .fit-controls :is(button.w-full, a.flex, select, input.w-full) {
+    max-width: 24rem;
+  }
+}
+
+/* With a mouse, what can be clicked shows the hand, as elsewhere on Android.
+   In the base layer, so grab and resize pointers still win. */
+@layer base {
+  html.platform-android :where(button:not(:disabled), [role='button'], [role='tab'], [role='menuitem'], [role='switch'], [role='checkbox'], [role='radio'], summary, select) {
+    cursor: pointer;
+  }
+}
+
+/* Android picture-in-picture: the small window shows only the playing video.
+   Its ancestors must not transform or clip it, or "fixed" would mean them. */
+html.pip-video *:has(video[data-pip]) {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  perspective: none !important;
+  contain: none !important;
+  will-change: auto !important;
+}
+
+html.pip-video video[data-pip] {
+  position: fixed !important;
+  inset: 0;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 2147483647;
+  background: #000;
+  object-fit: contain;
+}
+
+/* The body map has no browser outline: show where the keyboard is. */
+path[role='button']:focus-visible {
+  stroke: hsl(var(--foreground)) !important;
+  stroke-width: 2.5px !important;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Pages with running text keep to Android's 45-75 characters a line. Centred
+   text stays centred. */
+.readable :is(p, li) {
+  max-width: 50ch;
+}
+
+.readable :is(.text-center p, p.text-center) {
+  margin-inline: auto;
 }
 
 /* Android asks for 48dp tap targets; iOS and the web keep their 44px sizes.
@@ -3235,14 +3299,17 @@ html.platform-android :is([role='switch'], [role='checkbox'], [role='radio']) {
   position: relative;
 }
 
-html.platform-android :is([role='switch'], [role='checkbox'], [role='radio'])::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 3rem;
-  height: 3rem;
-  translate: -50% -50%;
+/* Invisible extra reach is for fingers: with a mouse, the target is what you see. */
+@media (pointer: coarse) {
+  html.platform-android :is([role='switch'], [role='checkbox'], [role='radio'])::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3rem;
+    height: 3rem;
+    translate: -50% -50%;
+  }
 }
 
 /* The theme buttons pin their own size, so they need the width and height too. */
@@ -3261,10 +3328,12 @@ html.folding .brand-ticker__track {
   position: relative;
 }
 
-.app-shell-native .header-theme-button::after {
-  content: '';
-  position: absolute;
-  inset: -10px 0;
+@media (pointer: coarse) {
+  .app-shell-native .header-theme-button::after {
+    content: '';
+    position: absolute;
+    inset: -10px 0;
+  }
 }
 
 /* =====================================================

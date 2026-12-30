@@ -10,6 +10,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { useSpaceKey } from '@/hooks/useSpaceKey';
 import { useExercise3DBodyPref } from '../bodyPrefs';
 import { localizeMistake, localizeMuscle } from '../localize3D';
 import type { MotionExercise, MotionMistake } from '../motionCatalog';
@@ -302,6 +303,7 @@ export function Exercise3DViewer({
     setIsPlaying(next);
     syncEffectivePlayback();
   };
+  useSpaceKey(handleTogglePlay);
 
   const handleSpeedToggle = () => {
     const next: 0.5 | 1 = speed === 1 ? 0.5 : 1;

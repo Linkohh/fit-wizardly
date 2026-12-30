@@ -10,6 +10,9 @@ import { Header } from "@/components/Header";
 import { AdaptiveNavigationShell } from '@/components/foldable/AdaptiveNavigationShell';
 import { EdgeSwipeBack } from "@/components/navigation/EdgeSwipeBack";
 import { useAndroidBackButton } from "@/hooks/useAndroidBackButton";
+import { useAppLinks } from "@/hooks/useAppLinks";
+import { useResumeScreen } from "@/hooks/useResumeScreen";
+import { isSecondWindow } from "@/lib/desktop";
 import { useStatusBarTheme } from "@/hooks/useStatusBarTheme";
 import { useReminderSync } from "@/hooks/useReminderSync";
 import { useThemeStore } from "@/stores/themeStore";
@@ -20,6 +23,9 @@ import { OnboardingGuard } from "./components/OnboardingGuard";
 import { useAuthStore } from "./stores/authStore";
 import { useTrainerStore } from "./stores/trainerStore";
 import { CommandPalette } from "@/components/CommandPalette";
+import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
+import { OpenedBackup } from "@/components/OpenedBackup";
+import { PictureInPicture } from "@/components/PictureInPicture";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { useGlobalClickFeedback } from "@/hooks/useGlobalClickFeedback";
 import { Footer } from "@/components/Footer";
@@ -345,6 +351,9 @@ const App = () => {
   useGlobalClickFeedback();
   useScrollActivity();
   useAndroidBackButton();
+  useResumeScreen();
+  // After it, so a tapped link wins over the screen left open.
+  useAppLinks();
   useStatusBarTheme();
   useReminderSync();
   const nativeApp = isNativeApp();
@@ -394,8 +403,13 @@ const App = () => {
     if (!isSupabaseConfigured()) {
       return;
     }
-    void import('@/lib/sync/collections')
-      .then(({ startSyncCollections }) => startSyncCollections())
+    // The second Android window leaves tracking and sync to the first, which sees its changes.
+    void isSecondWindow()
+      .then(async (second) => {
+        if (second) return;
+        const { startSyncCollections } = await import('@/lib/sync/collections');
+        await startSyncCollections();
+      })
       .catch((error) => console.error('[FitWizard] Could not start change tracking.', error));
   }, []);
 
@@ -410,8 +424,10 @@ const App = () => {
     }
     let cancelled = false;
     let stopSync: (() => void) | null = null;
-    void import('@/lib/sync/triggers')
-      .then(({ startSync }) => {
+    void isSecondWindow()
+      .then(async (second) => {
+        if (second) return;
+        const { startSync } = await import('@/lib/sync/triggers');
         if (!cancelled) stopSync = startSync(signedInUserId);
       })
       .catch((error) => console.error('[FitWizard] Could not start sync.', error));
@@ -434,6 +450,9 @@ const App = () => {
               <OfflineBanner />
               <AuthModal />
               <CommandPalette />
+              <KeyboardShortcuts />
+              <OpenedBackup />
+              <PictureInPicture />
               <div
                 data-testid="app-shell"
                 className={cn(

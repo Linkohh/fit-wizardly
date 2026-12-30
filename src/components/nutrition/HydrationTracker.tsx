@@ -27,7 +27,8 @@ export function HydrationTracker() {
 
     const handleUpdate = (amount: number) => {
         setIsAdding(true);
-        updateHydration(Math.max(0, currentAmount + amount));
+        // The store adds the change to the total and stops at zero.
+        updateHydration(amount);
         setTimeout(() => setIsAdding(false), 300);
     };
 

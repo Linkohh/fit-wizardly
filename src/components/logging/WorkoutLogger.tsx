@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { usePlanStore } from '@/stores/planStore';
 import { TabletopSplitView } from '@/components/foldable/TabletopSplitView';
+import { isWeightOptional } from '@/lib/equipmentRules';
 import { SetLogger } from './SetLogger';
 import { WorkoutSummary } from './WorkoutSummary';
 import { RestTimer } from './RestTimer';
@@ -51,6 +52,7 @@ import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { useWorkoutTimer } from '@/hooks/useWorkoutTimer';
 import { NotificationType, useHaptics } from '@/hooks/useHaptics';
 import { useReadinessStore } from '@/stores/readinessStore';
+import { clearWorkoutPlace, readWorkoutPlace, saveWorkoutPlace } from '@/lib/workoutPlace';
 import { ReadinessCheck } from './ReadinessCheck';
 import type { ReadinessEntry } from '@/types/readiness';
 
@@ -89,6 +91,23 @@ export function WorkoutLogger() {
 
     const plan = planId ? getPlanById(planId) : null;
     const dayIndexNum = parseInt(dayIndex ?? '0', 10);
+
+    // Android may close the app mid-workout; come back to the same exercise and notes.
+    const workoutId = activeWorkout
+        ? `${activeWorkout.planId}:${activeWorkout.dayIndex}:${new Date(activeWorkout.startedAt).getTime()}`
+        : null;
+    const [placeFor, setPlaceFor] = useState<string | null>(null);
+    if (workoutId && placeFor !== workoutId) {
+        const place = readWorkoutPlace(workoutId);
+        setPlaceFor(workoutId);
+        setCurrentExerciseIndex(place && place.exercise < activeWorkout!.exercises.length ? place.exercise : 0);
+        setNotes(place?.notes ?? '');
+    }
+    useEffect(() => {
+        if (workoutId && placeFor === workoutId) {
+            saveWorkoutPlace(workoutId, { exercise: currentExerciseIndex, notes });
+        }
+    }, [workoutId, placeFor, currentExerciseIndex, notes]);
 
     // Use the extracted timer hook
     const { formattedTime } = useWorkoutTimer({
@@ -188,7 +207,10 @@ export function WorkoutLogger() {
                             <Button
                                 variant="outline"
                                 className="flex-1 min-h-[44px]"
-                                onClick={() => cancelWorkout()}
+                                onClick={() => {
+                                    cancelWorkout();
+                                    clearWorkoutPlace();
+                                }}
                             >
                                 {t('workoutResume.discard', 'Discard it and start this workout')}
                             </Button>
@@ -315,6 +337,7 @@ export function WorkoutLogger() {
         }
         haptics.notification(NotificationType.Success); // Success type
         const log = completeWorkout(difficulty, notes);
+        clearWorkoutPlace();
         setCompletedLog(log);
         setShowSummary(true);
         setShowDifficultyDialog(false);
@@ -322,6 +345,7 @@ export function WorkoutLogger() {
 
     const handleCancel = () => {
         cancelWorkout();
+        clearWorkoutPlace();
         navigate('/plan');
     };
 
@@ -531,6 +555,7 @@ export function WorkoutLogger() {
                             loggedSet={set}
                             lastPerformance={lastPerformance?.sets[idx]}
                             defaultWeightUnit={preferredWeightUnit}
+                            weightOptional={isWeightOptional(prescription.exercise.equipment)}
                             onComplete={handleSetComplete}
                             isActive={
                                 !set.completed && currentExercise.sets.slice(0, idx).every((s) => s.completed)

@@ -1,5 +1,7 @@
 {
   "foldable": {
+    "resize": "Redimensionar painéis",
+    "instructions_pane": "Instruções",
     "view_pane": "Detalhes do exercício",
     "controls_pane": "Controles do treino"
   },
@@ -237,6 +239,7 @@
         "tagline": "Planos de treino baseados em ciência, feitos para você."
     },
     "nav": {
+        "new_window": "Nova janela",
         "app_sections": "Seções do app",
         "home": "Início",
         "wizard": "Assistente",
@@ -871,6 +874,7 @@
     },
     "exercises": {
         "library": {
+            "view": {"label": "Visualização", "grid": "Ver em grade", "list": "Ver em lista"},
             "favorites_strip": {
                 "title": "Seus favoritos"
             },
@@ -1001,6 +1005,8 @@
         "tooltip_status": "Estado:"
     },
     "notifications": {
+        "channel_rest": "Cronômetro de descanso",
+        "channel_reminders": "Lembretes de treino",
         "rest_end_body": "Descanso terminado. Hora da próxima série.",
         "reminder_body": "Hora de treinar. Seu treino está pronto.",
         "reminders_title": "Lembretes de treino",
@@ -1374,5 +1380,39 @@
         "exercises_title": "Exercícios",
         "search": "Buscar exercícios",
         "no_results": "Nenhum exercício corresponde."
+    },
+    "shortcuts": {
+        "title": "Atalhos de teclado",
+        "commands": "Pesquisa e comandos",
+        "search": "Pesquisar nesta tela",
+        "play": "Reproduzir ou pausar uma demonstração",
+        "escape": "Fechar ou limpar a pesquisa",
+        "show": "Mostrar esta lista"
+    },
+    "menu": {
+        "move_up": "Mover para cima",
+        "move_down": "Mover para baixo",
+        "reorder": "Reordenar {{name}}",
+        "open": "Abrir",
+        "copy_name": "Copiar nome",
+        "copy_workout": "Copiar treino",
+        "copy_summary": "Copiar resumo",
+        "repeat": "Fazer este treino novamente",
+        "copied": "Copiado",
+        "copy_failed": "Não foi possível copiar.",
+        "summary": "{{day}}, {{date}}: {{minutes}} min, {{volume}} lb, exercícios: {{exercises}}"
+    },
+    "openedBackup": {
+        "title_many": "Restaurar {{count}} backups?",
+        "title": "Restaurar este backup?",
+        "body": "O conteúdo do arquivo é adicionado a este dispositivo. O que já está aqui é mantido.",
+        "body_many": "O conteúdo dos arquivos é adicionado a este dispositivo. O que já está aqui é mantido.",
+        "restore": "Restaurar",
+        "cancel": "Cancelar"
+    },
+    "pip": {
+        "skip": "Pular descanso",
+        "add30": "Adicionar 30 segundos",
+        "rest_over": "Descanso encerrado"
     }
 }

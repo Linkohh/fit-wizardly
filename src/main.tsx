@@ -11,6 +11,7 @@ import { followReduceTransparency } from "./lib/reduceTransparency";
 import { startInstallPromptCapture } from "./lib/install-prompt-capture";
 import { initMonitoring } from "./lib/monitoring";
 import { markPlatform } from "./lib/platform";
+import { initWindowSync } from "./lib/initWindowSync";
 
 // Catch the browser's install offer before React mounts; it fires once per load.
 startInstallPromptCapture();
@@ -69,6 +70,7 @@ if (import.meta.env.PROD) {
 
 applyInitialTheme();
 markPlatform();
+initWindowSync();
 
 // Crash reporting: no-op without VITE_SENTRY_DSN and consent; the SDK loads lazily.
 initMonitoring();

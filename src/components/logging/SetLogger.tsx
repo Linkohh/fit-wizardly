@@ -20,6 +20,8 @@ interface SetLoggerProps {
     loggedSet?: SetLog;
     lastPerformance?: SetLog;
     defaultWeightUnit?: WeightUnit;
+    /** A bodyweight move: the set counts with no added weight. */
+    weightOptional?: boolean;
     onComplete: (setLog: SetLog) => void;
     isActive?: boolean;
 }
@@ -32,6 +34,7 @@ export function SetLogger({
     loggedSet,
     lastPerformance,
     defaultWeightUnit = 'lbs',
+    weightOptional = false,
     onComplete,
     isActive = false,
 }: SetLoggerProps) {
@@ -371,7 +374,7 @@ export function SetLogger({
                 <Button
                     onClick={handleComplete}
                     className="w-full gradient-primary text-white font-semibold"
-                    disabled={weight === 0 || reps === 0}
+                    disabled={(weight === 0 && !weightOptional) || reps === 0}
                 >
                     <Check className="h-4 w-4 mr-2" />
                     Complete Set

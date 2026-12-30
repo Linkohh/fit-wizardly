@@ -1,5 +1,5 @@
 import { MemoryRouter } from 'react-router-dom';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommandPalette } from './CommandPalette';
 
@@ -54,6 +54,22 @@ describe('CommandPalette commands (DEBT-050)', () => {
     mocks.navigate.mockReset();
     mocks.setShowAuthModal.mockReset();
     mocks.user = null;
+  });
+
+  it('opens when asked by the / key and offers the shortcut list', () => {
+    const shown = vi.fn();
+    window.addEventListener('fitwizard:open-shortcuts', shown);
+    render(
+      <MemoryRouter>
+        <CommandPalette />
+      </MemoryRouter>,
+    );
+
+    act(() => void window.dispatchEvent(new Event('fitwizard:open-commands')));
+    fireEvent.click(screen.getByText('shortcuts.title'));
+
+    window.removeEventListener('fitwizard:open-shortcuts', shown);
+    expect(shown).toHaveBeenCalledTimes(1);
   });
 
   afterEach(() => {

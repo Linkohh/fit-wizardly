@@ -197,6 +197,9 @@ describe('clearLocalUserData', () => {
     expect(window.localStorage.getItem('fitwizard-wizard')).toContain('"isTrainer":true');
     expect(window.localStorage.getItem('fitwizard-onboarding')).toContain('🦾');
 
+    window.localStorage.setItem('fitwizard-workout-place', '{"id":"p:0:1","exercise":1,"notes":"left knee"}');
+    window.localStorage.setItem('fitwizard-last-screen', '{"path":"/history","at":1}');
+
     const { clearLocalUserData, USER_DATA_STORE_NAMES } = await import('@/lib/storage/clearLocalUserData');
     await clearLocalUserData();
 
@@ -205,6 +208,8 @@ describe('clearLocalUserData', () => {
     }
     expect(await savedValue('fitwizard-sync-outbox')).toBeNull();
     expect(await savedValue('fitwizard-sync-cursor')).toBeNull();
+    expect(window.localStorage.getItem('fitwizard-workout-place')).toBeNull();
+    expect(window.localStorage.getItem('fitwizard-last-screen')).toBeNull();
     expect(usePreferencesStore.getState().favorites).toEqual([]);
     expect(window.localStorage.getItem('fitwizard-preferences')).toBeNull();
     expect(stores.readiness.getState().logs).toEqual([]);

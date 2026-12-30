@@ -26,8 +26,9 @@ interface Exercise3DSheetProps {
   onClose: () => void;
 }
 
+// Half open like a laptop: the window fills the screen and the player stops at the fold.
 const surfaceClassName =
-  'border-border bg-background text-foreground';
+  'border-border bg-background text-foreground tabletop:!h-dvh tabletop:!max-h-dvh tabletop:!w-screen tabletop:!max-w-none tabletop:!top-0 tabletop:!left-0 tabletop:!translate-x-0 tabletop:!translate-y-0 tabletop:!pt-[env(safe-area-inset-top,0px)]';
 
 function SheetBody({ target, title }: { target: Exercise3DTarget; title: string }) {
   const { t } = useTranslation();
@@ -53,7 +54,7 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
                 motion={available.motion}
                 baseUrl={available.baseUrl}
                 exerciseName={title}
-                heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)]"
+                heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)] tabletop:!h-[calc(var(--fold-top,50dvh)-4.5rem)] tabletop:!min-h-0"
                 initialMistakeId={target.mistakeId}
                 onUnavailable={() => setFailed(true)}
               />

@@ -94,7 +94,7 @@ export default function Analytics() {
                 <h1 className="font-display text-3xl font-bold gradient-text">
                     {t('analytics.header.title', 'Analytics Command Center')}
                 </h1>
-                <p className="max-w-2xl text-muted-foreground">
+                <p className="max-w-[50ch] text-muted-foreground">
                     {t('analytics.header.subtitle', 'Training signals for what changed, what matters, and your next best training move.')}
                 </p>
             </motion.div>

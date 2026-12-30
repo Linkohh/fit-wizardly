@@ -6,7 +6,7 @@ type AppStorageModule = typeof import('./appStorage');
 
 async function loadAppStorage({ native }: { native: boolean }): Promise<AppStorageModule> {
   vi.resetModules();
-  vi.doMock('@/lib/platform', () => ({ isNativeApp: () => native }));
+  vi.doMock('@/lib/platform', () => ({ isNativeApp: () => native, getNativePlatform: () => (native ? 'ios' : 'web') }));
   return import('./appStorage');
 }
 
@@ -140,6 +140,68 @@ describe('appStorage on native (Capacitor Filesystem)', () => {
     await expect(appStorage.setItem('fitwizard-plans', 'x')).resolves.toBeUndefined();
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+
+  // The native plugin runs calls side by side: two writes to one file can leave
+  // it half one and half the other, which then cannot be read back.
+  const slowly = (path: string, data: string) =>
+    new Promise<{ uri: string }>((resolve) =>
+      setTimeout(() => {
+        files.set(path, data);
+        resolve({ uri: path });
+      }, 20),
+    );
+
+  it('saves to one file in order, so a slower earlier save cannot win', async () => {
+    writeFile.mockImplementationOnce(({ path, data }) => slowly(path, data));
+    const { appStorage } = await loadAppStorage({ native: true });
+
+    await Promise.all([appStorage.setItem('fitwizard-plans', 'older'), appStorage.setItem('fitwizard-plans', 'newer')]);
+
+    expect(files.get('stores/fitwizard-plans.json')).toBe('newer');
+  });
+
+  it('erases after a save that is still running, so the data stays erased', async () => {
+    writeFile.mockImplementationOnce(({ path, data }) => slowly(path, data));
+    const { appStorage } = await loadAppStorage({ native: true });
+
+    await Promise.all([appStorage.setItem('fitwizard-plans', 'x'), appStorage.removeItem('fitwizard-plans')]);
+
+    expect(files.has('stores/fitwizard-plans.json')).toBe(false);
+  });
+
+  it('reads only after the save before it has finished', async () => {
+    writeFile.mockImplementationOnce(({ path, data }) => slowly(path, data));
+    const { appStorage } = await loadAppStorage({ native: true });
+
+    const [, read] = await Promise.all([
+      appStorage.setItem('fitwizard-plans', 'saved'),
+      appStorage.getItem('fitwizard-plans'),
+    ]);
+
+    expect(read).toBe('saved');
+  });
+
+  it('carries on saving after a save fails', async () => {
+    writeFile.mockRejectedValueOnce(new Error('disk full'));
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { appStorage } = await loadAppStorage({ native: true });
+
+    await Promise.all([appStorage.setItem('fitwizard-plans', 'lost'), appStorage.setItem('fitwizard-plans', 'kept')]);
+
+    expect(files.get('stores/fitwizard-plans.json')).toBe('kept');
+    consoleError.mockRestore();
+  });
+
+  it('queues through a Web Lock, which the app’s two windows share', async () => {
+    const request = vi.fn((_name: string, work: () => Promise<unknown>) => work());
+    vi.stubGlobal('navigator', { locks: { request } });
+    const { appStorage } = await loadAppStorage({ native: true });
+
+    await appStorage.setItem('fitwizard-plans', 'x');
+
+    expect(request).toHaveBeenCalledWith('fitwizard-file:stores/fitwizard-plans.json', expect.any(Function));
+    vi.unstubAllGlobals();
   });
 });
 

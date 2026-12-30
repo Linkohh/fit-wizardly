@@ -117,9 +117,11 @@ vi.mock('@/stores/customExerciseStore', () => ({
 vi.mock('../ExerciseLibraryCard', () => ({
   ExerciseLibraryCard: ({
     exercise,
+    layout,
   }: {
     exercise: ExerciseLibraryRecord;
-  }) => <div>{exercise.name}</div>,
+    layout?: string;
+  }) => <div data-layout={layout}>{exercise.name}</div>,
 }));
 
 vi.mock('../ExerciseLibraryDetailModal', () => ({
@@ -232,6 +234,21 @@ describe('ExerciseLibraryPage', () => {
 
     expect(screen.getByRole('combobox', { name: /filter by category/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Fewer filters' })).toBeInTheDocument();
+  });
+
+  it('switches between a grid and a compact list, and remembers the choice', () => {
+    localStorage.removeItem('fitwizard-exercise-view');
+    const first = render(<ExerciseLibraryPage />);
+    expect(screen.getByRole('button', { name: 'Grid view' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Bench Press')).toHaveAttribute('data-layout', 'grid');
+
+    fireEvent.click(screen.getByRole('button', { name: 'List view' }));
+    expect(screen.getByText('Bench Press')).toHaveAttribute('data-layout', 'list');
+
+    first.unmount();
+    render(<ExerciseLibraryPage />);
+    expect(screen.getByRole('button', { name: 'List view' })).toHaveAttribute('aria-pressed', 'true');
+    localStorage.removeItem('fitwizard-exercise-view');
   });
 
   it('starts with a short first page and adds more on request', () => {

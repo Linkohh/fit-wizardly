@@ -23,8 +23,19 @@ const USER_DATA_STORES = [
 
 export const USER_DATA_STORE_NAMES: readonly string[] = USER_DATA_STORES.map((store) => store.name);
 
+/** The store saved under `name`, loaded on demand. Theme and coach data are settings, not erased, but still reloaded. */
+export async function loadPersistedStore(name: string): Promise<unknown> {
+  if (name === 'fitwizard-theme') return (await import('@/stores/themeStore')).useThemeStore;
+  if (name === 'fitwizard-trainer') return (await import('@/stores/trainerStore')).useTrainerStore;
+  const entry = USER_DATA_STORES.find((store) => store.name === name);
+  return entry ? entry.load() : null;
+}
+
 /** Sync bookkeeping saved on the device: unsent changes, pull positions (Day 4) and which accounts this device has uploaded to (Day 6). */
 const SYNC_STORAGE_KEYS = ['fitwizard-sync-outbox', 'fitwizard-sync-cursor', 'fitwizard-sync-first-upload'] as const;
+
+/** Where the user was: the last screen, and the exercise and notes of a workout in progress. */
+const PLACE_KEYS = ['fitwizard-last-screen', 'fitwizard-workout-place'] as const;
 
 interface ResettableStore {
   getInitialState: () => object;
@@ -60,7 +71,7 @@ export async function clearLocalUserData(): Promise<void> {
     }
   }
 
-  for (const key of SYNC_STORAGE_KEYS) {
+  for (const key of [...SYNC_STORAGE_KEYS, ...PLACE_KEYS]) {
     await migratingAppStorage.removeItem(key);
   }
   // Forget unsent changes held in memory too, not just the saved copy.

@@ -68,7 +68,7 @@ describe('Nutrition page empty state', () => {
         fireEvent.click(logMeal);
 
         expect(screen.queryByRole('button', { name: /Add Food/ })).not.toBeInTheDocument();
-        expect(screen.getByRole('textbox')).toBeInTheDocument();
+        expect(screen.getByRole('searchbox')).toBeInTheDocument();
     });
 
     it('hides the empty state once a meal is logged', () => {

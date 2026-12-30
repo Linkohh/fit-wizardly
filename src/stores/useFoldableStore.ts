@@ -17,6 +17,8 @@ export interface FoldRect {
 
 interface FoldableState {
   windowSizeClass: WindowSizeClass;
+  /** At least 480px tall (Material's compact height ends there): not a sideways phone. */
+  isTallWindow: boolean;
   posture: FoldPosture;
   segmentCount: number;
   segments: FoldRect[];
@@ -29,6 +31,7 @@ interface FoldableState {
 
 export const INITIAL_FOLDABLE_STATE: FoldableState = {
   windowSizeClass: 'compact',
+  isTallWindow: false,
   posture: 'flat',
   segmentCount: 1,
   segments: [],

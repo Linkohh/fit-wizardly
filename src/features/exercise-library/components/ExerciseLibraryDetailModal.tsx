@@ -23,6 +23,7 @@ import { ExerciseLibraryMedia } from './ExerciseLibraryMedia';
 
 import { Exercise3DNoticeGate } from '@/features/exercise-3d/components/Exercise3DNoticeGate';
 import { Exercise3DLoadBoundary } from '@/features/exercise-3d/components/Exercise3DLoadBoundary';
+import { TabletopSplitView } from '@/components/foldable/TabletopSplitView';
 
 const LazyExercise3DViewer = lazy(() => import('@/features/exercise-3d/components/Exercise3DViewer'));
 
@@ -36,7 +37,25 @@ interface ExerciseLibraryDetailModalProps {
 
 type DetailSurfaceMode = ViewportTier;
 
-function getDetailHeroClassName(surfaceMode: DetailSurfaceMode) {
+// Half open like a laptop, the player takes the half above the fold, less the
+// rows that share that half with it.
+const TABLETOP_HERO = {
+  alone: 'tabletop:!h-[calc(var(--fold-top,50dvh)-4.5rem)] tabletop:!min-h-0',
+  // With the Overview / 3D switch above.
+  withSwitch: 'tabletop:!h-[calc(var(--fold-top,50dvh)-8rem)] tabletop:!min-h-0',
+  // The 3D player keeps its own buttons under it too.
+  player3d: 'tabletop:!h-[calc(var(--fold-top,50dvh)-11rem)] tabletop:!min-h-0',
+};
+
+// Half open either way, the window takes the whole screen so it can split at the fold.
+const FOLD_WINDOW =
+  'tabletop:!h-dvh tabletop:!max-h-dvh tabletop:!w-screen tabletop:!max-w-none tabletop:!top-0 tabletop:!left-0 tabletop:!translate-x-0 tabletop:!translate-y-0 book:!h-dvh book:!max-h-dvh book:!w-screen book:!max-w-none book:!top-0 book:!left-0 book:!translate-x-0 book:!translate-y-0 tabletop:!pt-[env(safe-area-inset-top,0px)] book:!pt-[env(safe-area-inset-top,0px)]';
+
+function getDetailHeroClassName(surfaceMode: DetailSurfaceMode, rows: keyof typeof TABLETOP_HERO) {
+  return cn(getDetailHeroSize(surfaceMode), TABLETOP_HERO[rows]);
+}
+
+function getDetailHeroSize(surfaceMode: DetailSurfaceMode) {
   if (surfaceMode === 'phone') {
     return 'h-[min(36svh,19rem)] supports-[height:100dvh]:h-[min(36dvh,19rem)]';
   }
@@ -113,6 +132,10 @@ function DetailBody({
         </Button>
       ) : null}
       <ScrollArea className="min-h-0 flex-1">
+        <TabletopSplitView
+          book
+          bottomLabel={t('foldable.instructions_pane', 'Instructions')}
+          top={<>
         {canShow3d ? (
           <div
             className={cn(
@@ -155,7 +178,7 @@ function DetailBody({
         ) : null}
 
         {show3dTab && availability3d.status === 'ready' ? (
-          <Exercise3DNoticeGate className={cn('border-b border-border', getDetailHeroClassName(surfaceMode))}>
+          <Exercise3DNoticeGate className={cn('border-b border-border', getDetailHeroClassName(surfaceMode, 'player3d'))}>
             <Exercise3DLoadBoundary onError={handle3dUnavailable}>
               <Suspense
                 fallback={
@@ -163,7 +186,7 @@ function DetailBody({
                     role="status"
                     className={cn(
                       'flex items-center justify-center border-b border-border bg-background/85 text-xs font-medium text-foreground/80',
-                      getDetailHeroClassName(surfaceMode)
+                      getDetailHeroClassName(surfaceMode, 'player3d')
                     )}
                   >
                     {t('exerciseGuide.loading3d')}
@@ -174,7 +197,7 @@ function DetailBody({
                   motion={availability3d.motion}
                   baseUrl={availability3d.baseUrl}
                   exerciseName={displayContent.name}
-                  heroClassName={getDetailHeroClassName(surfaceMode)}
+                  heroClassName={getDetailHeroClassName(surfaceMode, 'player3d')}
                   initialMuscleIndex={requested3dMuscleIndex}
                   onUnavailable={handle3dUnavailable}
                 />
@@ -198,7 +221,7 @@ function DetailBody({
             name={displayContent.name}
             mediaClassName={cn(
               'relative shrink-0 overflow-hidden border-b border-border',
-              getDetailHeroClassName(surfaceMode)
+              getDetailHeroClassName(surfaceMode, canShow3d ? 'withSwitch' : 'alone')
             )}
           >
             <ExerciseLibraryMedia
@@ -210,6 +233,8 @@ function DetailBody({
             />
           </ExerciseDemonstration>
         )}
+          </>}
+          bottom={
         <div
           className={cn(
             'grid gap-5 p-4 sm:p-6',
@@ -217,7 +242,7 @@ function DetailBody({
           )}
         >
           <div className="min-w-0 space-y-4">
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start justify-between gap-2 book:pr-14">
               <div className="min-w-0">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-violet-700 dark:text-violet-300">
                   {Array.from(
@@ -439,6 +464,8 @@ function DetailBody({
             </section>
           </aside>
         </div>
+          }
+        />
       </ScrollArea>
     </div>
   );
@@ -466,7 +493,8 @@ export function ExerciseLibraryDetailModal({
         <DrawerContent
           onCloseAutoFocus={onCloseAutoFocus}
           data-surface="phone"
-          className="h-[100svh] max-h-[100dvh] overflow-hidden border-border bg-background text-foreground supports-[height:100dvh]:h-[100dvh] pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]"
+          data-fold-spread
+          className={cn('h-[100svh] max-h-[100dvh] overflow-hidden border-border bg-background text-foreground supports-[height:100dvh]:h-[100dvh] pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]', FOLD_WINDOW)}
         >
           <DrawerTitle className="sr-only">{displayContent.name}</DrawerTitle>
           <DrawerDescription className="sr-only">{displayContent.name}</DrawerDescription>
@@ -490,8 +518,9 @@ export function ExerciseLibraryDetailModal({
         <SheetContent
           onCloseAutoFocus={onCloseAutoFocus}
           data-surface="tablet"
+          data-fold-spread
           side="right"
-          className="[&>button]:bg-background/85 [&>button]:rounded-full [&>button]:opacity-100 h-[100svh] max-h-[100dvh] w-full max-w-none overflow-hidden border-border bg-background p-0 text-foreground supports-[height:100dvh]:h-[100dvh] sm:w-[min(92vw,54rem)] sm:max-w-none pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]"
+          className={cn('[&>button]:bg-background/85 [&>button]:rounded-full [&>button]:opacity-100 h-[100svh] max-h-[100dvh] w-full max-w-none overflow-hidden border-border bg-background p-0 text-foreground supports-[height:100dvh]:h-[100dvh] sm:w-[min(92vw,54rem)] sm:max-w-none pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]', FOLD_WINDOW)}
         >
           <SheetTitle className="sr-only">{displayContent.name}</SheetTitle>
           <SheetDescription className="sr-only">{displayContent.name}</SheetDescription>
@@ -514,7 +543,8 @@ export function ExerciseLibraryDetailModal({
       <DialogContent
         onCloseAutoFocus={onCloseAutoFocus}
         data-surface="desktop"
-        className="[&>button]:bg-background/85 [&>button]:rounded-full [&>button]:opacity-100 h-[min(90svh,56rem)] max-w-6xl overflow-hidden border-border bg-background p-0 text-foreground supports-[height:100dvh]:h-[min(90dvh,56rem)]"
+        data-fold-spread
+        className={cn('[&>button]:bg-background/85 [&>button]:rounded-full [&>button]:opacity-100 h-[min(90svh,56rem)] max-w-6xl overflow-hidden border-border bg-background p-0 text-foreground supports-[height:100dvh]:h-[min(90dvh,56rem)]', FOLD_WINDOW)}
       >
         <DialogTitle className="sr-only">{displayContent.name}</DialogTitle>
         <DialogDescription className="sr-only">{displayContent.name}</DialogDescription>

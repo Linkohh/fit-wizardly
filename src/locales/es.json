@@ -1,5 +1,7 @@
 {
   "foldable": {
+    "resize": "Cambiar el tamaño de los paneles",
+    "instructions_pane": "Instrucciones",
     "view_pane": "Detalles del ejercicio",
     "controls_pane": "Controles del entrenamiento"
   },
@@ -237,6 +239,7 @@
         "tagline": "Planes de entrenamiento basados en la ciencia, hechos para ti."
     },
     "nav": {
+        "new_window": "Nueva ventana",
         "app_sections": "Secciones de la app",
         "home": "Inicio",
         "wizard": "Asistente",
@@ -670,6 +673,7 @@
     },
     "exercises": {
         "library": {
+            "view": {"label": "Vista", "grid": "Vista de cuadrícula", "list": "Vista de lista"},
             "favorites_strip": {
                 "title": "Tus favoritos"
             },
@@ -923,6 +927,8 @@
         "exercise_library": "Biblioteca de Ejercicios"
     },
     "notifications": {
+        "channel_rest": "Temporizador de descanso",
+        "channel_reminders": "Recordatorios de entrenamiento",
         "rest_end_body": "Descanso terminado. Es hora de tu siguiente serie.",
         "reminder_body": "Hora de entrenar. Tu entrenamiento está listo.",
         "reminders_title": "Recordatorios de entrenamiento",
@@ -1673,5 +1679,39 @@
         "exercises_title": "Ejercicios",
         "search": "Buscar ejercicios",
         "no_results": "Ningún ejercicio coincide."
+    },
+    "shortcuts": {
+        "title": "Atajos de teclado",
+        "commands": "Buscar y comandos",
+        "search": "Buscar en esta pantalla",
+        "play": "Reproducir o pausar una demostración",
+        "escape": "Cerrar o borrar la búsqueda",
+        "show": "Mostrar esta lista"
+    },
+    "menu": {
+        "move_up": "Subir",
+        "move_down": "Bajar",
+        "reorder": "Reordenar {{name}}",
+        "open": "Abrir",
+        "copy_name": "Copiar nombre",
+        "copy_workout": "Copiar entrenamiento",
+        "copy_summary": "Copiar resumen",
+        "repeat": "Repetir este entrenamiento",
+        "copied": "Copiado",
+        "copy_failed": "No se pudo copiar.",
+        "summary": "{{day}}, {{date}}: {{minutes}} min, {{volume}} lb, ejercicios: {{exercises}}"
+    },
+    "openedBackup": {
+        "title_many": "¿Restaurar {{count}} copias de seguridad?",
+        "title": "¿Restaurar esta copia de seguridad?",
+        "body": "Lo que hay en el archivo se añade a este dispositivo. Lo que ya está aquí se conserva.",
+        "body_many": "Lo que hay en los archivos se añade a este dispositivo. Lo que ya está aquí se conserva.",
+        "restore": "Restaurar",
+        "cancel": "Cancelar"
+    },
+    "pip": {
+        "skip": "Saltar descanso",
+        "add30": "Añadir 30 segundos",
+        "rest_over": "Descanso terminado"
     }
 }

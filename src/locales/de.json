@@ -1,5 +1,7 @@
 {
   "foldable": {
+    "resize": "Größe der Bereiche ändern",
+    "instructions_pane": "Anleitung",
     "view_pane": "Übungsdetails",
     "controls_pane": "Trainingssteuerung"
   },
@@ -237,6 +239,7 @@
         "tagline": "Wissenschaftlich fundierte Trainingspläne, auf dich zugeschnitten."
     },
     "nav": {
+        "new_window": "Neues Fenster",
         "app_sections": "App-Bereiche",
         "home": "Startseite",
         "wizard": "Assistent",
@@ -555,6 +558,7 @@
     },
     "exercises": {
         "library": {
+            "view": {"label": "Ansicht", "grid": "Rasteransicht", "list": "Listenansicht"},
             "favorites_strip": {
                 "title": "Deine Favoriten"
             },
@@ -1001,6 +1005,8 @@
         }
     },
     "notifications": {
+        "channel_rest": "Pausentimer",
+        "channel_reminders": "Trainingserinnerungen",
         "rest_end_body": "Pause vorbei. Zeit für deinen nächsten Satz.",
         "reminder_body": "Zeit zum Trainieren. Dein Workout ist bereit.",
         "reminders_title": "Trainingserinnerungen",
@@ -1374,5 +1380,39 @@
         "exercises_title": "Übungen",
         "search": "Übungen suchen",
         "no_results": "Keine passende Übung."
+    },
+    "shortcuts": {
+        "title": "Tastenkürzel",
+        "commands": "Suche und Befehle",
+        "search": "Diese Seite durchsuchen",
+        "play": "Demonstration abspielen oder anhalten",
+        "escape": "Schließen oder Suche leeren",
+        "show": "Diese Liste anzeigen"
+    },
+    "menu": {
+        "move_up": "Nach oben",
+        "move_down": "Nach unten",
+        "reorder": "{{name}} verschieben",
+        "open": "Öffnen",
+        "copy_name": "Namen kopieren",
+        "copy_workout": "Training kopieren",
+        "copy_summary": "Zusammenfassung kopieren",
+        "repeat": "Dieses Training wiederholen",
+        "copied": "Kopiert",
+        "copy_failed": "Kopieren nicht möglich.",
+        "summary": "{{day}}, {{date}}: {{minutes}} Min., {{volume}} lbs, Übungen: {{exercises}}"
+    },
+    "openedBackup": {
+        "title_many": "{{count}} Sicherungen wiederherstellen?",
+        "title": "Diese Sicherung wiederherstellen?",
+        "body": "Der Inhalt der Datei wird diesem Gerät hinzugefügt. Bereits Vorhandenes bleibt erhalten.",
+        "body_many": "Der Inhalt der Dateien wird diesem Gerät hinzugefügt. Bereits Vorhandenes bleibt erhalten.",
+        "restore": "Wiederherstellen",
+        "cancel": "Abbrechen"
+    },
+    "pip": {
+        "skip": "Pause überspringen",
+        "add30": "30 Sekunden hinzufügen",
+        "rest_over": "Pause vorbei"
     }
 }

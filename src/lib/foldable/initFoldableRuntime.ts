@@ -74,17 +74,27 @@ function syncWebFoldProperties(hinge: FoldRect | null): void {
   root.classList.add(hinge.height > hinge.width ? 'fold-vertical' : 'fold-horizontal');
 }
 
+/** Whether the on-screen keyboard may be up. */
+function isTyping(): boolean {
+  return Boolean(document.activeElement?.matches(
+    'textarea, [contenteditable="true"], input:not([type="button"], [type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="file"])',
+  ));
+}
+
 function startWindowSizeClass(): void {
   const medium = window.matchMedia('(min-width: 600px)');
   const expanded = window.matchMedia('(min-width: 840px)');
+  const tall = window.matchMedia('(min-height: 480px)');
 
   const update = () => {
     const windowSizeClass = windowSizeClassFor(medium.matches, expanded.matches);
     document.documentElement.dataset.windowSize = windowSizeClass;
-    useFoldableStore.setState({ windowSizeClass });
+    // The keyboard shortens the window. That must not move the navigation while typing.
+    const isTallWindow = tall.matches || (isTyping() && useFoldableStore.getState().isTallWindow);
+    useFoldableStore.setState({ windowSizeClass, isTallWindow });
   };
 
-  for (const query of [medium, expanded]) {
+  for (const query of [medium, expanded, tall]) {
     query.addEventListener('change', update);
     teardown.push(() => query.removeEventListener('change', update));
   }

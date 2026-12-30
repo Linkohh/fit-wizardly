@@ -32,6 +32,7 @@ import { createUserDataStorage } from '@/lib/storage/appStorage';
 import { hydrationTracking, waitForHydration } from '@/lib/storage/hydration';
 import { isFeatureEnabled } from '@/lib/featureFlags';
 import { track } from '@/lib/analytics/track';
+import { moveBlock } from '@/lib/workoutOrder';
 import {
   MAX_PERSONAL_RECORDS,
   MAX_WORKOUT_LOGS,
@@ -95,6 +96,8 @@ interface PlanState {
     exerciseIndex: number,
     updates: Partial<Pick<ExercisePrescription, 'sets' | 'reps' | 'rir' | 'restSeconds' | 'notes'>>
   ) => void;
+  /** Reorders a day; see workoutOrder.ts. Ignored while that day is being trained. */
+  moveExerciseBlock: (planId: string, dayIndex: number, from: number, to: number) => void;
   swapExercise: (
     dayIndex: number,
     exerciseIndex: number,
@@ -194,6 +197,24 @@ export const usePlanStore = create<PlanState>()(
           const updatedPlan = { ...state.currentPlan, workoutDays: newWorkoutDays };
 
           return { currentPlan: updatedPlan, planHistory: upsertPlanHistory(state.planHistory, updatedPlan) };
+        });
+      },
+
+      moveExerciseBlock: (planId, dayIndex, from, to) => {
+        const { currentPlan, planHistory, activeWorkout } = get();
+        const plan = get().getPlanById(planId);
+        const day = plan?.workoutDays[dayIndex];
+        // The workout in progress counts exercises by position.
+        if (!plan || !day || (activeWorkout?.planId === planId && activeWorkout.dayIndex === dayIndex)) return;
+        const exercises = moveBlock(day.exercises, from, to);
+        if (exercises === day.exercises) return;
+        const updatedPlan = {
+          ...plan,
+          workoutDays: plan.workoutDays.map((item, index) => (index === dayIndex ? { ...day, exercises } : item)),
+        };
+        set({
+          currentPlan: currentPlan?.id === planId ? updatedPlan : currentPlan,
+          planHistory: upsertPlanHistory(planHistory, updatedPlan),
         });
       },
 

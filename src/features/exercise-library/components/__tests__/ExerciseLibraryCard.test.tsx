@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ExerciseLibraryRecord } from '../../types';
 import { ExerciseLibraryCard } from '../ExerciseLibraryCard';
@@ -64,5 +64,39 @@ describe('ExerciseLibraryCard 3D discovery badge', () => {
       />
     );
     expect(screen.queryByTestId('exercise-card-3d-badge')).toBeNull();
+  });
+});
+
+describe('ExerciseLibraryCard right-click menu', () => {
+  it('opens the exercise, saves it as a favorite or copies its name', () => {
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const onSelect = vi.fn();
+    render(<ExerciseLibraryCard exercise={buildCardExercise()} onSelect={onSelect} index={0} />);
+    const card = screen.getByRole('button', { name: /Bench Press/ });
+    const choose = (name: string) => {
+      fireEvent.contextMenu(card);
+      fireEvent.click(screen.getByRole('menuitem', { name }));
+    };
+
+    choose('Open');
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'wger:73' }), card);
+    choose('Copy name');
+    expect(writeText).toHaveBeenCalledWith('Bench Press');
+    choose('Add to favorites');
+    fireEvent.contextMenu(card);
+    expect(screen.getByRole('menuitem', { name: 'Remove from favorites' })).toBeInTheDocument();
+  });
+});
+
+describe('ExerciseLibraryCard list row', () => {
+  it('keeps opening and favorites, without the tile text', () => {
+    const onSelect = vi.fn();
+    render(<ExerciseLibraryCard exercise={buildCardExercise()} onSelect={onSelect} index={0} layout="list" />);
+
+    expect(screen.queryByText('Open details')).toBeNull();
+    expect(screen.getByRole('button', { name: /favorites$/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Bench Press'));
+    expect(onSelect).toHaveBeenCalled();
   });
 });

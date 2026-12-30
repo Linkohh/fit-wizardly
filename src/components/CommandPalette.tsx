@@ -19,7 +19,8 @@ import {
   LogOut,
   Home,
   Target,
-  Calendar
+  Calendar,
+  Keyboard
 } from 'lucide-react';
 import { usePlanStore } from '@/stores/planStore';
 import { useCircleStore } from '@/stores/circleStore';
@@ -27,6 +28,16 @@ import { useAuthStore } from '@/stores/authStore';
 import { useSafeSignOut } from '@/components/sync/SignOutDialog';
 import { useTranslation } from 'react-i18next';
 import { isFeatureEnabled } from '@/lib/featureFlags';
+import { modifierKeys, OPEN_COMMANDS_EVENT, OPEN_SHORTCUTS_EVENT } from '@/lib/keyboardShortcuts';
+
+/** The Alt+number that jumps to a section (KeyboardShortcuts). */
+function SectionKey({ number }: { number: number }) {
+  return (
+    <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
+      {modifierKeys().alt} {number}
+    </kbd>
+  );
+}
 
 export function CommandPalette() {
   const { t } = useTranslation();
@@ -49,8 +60,13 @@ export function CommandPalette() {
       }
     };
 
+    const show = () => setOpen(true);
     document.addEventListener('keydown', down);
-    return () => document.removeEventListener('keydown', down);
+    window.addEventListener(OPEN_COMMANDS_EVENT, show);
+    return () => {
+      document.removeEventListener('keydown', down);
+      window.removeEventListener(OPEN_COMMANDS_EVENT, show);
+    };
   }, []);
 
   const handleCommand = (callback: () => void) => {
@@ -72,9 +88,7 @@ export function CommandPalette() {
           >
             <Home className="mr-2 h-4 w-4" />
             <span>{t('commands.home')}</span>
-            <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-              <span className="text-xs">⌘</span>H
-            </kbd>
+            <SectionKey number={1} />
           </CommandItem>
 
           <CommandItem
@@ -82,9 +96,7 @@ export function CommandPalette() {
           >
             <Wand2 className="mr-2 h-4 w-4" />
             <span>{t('commands.create_plan')}</span>
-            <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-              <span className="text-xs">⌘</span>N
-            </kbd>
+            <SectionKey number={2} />
           </CommandItem>
 
           {circlesEnabled && (
@@ -93,9 +105,6 @@ export function CommandPalette() {
             >
               <Users className="mr-2 h-4 w-4" />
               <span>{t('commands.circles')}</span>
-              <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-                <span className="text-xs">⌘</span>C
-              </kbd>
             </CommandItem>
           )}
 
@@ -104,9 +113,7 @@ export function CommandPalette() {
           >
             <Dumbbell className="mr-2 h-4 w-4" />
             <span>{t('commands.exercise_library')}</span>
-            <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-              <span className="text-xs">⌘</span>E
-            </kbd>
+            <SectionKey number={4} />
           </CommandItem>
         </CommandGroup>
 
@@ -121,9 +128,7 @@ export function CommandPalette() {
               >
                 <Calendar className="mr-2 h-4 w-4" />
                 <span>{t('commands.view_plan')}</span>
-                <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-                  <span className="text-xs">⌘</span>P
-                </kbd>
+                <SectionKey number={3} />
               </CommandItem>
 
               <CommandItem
@@ -193,6 +198,13 @@ export function CommandPalette() {
 
         {/* Help & Resources */}
         <CommandGroup heading={t('commands.help_heading')}>
+          <CommandItem
+            onSelect={() => handleCommand(() => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT)))}
+          >
+            <Keyboard className="mr-2 h-4 w-4" />
+            <span>{t('shortcuts.title')}</span>
+          </CommandItem>
+
           <CommandItem
             onSelect={() => handleCommand(() => navigate('/guide'))}
           >

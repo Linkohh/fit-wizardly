@@ -1,5 +1,5 @@
 import { usePlanStore } from "@/stores/planStore";
-import { WorkoutHistoryCard } from "@/components/history/WorkoutHistoryCard";
+import { HistoryEntry } from "@/components/history/HistoryEntry";
 import { ArrowLeft, History as HistoryIcon, CalendarRange } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -81,11 +81,7 @@ export default function HistoryPage() {
                     ) : (
                         <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500">
                             {workoutLogs.map((log) => (
-                                <WorkoutHistoryCard
-                                    key={log.id}
-                                    log={log}
-                                    onClick={() => undefined}
-                                />
+                                <HistoryEntry key={log.id} log={log} />
                             ))}
                         </div>
                     )}

@@ -30,6 +30,12 @@ export function useAndroidBackButton(): void {
       .then(({ App }) =>
         App.addListener('backButton', () => {
           if (!window.dispatchEvent(new Event(ANDROID_BACK_EVENT, { cancelable: true }))) return;
+          // Back closes an open menu, as Esc does. Only menus that pop up carry this state.
+          const menu = document.querySelector('[role="menu"][data-state="open"]');
+          if (menu) {
+            menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+            return;
+          }
           const { canGoBack, isHome } = stateRef.current;
           if (canGoBack) {
             navigate(-1);

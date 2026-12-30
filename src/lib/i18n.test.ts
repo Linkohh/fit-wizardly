@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import i18n, {
   AVAILABLE_LANGUAGES,
   LANGUAGE_STORAGE_KEY,
@@ -77,5 +77,31 @@ describe('<html lang> (DEBT-063)', () => {
   it('syncDocumentLanguage writes the given code', () => {
     syncDocumentLanguage('es');
     expect(document.documentElement.lang).toBe('es');
+  });
+});
+
+// Android keeps the app open when the device or per-app language changes.
+describe('a language change while the app is open', () => {
+  const deviceSpeaks = (language: string) => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue(language);
+    window.dispatchEvent(new Event('languagechange'));
+  };
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+    await i18n.changeLanguage('en');
+  });
+
+  it('follows the device when no language was picked', async () => {
+    deviceSpeaks('es-ES');
+    await vi.waitFor(() => expect(i18n.language).toBe('es'));
+  });
+
+  it('keeps the language the user picked', async () => {
+    await changeLanguage('en');
+    deviceSpeaks('es-ES');
+    await Promise.resolve();
+    expect(i18n.language).toBe('en');
   });
 });

@@ -1,11 +1,17 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getNativePlatform } from '@/lib/platform';
 import { INITIAL_FOLDABLE_STATE, useFoldableStore } from '@/stores/useFoldableStore';
 import { useTrainerStore } from '@/stores/trainerStore';
 import { AdaptiveNavigationShell } from '../AdaptiveNavigationShell';
 import { FoldableSplitPane } from '../FoldableSplitPane';
 import { TabletopSplitView } from '../TabletopSplitView';
+
+vi.mock('@/lib/platform', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/platform')>()),
+  getNativePlatform: vi.fn(() => 'web'),
+}));
 
 const root = document.documentElement;
 
@@ -30,7 +36,10 @@ const sidewaysFold = { x: 0, y: 440, width: 800, height: 20 };
 const openUpright = { windowSizeClass: 'expanded' as const, hingeRect: uprightFold };
 
 describe('AdaptiveNavigationShell', () => {
+  const tablet = { windowSizeClass: 'expanded' as const, isTallWindow: true };
+
   afterEach(() => {
+    vi.mocked(getNativePlatform).mockReturnValue('web');
     useTrainerStore.setState({ isTrainerMode: false });
     vi.unstubAllEnvs();
   });
@@ -46,6 +55,25 @@ describe('AdaptiveNavigationShell', () => {
     renderShell();
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(root.style.getPropertyValue('--app-shell-nav-leading')).toBe('');
+  });
+
+  it('shows the rail on a large Android screen with no fold', () => {
+    vi.mocked(getNativePlatform).mockReturnValue('android');
+    setFold(tablet);
+    renderShell();
+    expect(screen.getByRole('navigation')).toHaveAttribute('data-nav-rail', 'leading');
+  });
+
+  it.each([
+    ['a sideways Android phone', 'android', { ...tablet, isTallWindow: false }],
+    ['a portrait Android tablet under 840px', 'android', { ...tablet, windowSizeClass: 'medium' as const }],
+    ['an iPad', 'ios', tablet],
+    ['a desktop browser', 'web', tablet],
+  ] as const)('leaves the header menu on %s', (_, platform, state) => {
+    vi.mocked(getNativePlatform).mockReturnValue(platform);
+    setFold(state);
+    renderShell();
+    expect(screen.queryByRole('navigation')).toBeNull();
   });
 
   it('shows a labelled rail on an open upright fold, and keeps it as the device bends', () => {
@@ -134,6 +162,79 @@ describe('FoldableSplitPane', () => {
     setFold({ isNativeCapacitor: true, windowSizeClass: 'medium' });
     view();
     expect(container().style.gridTemplateColumns).toContain('1fr');
+  });
+});
+
+describe('book pages', () => {
+  const bookFold = { posture: 'book' as const, segmentCount: 2, hingeRect: { x: 440, y: 0, width: 20, height: 800 } };
+
+  it('splits a reading page only when half open like a book', () => {
+    setFold({ isNativeCapacitor: true, windowSizeClass: 'expanded' });
+    render(<FoldableSplitPane bookOnly primary={<p>one</p>} secondary={<p>two</p>} />);
+    const container = screen.getByText('one').parentElement!.parentElement!;
+    expect(container.style.display).toBe('');
+
+    setFold(bookFold);
+    expect(container.style.display).toBe('grid');
+  });
+
+  it('puts the player on one page and the instructions on the other, each scrolling', () => {
+    render(<TabletopSplitView book top={<p>player</p>} bottom={<input aria-label="steps" />} />);
+    const input = screen.getByRole('textbox');
+    const container = input.parentElement!.parentElement!;
+    stubRect(container, { left: 0, top: 40, width: 880 });
+
+    setFold(bookFold);
+    expect(container.style.display).toBe('grid');
+    expect(container.style.getPropertyValue('--pane-split-start')).toBe('440px');
+    expect(container.style.getPropertyValue('--pane-hinge-size')).toBe('20px');
+    expect(screen.getAllByRole('region')).toHaveLength(2);
+    expect(input.parentElement!.style.overflowY).toBe('auto');
+
+    setFold({ posture: 'flat', hingeRect: null });
+    expect(container.style.display).toBe('');
+    expect(screen.getByRole('textbox')).toBe(input);
+  });
+});
+
+describe('resizable panes', () => {
+  const large = { isNativeCapacitor: true, windowSizeClass: 'expanded' as const };
+  const view = () =>
+    render(<FoldableSplitPane resizable="plan" primary={<p>one</p>} secondary={<p>two</p>} />);
+  const container = () => screen.getByText('one').parentElement!.parentElement!;
+
+  afterEach(() => localStorage.clear());
+
+  it('can be resized with the keyboard, within limits, and stays that way', () => {
+    setFold(large);
+    const first = view();
+    const handle = screen.getByRole('separator', { name: 'Resize panels' });
+    expect(handle).toHaveAttribute('aria-valuenow', '50');
+
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(handle).toHaveAttribute('aria-valuenow', '55');
+    expect(container().style.gridTemplateColumns).toBe('minmax(0, 55fr) minmax(0, 45fr)');
+    for (let i = 0; i < 10; i++) fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(handle).toHaveAttribute('aria-valuenow', '70');
+
+    first.unmount();
+    view();
+    expect(screen.getByRole('separator')).toHaveAttribute('aria-valuenow', '70');
+  });
+
+  it('keeps the panes mounted when the handle goes away', () => {
+    setFold(large);
+    view();
+    const one = screen.getByText('one');
+    setFold({ posture: 'book', segmentCount: 2, hingeRect: { x: 440, y: 0, width: 20, height: 800 } });
+    expect(screen.queryByRole('separator')).toBeNull();
+    expect(screen.getByText('one')).toBe(one);
+  });
+
+  it('has no handle on ordinary web or a single column', () => {
+    setFold({ windowSizeClass: 'expanded' });
+    view();
+    expect(screen.queryByRole('separator')).toBeNull();
   });
 });
 

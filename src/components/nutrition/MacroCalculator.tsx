@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useDesktopAutoFocus } from '@/hooks/useDesktopAutoFocus';
 import { MoveRight, Calculator, Scale, Ruler, Activity, Target } from "lucide-react";
 import { UserNutritionProfile, MacroTargets } from "@/types/nutrition";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,7 @@ export function MacroCalculator({ onSave, initialProfile }: MacroCalculatorProps
     });
 
     const [result, setResult] = useState<MacroTargets | null>(null);
+    const firstFieldRef = useDesktopAutoFocus<HTMLInputElement>();
 
     const calculateMacros = useCallback(() => {
         // Mifflin-St Jeor Equation (uses kg and cm internally)
@@ -159,7 +161,7 @@ export function MacroCalculator({ onSave, initialProfile }: MacroCalculatorProps
     ];
 
     return (
-        <div className="glass-card p-6 md:p-8 rounded-3xl space-y-8 relative overflow-hidden group">
+        <div className="fit-controls glass-card p-6 md:p-8 rounded-3xl space-y-8 relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                 <Calculator className="w-32 h-32 text-primary" />
             </div>
@@ -184,6 +186,7 @@ export function MacroCalculator({ onSave, initialProfile }: MacroCalculatorProps
                             </label>
                             <div className="flex gap-2">
                                 <input
+                                    ref={firstFieldRef}
                                     type="number"
                                     value={displayWeight}
                                     onChange={(e) => handleWeightChange(Number(e.target.value))}

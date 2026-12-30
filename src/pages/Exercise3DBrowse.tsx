@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDesktopAutoFocus } from '@/hooks/useDesktopAutoFocus';
 import { Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
@@ -25,6 +26,7 @@ export default function Exercise3DBrowsePage() {
   const [muscle, setMuscle] = useState('');
   const [selected, setSelected] = useState<MotionExercise | null>(null);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const searchRef = useDesktopAutoFocus<HTMLInputElement>();
   const favorites = usePreferencesStore((state) => state.favorites);
 
   if (!isExercise3DEnabled()) return <Navigate to="/exercises" replace />;
@@ -52,6 +54,7 @@ export default function Exercise3DBrowsePage() {
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Input
+          ref={searchRef}
           type="search"
           aria-label={t('browse3d.search')}
           placeholder={t('browse3d.search')}

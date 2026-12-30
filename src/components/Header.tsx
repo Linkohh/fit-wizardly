@@ -6,7 +6,7 @@ import type {
   TouchEvent as ReactTouchEvent,
 } from 'react';
 import { motion } from 'framer-motion';
-import { Download, Smartphone, Users } from 'lucide-react';
+import { Download, Smartphone, Users, AppWindow } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -37,6 +37,7 @@ import { useMotionTiltStatus } from '@/hooks/use-motion-tilt-status';
 import { useScrolledPastTop } from '@/hooks/use-scrolled-past-top';
 import { cn, debounce } from '@/lib/utils';
 import { useInstallCoachStore } from '@/stores/installCoachStore';
+import { canOpenWindows, openNewWindow } from '@/lib/desktop';
 import {
   buildDrawerProfileViewModel,
   buildMobileNavItems,
@@ -712,6 +713,9 @@ export function Header() {
                       {t('profile.title', 'Settings & Profile')}
                     </Link>
                   </DropdownMenuItem>
+                  {canOpenWindows() && (
+                    <DropdownMenuItem onSelect={openNewWindow}>{t('nav.new_window')}</DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -953,6 +957,21 @@ export function Header() {
                       {t('profile.title', 'Settings & Profile')}
                     </Link>
                   </Button>
+
+                  {canOpenWindows() && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="border-primary/25 bg-primary/10 text-foreground hover:bg-primary/15"
+                      onClick={() => {
+                        openNewWindow();
+                        setMobileOpen(false);
+                      }}
+                    >
+                      <AppWindow className="h-4 w-4" />
+                      {t('nav.new_window')}
+                    </Button>
+                  )}
 
                   {/* Native only: the web footer already carries these links. */}
                   {isNativeApp() && <DrawerQuickLinks onNavigate={() => setMobileOpen(false)} />}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDesktopAutoFocus } from '@/hooks/useDesktopAutoFocus';
 import { Box, Heart, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -96,15 +97,18 @@ export function ExerciseLibraryFilters({
   const { t } = useTranslation();
   const [showMore, setShowMore] = useState(filters.category !== 'all');
   const moreOpen = showMore || filters.category !== 'all';
+  const searchRef = useDesktopAutoFocus<HTMLInputElement>();
 
   return (
     <section
       aria-label={t('exercises.library.filters.title')}
       className="space-y-3 rounded-[28px] border border-border/50 bg-muted/50 p-4 backdrop-blur-xl dark:border-white/10 dark:bg-black/20 sm:p-5"
     >
-      <label className="relative block">
+      <label className="relative block max-w-xl">
         <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input
+          ref={searchRef}
+          data-page-search
           value={filters.search}
           onChange={(event) => onChange('search', event.target.value)}
           onKeyDown={(event) => {
