@@ -173,6 +173,26 @@ describe('foldable runtime on the web', () => {
     expect(root.classList.contains('fold-horizontal')).toBe(true);
   });
 
+  it.each([
+    ['flat', () => {}],
+    ['folded', () => fold('folded', bookSegments)],
+  ])('writes nothing when the page resizes and the fold has not changed (%s)', async (_, arrange) => {
+    await initFoldableRuntime();
+    arrange();
+    root.classList.add('dark');
+    const writes = new MutationObserver(() => {});
+    writes.observe(root, { attributes: true });
+    const before = useFoldableStore.getState();
+
+    // Any change of page height reads the fold again.
+    window.dispatchEvent(new Event('resize'));
+
+    expect(writes.takeRecords()).toEqual([]);
+    expect(useFoldableStore.getState()).toBe(before);
+    writes.disconnect();
+    root.classList.remove('dark');
+  });
+
   it('counts trifold segments and measures the first hinge', async () => {
     await initFoldableRuntime();
     fold('continuous', [

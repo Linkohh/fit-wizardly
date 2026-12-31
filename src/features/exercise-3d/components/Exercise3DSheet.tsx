@@ -1,13 +1,15 @@
-import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
+import { useContainerRect } from '@/components/foldable/useContainerRect';
 import { useViewportTier } from '@/hooks/use-mobile';
 import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { getAvailableExercise3D, getBrowsedExercise3D } from '../availability';
 import type { MotionExercise } from '../motionCatalog';
 import type { Exercise3DRef } from '../motionMap';
+import { useFoldableStore } from '@/stores/useFoldableStore';
 import { Exercise3DFavoriteButton } from './Exercise3DFavoriteButton';
 import { Exercise3DLoadBoundary } from './Exercise3DLoadBoundary';
 import { Exercise3DNoticeGate } from './Exercise3DNoticeGate';
@@ -28,11 +30,14 @@ interface Exercise3DSheetProps {
 
 // Half open like a laptop: the window fills the screen and the player stops at the fold.
 const surfaceClassName =
-  'border-border bg-background text-foreground tabletop:!h-dvh tabletop:!max-h-dvh tabletop:!w-screen tabletop:!max-w-none tabletop:!top-0 tabletop:!left-0 tabletop:!translate-x-0 tabletop:!translate-y-0 tabletop:!pt-[env(safe-area-inset-top,0px)]';
+  'border-border bg-background text-foreground tabletop:!h-dvh tabletop:!max-h-dvh tabletop:!w-screen tabletop:!max-w-none tabletop:!top-0 tabletop:!left-0 tabletop:!translate-x-0 tabletop:!translate-y-0 tabletop:!mt-0 tabletop:!pt-[env(safe-area-inset-top,0px)]';
 
 function SheetBody({ target, title }: { target: Exercise3DTarget; title: string }) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
+  // How far down the player starts, which differs between the dialog and the drawer.
+  const hinge = useFoldableStore((state) => state.hingeRect);
+  const [playerRef, player] = useContainerRect(hinge);
   const available = target.motion
     ? getBrowsedExercise3D(target.motion)
     : getAvailableExercise3D(target.exercise);
@@ -50,14 +55,16 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
         <Exercise3DNoticeGate>
           <Exercise3DLoadBoundary onError={() => setFailed(true)}>
             <Suspense fallback={message(t('exerciseGuide.loading3d'))}>
-              <LazyExercise3DViewer
-                motion={available.motion}
-                baseUrl={available.baseUrl}
-                exerciseName={title}
-                heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)] tabletop:!h-[calc(var(--fold-top,50dvh)-4.5rem)] tabletop:!min-h-0"
-                initialMistakeId={target.mistakeId}
-                onUnavailable={() => setFailed(true)}
-              />
+              <div ref={playerRef} style={player ? ({ '--player-top': `${player.top}px` } as CSSProperties) : undefined}>
+                <LazyExercise3DViewer
+                  motion={available.motion}
+                  baseUrl={available.baseUrl}
+                  exerciseName={title}
+                  heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)] tabletop:!h-[calc(var(--fold-top,50dvh)-var(--player-top,8rem))] tabletop:!min-h-0"
+                  initialMistakeId={target.mistakeId}
+                  onUnavailable={() => setFailed(true)}
+                />
+              </div>
             </Suspense>
           </Exercise3DLoadBoundary>
         </Exercise3DNoticeGate>

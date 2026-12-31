@@ -15,6 +15,7 @@ import { NutritionInsights } from "@/components/nutrition/NutritionInsights";
 import { NutritionLearn } from "@/components/nutrition/NutritionLearn";
 import { SmartRemaining } from "@/components/nutrition/SmartRemaining";
 import { MealSuggestions } from "@/components/nutrition/MealSuggestions";
+import { FoldableSplitPane } from "@/components/foldable/FoldableSplitPane";
 import { MacroCalculator } from "@/components/nutrition/MacroCalculator";
 import { getPriorityMacro } from "@/lib/nutritionUtils";
 import { formatIdentifierLabel } from "@/lib/displayText";
@@ -138,7 +139,8 @@ export default function NutritionPage() {
 
             {!targets || isEditingCalculator ? (
                 /* Onboarding State or Edit Mode */
-                <div className="max-w-3xl mx-auto py-12 relative animate-in zoom-in-95 duration-300">
+                /* Half open like a book, the form keeps to the right-hand page. */
+                <div className="max-w-3xl mx-auto py-12 relative animate-in zoom-in-95 duration-300 book:mr-0 book:ml-auto book:max-w-none book:w-[calc(100vw-var(--fold-left)-2rem)]">
                     {isEditingCalculator && (
                         <button
                             onClick={() => setIsEditingCalculator(false)}
@@ -165,10 +167,10 @@ export default function NutritionPage() {
                     </TabsList>
 
                     <TabsContent value="dashboard">
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-                            {/* Left Column: Tracker & Hydration */}
-                            <div className="lg:col-span-2 space-y-6">
+                        {/* Half open like a book, the two columns take a page each. */}
+                        <FoldableSplitPane bookOnly className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:[&>div:first-child]:col-span-2 book:[&>div:first-child]:!col-span-1" primary={
+                            /* Left Column: Tracker & Hydration */
+                            <div className="space-y-6">
                                 {/* Daily Progress Summary */}
                                 <div className="glass-card p-6 rounded-3xl">
                                     <div className="flex justify-between items-center mb-4">
@@ -314,8 +316,8 @@ export default function NutritionPage() {
                                     )}
                                 </div>
                             </div>
-
-                            {/* Right Column: Calculator & Suggestions */}
+                        } secondary={
+                            /* Right Column: Calculator & Suggestions */
                             <div className="space-y-6">
                                 {/* Current Goal Summary */}
                                 <div className="glass-card p-6 rounded-3xl">
@@ -357,7 +359,7 @@ export default function NutritionPage() {
                                 />
                             </div>
 
-                        </div>
+                        } />
                     </TabsContent>
 
                     <TabsContent value="insights">

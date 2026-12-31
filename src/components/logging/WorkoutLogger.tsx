@@ -362,8 +362,9 @@ export function WorkoutLogger() {
         <div className="min-h-dvh tabletop:min-h-0 bg-gradient-to-b from-background to-muted/20">
             {/* Header */}
             <header className="sticky app-shell-sticky-offset z-40 bg-background/95 backdrop-blur border-b border-border/50">
-                <div className="container max-w-2xl mx-auto px-4 py-3">
-                    <div className="flex items-center justify-between gap-2">
+                <div className="container max-w-2xl mx-auto px-4 py-3 book:max-w-none">
+                    {/* Half open like a book, a centred clock would sit on the fold. */}
+                    <div className="flex items-center justify-between gap-2 book:justify-start book:gap-6">
                         <Button
                             variant="ghost"
                             size="sm"
@@ -380,7 +381,7 @@ export function WorkoutLogger() {
                             <span className="font-semibold">{formattedTime}</span>
                         </div>
 
-                        <Badge variant="outline" className="font-semibold shrink-0">
+                        <Badge variant="outline" className="font-semibold shrink-0 book:ml-auto">
                             {completedExercises}/{totalExercises}
                         </Badge>
                     </div>
@@ -400,8 +401,8 @@ export function WorkoutLogger() {
 
             {/* Main Content */}
             {/* Main Content */}
-            <main className="container max-w-2xl mx-auto px-4 py-6 pb-32 tabletop:pb-0">
-                <TabletopSplitView top={<>
+            <main className="container max-w-2xl mx-auto px-4 py-6 pb-32 tabletop:pb-0 book:max-w-none book:pb-0">
+                <TabletopSplitView book top={<>
                 {/* Workout Title */}
                 <div className="mb-6">
                     <h1 className="text-2xl font-bold mb-1">{workoutDay.name}</h1>

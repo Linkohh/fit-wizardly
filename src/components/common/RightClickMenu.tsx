@@ -20,6 +20,8 @@ export function RightClickMenu({ actions, children }: { actions: MenuAction[]; c
         <ContextMenu>
             <ContextMenuTrigger
                 asChild
+                // A held finger would select the page text on iOS; see index.css.
+                data-press-menu=""
                 // A long press bubbles, so every menu around this one would open as well.
                 // The nearest takes it; Radix leaves a menu alone once its press is default-prevented.
                 onPointerDown={(event) => {
@@ -30,7 +32,8 @@ export function RightClickMenu({ actions, children }: { actions: MenuAction[]; c
             >
                 {children}
             </ContextMenuTrigger>
-            <ContextMenuContent className="w-60">
+            {/* A phone can be too narrow for the full width on either side of the finger. */}
+            <ContextMenuContent className="w-60 max-w-[var(--radix-context-menu-content-available-width)]">
                 {actions.map(({ label, icon: Icon, run }) => (
                     <ContextMenuItem key={label} onSelect={run} className="min-h-10 gap-2">
                         <Icon aria-hidden="true" className="h-4 w-4 text-muted-foreground" />

@@ -101,7 +101,8 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
       transition={{ duration: 0.2 }}
     >
       {/* Hero Header with Gradient - Rounded top corners for premium feel */}
-      <div className={`relative bg-gradient-to-br ${feature.gradient} p-6 sm:p-8 md:p-10 rounded-t-[10px] sm:rounded-t-lg md:rounded-t-xl overflow-hidden`}>
+      {/* It must not shrink, or a short window cuts the title; it gets tighter instead. */}
+      <div className={`relative shrink-0 bg-gradient-to-br ${feature.gradient} p-6 sm:p-8 md:p-10 [@media(max-height:700px)]:!p-4 rounded-t-[10px] sm:rounded-t-lg md:rounded-t-xl overflow-hidden`}>
         {/* Animated glow overlay */}
         <motion.div
           className="absolute inset-0 bg-gradient-to-b from-white/15 to-transparent rounded-t-[10px] sm:rounded-t-lg md:rounded-t-xl"
@@ -124,7 +125,7 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
             initial={{ scale: 0, rotate: -180 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ ...bounceSpring, delay: 0.15 }}
-            className="mb-4 rounded-2xl bg-white/20 backdrop-blur-sm p-4 shadow-lg relative"
+            className="mb-4 rounded-2xl bg-white/20 backdrop-blur-sm p-4 shadow-lg relative [@media(max-height:700px)]:mb-2 [@media(max-height:700px)]:p-2"
           >
             <feature.icon className="h-10 w-10 text-white" />
 

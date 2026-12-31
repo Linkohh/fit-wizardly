@@ -68,6 +68,32 @@ describe('two windows on the same saved data', () => {
         expect(disk.get('plans')).toBe('both changes');
     });
 
+    // The shared browser storage holds only about 5 million characters for the whole app.
+    it('still saves to the device when browser storage is full', async () => {
+        const main = await openWindow();
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new DOMException('full', 'QuotaExceededError');
+        });
+
+        await main.save('a workout logged on a full phone');
+        await main.save('and another');
+
+        expect(disk.get('plans')).toBe('and another');
+    });
+
+    it('keeps a large history out of browser storage, and still protects it', async () => {
+        const main = await openWindow();
+        const second = await openWindow();
+        const history = 'x'.repeat(300_000);
+
+        await main.save(history);
+        await second.save('old plan plus a favorite');
+
+        expect(localStorage.getItem('fitwizard-live:plans')).toBeNull();
+        expect(disk.get('plans')).toBe(history);
+        await vi.waitFor(() => expect(second.copy()).toBe(history));
+    });
+
     it('loads the other window’s change when told about it', async () => {
         const main = await openWindow();
         const second = await openWindow();

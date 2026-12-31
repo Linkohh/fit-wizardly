@@ -106,6 +106,7 @@ function startWindowSizeClass(): void {
  * report, or null on the web.
  */
 function startSegmentTracking(nativeFold: () => FoldState | null): () => void {
+  let lastReading = '';
   const update = () => {
     const segments = readSegments();
     const fold = nativeFold();
@@ -119,12 +120,17 @@ function startSegmentTracking(nativeFold: () => FoldState | null): () => void {
       if (!onOuterDisplay) posture = fold.posture;
     } else {
       hingeRect = hingeBetween(segments);
-      syncWebFoldProperties(hingeRect);
       if (hingeRect && devicePosture()?.type === 'folded') {
         posture = hingeRect.height > hingeRect.width ? 'book' : 'tabletop';
       }
     }
 
+    // Every change of page height lands here. Write only when the fold itself changed.
+    const reading = JSON.stringify([posture, hingeRect, segments]);
+    if (reading === lastReading) return;
+    lastReading = reading;
+
+    if (!fold) syncWebFoldProperties(hingeRect);
     document.documentElement.dataset.posture = posture;
     useFoldableStore.setState({
       posture,

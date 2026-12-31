@@ -1,3 +1,4 @@
+import { APP_LINK_HOST } from '@/lib/appLinks';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +30,7 @@ interface WorkoutSummaryProps {
 export function WorkoutSummary({ log, plan, onClose }: WorkoutSummaryProps) {
     const { personalRecords, preferredWeightUnit } = usePlanStore();
     const { share, canShare } = useShare();
-    const shareBaseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://fitwizard.app/join';
+    const shareBaseUrl = import.meta.env.VITE_SHARE_BASE_URL || `https://${APP_LINK_HOST}`;
 
     // Get PRs from this workout
     const workoutPRs = personalRecords.filter(pr => pr.workoutLogId === log.id);

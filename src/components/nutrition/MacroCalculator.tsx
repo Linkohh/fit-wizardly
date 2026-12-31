@@ -161,12 +161,12 @@ export function MacroCalculator({ onSave, initialProfile }: MacroCalculatorProps
     ];
 
     return (
-        <div className="fit-controls glass-card p-6 md:p-8 rounded-3xl space-y-8 relative overflow-hidden group">
+        <div className="@container fit-controls glass-card p-6 md:p-8 rounded-3xl space-y-8 relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                 <Calculator className="w-32 h-32 text-primary" />
             </div>
 
-            <div className="space-y-3 relative z-10 md:pr-40">
+            <div className="space-y-3 relative z-10 md:pr-40 book:pr-0">
                 <h2 className="sr-only">Macro Calculator</h2>
                 <Calculator className="w-6 h-6 text-primary" />
                 <p className="text-muted-foreground text-lg">
@@ -178,7 +178,7 @@ export function MacroCalculator({ onSave, initialProfile }: MacroCalculatorProps
                 {/* INPUTS */}
                 <div className="space-y-6">
                     {/* Weight and Height - stack on mobile */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 @md:grid-cols-2 gap-4">
                         {/* Weight with unit toggle */}
                         <div className="space-y-2">
                             <label className="text-sm font-medium flex items-center gap-2">
@@ -307,7 +307,7 @@ export function MacroCalculator({ onSave, initialProfile }: MacroCalculatorProps
                     </div>
 
                     {/* Age and Gender - stack on mobile */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 @md:grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Age</label>
                             <input

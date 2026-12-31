@@ -21,6 +21,11 @@ const REVISION = 'fitwizard-rev:';
 const LIVE = 'fitwizard-live:';
 const LANDED = 'fitwizard-done:';
 const ERASED = 'erased:';
+/**
+ * localStorage holds about 5 million characters for the whole app. A bigger
+ * store gets no live copy; the other window reads it from disk instead.
+ */
+const LIVE_LIMIT = 250_000;
 
 /** Stores that save to localStorage themselves; the event carries their own name. */
 const LOCAL_STORES = new Set([
@@ -70,18 +75,36 @@ export async function preload(names: readonly string[]): Promise<void> {
 
 function shareLive(name: string, value: string): void {
     try {
-        localStorage.setItem(LIVE + name, value);
+        if (value.length <= LIVE_LIMIT) return localStorage.setItem(LIVE + name, value);
     } catch {
-        // Too big to share this way; the other window reads it from disk instead.
-        localStorage.removeItem(LIVE + name);
+        // Full; the other window reads it from disk instead.
     }
+    localStorage.removeItem(LIVE + name);
+}
+
+/**
+ * Leaves a note for the other window, making room if need be. It must never
+ * stop the save to the device, so it reports failure instead of throwing.
+ */
+function note(key: string, value: string): boolean {
+    for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+            localStorage.setItem(key, value);
+            return true;
+        } catch {
+            Object.keys(localStorage)
+                .filter((other) => other.startsWith(LIVE))
+                .forEach((other) => localStorage.removeItem(other));
+        }
+    }
+    return false;
 }
 
 /** Takes the next revision. */
 function take(name: string): string {
     const mine = `${windowId}:${++writes}`;
-    localStorage.setItem(REVISION + name, mine);
-    based.set(name, mine);
+    // Recorded only if it was noted; otherwise this window would seem out of date to itself.
+    if (note(REVISION + name, mine)) based.set(name, mine);
     return mine;
 }
 
@@ -138,15 +161,13 @@ export function guardForWindows(storage: StateStorage): StateStorage {
             if (behind(name)) return void catchUp(name);
             shareLive(name, value);
             const mine = take(name);
-            return Promise.resolve(storage.setItem(name, value)).then(() => localStorage.setItem(LANDED + name, mine));
+            return Promise.resolve(storage.setItem(name, value)).then(() => void note(LANDED + name, mine));
         },
         removeItem(name) {
             if (!active()) return storage.removeItem(name);
             localStorage.removeItem(LIVE + name);
             const mine = take(name);
-            return Promise.resolve(storage.removeItem(name)).then(() =>
-                localStorage.setItem(LANDED + name, ERASED + mine),
-            );
+            return Promise.resolve(storage.removeItem(name)).then(() => void note(LANDED + name, ERASED + mine));
         },
     };
 }

@@ -43,3 +43,29 @@ describe('a long press with menus inside menus', () => {
         expect(items()).toEqual(['Copy workout']);
     });
 });
+
+describe('a long press on a phone', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const renderOne = () =>
+        render(
+            <RightClickMenu actions={action('Copy name')}>
+                <p>Exercise</p>
+            </RightClickMenu>,
+        );
+
+    // index.css turns off finger text selection for this mark; iOS selects the page otherwise.
+    it('marks what a finger can hold', () => {
+        renderOne();
+        expect(screen.getByText('Exercise').hasAttribute('data-press-menu')).toBe(true);
+    });
+
+    it('keeps the menu no wider than the room beside the finger', () => {
+        renderOne();
+        holdFinger(screen.getByText('Exercise'));
+        expect(screen.getByRole('menu', { hidden: true }).className).toContain(
+            'max-w-[var(--radix-context-menu-content-available-width)]',
+        );
+    });
+});

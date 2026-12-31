@@ -305,10 +305,11 @@ test.describe('mobile header drawer flow', () => {
     await expect(drawer).toHaveAttribute('data-resolved-theme', 'dark');
     await expect(systemButton).toHaveAttribute('data-selected', 'true');
 
+    // Neither the sliding panel nor its backdrop blurs, to keep the slide smooth.
     const initialBlurState = await readBlurState();
     expect(initialBlurState).not.toBeNull();
-    expect(initialBlurState?.drawerBlur).not.toBe('none');
-    expect(initialBlurState?.overlayBlur).not.toBe('none');
+    expect(['none', '', undefined]).toContain(initialBlurState?.drawerBlur);
+    expect(['none', '', undefined]).toContain(initialBlurState?.overlayBlur);
 
     const initialBodyBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await armThemeSyncProbe(page);
@@ -330,8 +331,8 @@ test.describe('mobile header drawer flow', () => {
     const finalBlurState = await readBlurState();
     expect(finalBlurState).not.toBeNull();
     expect(finalBlurState?.drawerOpenContext).toBe(false);
-    expect(finalBlurState?.drawerBlur).not.toBe('none');
-    expect(finalBlurState?.overlayBlur).not.toBe('none');
+    expect(['none', '', undefined]).toContain(finalBlurState?.drawerBlur);
+    expect(['none', '', undefined]).toContain(finalBlurState?.overlayBlur);
 
     await armThemeSyncProbe(page);
     await systemButton.tap();

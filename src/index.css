@@ -1713,14 +1713,15 @@ html.reduce-transparency .liquid-specular-rim::before {
 }
 
 .aetheric-drawer.sheet-glass {
-  /* Near-opaque panel: the blur is invisible but costs frames while it slides. */
+  /* A solid panel: blur costs frames while it slides, and without blur even a 2% see-through
+     shows large headings behind the menu as ghost text on a narrow screen. */
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background:
     radial-gradient(circle at 16% 14%, rgba(255, 131, 211, 0.18), transparent 20%),
     radial-gradient(circle at 82% 18%, rgba(143, 245, 255, 0.12), transparent 18%),
     radial-gradient(circle at 58% 108%, rgba(189, 0, 255, 0.18), transparent 30%),
-    linear-gradient(180deg, rgba(255, 250, 255, 0.97) 0%, rgba(245, 238, 255, 0.98) 100%);
+    linear-gradient(180deg, rgb(255, 250, 255) 0%, rgb(245, 238, 255) 100%);
   border-left: 1px solid rgba(95, 61, 148, 0.14);
   box-shadow:
     -18px 0 56px -24px rgba(72, 46, 118, 0.28),
@@ -1748,7 +1749,7 @@ html.reduce-transparency .liquid-specular-rim::before {
     radial-gradient(circle at 18% 16%, rgba(255, 131, 211, 0.14), transparent 22%),
     radial-gradient(circle at 82% 18%, rgba(143, 245, 255, 0.08), transparent 18%),
     radial-gradient(circle at 52% 104%, rgba(189, 0, 255, 0.2), transparent 34%),
-    linear-gradient(180deg, rgba(17, 13, 38, 0.98) 0%, rgba(12, 12, 31, 0.99) 100%);
+    linear-gradient(180deg, rgb(17, 13, 38) 0%, rgb(12, 12, 31) 100%);
   border-left: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow:
     -20px 0 64px -24px rgba(0, 0, 0, 0.62),
@@ -2305,6 +2306,41 @@ html.reduce-transparency .liquid-specular-rim::before {
       background 100ms ease,
       box-shadow 100ms ease;
     transform: none;
+  }
+}
+
+/* Pop-up messages stay clear of a camera or clock column at the side (iPhone Duo, a
+   phone held sideways). On narrow screens sonner is 100% wide from the left, which
+   ignores the right edge, so both edges are set here. `html` outranks its own rules. */
+html [data-sonner-toaster][data-x-position='right'] {
+  right: max(var(--offset-right), calc(env(safe-area-inset-right, 0px) + 0.75rem));
+}
+
+@media (max-width: 600px) {
+  html [data-sonner-toaster][data-x-position='right'] {
+    left: calc(env(safe-area-inset-left, 0px) + var(--mobile-offset-left));
+    right: calc(env(safe-area-inset-right, 0px) + var(--mobile-offset-right));
+    width: auto;
+  }
+
+  html [data-sonner-toaster][data-x-position='right'] [data-sonner-toast] {
+    width: 100%;
+  }
+}
+
+/* Holding a finger here opens the app's own menu (RightClickMenu), so it must not also
+   select text. A mouse can still select, and so can a field inside. */
+@media (pointer: coarse) {
+  [data-press-menu] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  [data-press-menu] :is(input, textarea) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
   }
 }
 
@@ -3176,6 +3212,30 @@ html.reduce-transparency .liquid-specular-rim::before {
   }
 }
 
+/* A camera or system column down one side (iPhone Duo): pop-ups and sheets keep
+   their contents beside it, so nothing, a close button least of all, hides under
+   the camera. All of this comes to nothing where there is no side inset. */
+[role='dialog'][class~='left-[50%]'],
+[role='alertdialog'][class~='left-[50%]'] {
+  left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2);
+}
+
+[role='dialog'][class~='left-[50%]'] {
+  width: calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+[role='alertdialog'][class~='left-[50%]'] {
+  width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+/* Sheets reach the screen edge, so their background still runs under the column:
+   a see-through border pushes only the contents (and the close button) clear.
+   The menu drawer already pads its own contents. */
+[role='dialog'][class~='inset-x-0'][class~='bottom-0'],
+[role='dialog'][class~='inset-y-0'][class~='right-0']:not(.aetheric-drawer) {
+  border-right: env(safe-area-inset-right, 0px) solid transparent;
+}
+
 /* Half open like a book: keep centred dialogs on the first screen half instead
    of across the hinge. Matches the shadcn Dialog and AlertDialog only, so
    drawers and side sheets stay put. Unlayered to outrank their utilities;
@@ -3195,6 +3255,8 @@ html[data-posture='book'] :is([role='dialog'], [role='alertdialog'])[class~='lef
 html[data-posture='book'] [role='dialog'][class~='inset-x-0'][class~='bottom-0']:not([data-fold-spread]) {
   right: auto;
   width: var(--fold-left);
+  /* It ends at the fold, nowhere near a camera column. */
+  border-right-width: 0;
 }
 
 /* Android asks for 48dp targets. Native only, so the web keeps its sizes. */
@@ -3275,6 +3337,20 @@ html.platform-android a:is(.flex, .inline-flex).items-center {
   min-height: 3rem !important;
 }
 
+/* Rows that open and close, and the footer's links. */
+html.platform-android summary {
+  min-height: 3rem;
+  align-content: center;
+}
+
+html.platform-android footer nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  min-width: 3rem;
+}
+
 /* A checkbox or radio is tapped through its label. */
 html.platform-android label:has(> input:is([type='checkbox'], [type='radio'])) {
   min-height: 3rem;
@@ -3299,6 +3375,11 @@ html.platform-android :is([role='switch'], [role='checkbox'], [role='radio']) {
   position: relative;
 }
 
+/* A switch is 24 tall: keep the next row out of its 48 reach. */
+html.platform-android [role='switch'] {
+  margin-block: 0.75rem;
+}
+
 /* Invisible extra reach is for fingers: with a mouse, the target is what you see. */
 @media (pointer: coarse) {
   html.platform-android :is([role='switch'], [role='checkbox'], [role='radio'])::after {
@@ -3309,6 +3390,17 @@ html.platform-android :is([role='switch'], [role='checkbox'], [role='radio']) {
     width: 3rem;
     height: 3rem;
     translate: -50% -50%;
+  }
+
+  /* A slider's handle is 16px inside its border; this reaches 48. */
+  html.platform-android [role='slider'] {
+    position: relative;
+  }
+
+  html.platform-android [role='slider']::after {
+    content: '';
+    position: absolute;
+    inset: -1rem;
   }
 }
 
@@ -3466,6 +3558,22 @@ html:has([data-nav-rail]) :is(#main-content, .app-shell-bleed) {
 
 .aetheric-rail--strip .aetheric-rail__indicator {
   top: 0.625rem;
+}
+
+/* A cover screen held sideways is short: all the icons must still fit without scrolling.
+   2.75rem is Apple's smallest comfortable target. */
+@media (max-height: 560px) {
+  .aetheric-rail--strip .aetheric-rail__list {
+    gap: 0;
+  }
+
+  .aetheric-rail--strip .aetheric-rail__item {
+    min-height: 2.75rem;
+  }
+
+  .aetheric-rail--strip .aetheric-rail__indicator {
+    top: 0.5rem;
+  }
 }
 
 @media (forced-colors: active) {

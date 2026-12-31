@@ -1,6 +1,8 @@
-import { lazy, Suspense, useCallback, useMemo, useState, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState, useEffect, type CSSProperties } from 'react';
 import { Box, Heart, Link2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useContainerRect } from '@/components/foldable/useContainerRect';
+import { useFoldableStore } from '@/stores/useFoldableStore';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
@@ -37,19 +39,18 @@ interface ExerciseLibraryDetailModalProps {
 
 type DetailSurfaceMode = ViewportTier;
 
-// Half open like a laptop, the player takes the half above the fold, less the
-// rows that share that half with it.
+// Half open like a laptop, the player takes what is left of the half above the
+// fold. Where it starts is measured: it depends on the switch above it, the
+// status bar and whether this is a dialog or a drawer.
 const TABLETOP_HERO = {
-  alone: 'tabletop:!h-[calc(var(--fold-top,50dvh)-4.5rem)] tabletop:!min-h-0',
-  // With the Overview / 3D switch above.
-  withSwitch: 'tabletop:!h-[calc(var(--fold-top,50dvh)-8rem)] tabletop:!min-h-0',
-  // The 3D player keeps its own buttons under it too.
-  player3d: 'tabletop:!h-[calc(var(--fold-top,50dvh)-11rem)] tabletop:!min-h-0',
+  plain: 'tabletop:!h-[calc(var(--fold-top,50dvh)-var(--player-top,8rem))] tabletop:!min-h-0',
+  // The 3D player keeps its own buttons and its slider under it too.
+  player3d: 'tabletop:!h-[calc(var(--fold-top,50dvh)-var(--player-top,8rem)-8rem)] tabletop:!min-h-0',
 };
 
 // Half open either way, the window takes the whole screen so it can split at the fold.
 const FOLD_WINDOW =
-  'tabletop:!h-dvh tabletop:!max-h-dvh tabletop:!w-screen tabletop:!max-w-none tabletop:!top-0 tabletop:!left-0 tabletop:!translate-x-0 tabletop:!translate-y-0 book:!h-dvh book:!max-h-dvh book:!w-screen book:!max-w-none book:!top-0 book:!left-0 book:!translate-x-0 book:!translate-y-0 tabletop:!pt-[env(safe-area-inset-top,0px)] book:!pt-[env(safe-area-inset-top,0px)]';
+  'tabletop:!h-dvh tabletop:!max-h-dvh tabletop:!w-screen tabletop:!max-w-none tabletop:!top-0 tabletop:!left-0 tabletop:!translate-x-0 tabletop:!translate-y-0 book:!h-dvh book:!max-h-dvh book:!w-screen book:!max-w-none book:!top-0 book:!left-0 book:!translate-x-0 book:!translate-y-0 tabletop:!mt-0 book:!mt-0 tabletop:!pt-[env(safe-area-inset-top,0px)] book:!pt-[env(safe-area-inset-top,0px)]';
 
 function getDetailHeroClassName(surfaceMode: DetailSurfaceMode, rows: keyof typeof TABLETOP_HERO) {
   return cn(getDetailHeroSize(surfaceMode), TABLETOP_HERO[rows]);
@@ -87,6 +88,8 @@ function DetailBody({
   const [activeMediaTab, setActiveMediaTab] = useState<'standard' | '3d'>('standard');
   const [requested3dMuscleIndex, setRequested3dMuscleIndex] = useState(0);
   const [viewer3dFailed, setViewer3dFailed] = useState(false);
+  const hinge = useFoldableStore((state) => state.hingeRect);
+  const [playerRef, player] = useContainerRect(hinge);
   const availability3d = useExercise3D(exercise);
   const canShow3d = availability3d.status === 'ready' && !viewer3dFailed;
   const show3dTab = canShow3d && activeMediaTab === '3d';
@@ -118,14 +121,17 @@ function DetailBody({
   };
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col">
+    <div
+      className="relative flex h-full min-h-0 flex-col"
+      style={player ? ({ '--player-top': `${player.top}px` } as CSSProperties) : undefined}
+    >
       {surfaceMode === 'phone' ? (
         <Button
           type="button"
           variant="ghost"
           size="icon"
           onClick={onClose}
-          className="absolute z-10 right-4 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] h-11 w-11 rounded-full border border-border bg-background/85 text-foreground/80 backdrop-blur-md hover:bg-muted/60 hover:text-foreground"
+          className="absolute z-10 right-4 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] tabletop:top-2.5 book:top-2.5 h-11 w-11 rounded-full border border-border bg-background/85 text-foreground/80 backdrop-blur-md hover:bg-muted/60 hover:text-foreground"
           aria-label={t('exerciseGuide.closeDetails')}
         >
           <X className="h-5 w-5" />
@@ -140,7 +146,8 @@ function DetailBody({
           <div
             className={cn(
               'flex items-center border-b border-border bg-muted/60 px-4 py-2.5 pr-16',
-              surfaceMode === 'phone' && 'pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]'
+              // Half open, the window itself already clears the status bar.
+              surfaceMode === 'phone' && 'pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] tabletop:pt-2.5 book:pt-2.5'
             )}
           >
             <div
@@ -177,6 +184,7 @@ function DetailBody({
           </div>
         ) : null}
 
+        <div ref={playerRef} />
         {show3dTab && availability3d.status === 'ready' ? (
           <Exercise3DNoticeGate className={cn('border-b border-border', getDetailHeroClassName(surfaceMode, 'player3d'))}>
             <Exercise3DLoadBoundary onError={handle3dUnavailable}>
@@ -221,7 +229,7 @@ function DetailBody({
             name={displayContent.name}
             mediaClassName={cn(
               'relative shrink-0 overflow-hidden border-b border-border',
-              getDetailHeroClassName(surfaceMode, canShow3d ? 'withSwitch' : 'alone')
+              getDetailHeroClassName(surfaceMode, 'plain')
             )}
           >
             <ExerciseLibraryMedia
