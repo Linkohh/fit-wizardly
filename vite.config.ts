@@ -207,11 +207,14 @@ export default defineConfig(({ mode }) => {
               return "vendor-posthog";
             }
 
-            // Core React ecosystem (Critical)
+            // Core React ecosystem (Critical). Radix is excluded: @radix-ui/utils
+            // has a dist/react/ folder, and splitting it from the rest of Radix
+            // makes vendor-react and vendor-ui import each other (blank page).
             if (
-              id.includes("react-router") ||
-              id.includes("/react/") ||
-              id.includes("/react-dom/")
+              !id.includes("@radix-ui") &&
+              (id.includes("react-router") ||
+                id.includes("/react/") ||
+                id.includes("/react-dom/"))
             ) {
               return "vendor-react";
             }
