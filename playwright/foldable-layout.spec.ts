@@ -338,3 +338,128 @@ test.describe('half open like a laptop', () => {
     await expect.poll(belowFold).toBeLessThanOrEqual(20);
   });
 });
+
+test.describe('unfolded navigation rail — Liquid Glass tap and slide', () => {
+  test.use({ viewport: { width: 960, height: 720 } });
+
+  /** Flat and unfolded: two screen halves side by side, with the fold upright. */
+  const unfold = (page: Page) =>
+    page.addInitScript(() => {
+      const half = (x: number) => ({ x, y: 0, width: 480, height: innerHeight });
+      Object.defineProperty(window, 'viewport', { configurable: true, value: { segments: [half(0), half(480)] } });
+    });
+
+  const open = async (page: Page, route: string) => {
+    await unfold(page);
+    await makePlan(page);
+    await page.goto(route);
+    // The loading screen covers the rail for a moment; wait until a finger would reach it.
+    await page.locator('[data-nav-rail="leading"] a[href="/plan"]').click({ trial: true });
+  };
+
+  const destination = (page: Page, href: string) => page.locator(`[data-nav-rail] a[href="${href}"]`);
+
+  const centre = async (target: Locator) => {
+    const box = (await target.boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+
+  /** A real finger where the browser can fake one (so the page could scroll), else the mouse. */
+  const finger = async (page: Page, browserName: string) => {
+    if (browserName !== 'chromium') {
+      return {
+        down: async (x: number, y: number) => {
+          await page.mouse.move(x, y);
+          await page.mouse.down();
+        },
+        move: (x: number, y: number) => page.mouse.move(x, y, { steps: 8 }),
+        up: () => page.mouse.up(),
+      };
+    }
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    let at = { x: 0, y: 0 };
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: (typeof at)[]) =>
+      session.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    return {
+      down: async (x: number, y: number) => {
+        at = { x, y };
+        await touch('touchStart', [at]);
+      },
+      move: async (x: number, y: number) => {
+        const from = at;
+        for (let step = 1; step <= 8; step += 1) {
+          at = { x: from.x + ((x - from.x) * step) / 8, y: from.y + ((y - from.y) * step) / 8 };
+          await touch('touchMove', [at]);
+        }
+      },
+      up: () => touch('touchEnd', []),
+    };
+  };
+
+  test('press, hold and slide from Plan to Nutrition', async ({ page, browserName }) => {
+    await open(page, '/plan');
+    const from = await centre(destination(page, '/plan'));
+    const to = await centre(destination(page, '/nutrition'));
+    const droplet = page.getByTestId('liquid-glass-droplet');
+    await expect(droplet).toBeHidden();
+
+    const pointer = await finger(page, browserName);
+    await pointer.down(from.x, from.y);
+    await pointer.move(to.x, to.y);
+
+    await expect(droplet).toBeVisible();
+    await expect.poll(async () => Math.abs((await centre(droplet)).y - to.y)).toBeLessThan(16);
+
+    // Clear water: nothing blurred and no film across the middle of the drop.
+    const glass = await page.locator('.liquid-droplet__optic').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        filter: `${style.backdropFilter} ${style.getPropertyValue('-webkit-backdrop-filter')}`,
+        color: style.backgroundColor,
+      };
+    });
+    expect(glass.filter).not.toContain('blur(');
+    expect(glass.color).toBe('rgba(0, 0, 0, 0)');
+
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(page).toHaveURL(/\/plan$/);
+
+    await pointer.up();
+    await expect(page).toHaveURL(/\/nutrition$/);
+    await expect(destination(page, '/nutrition')).toHaveAttribute('aria-current', 'page');
+    await expect(droplet).toBeHidden();
+  });
+
+  test('pulling away sideways cancels', async ({ page, browserName }) => {
+    await open(page, '/nutrition');
+    const from = await centre(destination(page, '/nutrition'));
+    const over = await centre(destination(page, '/exercises'));
+    const rail = (await page.locator('[data-nav-rail]').boundingBox())!;
+    expect(200).toBeGreaterThan(rail.x + rail.width + 56);
+
+    const pointer = await finger(page, browserName);
+    await pointer.down(from.x, from.y);
+    await pointer.move(over.x, over.y);
+    await expect(page.getByTestId('liquid-glass-droplet')).toBeVisible();
+    await pointer.move(200, over.y);
+    await pointer.up();
+
+    await expect(page.getByTestId('liquid-glass-droplet')).toBeHidden();
+    await expect(page).toHaveURL(/\/nutrition$/);
+    await expect(destination(page, '/nutrition')).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('the edge marker stays level with the tile, in the rail and in the side strip', async ({ page }) => {
+    await open(page, '/plan');
+    const offset = async () => {
+      const tile = await centre(page.locator('.aetheric-rail__gliding-squircle'));
+      const marker = await centre(page.locator('.aetheric-rail__indicator'));
+      return Math.abs(tile.y - marker.y);
+    };
+    await expect.poll(offset).toBeLessThan(1.5);
+    // The strip comes from the native app, so its styles are switched on by hand.
+    await page.locator('[data-nav-rail]').evaluate((rail) => rail.classList.add('aetheric-rail--strip'));
+    await expect.poll(offset).toBeLessThan(1.5);
+  });
+});

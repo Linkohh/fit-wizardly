@@ -38,6 +38,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/lib/platform', () => ({
   isNativeApp: () => mocks.isNative,
   getNativePlatform: () => mocks.isNative ? 'android' : 'web',
+  canUseWebHaptics: () => false,
 }));
 
 vi.mock('@/stores/installCoachStore', () => ({

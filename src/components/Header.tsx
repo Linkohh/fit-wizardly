@@ -18,6 +18,7 @@ import { AnimatedMenuIcon } from '@/components/ui/animated-menu-icon';
 import { BrandTicker } from '@/components/brand/BrandTicker';
 import { useNavigationSurface } from '@/components/foldable/useNavigationSurface';
 import { LiquidGlassRim, LiquidGlassSurface } from '@/components/ui/LiquidGlassSurface';
+import { HeaderNavLinks } from '@/components/header/HeaderNavLinks';
 import { DrawerQuickLinks } from '@/components/header/DrawerQuickLinks';
 import { getNativePlatform, isNativeApp } from '@/lib/platform';
 import { isFeatureEnabled } from '@/lib/featureFlags';
@@ -35,7 +36,7 @@ import { usePreferencesStore } from '@/hooks/useUserPreferences';
 import { useMotionPreferences } from '@/hooks/use-motion-preferences';
 import { useMotionTiltStatus } from '@/hooks/use-motion-tilt-status';
 import { useScrolledPastTop } from '@/hooks/use-scrolled-past-top';
-import { cn, debounce } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { useInstallCoachStore } from '@/stores/installCoachStore';
 import { canOpenWindows, openNewWindow } from '@/lib/desktop';
 import {
@@ -134,13 +135,10 @@ export function Header() {
     requestPermission: requestMotionTiltPermission,
   } = useMotionTiltStatus();
 
-  const navRef = useRef<HTMLElement>(null);
-  const navItemRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
   const dragSelectTimerRef = useRef<number | null>(null);
   const dragSelectPointerIdRef = useRef<number | null>(null);
   const dragPreviewPathRef = useRef<string | null>(null);
   const dragSuppressNextClickRef = useRef(false);
-  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
   // Build-time flag; read on render so tests can stub the env per case.
   const coachFeatureEnabled = isFeatureEnabled('coach');
   const isTrainerAuthorized = !user || profile?.is_trainer === true;
@@ -175,11 +173,6 @@ export function Header() {
         user: drawerUser,
       }),
     [drawerUser, isTrainerEnabled, onboardingUserData, profile, translate],
-  );
-
-  const activeNavPath = useMemo(
-    () => navItems.find((item) => isMobileNavPathActive(location.pathname, item.path))?.path ?? null,
-    [location.pathname, navItems],
   );
 
   const primaryNavItems = useMemo(
@@ -407,40 +400,6 @@ export function Header() {
     [isDragSelecting],
   );
 
-  useEffect(() => {
-    const updateIndicator = () => {
-      if (!activeNavPath) {
-        setIndicatorStyle({ left: 0, width: 0 });
-        return;
-      }
-
-      const activeItem = navItemRefs.current.get(activeNavPath);
-      const navElement = navRef.current;
-
-      if (!activeItem || !navElement) {
-        setIndicatorStyle({ left: 0, width: 0 });
-        return;
-      }
-
-      const navRect = navElement.getBoundingClientRect();
-      const itemRect = activeItem.getBoundingClientRect();
-
-      setIndicatorStyle({
-        left: itemRect.left - navRect.left,
-        width: itemRect.width,
-      });
-    };
-
-    const timeoutId = setTimeout(updateIndicator, 10);
-    const handleResize = debounce(updateIndicator, 100);
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [activeNavPath, controlsOnly]);
-
   useEffect(() => () => clearDragSelectTimer(), [clearDragSelectTimer]);
 
   useEffect(() => {
@@ -619,59 +578,7 @@ export function Header() {
           <>
             <BrandTicker className="mx-2 sm:mx-4" paused={mobileOpen} />
             {!controlsOnly && (
-            <nav
-              ref={navRef}
-              className="header-inline-nav hidden xl:flex items-center gap-1 relative"
-              role="navigation"
-              aria-label="Main navigation"
-            >
-              <motion.div
-                className="absolute h-full bg-primary/10 rounded-md pointer-events-none"
-                initial={false}
-                animate={{
-                  left: indicatorStyle.left,
-                  width: indicatorStyle.width,
-                  opacity: indicatorStyle.width > 0 ? 1 : 0,
-                }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 350,
-                  damping: 30,
-                }}
-              />
-
-              {navItems.map((item) => {
-                const active = isActive(item.path);
-
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    aria-current={active ? 'page' : undefined}
-                    data-click-feedback-event="navigation"
-                    ref={(element) => {
-                      if (element) {
-                        navItemRefs.current.set(item.path, element);
-                      } else {
-                        navItemRefs.current.delete(item.path);
-                      }
-                    }}
-                    className="relative"
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={cn(
-                        'relative z-10 touch-target transition-colors duration-200 text-sm xl:text-base xl:px-3 xl:py-2',
-                        active ? 'text-primary font-medium' : 'text-muted-foreground hover:text-foreground',
-                      )}
-                    >
-                      {item.label}
-                    </Button>
-                  </Link>
-                );
-              })}
-            </nav>
+              <HeaderNavLinks items={navItems} isCurrent={isActive} aria-label="Main navigation" />
             )}
 
             {!controlsOnly && (
