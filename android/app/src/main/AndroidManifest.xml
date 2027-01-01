@@ -9,18 +9,60 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|navigation|density|colorMode|touchscreen|fontScale"
             android:name=".MainActivity"
+            android:supportsPictureInPicture="true"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
-            android:exported="true">
+            android:exported="true"
+            android:resizeableActivity="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Web links to the public pages. Home and account pages stay in the browser
+                 so that email sign-in links keep working. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="fitswizardbeta.vercel.app" />
+                <data android:path="/wizard" />
+                <data android:path="/plan" />
+                <data android:path="/history" />
+                <data android:path="/nutrition" />
+                <data android:path="/analytics" />
+                <data android:path="/profile" />
+                <data android:pathPrefix="/exercises" />
+                <data android:path="/circles" />
+                <data android:pathPrefix="/circles/join/" />
+                <data android:path="/guide" />
+                <data android:path="/about" />
+                <data android:pathPrefix="/legal" />
+            </intent-filter>
+
+            <!-- Backup files can be opened from the Files app. The app asks before restoring. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
         </activity>
+
+        <!-- "New window". One extra window at most. -->
+        <activity
+            android:name=".WindowActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|navigation|density|colorMode|touchscreen|fontScale"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.fitwizardly.app.window"
+            android:exported="false"
+            android:resizeableActivity="true" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

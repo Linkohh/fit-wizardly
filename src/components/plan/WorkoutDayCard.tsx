@@ -1,5 +1,6 @@
 import {checkedExercise} from '@/lib/equipmentRules';
-import { useState } from 'react';
+import { cn } from '@/lib/utils';
+import { useRef, useState, type DragEvent } from 'react';
 import { getAvailableExercise3D } from '@/features/exercise-3d/availability';
 import { Exercise3DMistakeChips } from '@/features/exercise-3d/components/Exercise3DMistakeChips';
 import { Exercise3DSheet, type Exercise3DTarget } from '@/features/exercise-3d/components/Exercise3DSheet';
@@ -11,7 +12,11 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { PlayCircle, AlertTriangle, Lightbulb, ArrowLeftRight, Box } from 'lucide-react';
+import { PlayCircle, AlertTriangle, Lightbulb, ArrowLeftRight, Box, Copy, GripVertical, ArrowUp, ArrowDown } from 'lucide-react';
+import { RightClickMenu, type MenuAction } from '@/components/common/RightClickMenu';
+import { copyText } from '@/lib/copyText';
+import { exerciseBlocks } from '@/lib/workoutOrder';
+import { usePlanStore } from '@/stores/planStore';
 import { ExerciseQuickStats } from '@/components/plan/ExerciseQuickStats';
 import type { Plan, ExercisePrescription, Constraint } from '@/types/fitness';
 import { MUSCLE_DATA } from '@/types/fitness';
@@ -49,13 +54,76 @@ export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCar
 
     const primaryMuscle = day.focusTags?.[0];
 
+    const copy = (text: string) => void copyText(text, t('menu.copied'), t('menu.copy_failed'));
+    const describe = (ex: ExercisePrescription) =>
+        [
+            getExerciseDisplayName(ex.exercise, i18n.language),
+            t('plan.workout_day.sets', { count: ex.sets }),
+            t('plan.workout_day.reps', { range: ex.reps }),
+            t('plan.workout_day.rir', { count: ex.rir }),
+            t('plan.workout_day.rest', { seconds: ex.restSeconds }),
+        ].join(', ');
+    // Reordering waits while this day's workout is under way.
+    const training = usePlanStore(
+        (state) => state.activeWorkout?.planId === planId && state.activeWorkout.dayIndex === day.dayIndex,
+    );
+    const moveExerciseBlock = usePlanStore((state) => state.moveExerciseBlock);
+    const blocks = exerciseBlocks(day.exercises);
+    const canReorder = !training && blocks.length > 1;
+    const move = (from: number, to: number) => moveExerciseBlock(planId, day.dayIndex, from, to);
+    // The block being dragged over, to show where a drop would land.
+    const [dropAt, setDropAt] = useState<number | null>(null);
+    // Kept here: Android's drag and drop hands a drop target plain text and nothing else.
+    const dragged = useRef<number | null>(null);
+
+    const startDrag = (event: DragEvent<HTMLElement>, index: number) => {
+        dragged.current = index;
+        // Text for other apps.
+        event.dataTransfer.setData('text/plain', blocks[index].map(describe).join('\n'));
+        const row = event.currentTarget.closest('[data-exercise-block]');
+        if (row) event.dataTransfer.setDragImage(row, 0, 0);
+    };
+    const overBlock = (event: DragEvent<HTMLElement>, index: number) => {
+        if (!canReorder || dragged.current === null) return;
+        event.preventDefault();
+        setDropAt(index);
+    };
+    const dropOnBlock = (event: DragEvent<HTMLElement>, index: number) => {
+        const from = dragged.current;
+        endDrag();
+        if (!canReorder || from === null) return;
+        event.preventDefault();
+        move(from, index);
+    };
+    const endDrag = () => {
+        dragged.current = null;
+        setDropAt(null);
+    };
+
+    const dayMenu: MenuAction[] = day.exercises.length
+        ? [
+              {
+                  label: t('plan.workout_day.start_workout'),
+                  icon: PlayCircle,
+                  run: () => navigate(`/workout/${planId}/${day.dayIndex}`),
+              },
+              {
+                  label: t('menu.copy_workout'),
+                  icon: Copy,
+                  run: () => copy([day.name, ...day.exercises.map(describe)].join('\n')),
+              },
+          ]
+        : [];
+
     return (
+        <RightClickMenu actions={dayMenu}>
         <Card
-            className="card-interactive hover:shadow-lg transition-shadow hover:border-primary/30 border-l-2"
+            className="@container card-interactive hover:shadow-lg transition-shadow hover:border-primary/30 border-l-2"
             style={{ borderLeftColor: getMuscleGroupColor(primaryMuscle) }}
         >
             <CardHeader className="bg-gradient-to-r from-primary/10 to-transparent rounded-t-lg">
-                <div className="flex items-center justify-between">
+                {/* Beside another pane the card is narrow; the button then takes its own line. */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
                     <CardTitle className="text-primary font-display">{day.name}</CardTitle>
                     <Button
                         variant="gradient"
@@ -108,37 +176,23 @@ export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCar
                 <div className="divide-y">
                     <div className="space-y-4">
                         {(() => {
-                            // 1. Group exercises into logical chunks (Supersets or Single exercises)
-                            const groupedExercises: { exercises: typeof day.exercises; isSuperset: boolean }[] = [];
-                            let currentGroup: typeof day.exercises = [];
-
-                            day.exercises.forEach((ex, i) => {
-                                const prevEx = currentGroup[currentGroup.length - 1];
-                                const isSameGroup = prevEx?.supersetGroup && ex.supersetGroup && prevEx.supersetGroup === ex.supersetGroup;
-
-                                if (currentGroup.length === 0 || isSameGroup) {
-                                    currentGroup.push(ex);
-                                } else {
-                                    groupedExercises.push({
-                                        exercises: currentGroup,
-                                        isSuperset: !!currentGroup[0].supersetGroup && currentGroup.length > 1
-                                    });
-                                    currentGroup = [ex];
-                                }
-                            });
-                            // Push remaining
-                            if (currentGroup.length > 0) {
-                                groupedExercises.push({
-                                    exercises: currentGroup,
-                                    isSuperset: !!currentGroup[0].supersetGroup && currentGroup.length > 1
-                                });
-                            }
+                            const groupedExercises = blocks.map((exercises) => ({
+                                exercises,
+                                isSuperset: !!exercises[0].supersetGroup && exercises.length > 1,
+                            }));
 
                             // 2. Render groups
                             return groupedExercises.map((group, groupIndex) => (
                                 <div
-                                    key={groupIndex}
-                                    className={group.isSuperset ? "relative pl-6 border-l-4 border-l-primary/30 py-2 my-2 bg-gradient-to-r from-primary/5 to-transparent rounded-r-lg" : ""}
+                                    key={group.exercises[0].exercise.id}
+                                    data-exercise-block=""
+                                    onDragOver={(event) => overBlock(event, groupIndex)}
+                                    onDragLeave={() => setDropAt(null)}
+                                    onDrop={(event) => dropOnBlock(event, groupIndex)}
+                                    className={cn(
+                                        group.isSuperset && "relative pl-6 border-l-4 border-l-primary/30 py-2 my-2 bg-gradient-to-r from-primary/5 to-transparent rounded-r-lg",
+                                        dropAt === groupIndex && "rounded-lg outline outline-2 outline-dashed outline-primary/70",
+                                    )}
                                 >
                                     {group.isSuperset && (
                                         <div className="absolute left-[-14px] top-1/2 -translate-y-1/2 bg-background border-2 border-primary/30 text-primary rounded-full p-1 z-10">
@@ -161,10 +215,61 @@ export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCar
                                             const form3d = getAvailableExercise3D(ex.exercise);
                                             const hasMistakes = Boolean(form3d?.motion.mistakes.length);
 
+                                            const exerciseMenu: MenuAction[] = [
+                                                {
+                                                    label: t('plan.workout_day.swap'),
+                                                    icon: ArrowLeftRight,
+                                                    run: () => onSwap({ dayIndex: day.dayIndex, exerciseIndex: originalIndex, exercise: ex }),
+                                                },
+                                                ...(form3d
+                                                    ? [{ label: t('exerciseGuide.form3d'), icon: Box, run: () => setTarget3d({ exercise: ex.exercise }) }]
+                                                    : []),
+                                                ...(canReorder && i === 0 && groupIndex > 0
+                                                    ? [{ label: t('menu.move_up'), icon: ArrowUp, run: () => move(groupIndex, groupIndex - 1) }]
+                                                    : []),
+                                                ...(canReorder && i === 0 && groupIndex < blocks.length - 1
+                                                    ? [{ label: t('menu.move_down'), icon: ArrowDown, run: () => move(groupIndex, groupIndex + 1) }]
+                                                    : []),
+                                                {
+                                                    label: t('menu.copy_name'),
+                                                    icon: Copy,
+                                                    run: () => copy(getExerciseDisplayName(ex.exercise, i18n.language)),
+                                                },
+                                            ];
+
                                             return (
-                                                <Collapsible key={i} className="py-2">
-                                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                                <RightClickMenu key={ex.exercise.id} actions={exerciseMenu}>
+                                                <Collapsible className="py-2">
+                                                    <div className="flex flex-col @md:flex-row @md:items-center justify-between gap-2">
                                                         <div className="flex items-start gap-2">
+                                                            {/* One handle for a whole superset. */}
+                                                            {i === 0 && blocks.length > 1 && (
+                                                                <button
+                                                                    type="button"
+                                                                    draggable
+                                                                    aria-label={t('menu.reorder', { name: getExerciseDisplayName(ex.exercise, i18n.language) })}
+                                                                    className="-ml-2 flex h-9 w-7 shrink-0 cursor-grab select-none [-webkit-touch-callout:none] items-center justify-center rounded-md text-muted-foreground/70 hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
+                                                                    onDragStart={(event) => startDrag(event, groupIndex)}
+                                                                    onDragEnd={endDrag}
+                                                                    // A finger held here drags the row; the menu and text selection stay out of it.
+                                                                    onPointerDown={(event) => {
+                                                                        if (event.pointerType !== 'mouse') event.stopPropagation();
+                                                                    }}
+                                                                    onContextMenu={(event) => {
+                                                                        if ((event.nativeEvent as PointerEvent).pointerType !== 'touch') return;
+                                                                        event.preventDefault();
+                                                                        event.stopPropagation();
+                                                                    }}
+                                                                    onKeyDown={(event) => {
+                                                                        const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+                                                                        if (!step) return;
+                                                                        event.preventDefault();
+                                                                        if (canReorder) move(groupIndex, groupIndex + step);
+                                                                    }}
+                                                                >
+                                                                    <GripVertical aria-hidden="true" className="h-4 w-4" />
+                                                                </button>
+                                                            )}
                                                             <div className="flex-1">
                                                                 <div className="flex items-center gap-2">
                                                                     <p className="font-medium">{getExerciseDisplayName(ex.exercise, i18n.language)}</p>
@@ -282,6 +387,7 @@ export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCar
                                                     </motion.div>
                                                     </CollapsibleContent>
                                                 </Collapsible>
+                                                </RightClickMenu>
                                             );
                                         })}
                                     </div>
@@ -293,5 +399,6 @@ export function WorkoutDayCard({ day, planId, onSwap,selections }: WorkoutDayCar
             </CardContent>
             <Exercise3DSheet target={target3d} onClose={() => setTarget3d(null)} />
         </Card>
+        </RightClickMenu>
     );
 }

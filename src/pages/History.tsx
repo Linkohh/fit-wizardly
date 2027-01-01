@@ -1,9 +1,10 @@
 import { usePlanStore } from "@/stores/planStore";
-import { WorkoutHistoryCard } from "@/components/history/WorkoutHistoryCard";
+import { HistoryEntry } from "@/components/history/HistoryEntry";
 import { ArrowLeft, History as HistoryIcon, CalendarRange } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
+import { showsOnscreenBack } from "@/lib/platform";
 import { WorkoutEmptyState } from "@/components/empty-states/WorkoutEmptyState";
 import { PlanSkeleton } from "@/components/plan/PlanSkeleton";
 import { useStoresHydrated } from "@/hooks/useStoresHydrated";
@@ -20,19 +21,21 @@ export default function HistoryPage() {
     }
 
     return (
-        <div className="min-h-screen bg-background pb-20">
+        <div className="min-h-dvh bg-background pb-20">
             {/* Header */}
             <div
                 data-testid="history-sticky-header"
                 className="sticky app-shell-sticky-offset z-10 glass-header border-b border-border/40 backdrop-blur-md"
             >
-                <div className="container max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+                <div className="container max-w-md mx-auto px-4 h-16 flex items-center justify-between book:mx-0 book:max-w-[calc(var(--fold-left)-var(--app-shell-nav-leading,0px))]">
                     <div className="flex items-center gap-3">
-                        <Link to="/">
-                            <Button variant="ghost" size="icon" className="-ml-2 text-muted-foreground hover:text-foreground" aria-label="Back to home">
-                                <ArrowLeft className="w-5 h-5" />
+                        {showsOnscreenBack() && (
+                            <Button asChild variant="ghost" size="icon" className="-ml-2 text-muted-foreground hover:text-foreground">
+                                <Link to="/" aria-label={t('navigation.back_home', 'Back to Home')}>
+                                    <ArrowLeft className="w-5 h-5" />
+                                </Link>
                             </Button>
-                        </Link>
+                        )}
                         <h1 className="font-display text-lg flex items-center gap-2">
                             <HistoryIcon className="w-5 h-5 text-primary" />
                             {t('nav.history', 'History')}
@@ -41,7 +44,7 @@ export default function HistoryPage() {
                 </div>
             </div>
 
-            <div className="container max-w-md mx-auto px-4 py-6 space-y-6">
+            <div className="container max-w-md mx-auto px-4 py-6 space-y-6 book:mx-0 book:max-w-[calc(var(--fold-left)-var(--app-shell-nav-leading,0px))]">
 
                 {/* Stats Summary (Placeholder for now) */}
                 {hasLogs && (
@@ -78,11 +81,7 @@ export default function HistoryPage() {
                     ) : (
                         <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500">
                             {workoutLogs.map((log) => (
-                                <WorkoutHistoryCard
-                                    key={log.id}
-                                    log={log}
-                                    onClick={() => undefined}
-                                />
+                                <HistoryEntry key={log.id} log={log} />
                             ))}
                         </div>
                     )}

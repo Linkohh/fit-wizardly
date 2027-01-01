@@ -1,3 +1,4 @@
+import { APP_LINK_HOST } from '@/lib/appLinks';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +30,7 @@ interface WorkoutSummaryProps {
 export function WorkoutSummary({ log, plan, onClose }: WorkoutSummaryProps) {
     const { personalRecords, preferredWeightUnit } = usePlanStore();
     const { share, canShare } = useShare();
-    const shareBaseUrl = import.meta.env.VITE_SHARE_BASE_URL || 'https://fitwizard.app/join';
+    const shareBaseUrl = import.meta.env.VITE_SHARE_BASE_URL || `https://${APP_LINK_HOST}`;
 
     // Get PRs from this workout
     const workoutPRs = personalRecords.filter(pr => pr.workoutLogId === log.id);
@@ -147,7 +148,7 @@ export function WorkoutSummary({ log, plan, onClose }: WorkoutSummaryProps) {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-primary/10 via-background to-background">
+        <div className="min-h-dvh bg-gradient-to-b from-primary/10 via-background to-background">
             {/* Celebration Header */}
             <div className="relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-pink-500/20 blur-3xl" />

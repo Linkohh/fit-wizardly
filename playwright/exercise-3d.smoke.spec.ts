@@ -240,3 +240,39 @@ test('sources and licenses live on the credits page under Legal', async ({ page 
   await page.getByRole('button', { name: /Arnold/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Source and license' })).toBeVisible();
 });
+
+test.describe('half open like a laptop', () => {
+  // iPhone Duo's inner screen held upright: 669 × 951, the fold across the middle.
+  test.use({ viewport: { width: 669, height: 951 } });
+
+  test('library: the whole player fits above the fold, with room to see the figure', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can fake the status bar.');
+    const fold = 475;
+    await page.addInitScript((crease) => {
+      const half = (y: number) => ({ x: 0, y, width: innerWidth, height: crease });
+      Object.defineProperty(window, 'viewport', { configurable: true, value: { segments: [half(0), half(crease)] } });
+      Object.defineProperty(navigator, 'devicePosture', {
+        configurable: true,
+        value: { type: 'folded', addEventListener() {}, removeEventListener() {} },
+      });
+    }, fold);
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 82 } });
+
+    await skipOnboarding(page);
+    await openLibraryGuide(page);
+    await expect(page.locator('html')).toHaveAttribute('data-posture', 'tabletop');
+    await choose3d(page);
+
+    const slider = page.getByRole('slider', { name: 'Animation frame' });
+    await expect(slider).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = (await slider.boundingBox())!;
+        return box.y + box.height;
+      })
+      .toBeLessThanOrEqual(fold);
+    const figure = (await page.getByTestId('exercise-3d-viewer').locator('canvas').boundingBox())!;
+    expect(figure.height).toBeGreaterThanOrEqual(160);
+  });
+});

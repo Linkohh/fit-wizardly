@@ -9,6 +9,7 @@ import { Info, List, Network, Heart, Clock, Zap, Target, Dumbbell } from 'lucide
 import { usePreferencesStore } from '@/hooks/useUserPreferences';
 import { useTrackExerciseView } from '@/hooks/useExerciseInteraction';
 import { useHaptics } from '@/hooks/useHaptics';
+import { useHeldWhileOpen } from '@/hooks/useHeldWhileOpen';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { getExerciseTheme } from '@/lib/exerciseTheme';
 import { cn } from '@/lib/utils';
@@ -26,7 +27,7 @@ export function ExerciseDetailModal({ exercise, isOpen, onClose, onSelectExercis
     const { t } = useTranslation();
     const { isFavorite, toggleFavorite } = usePreferencesStore();
     const haptics = useHaptics();
-    const isMobile = useIsMobile();
+    const isMobile = useHeldWhileOpen(isOpen && Boolean(exercise), useIsMobile());
 
     useTrackExerciseView(isOpen ? exercise?.id ?? null : null);
 
@@ -48,7 +49,8 @@ export function ExerciseDetailModal({ exercise, isOpen, onClose, onSelectExercis
         'All Levels': 'bg-blue-500/20 text-blue-300 border-blue-500/30',
     }[exercise.difficulty || 'Intermediate'] || 'bg-slate-500/20 text-slate-300';
 
-    const ModalContent = () => (
+    // Called, not rendered as a component: a component declared here would remount on every render.
+    const renderContent = () => (
         <>
             {/* Hero Header */}
             <div
@@ -323,8 +325,8 @@ export function ExerciseDetailModal({ exercise, isOpen, onClose, onSelectExercis
     if (isMobile) {
         return (
             <Drawer open={isOpen} onOpenChange={onClose}>
-                <DrawerContent className="bg-black/95 backdrop-blur-xl border-white/10 text-white max-h-[90vh] flex flex-col">
-                    <ModalContent />
+                <DrawerContent className="bg-black/95 backdrop-blur-xl border-white/10 text-white max-h-[90dvh] flex flex-col">
+                    {renderContent()}
                 </DrawerContent>
             </Drawer>
         );
@@ -332,8 +334,8 @@ export function ExerciseDetailModal({ exercise, isOpen, onClose, onSelectExercis
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-4xl bg-black/95 backdrop-blur-xl border-white/[0.08] text-white p-0 overflow-hidden h-[90vh] md:h-[80vh] flex flex-col">
-                <ModalContent />
+            <DialogContent className="max-w-4xl bg-black/95 backdrop-blur-xl border-white/[0.08] text-white p-0 overflow-hidden h-[90dvh] md:h-[80dvh] flex flex-col">
+                {renderContent()}
             </DialogContent>
         </Dialog>
     );

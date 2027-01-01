@@ -1,6 +1,9 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Copy } from 'lucide-react';
+import { RightClickMenu } from '@/components/common/RightClickMenu';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ANDROID_BACK_EVENT } from '@/lib/androidBack';
 import { useAndroidBackButton } from './useAndroidBackButton';
 
@@ -60,6 +63,68 @@ describe('useAndroidBackButton', () => {
     expect(mocks.minimizeApp).not.toHaveBeenCalled();
     await pressBack();
     expect(screen.getByTestId('path')).toHaveTextContent('/profile');
+  });
+
+  it('closes an open menu instead of leaving the screen', async () => {
+    render(
+      <MemoryRouter initialEntries={['/profile', '/plan']} initialIndex={1}>
+        <Harness />
+        <RightClickMenu actions={[{ label: 'Copy name', icon: Copy, run: vi.fn() }]}>
+          <p>Exercise</p>
+        </RightClickMenu>
+      </MemoryRouter>
+    );
+    fireEvent.contextMenu(screen.getByText('Exercise'));
+    expect(screen.getByRole('menuitem')).toBeInTheDocument();
+
+    await pressBack();
+
+    await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull());
+    expect(screen.getByTestId('path')).toHaveTextContent('/plan');
+    await pressBack();
+    expect(screen.getByTestId('path')).toHaveTextContent('/profile');
+  });
+
+  it('closes a pop-up window instead of leaving the screen', async () => {
+    render(
+      <MemoryRouter initialEntries={['/profile', '/plan']} initialIndex={1}>
+        <Harness />
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogTitle>Calculator</DialogTitle>
+            <DialogDescription>One rep max</DialogDescription>
+          </DialogContent>
+        </Dialog>
+      </MemoryRouter>
+    );
+    await screen.findByRole('dialog');
+
+    await pressBack();
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByTestId('path', { hidden: true } as never)).toHaveTextContent('/plan');
+    await pressBack();
+    expect(screen.getByTestId('path')).toHaveTextContent('/profile');
+  });
+
+  it('still leaves when a pop-up window refuses to close', async () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Harness />
+        <Dialog defaultOpen>
+          <DialogContent onEscapeKeyDown={event => event.preventDefault()}>
+            <DialogTitle>Terms</DialogTitle>
+            <DialogDescription>Please accept</DialogDescription>
+          </DialogContent>
+        </Dialog>
+      </MemoryRouter>
+    );
+    await screen.findByRole('dialog');
+
+    await pressBack();
+
+    await waitFor(() => expect(mocks.minimizeApp).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('steps back through in-app history', async () => {

@@ -325,7 +325,10 @@ for (const colorScheme of ['dark', 'light'] as const) {
       await expect(page.getByText('Active source', { exact: true })).toHaveCount(0);
       await summary.press('Enter');
       await expect(page.getByText('Active source', { exact: true })).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Refresh catalog', exact: true })).toBeEnabled();
+      const refresh = page.getByRole('button', { name: 'Refresh catalog', exact: true });
+      await expect(refresh).toBeEnabled();
+      // It fades back from its disabled look; judge its colors once that is over.
+      await expect(refresh).toHaveCSS('opacity', '1');
       expect(await contrastProblems(page, '[data-testid="exercise-library-status"]')).toEqual([]);
     });
 

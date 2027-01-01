@@ -36,6 +36,13 @@ describe('Nutrition page empty state', () => {
         });
     });
 
+    it('names the day arrows', () => {
+        renderNutrition();
+
+        expect(screen.getByRole('button', { name: 'Previous day' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Next day' })).toBeInTheDocument();
+    });
+
     it('says nothing is logged today and offers to log a meal', () => {
         renderNutrition();
 
@@ -61,7 +68,7 @@ describe('Nutrition page empty state', () => {
         fireEvent.click(logMeal);
 
         expect(screen.queryByRole('button', { name: /Add Food/ })).not.toBeInTheDocument();
-        expect(screen.getByRole('textbox')).toBeInTheDocument();
+        expect(screen.getByRole('searchbox')).toBeInTheDocument();
     });
 
     it('hides the empty state once a meal is logged', () => {

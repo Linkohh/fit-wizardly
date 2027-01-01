@@ -5,6 +5,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.view.Surface;
 
 import androidx.annotation.NonNull;
 
@@ -23,6 +24,7 @@ public class MotionTiltPlugin extends Plugin implements SensorEventListener {
     private SensorManager sensorManager;
     private Sensor rotationSensor;
     private final float[] rotationMatrix = new float[9];
+    private final float[] screenMatrix = new float[9];
     private final float[] orientationAngles = new float[3];
     private boolean isListening = false;
 
@@ -93,7 +95,8 @@ public class MotionTiltPlugin extends Plugin implements SensorEventListener {
         }
 
         SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values);
-        SensorManager.getOrientation(rotationMatrix, orientationAngles);
+        remapToScreen();
+        SensorManager.getOrientation(screenMatrix, orientationAngles);
 
         float pitch = orientationAngles[1] * RAD_TO_DEG;
         float roll = orientationAngles[2] * RAD_TO_DEG * -1f;
@@ -104,6 +107,32 @@ public class MotionTiltPlugin extends Plugin implements SensorEventListener {
         payload.put("timestamp", System.currentTimeMillis());
 
         notifyListeners("tilt", payload);
+    }
+
+    // Sensors report against the device's natural orientation. Turn the matrix to match the screen.
+    @SuppressWarnings("deprecation")
+    private void remapToScreen() {
+        int axisX = SensorManager.AXIS_X;
+        int axisY = SensorManager.AXIS_Y;
+
+        switch (getActivity().getWindowManager().getDefaultDisplay().getRotation()) {
+            case Surface.ROTATION_90:
+                axisX = SensorManager.AXIS_Y;
+                axisY = SensorManager.AXIS_MINUS_X;
+                break;
+            case Surface.ROTATION_180:
+                axisX = SensorManager.AXIS_MINUS_X;
+                axisY = SensorManager.AXIS_MINUS_Y;
+                break;
+            case Surface.ROTATION_270:
+                axisX = SensorManager.AXIS_MINUS_Y;
+                axisY = SensorManager.AXIS_X;
+                break;
+            default:
+                break;
+        }
+
+        SensorManager.remapCoordinateSystem(rotationMatrix, axisX, axisY, screenMatrix);
     }
 
     @Override

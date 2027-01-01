@@ -31,7 +31,7 @@ import {
 } from '@/lib/consent';
 import { healthSyncConsent } from '@/lib/healthConsent';
 import { shareNative } from '@/hooks/useShare';
-import { isNativeApp } from '@/lib/platform';
+import { isNativeApp, getNativePlatform } from '@/lib/platform';
 
 export interface NutritionExportSource {
     profile: unknown;
@@ -258,8 +258,14 @@ export function collectUserDataExportSources(): UserDataExportSources {
  */
 export async function downloadUserDataExport(now: Date = new Date()): Promise<boolean> {
     const data = buildUserDataExport(collectUserDataExportSources(), now);
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const text = JSON.stringify(data, null, 2);
+    const blob = new Blob([text], { type: 'application/json' });
     const filename = `fitwizard-backup-${now.toISOString().split('T')[0]}.json`;
+    // Android: the system's "Save as" picker, so the file lands where the user wants it.
+    if (getNativePlatform() === 'android') {
+        const { saveToFolder } = await import('@/lib/desktop');
+        return saveToFolder(filename, text);
+    }
     if (isNativeApp()) {
         return shareNative({ title: filename, files: [new File([blob], filename, { type: blob.type })] });
     }

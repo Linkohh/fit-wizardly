@@ -165,7 +165,7 @@ Lives in the project root. It sets `appId`, `appName` (`FitWizard`) and `webDir`
 At `ios/App/App/Info.plist`. Key settings:
 
 - `CFBundleDisplayName`: `FitWizard`, the name under the icon.
-- `UISupportedInterfaceOrientations`: portrait only. There is no iPad orientation list, because the app is iPhone-only.
+- `UISupportedInterfaceOrientations`: all four, so the app can rotate and unfold on foldables. The `~ipad` list matches; the app still targets iPhone only.
 - `UIRequiredDeviceCapabilities`: `arm64`.
 - `NSMotionUsageDescription`: the permission text for motion access.
 - There is no `NSAppTransportSecurity` exception. All production traffic is HTTPS.

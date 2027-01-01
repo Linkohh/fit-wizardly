@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Check, ArrowRight, X, Sparkles } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerTitle, DrawerClose } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
+import { useHeldWhileOpen } from '@/hooks/useHeldWhileOpen';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { FeatureCardFeature } from './FeatureCard';
 
@@ -54,7 +56,7 @@ interface FeatureDetailModalProps {
 export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailModalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
+  const isMobile = useHeldWhileOpen(isOpen, useIsMobile());
 
   // Lock body scroll when modal is open (desktop only - Drawer handles mobile)
   useEffect(() => {
@@ -90,7 +92,8 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
     navigate('/wizard');
   };
 
-  const ModalContent = () => (
+  // Called, not rendered as a component: a component declared here would remount on every render.
+  const renderContent = () => (
     <motion.div
       className="flex flex-col h-0 flex-1"
       initial={{ opacity: 0 }}
@@ -98,7 +101,8 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
       transition={{ duration: 0.2 }}
     >
       {/* Hero Header with Gradient - Rounded top corners for premium feel */}
-      <div className={`relative bg-gradient-to-br ${feature.gradient} p-6 sm:p-8 md:p-10 rounded-t-[10px] sm:rounded-t-lg md:rounded-t-xl overflow-hidden`}>
+      {/* It must not shrink, or a short window cuts the title; it gets tighter instead. */}
+      <div className={`relative shrink-0 bg-gradient-to-br ${feature.gradient} p-6 sm:p-8 md:p-10 [@media(max-height:700px)]:!p-4 rounded-t-[10px] sm:rounded-t-lg md:rounded-t-xl overflow-hidden`}>
         {/* Animated glow overlay */}
         <motion.div
           className="absolute inset-0 bg-gradient-to-b from-white/15 to-transparent rounded-t-[10px] sm:rounded-t-lg md:rounded-t-xl"
@@ -121,7 +125,7 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
             initial={{ scale: 0, rotate: -180 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ ...bounceSpring, delay: 0.15 }}
-            className="mb-4 rounded-2xl bg-white/20 backdrop-blur-sm p-4 shadow-lg relative"
+            className="mb-4 rounded-2xl bg-white/20 backdrop-blur-sm p-4 shadow-lg relative [@media(max-height:700px)]:mb-2 [@media(max-height:700px)]:p-2"
           >
             <feature.icon className="h-10 w-10 text-white" />
 
@@ -297,20 +301,22 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
   if (isMobile) {
     return (
       <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DrawerContent className="max-h-[90vh] overflow-hidden">
+        <DrawerContent className="max-h-[90dvh] overflow-hidden">
           <DrawerTitle className="sr-only">{feature.title}</DrawerTitle>
           <DrawerClose className="absolute right-4 top-4 z-10 rounded-full bg-black/20 p-2 text-white hover:bg-black/30 transition-colors">
             <X className="h-4 w-4" />
             <span className="sr-only">{t('features.modal.close')}</span>
           </DrawerClose>
-          <ModalContent />
+          {renderContent()}
         </DrawerContent>
       </Drawer>
     );
   }
 
   // Desktop: Custom animated modal with shrinking exit effect
-  return (
+  // In <body>: the page transition's transform would otherwise anchor `fixed` to
+  // the page, cutting the dialog off when scrolled and shifting it past the fold.
+  return createPortal(
     <AnimatePresence mode="wait">
       {isOpen && (
         <>
@@ -328,7 +334,7 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
           />
 
           {/* Modal centering wrapper - uses flex to avoid transform conflicts */}
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-8 sm:p-12 md:p-16 pointer-events-none">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-8 sm:p-12 md:p-16 pointer-events-none book:right-auto book:w-[var(--fold-left)] book:p-4">
             {/* Modal container */}
             <motion.div
               key="modal-container"
@@ -341,7 +347,7 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
               aria-modal="true"
               aria-labelledby="feature-modal-title"
             >
-              <div className="relative rounded-xl overflow-hidden bg-background/95 backdrop-blur-xl border border-border/50 shadow-2xl max-h-[75vh] flex flex-col overscroll-contain">
+              <div className="relative rounded-xl overflow-hidden bg-background/95 backdrop-blur-xl border border-border/50 shadow-2xl max-h-[75dvh] flex flex-col overscroll-contain">
                 {/* Close button */}
                 <motion.button
                   onClick={onClose}
@@ -354,12 +360,13 @@ export function FeatureDetailModal({ feature, isOpen, onClose }: FeatureDetailMo
                   <span className="sr-only">{t('features.modal.close')}</span>
                 </motion.button>
 
-                <ModalContent />
+                {renderContent()}
               </div>
             </motion.div>
           </div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

@@ -15,9 +15,11 @@ import { NutritionInsights } from "@/components/nutrition/NutritionInsights";
 import { NutritionLearn } from "@/components/nutrition/NutritionLearn";
 import { SmartRemaining } from "@/components/nutrition/SmartRemaining";
 import { MealSuggestions } from "@/components/nutrition/MealSuggestions";
+import { FoldableSplitPane } from "@/components/foldable/FoldableSplitPane";
 import { MacroCalculator } from "@/components/nutrition/MacroCalculator";
 import { getPriorityMacro } from "@/lib/nutritionUtils";
 import { formatIdentifierLabel } from "@/lib/displayText";
+import { showsOnscreenBack } from "@/lib/platform";
 import type { MacroTargets, UserNutritionProfile } from "@/types/nutrition";
 import { toast } from "sonner";
 import { useHaptics } from "@/hooks/useHaptics";
@@ -98,9 +100,11 @@ export default function NutritionPage() {
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <Link to="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-2 transition-colors">
-                        <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
-                    </Link>
+                    {showsOnscreenBack() && (
+                        <Link to="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-2 transition-colors">
+                            <ArrowLeft className="w-4 h-4 mr-1" /> Back to Dashboard
+                        </Link>
+                    )}
                     <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/50 flex items-center gap-3">
                         Nutrition Center <Sparkles className="w-6 h-6 text-yellow-500 animate-pulse" />
                     </h1>
@@ -120,14 +124,14 @@ export default function NutritionPage() {
 
                 {/* Date Navigation */}
                 <div className="flex items-center bg-muted/50 rounded-xl p-1 border border-border self-start md:self-center">
-                    <button onClick={() => navigateDate('prev')} className="p-2 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground transition-colors">
+                    <button onClick={() => navigateDate('prev')} aria-label={t('nutrition.previous_day', 'Previous day')} className="p-2 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground transition-colors">
                         <ChevronLeft className="w-5 h-5" />
                     </button>
                     <div className="flex items-center gap-2 px-4 py-2 min-w-[140px] justify-center font-medium">
                         <CalendarIcon className="w-4 h-4 text-primary" />
                         <span>{isToday ? 'Today' : format(parseISO(selectedDate), 'MMM d, yyyy')}</span>
                     </div>
-                    <button onClick={() => navigateDate('next')} className="p-2 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground transition-colors">
+                    <button onClick={() => navigateDate('next')} aria-label={t('nutrition.next_day', 'Next day')} className="p-2 hover:bg-muted rounded-lg text-muted-foreground hover:text-foreground transition-colors">
                         <ChevronRight className="w-5 h-5" />
                     </button>
                 </div>
@@ -135,7 +139,8 @@ export default function NutritionPage() {
 
             {!targets || isEditingCalculator ? (
                 /* Onboarding State or Edit Mode */
-                <div className="max-w-3xl mx-auto py-12 relative animate-in zoom-in-95 duration-300">
+                /* Half open like a book, the form keeps to the right-hand page. */
+                <div className="max-w-3xl mx-auto py-12 relative animate-in zoom-in-95 duration-300 book:mr-0 book:ml-auto book:max-w-none book:w-[calc(100vw-var(--fold-left)-2rem)]">
                     {isEditingCalculator && (
                         <button
                             onClick={() => setIsEditingCalculator(false)}
@@ -162,10 +167,10 @@ export default function NutritionPage() {
                     </TabsList>
 
                     <TabsContent value="dashboard">
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-                            {/* Left Column: Tracker & Hydration */}
-                            <div className="lg:col-span-2 space-y-6">
+                        {/* Half open like a book, the two columns take a page each. */}
+                        <FoldableSplitPane bookOnly className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:[&>div:first-child]:col-span-2 book:[&>div:first-child]:!col-span-1" primary={
+                            /* Left Column: Tracker & Hydration */
+                            <div className="space-y-6">
                                 {/* Daily Progress Summary */}
                                 <div className="glass-card p-6 rounded-3xl">
                                     <div className="flex justify-between items-center mb-4">
@@ -311,8 +316,8 @@ export default function NutritionPage() {
                                     )}
                                 </div>
                             </div>
-
-                            {/* Right Column: Calculator & Suggestions */}
+                        } secondary={
+                            /* Right Column: Calculator & Suggestions */
                             <div className="space-y-6">
                                 {/* Current Goal Summary */}
                                 <div className="glass-card p-6 rounded-3xl">
@@ -354,7 +359,7 @@ export default function NutritionPage() {
                                 />
                             </div>
 
-                        </div>
+                        } />
                     </TabsContent>
 
                     <TabsContent value="insights">

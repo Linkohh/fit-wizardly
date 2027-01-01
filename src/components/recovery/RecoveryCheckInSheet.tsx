@@ -75,7 +75,7 @@ export function RecoveryCheckInSheet({ open, onOpenChange }: RecoveryCheckInShee
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-3xl max-h-[90dvh] overflow-y-auto">
+      <SheetContent side="bottom" className="rounded-t-3xl max-h-[90dvh] overflow-y-auto sm:mx-auto sm:max-w-lg">
         <SheetHeader className="text-left pb-2">
           <SheetTitle className="font-display text-xl">
             {t('recovery.title', "Today's Readiness")}

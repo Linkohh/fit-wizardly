@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isNativeApp } from '@/lib/platform';
+import i18next from 'i18next';
+import { getNativePlatform, isNativeApp } from '@/lib/platform';
 import { appStorage } from '@/lib/storage/appStorage';
 
 /**
@@ -31,6 +32,11 @@ export const WORKOUT_REMINDER_BASE_ID = 2001;
 export const NOTIFICATION_ASKED_KEY = 'fitwizard-notif-asked';
 
 const NOTIFICATION_TITLE = 'FitWizard';
+/** Android groups notifications by channel, so each kind can be silenced alone. */
+const CHANNELS = {
+  rest: { id: 'rest-timer', labelKey: 'notifications.channel_rest', label: 'Rest timer' },
+  reminders: { id: 'workout-reminders', labelKey: 'notifications.channel_reminders', label: 'Workout reminders' },
+} as const;
 const ALL_REMINDER_IDS = Array.from({ length: 7 }, (_, weekday) => WORKOUT_REMINDER_BASE_ID + weekday);
 
 type NotificationsModule = typeof import('@capacitor/local-notifications');
@@ -158,6 +164,20 @@ async function askOnce(): Promise<boolean> {
   return granted;
 }
 
+/** Creating a channel that already exists only refreshes its name. Android only. */
+async function ensureChannel(
+  plugin: NotificationsModule['LocalNotifications'],
+  channel: (typeof CHANNELS)[keyof typeof CHANNELS],
+): Promise<void> {
+  if (getNativePlatform() !== 'android') return;
+  try {
+    const name = i18next.t(channel.labelKey, { defaultValue: channel.label }) || channel.label;
+    await plugin.createChannel({ id: channel.id, name, importance: 3 });
+  } catch (error) {
+    console.error('[Notifications] Could not create a channel:', error);
+  }
+}
+
 async function cancelIds(ids: number[]): Promise<void> {
   const plugin = (await nativeModule())?.LocalNotifications;
   if (!plugin) return;
@@ -179,6 +199,7 @@ export function scheduleRestEnd(at: Date, body: string): Promise<void> {
     if (!(await hasNotificationPermission()) || !isLatest()) return;
 
     try {
+      await ensureChannel(plugin, CHANNELS.rest);
       await plugin.schedule({
         notifications: [
           {
@@ -187,6 +208,7 @@ export function scheduleRestEnd(at: Date, body: string): Promise<void> {
             body,
             schedule: { at, allowWhileIdle: true },
             isExactNotification: false,
+            channelId: CHANNELS.rest.id,
           },
         ],
       });
@@ -233,6 +255,7 @@ export function scheduleWorkoutReminders(
     if (!(await hasNotificationPermission()) || !isLatest()) return;
 
     try {
+      await ensureChannel(plugin, CHANNELS.reminders);
       await plugin.schedule({
         notifications: weekdays.map((weekday) => ({
           id: WORKOUT_REMINDER_BASE_ID + weekday,
@@ -241,6 +264,7 @@ export function scheduleWorkoutReminders(
           // The plugin's Weekday enum is 1 = Sunday … 7 = Saturday.
           schedule: { on: { weekday: weekday + 1, hour, minute }, allowWhileIdle: true },
           isExactNotification: false,
+          channelId: CHANNELS.reminders.id,
         })),
       });
     } catch (error) {

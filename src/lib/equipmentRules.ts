@@ -23,6 +23,21 @@ export const cableOptions = [
   'single_handle',
 ] as const;
 export const extras = [...stations, ...cableOptions, 'incline_bench_support'] as const;
+/** Gear that only holds you up: none of it adds a load. */
+const SUPPORT_GEAR: ReadonlySet<Equipment> = new Set([
+    'bodyweight',
+    'pullup_bar',
+    'bench',
+    'incline_bench_support',
+    'stability_ball',
+    'ab_wheel',
+]);
+
+/** Whether a set of this move can be logged with no weight. Unknown gear keeps the weight required. */
+export function isWeightOptional(equipment: readonly Equipment[] | undefined): boolean {
+    return !!equipment?.length && equipment.every((item) => SUPPORT_GEAR.has(item));
+}
+
 export function expandEquipment(tools: Equipment[]) {
   const choices = new Set(tools);
   if (choices.has('machines')) stations.forEach((item) => choices.add(item));

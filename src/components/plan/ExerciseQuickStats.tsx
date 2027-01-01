@@ -135,10 +135,12 @@ export const ExerciseQuickStats = memo(function ExerciseQuickStats({
                 </span>
               )}
 
-              {/* Estimated 1RM */}
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 border border-primary/20 text-primary/80">
-                {t('plan.quick_stats.est_1rm')}: {estimated1RM}{unit}
-              </span>
+              {/* Estimated 1RM: there is none for sets done without weight */}
+              {estimated1RM > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-primary/10 border border-primary/20 text-primary/80">
+                  {t('plan.quick_stats.est_1rm')}: {estimated1RM}{unit}
+                </span>
+              )}
             </div>
           </motion.div>
         )}

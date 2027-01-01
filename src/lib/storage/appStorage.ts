@@ -1,5 +1,6 @@
 import { createJSONStorage, type PersistStorage, type StateStorage } from 'zustand/middleware';
 import { isNativeApp } from '@/lib/platform';
+import { guardForWindows } from '@/lib/windowSync';
 import { devLog } from '@/lib/devLog';
 
 /**
@@ -49,40 +50,67 @@ export function toStorageFileName(name: string): string {
   return `${name.replace(/[^A-Za-z0-9._-]/g, '_')}.json`;
 }
 
+const fileQueues = new Map<string, Promise<unknown>>();
+
+/**
+ * One operation at a time on each file, in the order asked. The native plugin
+ * runs calls side by side, so two saves to one file could leave it part one and
+ * part the other, which cannot be read back. A Web Lock also queues the app's
+ * two windows against each other; older browsers queue within the window.
+ */
+function oneAtATime<T>(file: string, work: () => Promise<T>): Promise<T> {
+  const key = `fitwizard-file:${file}`;
+  if (typeof navigator !== 'undefined' && navigator.locks) {
+    return navigator.locks.request(key, work) as Promise<T>;
+  }
+  const next = (fileQueues.get(key) ?? Promise.resolve()).then(work);
+  fileQueues.set(
+    key,
+    next.catch(() => undefined),
+  );
+  return next;
+}
+
 async function createFilesystemBackend(): Promise<StorageBackend> {
   const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
   const pathFor = (name: string) => `${NATIVE_DIRECTORY_NAME}/${toStorageFileName(name)}`;
 
   return {
     kind: 'filesystem',
-    async getItem(name) {
-      try {
-        const result = await Filesystem.readFile({
-          path: pathFor(name),
-          directory: Directory.Data,
-          encoding: Encoding.UTF8,
-        });
-        return typeof result.data === 'string' ? result.data : null;
-      } catch {
-        // A missing file means nothing has been saved under this name yet.
-        return null;
-      }
-    },
-    async setItem(name, value) {
-      await Filesystem.writeFile({
-        path: pathFor(name),
-        data: value,
-        directory: Directory.Data,
-        encoding: Encoding.UTF8,
-        recursive: true,
+    getItem(name) {
+      return oneAtATime(pathFor(name), async () => {
+        try {
+          const result = await Filesystem.readFile({
+            path: pathFor(name),
+            directory: Directory.Data,
+            encoding: Encoding.UTF8,
+          });
+          return typeof result.data === 'string' ? result.data : null;
+        } catch {
+          // A missing file means nothing has been saved under this name yet.
+          return null;
+        }
       });
     },
-    async removeItem(name) {
-      try {
-        await Filesystem.deleteFile({ path: pathFor(name), directory: Directory.Data });
-      } catch {
-        // Already gone.
-      }
+    setItem(name, value) {
+      return oneAtATime(pathFor(name), async () => {
+        await Filesystem.writeFile({
+          path: pathFor(name),
+          data: value,
+          directory: Directory.Data,
+          encoding: Encoding.UTF8,
+          recursive: true,
+        });
+      });
+    },
+    removeItem(name) {
+      return oneAtATime(pathFor(name), async () => {
+        try {
+          await Filesystem.deleteFile({ path: pathFor(name), directory: Directory.Data });
+        } catch {
+          // Already gone.
+        }
+      });
     },
   };
 }
@@ -275,7 +303,7 @@ async function writeDurably(name: string, value: string): Promise<boolean> {
  * localStorage copy is removed only once the copy is confirmed saved in
  * durable storage, so a failed or memory-only write never loses it.
  */
-export const migratingAppStorage: StateStorage = {
+const migrating: StateStorage = {
   async getItem(name) {
     const current = await appStorage.getItem(name);
     if (current !== null) return current;
@@ -296,6 +324,9 @@ export const migratingAppStorage: StateStorage = {
     await appStorage.removeItem(name);
   },
 };
+
+/** The one the stores use: it also keeps Android's two windows from overwriting each other. */
+export const migratingAppStorage: StateStorage = guardForWindows(migrating);
 
 /**
  * The storage every user-data store should pass to persist():

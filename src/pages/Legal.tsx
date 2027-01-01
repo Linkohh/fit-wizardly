@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ShieldAlert, Scale, Lock, Shield, Heart } from "lucide-react";
+import { FoldableSplitPane } from "@/components/foldable/FoldableSplitPane";
 
 const LEGAL_TABS = ['disclaimer', 'privacy', 'terms'] as const;
 type LegalTab = (typeof LEGAL_TABS)[number];
@@ -45,12 +46,13 @@ export default function LegalPage() {
     const triggerClassName = "py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/20 data-[state=active]:to-secondary/10 data-[state=active]:text-foreground data-[state=active]:shadow-sm rounded-lg gap-1";
 
     return (
-        <div className="container max-w-4xl mx-auto px-4 py-8 min-h-screen">
+        <div className="readable container max-w-4xl book:max-w-none mx-auto px-4 py-8 min-h-dvh">
             <BackButton className="mb-2" />
             <h1 className="text-3xl font-bold mb-6 gradient-text">{t('legal.page_title')}</h1>
 
             <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-                <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 h-auto glass-card border border-primary/15 p-1">
+                <FoldableSplitPane bookOnly primary={
+                <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 book:grid-cols-1 h-auto glass-card border border-primary/15 p-1">
                     <TabsTrigger value="disclaimer" className={triggerClassName}>
                         <ShieldAlert className="w-4 h-4 mr-2" />
                         {t('legal.tabs.medical')}
@@ -64,8 +66,8 @@ export default function LegalPage() {
                         {t('legal.tabs.terms')}
                     </TabsTrigger>
                 </TabsList>
-
-                <div className="mt-6">
+                } secondary={
+                <div className="mt-6 book:mt-0">
                     <TabsContent value="disclaimer">
                         <div className="relative overflow-hidden">
                             <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-primary/50 via-secondary/40 to-transparent" />
@@ -80,7 +82,7 @@ export default function LegalPage() {
                                 <Alert variant="destructive">
                                     <ShieldAlert className="h-4 w-4" />
                                     <AlertTitle>{t('legal.medical.warning_title')}</AlertTitle>
-                                    <AlertDescription>
+                                    <AlertDescription className="max-w-[50ch]">
                                         {t('legal.medical.warning_text')}
                                     </AlertDescription>
                                 </Alert>
@@ -137,6 +139,7 @@ export default function LegalPage() {
                         </div>
                     </TabsContent>
                 </div>
+                } />
             </Tabs>
 
             <p className="mt-6 text-center text-sm">

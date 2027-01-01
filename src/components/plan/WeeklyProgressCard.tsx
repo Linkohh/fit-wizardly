@@ -146,12 +146,13 @@ export const WeeklyProgressCard = memo(function WeeklyProgressCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
     >
-      <div className="glass-premium rounded-2xl p-4 sm:p-6 mb-6">
+      <div className="@container glass-premium rounded-2xl p-4 sm:p-6 mb-6">
         <p className="text-xs font-bold tracking-[0.15em] uppercase text-primary/60 mb-4">
           {t('plan.progress.week_label', { week: currentWeek })}
         </p>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
+        {/* By the card's width, not the screen's: beside another pane it is narrow. */}
+        <div className="grid grid-cols-2 @min-[29rem]:grid-cols-4 gap-4 sm:gap-5">
           <StatCell
             icon={<CheckCircle2 className="h-4 w-4" />}
             value={summary.workoutsCompleted}

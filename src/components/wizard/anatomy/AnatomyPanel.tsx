@@ -138,7 +138,7 @@ export function AnatomyPanel() {
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary/70">
                         {t('wizard.anatomy.coaching_note_title', 'Coach note')}
                     </p>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-3 max-w-[50ch] text-sm leading-relaxed text-muted-foreground">
                         {t('wizard.anatomy.coaching_note_copy', 'Your selections here drive exercise choice, weekly volume, and how each day in the split is balanced.')}
                     </p>
                 </div>

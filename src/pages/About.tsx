@@ -16,6 +16,7 @@ import { ABOUT_PRESS_SPRING } from '@/components/about/aboutMotion';
 import { BackButton } from '@/components/navigation/BackButton';
 import { markAboutSeen } from '@/lib/aboutSeen';
 import { isNativeApp } from '@/lib/platform';
+import { FoldableSplitPane } from '@/components/foldable/FoldableSplitPane';
 
 const CREDIT_ITEMS: { key: 'exercises' | 'open_source'; icon: LucideIcon }[] = [
   { key: 'exercises', icon: Compass },
@@ -36,15 +37,17 @@ export default function AboutPage() {
   }, []);
 
   return (
-    <div className="container max-w-3xl mx-auto px-4 py-8 min-h-screen space-y-6">
+    <div className="readable container max-w-3xl book:max-w-none mx-auto px-4 py-8 min-h-dvh space-y-6">
       <ReadingProgress />
       <BackButton className="-mb-3" />
+      <FoldableSplitPane bookOnly className="flex flex-col gap-6" primary={<div className="space-y-6">
       <AboutHero />
       <AboutStats />
 
       <AboutSection id="story" icon={Sparkles} title={t('about.story.title')} subtitle={t('about.story.subtitle')}>
         <StoryTimeline />
       </AboutSection>
+      </div>} secondary={<div className="space-y-6">
 
       <AboutSection id="creator" icon={UserRound} title={t('about.creator.title')}>
         <CreatorCard />
@@ -91,6 +94,7 @@ export default function AboutPage() {
       {isNativeApp() && (
         <p className="pb-4 text-center text-xs text-muted-foreground">{t('about.closing.made_with')}</p>
       )}
+      </div>} />
     </div>
   );
 }

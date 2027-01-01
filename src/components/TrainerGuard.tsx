@@ -11,7 +11,7 @@ export function TrainerGuard({ children }: { children: React.ReactNode }) {
 
   if (!isTrainerAuthorized) {
     return (
-      <div className="container flex items-center justify-center min-h-[calc(100vh-4rem)] px-4">
+      <div className="container flex items-center justify-center min-h-[calc(100dvh-4rem)] px-4">
         <Card className="w-full max-w-md text-center">
           <CardHeader>
             <div className="mx-auto p-4 rounded-full bg-destructive/10 w-fit mb-4">
@@ -39,7 +39,7 @@ export function TrainerGuard({ children }: { children: React.ReactNode }) {
 
   if (!isTrainerMode) {
     return (
-      <div className="container flex items-center justify-center min-h-[calc(100vh-4rem)] px-4">
+      <div className="container flex items-center justify-center min-h-[calc(100dvh-4rem)] px-4">
         <Card className="w-full max-w-md text-center">
           <CardHeader>
             <div className="mx-auto p-4 rounded-full bg-destructive/10 w-fit mb-4">

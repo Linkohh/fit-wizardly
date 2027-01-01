@@ -1,4 +1,10 @@
 {
+  "foldable": {
+    "resize": "Resize panels",
+    "instructions_pane": "Instructions",
+    "view_pane": "Exercise details",
+    "controls_pane": "Workout controls"
+  },
     "gear": {
         "choose": "Select your stations or cable attachments below the equipment card.",
         "stations": "Keep what you have",
@@ -233,6 +239,8 @@
         "tagline": "Science-based workout plans, built around you."
     },
     "nav": {
+        "new_window": "New window",
+        "app_sections": "App sections",
         "home": "Home",
         "wizard": "Wizard",
         "plan": "My Plan",
@@ -245,7 +253,12 @@
         "templates": "Templates",
         "revenue": "Revenue",
         "create_plan": "Create Plan",
-        "view_plan": "View Plan"
+        "view_plan": "View Plan",
+        "short": {
+            "home": "Home",
+            "create": "Create",
+            "plan": "Plan"
+        }
     },
     "hero": {
         "badge": "Ignite Your Fitness Journey",
@@ -694,6 +707,7 @@
     },
     "exercises": {
         "library": {
+            "view": {"label": "View", "grid": "Grid view", "list": "List view"},
             "favorites_strip": {
                 "title": "Your favorites"
             },
@@ -904,7 +918,9 @@
             "help": "Help",
             "legal": "Legal",
             "new": "New"
-        }
+        },
+        "account_menu": "Account and settings",
+        "account_menu_description": "Profile and quick controls"
     },
     "footer": {
         "copyright": "© {{year}} FitWizard. Built with",
@@ -933,6 +949,8 @@
         "exercise_library": "Exercise Library"
     },
     "notifications": {
+        "channel_rest": "Rest timer",
+        "channel_reminders": "Workout reminders",
         "rest_end_body": "Rest over. Time for your next set.",
         "reminder_body": "Time to train. Your workout is ready.",
         "reminders_title": "Workout reminders",
@@ -1399,6 +1417,8 @@
         "swipe_back": "Swipe to go back"
     },
     "nutrition": {
+        "previous_day": "Previous day",
+        "next_day": "Next day",
         "shortcuts": {
             "copy_yesterday": "Copy yesterday",
             "copy_yesterday_count": "Copy yesterday ({{count}})",
@@ -1781,5 +1801,39 @@
         "exercises_title": "Exercises",
         "search": "Search exercises",
         "no_results": "No matching exercise."
+    },
+    "shortcuts": {
+        "title": "Keyboard shortcuts",
+        "commands": "Search and commands",
+        "search": "Search this screen",
+        "play": "Play or pause a demonstration",
+        "escape": "Close, or clear a search",
+        "show": "Show this list"
+    },
+    "menu": {
+        "move_up": "Move up",
+        "move_down": "Move down",
+        "reorder": "Reorder {{name}}",
+        "open": "Open",
+        "copy_name": "Copy name",
+        "copy_workout": "Copy workout",
+        "copy_summary": "Copy summary",
+        "repeat": "Do this workout again",
+        "copied": "Copied",
+        "copy_failed": "Could not copy.",
+        "summary": "{{day}}, {{date}}: {{minutes}} min, {{volume}} lbs, exercises: {{exercises}}"
+    },
+    "openedBackup": {
+        "title_many": "Restore {{count}} backups?",
+        "title": "Restore this backup?",
+        "body": "What is in the file is added to this device. Anything already here is kept.",
+        "body_many": "What is in the files is added to this device. Anything already here is kept.",
+        "restore": "Restore",
+        "cancel": "Cancel"
+    },
+    "pip": {
+        "skip": "Skip rest",
+        "add30": "Add 30 seconds",
+        "rest_over": "Rest over"
     }
 }

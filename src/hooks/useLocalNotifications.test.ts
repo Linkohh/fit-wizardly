@@ -23,10 +23,13 @@ const mocks = vi.hoisted(() => ({
   cancel: vi.fn(async () => undefined),
   checkPermissions: vi.fn(),
   requestPermissions: vi.fn(),
+  platform: 'ios',
+  createChannel: vi.fn(async (_channel: { id: string; name: string; importance: number }) => undefined),
 }));
 
 vi.mock('@/lib/platform', () => ({
   isNativeApp: () => mocks.native,
+  getNativePlatform: () => (mocks.native ? mocks.platform : 'web'),
 }));
 
 vi.mock('@/lib/storage/appStorage', () => ({
@@ -51,6 +54,7 @@ vi.mock('@capacitor/local-notifications', () => ({
     cancel: mocks.cancel,
     checkPermissions: mocks.checkPermissions,
     requestPermissions: mocks.requestPermissions,
+    createChannel: mocks.createChannel,
   },
 }));
 
@@ -64,6 +68,8 @@ describe('useLocalNotifications', () => {
     mocks.answer = 'granted';
     mocks.storage.clear();
     mocks.schedule.mockClear();
+    mocks.platform = 'ios';
+    mocks.createChannel.mockClear();
     mocks.cancel.mockClear();
     mocks.checkPermissions.mockReset();
     mocks.checkPermissions.mockImplementation(async () => ({ display: mocks.display }));
@@ -109,9 +115,33 @@ describe('useLocalNotifications', () => {
             body: 'Rest over. Time for your next set.',
             schedule: { at, allowWhileIdle: true },
             isExactNotification: false,
+            channelId: 'rest-timer',
           },
         ],
       });
+    });
+
+    it('gives the rest timer and reminders their own Android channels', async () => {
+      mocks.display = 'granted';
+      mocks.platform = 'android';
+      await scheduleRestEnd(new Date(Date.now() + 60_000), 'Rest over');
+      await scheduleWorkoutReminders([1], 18, 0, 'Train');
+
+      expect(mocks.createChannel.mock.calls.map(([channel]) => channel)).toEqual([
+        { id: 'rest-timer', name: 'Rest timer', importance: 3 },
+        { id: 'workout-reminders', name: 'Workout reminders', importance: 3 },
+      ]);
+      const [, reminder] = mocks.schedule.mock.calls as unknown as Array<
+        [{ notifications: Array<{ channelId: string }> }]
+      >;
+      expect(reminder[0].notifications[0].channelId).toBe('workout-reminders');
+    });
+
+    it('creates no channels outside Android', async () => {
+      mocks.display = 'granted';
+      await scheduleRestEnd(new Date(Date.now() + 60_000), 'Rest over');
+
+      expect(mocks.createChannel).not.toHaveBeenCalled();
     });
 
     it('cancels the rest notification by id 1001', async () => {

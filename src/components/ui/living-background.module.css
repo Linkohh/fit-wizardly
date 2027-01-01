@@ -417,8 +417,11 @@
   }
 }
 
-/* Freeze everything while the menu slides (Header sets data-menu-open on <html>). */
+/* Freeze everything while the menu slides (Header sets data-menu-open on <html>)
+   or while the hinge moves (the foldable plugin sets .folding). */
 :global(html[data-menu-open]) .root,
-:global(html[data-menu-open]) .root * {
+:global(html[data-menu-open]) .root *,
+:global(html.folding) .root,
+:global(html.folding) .root * {
   animation-play-state: paused !important;
 }

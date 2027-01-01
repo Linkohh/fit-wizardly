@@ -3,6 +3,8 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { demoMovement, demoSchema, type ExerciseDemo } from '@/lib/exerciseDemo';
+import { useSpaceKey } from '@/hooks/useSpaceKey';
+import { usePipStore } from '@/stores/usePipStore';
 import { catalogVideoFor } from '../catalogVideos';
 import { useDemoRequest } from '../useDemoRequest';
 import { DemoFinder, demoButton, type SelectedDemo } from './DemoFinder';
@@ -77,6 +79,17 @@ function ClipViewer({
     }, 20_000);
     return () => window.clearTimeout(timer);
   }, [loading, showFrames, frames.length, onFailure]);
+  // A playing demonstration can follow the user into picture-in-picture.
+  useEffect(() => () => usePipStore.setState({ videoPlaying: false }), [showFrames]);
+  useSpaceKey(() => {
+    const video = player.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play().catch(() => {
+        if (video.error) handleError();
+      });
+    } else video.pause();
+  }, !showFrames);
   function replay() {
     const video = player.current;
     if (!video) return;
@@ -116,6 +129,9 @@ function ClipViewer({
             autoPlay={reduced === false}
             onLoadStart={() => setLoading(true)}
             onLoadedData={() => setLoading(false)}
+            data-pip=""
+            onPlay={() => usePipStore.setState({ videoPlaying: true })}
+            onPause={() => usePipStore.setState({ videoPlaying: false })}
             onPlaying={() => setLoading(false)}
             onLoadedMetadata={(e) => {
               if (e.currentTarget.preload === 'metadata') setLoading(false);

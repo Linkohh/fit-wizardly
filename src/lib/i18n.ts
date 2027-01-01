@@ -94,6 +94,15 @@ export function syncDocumentLanguage(lang: string | undefined = i18n.language) {
 syncDocumentLanguage();
 i18n.on('languageChanged', syncDocumentLanguage);
 
+// The device (or per-app) language can change while the app stays open: follow
+// it, unless the user picked a language here.
+if (typeof window !== 'undefined') {
+    window.addEventListener('languagechange', () => {
+        const next = getInitialLanguage();
+        if (next !== i18n.language) void i18n.changeLanguage(next);
+    });
+}
+
 export default i18n;
 
 // Helper to get current language

@@ -1,4 +1,10 @@
 {
+  "foldable": {
+    "resize": "Redimensionar painéis",
+    "instructions_pane": "Instruções",
+    "view_pane": "Detalhes do exercício",
+    "controls_pane": "Controles do treino"
+  },
     "gear": {
         "choose": "Escolha as máquinas ou acessórios abaixo do cartão.",
         "stations": "Mantenha o que tem",
@@ -233,11 +239,26 @@
         "tagline": "Planos de treino baseados em ciência, feitos para você."
     },
     "nav": {
+        "new_window": "Nova janela",
+        "app_sections": "Seções do app",
         "home": "Início",
         "wizard": "Assistente",
         "plan": "Meu Plano",
         "history": "Histórico",
-        "clients": "Clientes"
+        "clients": "Clientes",
+        "create_plan": "Criar Plano",
+        "view_plan": "Ver Plano",
+        "exercises": "Exercícios",
+        "analytics": "Análises",
+        "circles": "Círculos",
+        "nutrition": "Nutrição",
+        "templates": "Modelos",
+        "revenue": "Receita",
+        "short": {
+            "home": "Início",
+            "create": "Criar",
+            "plan": "Plano"
+        }
     },
     "plan": {
         "export_not_saved": "O PDF não foi salvo. Tente de novo e escolha onde guardá-lo.",
@@ -804,6 +825,23 @@
             "help": "Ajuda",
             "legal": "Jurídico",
             "new": "Novo"
+        },
+        "account_menu": "Conta e configurações",
+        "account_menu_description": "Perfil e controles rápidos",
+        "mobile_drawer": {
+            "guest_name": "Visitante",
+            "guest_subtitle": "Conta local",
+            "personal_mode": "Modo pessoal",
+            "trainer_badge": "Modo Coach",
+            "trainer_hint": "Ative ou desative as ferramentas de clientes",
+            "trainer_section": "Ferramentas de Coach",
+            "trainer_subtitle": "Espaço do Coach",
+            "trainer_toggle_label": "Modo Coach",
+            "user_subtitle": "Modo de treino pessoal",
+            "footer_brand": "FitWizard",
+            "footer_caption": "Controles rápidos",
+            "title": "Menu do FitWizard",
+            "description": "Navegação e controles rápidos"
         }
     },
     "commands": {
@@ -836,6 +874,7 @@
     },
     "exercises": {
         "library": {
+            "view": {"label": "Visualização", "grid": "Ver em grade", "list": "Ver em lista"},
             "favorites_strip": {
                 "title": "Seus favoritos"
             },
@@ -966,6 +1005,8 @@
         "tooltip_status": "Estado:"
     },
     "notifications": {
+        "channel_rest": "Cronômetro de descanso",
+        "channel_reminders": "Lembretes de treino",
         "rest_end_body": "Descanso terminado. Hora da próxima série.",
         "reminder_body": "Hora de treinar. Seu treino está pronto.",
         "reminders_title": "Lembretes de treino",
@@ -979,6 +1020,8 @@
         "permission_denied": "As notificações do FitWizard estão desativadas. Ative-as nos Ajustes do seu celular."
     },
     "nutrition": {
+        "previous_day": "Dia anterior",
+        "next_day": "Próximo dia",
         "shortcuts": {
             "copy_yesterday": "Copiar ontem",
             "copy_yesterday_count": "Copiar ontem ({{count}})",
@@ -1337,5 +1380,39 @@
         "exercises_title": "Exercícios",
         "search": "Buscar exercícios",
         "no_results": "Nenhum exercício corresponde."
+    },
+    "shortcuts": {
+        "title": "Atalhos de teclado",
+        "commands": "Pesquisa e comandos",
+        "search": "Pesquisar nesta tela",
+        "play": "Reproduzir ou pausar uma demonstração",
+        "escape": "Fechar ou limpar a pesquisa",
+        "show": "Mostrar esta lista"
+    },
+    "menu": {
+        "move_up": "Mover para cima",
+        "move_down": "Mover para baixo",
+        "reorder": "Reordenar {{name}}",
+        "open": "Abrir",
+        "copy_name": "Copiar nome",
+        "copy_workout": "Copiar treino",
+        "copy_summary": "Copiar resumo",
+        "repeat": "Fazer este treino novamente",
+        "copied": "Copiado",
+        "copy_failed": "Não foi possível copiar.",
+        "summary": "{{day}}, {{date}}: {{minutes}} min, {{volume}} lb, exercícios: {{exercises}}"
+    },
+    "openedBackup": {
+        "title_many": "Restaurar {{count}} backups?",
+        "title": "Restaurar este backup?",
+        "body": "O conteúdo do arquivo é adicionado a este dispositivo. O que já está aqui é mantido.",
+        "body_many": "O conteúdo dos arquivos é adicionado a este dispositivo. O que já está aqui é mantido.",
+        "restore": "Restaurar",
+        "cancel": "Cancelar"
+    },
+    "pip": {
+        "skip": "Pular descanso",
+        "add30": "Adicionar 30 segundos",
+        "rest_over": "Descanso encerrado"
     }
 }

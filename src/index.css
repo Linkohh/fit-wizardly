@@ -4,6 +4,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Fold variants. data-posture is set by src/lib/foldable/initFoldableRuntime.ts;
+   the vertical-bars-* classes come from the foldable plugin on iPhone Duo. */
+@custom-variant book (&:is(html[data-posture='book'] *));
+@custom-variant tabletop (&:is(html[data-posture='tabletop'] *));
+@custom-variant bars-leading (&:is(html.vertical-bars-leading *));
+@custom-variant bars-trailing (&:is(html.vertical-bars-trailing *));
+
 @utility container {
   margin-inline: auto;
   padding-inline: 2rem;
@@ -65,6 +72,7 @@
   --radius-sm: calc(var(--radius) - 4px);
 
   --shadow-inner-lg: inset 0 2px 4px 0 rgb(0 0 0 / 0.1);
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-glow: 0 0 20px rgba(239, 68, 68, 0.3);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -552,6 +560,23 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
 }
 
+/* Gap that keeps two panes clear of the fold. --fold-width is absent without a
+   fold and zero on seamless Android hinges, hence the minimum. */
+@utility hinge-gap-x {
+  column-gap: max(12px, var(--fold-width, 0px));
+}
+
+@utility hinge-gap-y {
+  row-gap: max(12px, var(--fold-height, 0px));
+}
+
+/* Room for AdaptiveNavigationShell's rail or pill. */
+@utility app-shell-nav-insets {
+  /* Without a rail, still keep clear of a landscape notch. */
+  padding-left: var(--app-shell-nav-leading, env(safe-area-inset-left, 0px));
+  padding-right: var(--app-shell-nav-trailing, env(safe-area-inset-right, 0px));
+}
+
 @utility app-shell-web {
   --app-shell-header-height: 3.5rem;
   --app-shell-header-offset: calc(env(safe-area-inset-top, 0px) + 4.15rem);
@@ -590,26 +615,185 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 }
 
 
+/* =====================================================
+   LIQUID GLASS
+   Lit violet glass for floating navigation, defined once. White catches the
+   top left of the edge and the brand colour the bottom right. Never for reading
+   content, and never glass on glass.
+   ===================================================== */
+:root {
+  --glass-tint: hsl(264 44% 97% / 0.55);
+  --glass-tint-dense: hsl(264 44% 97% / 0.88);
+  --glass-solid: hsl(264 44% 97%);
+  --glass-outline: #6d6383;
+  /* Small labels on see-through glass: 4.5:1 even over two background blobs. */
+  --glass-label: #4d4266;
+  --glass-rim-top: rgb(255 255 255 / 0.65);
+  --glass-rim-bottom: rgb(255 255 255 / 0.15);
+  --glass-edge-a: rgb(255 255 255 / 0.9);
+  --glass-edge-b: rgb(189 0 255 / 0.35);
+  --glass-shadow: 0 12px 32px -10px rgb(72 46 118 / 0.12);
+}
+
+.dark {
+  --glass-tint: hsl(270 55% 14% / 0.5);
+  --glass-tint-dense: hsl(270 55% 14% / 0.82);
+  --glass-solid: hsl(270 55% 11%);
+  --glass-outline: #aaa8c2;
+  --glass-label: #d2d0e4;
+  --glass-rim-top: rgb(255 255 255 / 0.35);
+  --glass-rim-bottom: rgb(255 131 211 / 0.2);
+  --glass-edge-a: rgb(255 255 255 / 0.7);
+  --glass-edge-b: rgb(255 131 211 / 0.55);
+  --glass-shadow: 0 20px 40px -15px rgb(0 0 0 / 0.4);
+}
+
+@utility liquid-glass {
+  background-color: var(--glass-tint);
+  /* Literal values: older Safari ignores variables in -webkit-backdrop-filter. */
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: var(--glass-shadow);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--glass-tint-dense);
+  }
+}
+
+@utility liquid-glass-pill {
+  border-radius: 9999px;
+}
+
+@utility liquid-glass-panel {
+  &.liquid-glass {
+    background-color: var(--glass-tint-dense);
+  }
+}
+
+@utility liquid-glass-bar {
+  &.liquid-glass[data-scrolled='true'] {
+    background-color: var(--glass-tint-dense);
+  }
+}
+
+/* Goes on an empty child of the glass surface. */
+@utility liquid-specular-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 1px var(--glass-rim-top),
+    inset 0 -1px 1px var(--glass-rim-bottom);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--glass-edge-a), transparent 38%, transparent 62%, var(--glass-edge-b));
+    /* Keep only the 1px ring of the gradient. */
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+
+@utility liquid-press {
+  transition:
+    scale 300ms var(--ease-liquid),
+    filter 300ms var(--ease-liquid);
+
+  @media (hover: hover) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
+
+  &:active {
+    scale: 0.97;
+    filter: brightness(1.12);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active {
+      scale: 1;
+    }
+  }
+}
+
+/* Solid for Reduce Transparency and Increase Contrast. The class is set by the
+   iOS app, whose web view does not report Reduce Transparency to CSS. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .liquid-glass {
+    background: var(--glass-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .liquid-specular-rim {
+    box-shadow: inset 0 0 0 1px var(--glass-outline) !important;
+  }
+
+  .liquid-specular-rim::before {
+    content: none !important;
+  }
+}
+
+html.reduce-transparency .liquid-glass {
+  background: var(--glass-solid) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.reduce-transparency .liquid-specular-rim {
+  box-shadow: inset 0 0 0 1px var(--glass-outline) !important;
+}
+
+html.reduce-transparency .liquid-specular-rim::before {
+  content: none !important;
+}
+
+@media (forced-colors: active) {
+  .liquid-glass {
+    background: Canvas !important;
+  }
+
+  .liquid-specular-rim {
+    box-shadow: none !important;
+    border: 1px solid CanvasText;
+  }
+
+  .liquid-specular-rim::before {
+    content: none !important;
+  }
+}
+
 @utility header-capsule-wrapper {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 50;
-  width: 100%;
   pointer-events: none;
   
   /* STATUS BAR CONFIGURATION SPACE:
      Adjust the '+ 3px' mobile / '+ 10px' tablet offsets to configure the vertical empty space 
      between the phone's native status bar/notch and the floating header capsule. */
   padding-top: calc(env(safe-area-inset-top, 0px) + 3px);
-  padding-left: 12px;
-  padding-right: 12px;
+  /* The header stays put beside the floating rail and only makes room for the
+     system's side strip (--app-shell-strip-*). */
+  padding-left: max(calc(var(--app-shell-strip-leading, 0px) + 12px), env(safe-area-inset-left, 0px));
+  padding-right: max(calc(var(--app-shell-strip-trailing, 0px) + 12px), env(safe-area-inset-right, 0px));
   
   @media (width >= --theme(--breakpoint-md)) {
     padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: max(calc(var(--app-shell-strip-leading, 0px) + 24px), env(safe-area-inset-left, 0px));
+    padding-right: max(calc(var(--app-shell-strip-trailing, 0px) + 24px), env(safe-area-inset-right, 0px));
   }
 }
 
@@ -653,53 +837,20 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   max-width: 1200px;
   height: 3.5rem;
   border-radius: 1.25rem;
-  /* TWO-STATE TINT:
-     At the top of a page the capsule is light, airy glass. Once the page has
-     scrolled (data-scrolled, set by useScrolledPastTop) it eases to a denser
-     tint so content passing behind it is no longer readable. */
-  background-color: hsl(264 44% 97% / 0.7);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow:
-    0 12px 32px -10px rgba(72, 46, 118, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  /* Material: liquid-glass + liquid-glass-bar (denser once data-scrolled). */
   transition:
     background-color 0.22s ease,
-    border-color 0.22s ease,
     box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &[data-scrolled='true'] {
-    background-color: hsl(264 44% 97% / 0.88);
-    border-color: rgba(255, 255, 255, 0.55);
-  }
-
-  .dark & {
-    background-color: hsl(270 48% 9% / 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow:
-      0 20px 40px -15px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
-
-  .dark &[data-scrolled='true'] {
-    background-color: hsl(270 48% 9% / 0.82);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
 
   /* Lift on hover, only where a real pointer exists (avoids sticky hover after a tap) */
   @media (hover: hover) {
     &:hover {
       transform: translateY(-1px);
-      box-shadow:
-        0 16px 36px -8px rgba(72, 46, 118, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      box-shadow: 0 16px 36px -8px rgb(72 46 118 / 0.16);
 
       .dark & {
-        box-shadow:
-          0 24px 44px -12px rgba(0, 0, 0, 0.48),
-          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 44px -12px rgb(0 0 0 / 0.48);
       }
     }
   }
@@ -1257,12 +1408,13 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   html,
   body {
     overflow-x: hidden;
-    max-width: 100vw;
+    max-width: 100%;
   }
 
   body {
     min-height: 100vh;
     min-height: -webkit-fill-available;
+    min-height: 100dvh;
   }
 
   /*
@@ -1561,14 +1713,15 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
 }
 
 .aetheric-drawer.sheet-glass {
-  /* Near-opaque panel: the blur is invisible but costs frames while it slides. */
+  /* A solid panel: blur costs frames while it slides, and without blur even a 2% see-through
+     shows large headings behind the menu as ghost text on a narrow screen. */
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background:
     radial-gradient(circle at 16% 14%, rgba(255, 131, 211, 0.18), transparent 20%),
     radial-gradient(circle at 82% 18%, rgba(143, 245, 255, 0.12), transparent 18%),
     radial-gradient(circle at 58% 108%, rgba(189, 0, 255, 0.18), transparent 30%),
-    linear-gradient(180deg, rgba(255, 250, 255, 0.97) 0%, rgba(245, 238, 255, 0.98) 100%);
+    linear-gradient(180deg, rgb(255, 250, 255) 0%, rgb(245, 238, 255) 100%);
   border-left: 1px solid rgba(95, 61, 148, 0.14);
   box-shadow:
     -18px 0 56px -24px rgba(72, 46, 118, 0.28),
@@ -1596,7 +1749,7 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
     radial-gradient(circle at 18% 16%, rgba(255, 131, 211, 0.14), transparent 22%),
     radial-gradient(circle at 82% 18%, rgba(143, 245, 255, 0.08), transparent 18%),
     radial-gradient(circle at 52% 104%, rgba(189, 0, 255, 0.2), transparent 34%),
-    linear-gradient(180deg, rgba(17, 13, 38, 0.98) 0%, rgba(12, 12, 31, 0.99) 100%);
+    linear-gradient(180deg, rgb(17, 13, 38) 0%, rgb(12, 12, 31) 100%);
   border-left: 1px solid rgba(255, 255, 255, 0.05);
   box-shadow:
     -20px 0 64px -24px rgba(0, 0, 0, 0.62),
@@ -1791,7 +1944,9 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   box-shadow: inset 0 0 80px -20px hsl(var(--primary) / 0.08);
 }
 
-.aetheric-drawer {
+/* The menu and the navigation rail share one palette. */
+.aetheric-drawer,
+.aetheric-rail {
   --aetheric-bg: #f6f0ff;
   --aetheric-surface: rgba(255, 255, 255, 0.72);
   --aetheric-card: rgba(255, 255, 255, 0.88);
@@ -1802,6 +1957,9 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   --aetheric-primary: #bd00ff;
   --aetheric-secondary: #ff83d3;
   --aetheric-highlight: #5fd7ff;
+}
+
+.aetheric-drawer {
   isolation: isolate;
   background-color: var(--aetheric-bg);
   color: var(--aetheric-text);
@@ -1813,7 +1971,8 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   top: 0.82rem;
 }
 
-.dark .aetheric-drawer {
+.dark .aetheric-drawer,
+.dark .aetheric-rail {
   --aetheric-bg: #0c0c1f;
   --aetheric-surface: rgba(17, 17, 38, 0.72);
   --aetheric-card: rgba(32, 20, 58, 0.9);
@@ -2147,6 +2306,41 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
       background 100ms ease,
       box-shadow 100ms ease;
     transform: none;
+  }
+}
+
+/* Pop-up messages stay clear of a camera or clock column at the side (iPhone Duo, a
+   phone held sideways). On narrow screens sonner is 100% wide from the left, which
+   ignores the right edge, so both edges are set here. `html` outranks its own rules. */
+html [data-sonner-toaster][data-x-position='right'] {
+  right: max(var(--offset-right), calc(env(safe-area-inset-right, 0px) + 0.75rem));
+}
+
+@media (max-width: 600px) {
+  html [data-sonner-toaster][data-x-position='right'] {
+    left: calc(env(safe-area-inset-left, 0px) + var(--mobile-offset-left));
+    right: calc(env(safe-area-inset-right, 0px) + var(--mobile-offset-right));
+    width: auto;
+  }
+
+  html [data-sonner-toaster][data-x-position='right'] [data-sonner-toast] {
+    width: 100%;
+  }
+}
+
+/* Holding a finger here opens the app's own menu (RightClickMenu), so it must not also
+   select text. A mouse can still select, and so can a field inside. */
+@media (pointer: coarse) {
+  [data-press-menu] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  [data-press-menu] :is(input, textarea) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
   }
 }
 
@@ -3015,5 +3209,540 @@ html[data-scroll-active='true'] *::-webkit-scrollbar-thumb,
   .brand-ticker__track,
   .brand-ticker__text {
     animation: none;
+  }
+}
+
+/* A camera or system column down one side (iPhone Duo): pop-ups and sheets keep
+   their contents beside it, so nothing, a close button least of all, hides under
+   the camera. All of this comes to nothing where there is no side inset. */
+[role='dialog'][class~='left-[50%]'],
+[role='alertdialog'][class~='left-[50%]'] {
+  left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2);
+}
+
+[role='dialog'][class~='left-[50%]'] {
+  width: calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+[role='alertdialog'][class~='left-[50%]'] {
+  width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+/* Sheets reach the screen edge, so their background still runs under the column:
+   a see-through border pushes only the contents (and the close button) clear.
+   The menu drawer already pads its own contents. */
+[role='dialog'][class~='inset-x-0'][class~='bottom-0'],
+[role='dialog'][class~='inset-y-0'][class~='right-0']:not(.aetheric-drawer) {
+  border-right: env(safe-area-inset-right, 0px) solid transparent;
+}
+
+/* Half open like a book: keep centred dialogs on the first screen half instead
+   of across the hinge. Matches the shadcn Dialog and AlertDialog only, so
+   drawers and side sheets stay put. Unlayered to outrank their utilities;
+   each dialog's own max-width still applies. */
+html[data-posture='book'] :is([role='dialog'], [role='alertdialog'])[class~='left-[50%]']:not([data-fold-spread]) {
+  left: calc(var(--fold-left) / 2);
+  width: calc(var(--fold-left) - 1.5rem);
+}
+
+/* Toasts clear the navigation rail. */
+[data-sonner-toaster] {
+  margin-left: var(--app-shell-nav-leading, 0px);
+  margin-right: var(--app-shell-nav-trailing, 0px);
+}
+
+/* The same for bottom sheets and drawers: stay on the first screen half. */
+html[data-posture='book'] [role='dialog'][class~='inset-x-0'][class~='bottom-0']:not([data-fold-spread]) {
+  right: auto;
+  width: var(--fold-left);
+  /* It ends at the fold, nowhere near a camera column. */
+  border-right-width: 0;
+}
+
+/* Android asks for 48dp targets. Native only, so the web keeps its sizes. */
+.app-shell-native .touch-target {
+  min-height: 3rem;
+  min-width: 3rem;
+}
+
+/* With a mouse, rows that scroll sideways need a bar to show there is more.
+   Touch screens keep them clean. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  html.platform-android .overflow-x-auto {
+    scrollbar-width: thin !important;
+  }
+}
+
+/* Beyond phone width, buttons and fields stop at a comfortable width instead of
+   stretching across the screen. */
+@media (min-width: 600px) {
+  .fit-controls :is(button.w-full, a.flex, select, input.w-full) {
+    max-width: 24rem;
+  }
+}
+
+/* With a mouse, what can be clicked shows the hand, as elsewhere on Android.
+   In the base layer, so grab and resize pointers still win. */
+@layer base {
+  html.platform-android :where(button:not(:disabled), [role='button'], [role='tab'], [role='menuitem'], [role='switch'], [role='checkbox'], [role='radio'], summary, select) {
+    cursor: pointer;
+  }
+}
+
+/* Android picture-in-picture: the small window shows only the playing video.
+   Its ancestors must not transform or clip it, or "fixed" would mean them. */
+html.pip-video *:has(video[data-pip]) {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  perspective: none !important;
+  contain: none !important;
+  will-change: auto !important;
+}
+
+html.pip-video video[data-pip] {
+  position: fixed !important;
+  inset: 0;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 2147483647;
+  background: #000;
+  object-fit: contain;
+}
+
+/* The body map has no browser outline: show where the keyboard is. */
+path[role='button']:focus-visible {
+  stroke: hsl(var(--foreground)) !important;
+  stroke-width: 2.5px !important;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Pages with running text keep to Android's 45-75 characters a line. Centred
+   text stays centred. */
+.readable :is(p, li) {
+  max-width: 50ch;
+}
+
+.readable :is(.text-center p, p.text-center) {
+  margin-inline: auto;
+}
+
+/* Android asks for 48dp tap targets; iOS and the web keep their 44px sizes.
+   Buttons and fields grow. Switches and checkboxes keep their shape and get an
+   invisible hit area instead. */
+/* Links styled as rows or buttons, not links inside a sentence. */
+html.platform-android a:is(.flex, .inline-flex).items-center {
+  min-height: 3rem !important;
+}
+
+/* Rows that open and close, and the footer's links. */
+html.platform-android summary {
+  min-height: 3rem;
+  align-content: center;
+}
+
+html.platform-android footer nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  min-width: 3rem;
+}
+
+/* A checkbox or radio is tapped through its label. */
+html.platform-android label:has(> input:is([type='checkbox'], [type='radio'])) {
+  min-height: 3rem;
+}
+
+html.platform-android :is(button, input, select, textarea):not(
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [type='checkbox'],
+    [type='radio'],
+    [type='range']
+  ) {
+  min-height: 3rem !important;
+}
+
+html.platform-android :is(button, a.inline-flex.justify-center):not([role='switch'], [role='checkbox'], [role='radio']) {
+  min-width: 3rem !important;
+}
+
+html.platform-android :is([role='switch'], [role='checkbox'], [role='radio']) {
+  position: relative;
+}
+
+/* A switch is 24 tall: keep the next row out of its 48 reach. */
+html.platform-android [role='switch'] {
+  margin-block: 0.75rem;
+}
+
+/* Invisible extra reach is for fingers: with a mouse, the target is what you see. */
+@media (pointer: coarse) {
+  html.platform-android :is([role='switch'], [role='checkbox'], [role='radio'])::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3rem;
+    height: 3rem;
+    translate: -50% -50%;
+  }
+
+  /* A slider's handle is 16px inside its border; this reaches 48. */
+  html.platform-android [role='slider'] {
+    position: relative;
+  }
+
+  html.platform-android [role='slider']::after {
+    content: '';
+    position: absolute;
+    inset: -1rem;
+  }
+}
+
+/* The theme buttons pin their own size, so they need the width and height too. */
+html.platform-android :is(.aetheric-drawer__theme-button, .profile-theme-button, .header-theme-button) {
+  flex-basis: 3rem;
+  width: 3rem;
+  height: 3rem;
+}
+
+html.folding .brand-ticker__track {
+  animation-play-state: paused;
+}
+
+/* Taller hit area for the small theme buttons; sideways would overlap. */
+.app-shell-native .header-theme-button {
+  position: relative;
+}
+
+@media (pointer: coarse) {
+  .app-shell-native .header-theme-button::after {
+    content: '';
+    position: absolute;
+    inset: -10px 0;
+  }
+}
+
+/* =====================================================
+   NAVIGATION RAIL
+   Unfolded foldables, and the icon pill in iPhone Duo's side strip.
+   ===================================================== */
+:root {
+  /* Matches the header capsule's side gutter. */
+  --app-shell-gutter: max(12px, env(safe-area-inset-left, 0px));
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --app-shell-gutter: max(24px, env(safe-area-inset-left, 0px));
+  }
+}
+
+/* The page background flows under the rail instead of stopping beside it. The
+   main column spans the screen (it clips sideways), and so does anything marked
+   .app-shell-bleed; their content stays clear of the rail. */
+html:has([data-nav-rail]) :is(#main-content, .app-shell-bleed) {
+  width: auto;
+  margin-left: calc(-1 * var(--app-shell-nav-leading, 0px));
+  margin-right: calc(-1 * var(--app-shell-nav-trailing, 0px));
+  padding-left: calc(var(--app-shell-nav-leading, 0px) + var(--app-shell-bleed-pad, 0px));
+  padding-right: calc(var(--app-shell-nav-trailing, 0px) + var(--app-shell-bleed-pad, 0px));
+}
+
+/* Content height, centred in the space under the header. */
+.aetheric-rail {
+  position: fixed;
+  z-index: 40;
+  top: calc(env(safe-area-inset-top, 0px) + 4.75rem);
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  left: var(--app-shell-gutter);
+  width: 4.5rem;
+  height: fit-content;
+  max-height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 5.5rem);
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  color: var(--aetheric-text);
+  font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+}
+
+.aetheric-rail__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0.5rem 0.375rem;
+  /* Fades what has scrolled out of view; at rest only the padding is affected. */
+  mask-image: linear-gradient(to bottom, transparent, #000 0.5rem, #000 calc(100% - 0.5rem), transparent);
+}
+
+.aetheric-rail__item {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 3.5rem;
+  border-radius: 0.875rem;
+  color: var(--glass-label);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.aetheric-rail__item:hover,
+.aetheric-rail__item.is-active {
+  color: var(--aetheric-text);
+}
+
+.aetheric-rail__item:hover .aetheric-rail__icon:not(.is-active) {
+  color: var(--aetheric-secondary);
+}
+
+.aetheric-rail__item:focus-visible {
+  outline: 2px solid var(--aetheric-primary);
+  outline-offset: -2px;
+}
+
+/* Level with the icon tile. */
+.aetheric-rail__indicator {
+  position: absolute;
+  left: 0;
+  top: 0.375rem;
+  width: 3px;
+  height: 1.75rem;
+  border-radius: 999px;
+}
+
+.aetheric-rail__label {
+  max-width: 100%;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.aetheric-rail__divider {
+  flex: none;
+  margin: 0.25rem 0.5rem;
+}
+
+/* iPhone Duo's side strip: icons only, anchored above the camera. */
+.aetheric-rail--strip {
+  width: 3.75rem;
+  left: calc((max(5rem, env(safe-area-inset-left, 0px)) - 3.75rem) / 2);
+  bottom: var(--vertical-tab-bar-bottom, max(0.75rem, env(safe-area-inset-bottom, 0px)));
+  margin-block: auto 0;
+  border-radius: 9999px;
+}
+
+.aetheric-rail--strip.aetheric-rail--trailing {
+  left: auto;
+  right: calc((max(5rem, env(safe-area-inset-right, 0px)) - 3.75rem) / 2);
+}
+
+.aetheric-rail--strip .aetheric-rail__item {
+  min-height: 3rem;
+}
+
+.aetheric-rail--strip .aetheric-rail__indicator {
+  top: 0.625rem;
+}
+
+/* A cover screen held sideways is short: all the icons must still fit without scrolling.
+   2.75rem is Apple's smallest comfortable target. */
+@media (max-height: 560px) {
+  .aetheric-rail--strip .aetheric-rail__list {
+    gap: 0;
+  }
+
+  .aetheric-rail--strip .aetheric-rail__item {
+    min-height: 2.75rem;
+  }
+
+  .aetheric-rail--strip .aetheric-rail__indicator {
+    top: 0.5rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .aetheric-rail__item.is-active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media print {
+  .aetheric-rail {
+    display: none;
+  }
+}
+
+/* =====================================================
+   MENU ON FOLDABLES AND SHORT, WIDE SCREENS
+   ===================================================== */
+
+/* Controls only: a panel under the avatar, as tall as its content. */
+.aetheric-drawer.aetheric-drawer--panel {
+  top: calc(env(safe-area-inset-top, 0px) + 4.5rem);
+  bottom: auto;
+  right: max(calc(var(--app-shell-strip-trailing, 0px) + 12px), env(safe-area-inset-right, 0px));
+  height: auto;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 5.25rem);
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 56px -20px rgba(72, 46, 118, 0.35);
+}
+
+.dark .aetheric-drawer.aetheric-drawer--panel {
+  box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* Over the drawer's own opaque background; all text, so the denser tint. */
+.aetheric-drawer.aetheric-drawer--panel.liquid-glass {
+  background: var(--glass-tint-dense);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  border: 0;
+}
+
+/* The full menu stays solid and unblurred so it slides smoothly: only its
+   leading edge is lit. */
+.aetheric-drawer:not(.aetheric-drawer--panel) {
+  border-left-width: 0;
+}
+
+.aetheric-drawer:not(.aetheric-drawer--panel) > .liquid-specular-rim {
+  box-shadow: inset 1px 0 1px var(--glass-rim-top);
+}
+
+.aetheric-drawer:not(.aetheric-drawer--panel) > .liquid-specular-rim::before {
+  padding: 0 0 0 1px;
+  background: linear-gradient(180deg, var(--glass-edge-a), transparent 38%, transparent 62%, var(--glass-edge-b));
+}
+
+@media (min-width: 48rem) {
+  .aetheric-drawer.aetheric-drawer--panel {
+    right: max(calc(var(--app-shell-strip-trailing, 0px) + 24px), env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Inside the profile card's corner rather than straddling it. */
+.aetheric-drawer--panel .aetheric-drawer__close-button {
+  top: 1.625rem !important;
+  right: 1.625rem !important;
+}
+
+/* The full menu opens on the same side as iPhone Duo's trailing strip. */
+.aetheric-drawer:not(.aetheric-drawer--panel) {
+  width: calc(20rem + env(safe-area-inset-right, 0px));
+}
+
+.aetheric-drawer:not(.aetheric-drawer--panel) .aetheric-drawer__inner {
+  padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+}
+
+/* Short and wide (open foldables, landscape): two columns so nothing is cut off. */
+@media (min-width: 600px) and (max-height: 760px) {
+  .aetheric-drawer__profile {
+    padding-block: 0.4rem;
+  }
+
+  .aetheric-drawer__profile-layout {
+    align-items: center;
+  }
+
+  .aetheric-drawer__profile-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .aetheric-drawer__profile-body .aetheric-drawer__eyebrow,
+  .aetheric-drawer__subtitle,
+  .aetheric-drawer__utility-copy {
+    display: none;
+  }
+
+  .aetheric-drawer__title,
+  .aetheric-drawer__chip-row {
+    margin-top: 0;
+  }
+
+  .aetheric-drawer__nav-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.375rem;
+  }
+
+  .aetheric-drawer__nav-grid > * {
+    margin-block: 0;
+  }
+
+  .aetheric-drawer__nav-grid > section {
+    grid-column: 1 / -1;
+  }
+
+  .aetheric-drawer__nav-link {
+    gap: 0.55rem;
+    padding-inline: 0.5rem;
+  }
+
+  .aetheric-drawer__nav-label {
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .aetheric-drawer__utility-top-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .aetheric-drawer__utility-actions {
+    flex: 1;
+    max-width: 100%;
+    justify-content: space-between;
+  }
+
+  .aetheric-drawer__utility-card {
+    padding-block: 0.4rem;
+  }
+
+  .aetheric-drawer__status-card {
+    margin-top: 0.25rem;
+  }
+
+  .aetheric-drawer__profile-cta {
+    margin-top: 0.25rem;
+  }
+}
+
+/* Sideways phones: pinned controls would leave room for only a few links, so the
+   whole menu scrolls as one and every destination comes first. */
+@media (max-height: 500px) {
+  .aetheric-drawer:not(.aetheric-drawer--panel) .aetheric-drawer__inner {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .aetheric-drawer:not(.aetheric-drawer--panel) .aetheric-drawer__scroll-area {
+    flex: none;
+    overflow: visible;
+  }
+
+  .aetheric-drawer:not(.aetheric-drawer--panel) .aetheric-drawer__footer {
+    position: relative;
+    margin-top: 0.25rem;
   }
 }

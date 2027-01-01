@@ -20,6 +20,8 @@ interface SetLoggerProps {
     loggedSet?: SetLog;
     lastPerformance?: SetLog;
     defaultWeightUnit?: WeightUnit;
+    /** A bodyweight move: the set counts with no added weight. */
+    weightOptional?: boolean;
     onComplete: (setLog: SetLog) => void;
     isActive?: boolean;
 }
@@ -32,6 +34,7 @@ export function SetLogger({
     loggedSet,
     lastPerformance,
     defaultWeightUnit = 'lbs',
+    weightOptional = false,
     onComplete,
     isActive = false,
 }: SetLoggerProps) {
@@ -189,96 +192,99 @@ export function SetLogger({
                 )}
             </div>
 
-            {/* Input Grid */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
-                {/* Weight Input */}
-                <div>
-                    <label htmlFor={weightInputId} className="text-xs text-muted-foreground mb-1 block">
-                        Weight ({defaultWeightUnit})
-                    </label>
-                    <div className="flex items-center gap-1">
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-12 w-12 shrink-0"
-                            onClick={() => adjustWeight(-1)}
-                            disabled={completed}
-                            aria-label="Decrease weight"
-                        >
-                            <ChevronDown className="h-6 w-6" />
-                        </Button>
-                        <div className="relative">
+            {/* Input Grid: side by side only where both steppers fit (a narrow cover screen
+                would lay one button over the other). */}
+            <div className="@container">
+                <div className="grid grid-cols-1 @sm:grid-cols-2 gap-4 mb-4">
+                    {/* Weight Input */}
+                    <div>
+                        <label htmlFor={weightInputId} className="text-xs text-muted-foreground mb-1 block">
+                            Weight ({defaultWeightUnit})
+                        </label>
+                        <div className="flex items-center gap-1">
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-12 w-12 shrink-0"
+                                onClick={() => adjustWeight(-1)}
+                                disabled={completed}
+                                aria-label="Decrease weight"
+                            >
+                                <ChevronDown className="h-6 w-6" />
+                            </Button>
+                            <div className="relative">
+                                <Input
+                                    id={weightInputId}
+                                    type="number"
+                                    inputMode="decimal"
+                                    value={weight}
+                                    onChange={(e) => setWeight(Number(e.target.value))}
+                                    className="h-12 w-20 text-center text-xl font-semibold px-0 z-10"
+                                    disabled={completed}
+                                />
+                                {/* Calculator Integration */}
+                                {!completed && weight >= 45 && (
+                                    <div className="absolute -top-3 -right-3 z-20">
+                                        <PlateCalculatorDialog initialWeight={weight} weightUnit={defaultWeightUnit} />
+                                    </div>
+                                )}
+                            </div>
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-12 w-12 shrink-0"
+                                onClick={() => adjustWeight(1)}
+                                disabled={completed}
+                                aria-label="Increase weight"
+                            >
+                                <ChevronUp className="h-6 w-6" />
+                            </Button>
+                        </div>
+                    </div>
+
+                    {/* Reps Input */}
+                    <div>
+                        <label htmlFor={repsInputId} className="text-xs text-muted-foreground mb-1 block">
+                            Reps
+                        </label>
+                        <div className="flex items-center gap-1">
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-12 w-12 shrink-0"
+                                onClick={() => adjustReps(-1)}
+                                disabled={completed}
+                                aria-label="Decrease reps"
+                            >
+                                <ChevronDown className="h-6 w-6" />
+                            </Button>
                             <Input
-                                id={weightInputId}
+                                id={repsInputId}
                                 type="number"
-                                inputMode="decimal"
-                                value={weight}
-                                onChange={(e) => setWeight(Number(e.target.value))}
-                                className="h-12 w-20 text-center text-xl font-semibold px-0 z-10"
+                                inputMode="numeric"
+                                value={reps}
+                                onChange={(e) => setReps(Number(e.target.value))}
+                                className={cn(
+                                    'h-12 text-center text-xl font-semibold px-0',
+                                    reps >= repRange[0] && reps <= repRange[1]
+                                        ? 'text-green-700 dark:text-green-400'
+                                        : reps < repRange[0]
+                                            ? 'text-amber-700 dark:text-yellow-400'
+                                            : 'text-blue-700 dark:text-blue-400'
+                                )}
                                 disabled={completed}
                             />
-                            {/* Calculator Integration */}
-                            {!completed && weight >= 45 && (
-                                <div className="absolute -top-3 -right-3 z-20">
-                                    <PlateCalculatorDialog initialWeight={weight} weightUnit={defaultWeightUnit} />
-                                </div>
-                            )}
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-12 w-12 shrink-0"
+                                onClick={() => adjustReps(1)}
+                                disabled={completed}
+                                aria-label="Increase reps"
+                            >
+                                <ChevronUp className="h-6 w-6" />
+                            </Button>
                         </div>
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-12 w-12 shrink-0"
-                            onClick={() => adjustWeight(1)}
-                            disabled={completed}
-                            aria-label="Increase weight"
-                        >
-                            <ChevronUp className="h-6 w-6" />
-                        </Button>
-                    </div>
-                </div>
-
-                {/* Reps Input */}
-                <div>
-                    <label htmlFor={repsInputId} className="text-xs text-muted-foreground mb-1 block">
-                        Reps
-                    </label>
-                    <div className="flex items-center gap-1">
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-12 w-12 shrink-0"
-                            onClick={() => adjustReps(-1)}
-                            disabled={completed}
-                            aria-label="Decrease reps"
-                        >
-                            <ChevronDown className="h-6 w-6" />
-                        </Button>
-                        <Input
-                            id={repsInputId}
-                            type="number"
-                            inputMode="numeric"
-                            value={reps}
-                            onChange={(e) => setReps(Number(e.target.value))}
-                            className={cn(
-                                'h-12 text-center text-xl font-semibold px-0',
-                                reps >= repRange[0] && reps <= repRange[1]
-                                    ? 'text-green-700 dark:text-green-400'
-                                    : reps < repRange[0]
-                                        ? 'text-amber-700 dark:text-yellow-400'
-                                        : 'text-blue-700 dark:text-blue-400'
-                            )}
-                            disabled={completed}
-                        />
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            className="h-12 w-12 shrink-0"
-                            onClick={() => adjustReps(1)}
-                            disabled={completed}
-                            aria-label="Increase reps"
-                        >
-                            <ChevronUp className="h-6 w-6" />
-                        </Button>
                     </div>
                 </div>
             </div>
@@ -371,7 +377,7 @@ export function SetLogger({
                 <Button
                     onClick={handleComplete}
                     className="w-full gradient-primary text-white font-semibold"
-                    disabled={weight === 0 || reps === 0}
+                    disabled={(weight === 0 && !weightOptional) || reps === 0}
                 >
                     <Check className="h-4 w-4 mr-2" />
                     Complete Set

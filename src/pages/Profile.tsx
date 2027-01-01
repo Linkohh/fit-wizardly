@@ -33,7 +33,8 @@ import { isFeatureEnabled } from '@/lib/featureFlags';
 import { usePlanStore } from '@/stores/planStore';
 import { useAuthStore } from '@/stores/authStore';
 import { downloadUserDataExport } from '@/lib/dataExport';
-import { BackupError, restoreFromBackupFile } from '@/lib/dataImport';
+import { restoreFromBackupFile } from '@/lib/dataImport';
+import { showRestoreError, showRestoreResult } from '@/lib/restoreMessages';
 import { AccountDeletionSection } from '@/components/account/AccountDeletionSection';
 import { toast } from 'sonner';
 import { BodyTracker } from '@/components/measurements/BodyTracker';
@@ -104,31 +105,9 @@ export function Profile() {
         event.target.value = '';
         if (!file) return;
         try {
-            const { added, skipped } = await restoreFromBackupFile(file);
-            const addedTotal = Object.values(added).reduce((sum, count) => sum + count, 0);
-            if (addedTotal === 0) {
-                toast.info(t('profile.restore_nothing_new', 'Nothing to restore: this device already has everything in the backup.'));
-            } else {
-                toast.success(t('profile.restore_success', {
-                    defaultValue: 'Restored {{count}} items. Anything already on this device was kept ({{skipped}} skipped).',
-                    count: addedTotal,
-                    skipped,
-                }));
-            }
+            showRestoreResult(t, await restoreFromBackupFile(file));
         } catch (error) {
-            if (error instanceof BackupError) {
-                const messages: Record<BackupError['code'], string> = {
-                    too_large: t('profile.restore_too_large', 'That file is too large to be a FitWizard backup.'),
-                    not_json: t('profile.restore_not_json', 'That file could not be read as a backup.'),
-                    not_a_backup: t('profile.restore_not_a_backup', 'That file is not a FitWizard backup.'),
-                    too_new: t('profile.restore_too_new', 'That backup was made by a newer version of the app. Update the app and try again.'),
-                    too_old: t('profile.restore_too_old', 'That backup is too old to restore.'),
-                };
-                toast.error(messages[error.code]);
-            } else {
-                console.error('Restore failed:', error);
-                toast.error(t('profile.restore_error', 'Restore failed. Nothing was changed.'));
-            }
+            showRestoreError(t, error);
         }
     };
 
@@ -168,9 +147,9 @@ export function Profile() {
         canRequestMotionTilt;
 
     return (
-        <div className="min-h-screen pt-20 pb-24 px-4 bg-background">
+        <div className="min-h-dvh pt-20 pb-24 px-4 bg-background">
             {/* The page already pads 16px: on phones, don't add the container's 32px on top, and tighten the cards. */}
-            <div className="container max-w-2xl mx-auto space-y-6 px-0 sm:px-8 max-sm:[&_.p-6]:px-4">
+            <div className="fit-controls container max-w-2xl mx-auto space-y-6 px-0 sm:px-8 max-sm:[&_.p-6]:px-4">
 
                 {/* Profile Header */}
                 <motion.div

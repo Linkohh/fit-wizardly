@@ -5,17 +5,18 @@ import { Trophy, Users, Dumbbell, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BackButton } from '@/components/navigation/BackButton';
 import { isFeatureEnabled } from '@/lib/featureFlags';
+import { FoldableSplitPane } from '@/components/foldable/FoldableSplitPane';
 
 export default function UserGuide() {
     // Circles is hidden in v1 (contract #1). With only one tab left, the tab bar is dropped too.
     const circlesEnabled = isFeatureEnabled('circles');
 
     return (
-        <main className="container max-w-4xl mx-auto px-4 py-12">
+        <main className="readable container max-w-4xl mx-auto px-4 py-12">
             <BackButton className="mb-4" />
-            <div className="text-center mb-12">
+            <div className="text-center mb-12 book:text-left book:w-[45%]">
                 <h1 className="text-4xl font-bold mb-4">How to Use FitWizard</h1>
-                <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                <p className="text-xl text-muted-foreground max-w-2xl mx-auto book:mx-0">
                     Everything you need to know about planning, logging and tracking your training.
                 </p>
             </div>
@@ -44,7 +45,7 @@ export default function UserGuide() {
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-6">
-                            <div className="grid md:grid-cols-2 gap-8">
+                            <FoldableSplitPane bookOnly className="grid md:grid-cols-2 gap-8" primary={
                                 <div>
                                     <h3 className="font-semibold text-lg mb-2">1. Starting a Workout</h3>
                                     <p className="text-muted-foreground mb-4">
@@ -59,6 +60,7 @@ export default function UserGuide() {
                                         <em>Tip: 0 RIR means you couldn't do another rep. 2 RIR means you could do 2 more.</em>
                                     </p>
                                 </div>
+                                } secondary={
                                 <div className="bg-muted p-4 rounded-xl flex items-center justify-center">
                                     {/* Placeholder for visual or component preview */}
                                     <div className="text-center">
@@ -71,9 +73,9 @@ export default function UserGuide() {
                                         </p>
                                     </div>
                                 </div>
-                            </div>
+                                } />
 
-                            <div className="border-t pt-6">
+                            <div className="border-t pt-6 book:w-[45%]">
                                 <h3 className="font-semibold text-lg mb-2">Smart Progressions</h3>
                                 <p className="text-muted-foreground">
                                     At the end of each week, the <strong>Weekly Review</strong> will analyze your performance.
@@ -84,7 +86,7 @@ export default function UserGuide() {
                         </CardContent>
                     </Card>
 
-                    <div className="flex justify-center">
+                    <div className="flex justify-center book:justify-start">
                         <Button asChild className="gradient-primary text-white">
                             <Link to="/plan">Go to My Plan <ArrowRight className="ml-2 h-4 w-4" /></Link>
                         </Button>

@@ -128,3 +128,36 @@ describe('platform haptic capabilities', () => {
     expect(isIOSWebWithoutHaptics()).toBe(false);
   });
 });
+
+describe('Android app conventions', () => {
+  async function load(platform: 'android' | 'ios' | 'web') {
+    vi.resetModules();
+    vi.doMock('@capacitor/core', () => ({
+      Capacitor: { isNativePlatform: () => platform !== 'web', getPlatform: () => platform },
+    }));
+    return import('./platform');
+  }
+
+  afterEach(() => {
+    document.documentElement.classList.remove('platform-android', 'platform-ios');
+    vi.doUnmock('@capacitor/core');
+  });
+
+  it.each(['android', 'ios'] as const)('marks the page for %s', async (platform) => {
+    (await load(platform)).markPlatform();
+
+    expect(document.documentElement).toHaveClass(`platform-${platform}`);
+  });
+
+  it('leaves the web unmarked', async () => {
+    (await load('web')).markPlatform();
+
+    expect(document.documentElement.className).not.toContain('platform-');
+  });
+
+  it('leaves Back to the system only in the Android app', async () => {
+    expect((await load('android')).showsOnscreenBack()).toBe(false);
+    expect((await load('ios')).showsOnscreenBack()).toBe(true);
+    expect((await load('web')).showsOnscreenBack()).toBe(true);
+  });
+});

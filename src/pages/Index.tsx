@@ -129,7 +129,7 @@ export default function Index() {
 
       {/* BRIDGE: Premium Luminous Seam — connects workout card to motivation zone */}
       <section
-        className="relative h-28 sm:h-32 w-full -mt-[2px] z-30 pointer-events-none overflow-hidden"
+        className="app-shell-bleed relative h-28 sm:h-32 w-full -mt-[2px] z-30 pointer-events-none overflow-hidden"
         style={{
           maskImage: 'linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)',
           WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)',
@@ -208,7 +208,7 @@ export default function Index() {
       </section>
 
       {/* Zone 2: Middle Content - Feature Cards & Motivation */}
-      <div className="bg-gradient-to-b from-background/15 via-transparent to-background/20 dark:from-[#0F0518]/15 dark:via-transparent dark:to-[#05010a]/12 pb-10 pt-8 sm:pt-12 relative z-20 w-full -mt-8 sm:-mt-10 md:-mt-14 transition-colors duration-500" style={{ contentVisibility: 'auto', containIntrinsicSize: '0 800px' }}>
+      <div className="app-shell-bleed bg-gradient-to-b from-background/15 via-transparent to-background/20 dark:from-[#0F0518]/15 dark:via-transparent dark:to-[#05010a]/12 pb-10 pt-8 sm:pt-12 relative z-20 w-full -mt-8 sm:-mt-10 md:-mt-14 transition-colors duration-500" style={{ contentVisibility: 'auto', containIntrinsicSize: '0 800px' }}>
 
         {/* Subtle grid pattern */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(139,92,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(139,92,246,0.03)_1px,transparent_1px)] bg-[size:50px_50px] pointer-events-none opacity-50 dark:opacity-30" />

@@ -168,6 +168,33 @@ describe('WorkoutLogger across exercises', () => {
         store.set(freshWorkout());
     });
 
+    it('takes a set with no weight for a move swapped to one that needs none', () => {
+        store.set({
+            ...freshWorkout(),
+            replacements: {
+                0: {
+                    exercise: {
+                        id: 'pull_up',
+                        name: 'Pull-Up',
+                        equipment: ['pullup_bar'],
+                        primaryMuscles: ['lats'],
+                        secondaryMuscles: ['biceps'],
+                        patterns: ['vertical_pull'],
+                        contraindications: [],
+                    },
+                    reps: '8-12',
+                    rir: 2,
+                    restSeconds: 90,
+                },
+            },
+        });
+        renderLogger();
+
+        completeSet(1, '0', '8');
+
+        expect(screen.getAllByRole('img', { name: 'Set completed' })).toHaveLength(1);
+    });
+
     it('unlocks the next exercise after one is completed, and keeps the logged one', () => {
         renderLogger();
         expect(screen.getByRole('heading', { name: 'Bench Press' })).toBeInTheDocument();

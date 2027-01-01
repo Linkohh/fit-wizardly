@@ -15,6 +15,7 @@ import {
   stations,
 } from './equipmentRules';
 import { canReplace, swapInSession } from './workoutSwap';
+import { isWeightOptional } from './equipmentRules';
 import { suggestExercisesFromExercises } from './suggestExercises';
 
 const read = (file: string) => JSON.parse(readFileSync('public/exercise-data/' + file, 'utf8'));
@@ -163,4 +164,19 @@ describe('session changes', () => {
     expect(reverse?.()).toBe(false);
     store.clearCurrentPlan();
   });
+});
+
+describe('isWeightOptional', () => {
+    it('is true when everything the move needs only holds you up', () => {
+        for (const gear of [['bodyweight'], ['pullup_bar'], ['bench'], ['stability_ball'], ['ab_wheel'], ['bench', 'incline_bench_support']] as const) {
+            expect(isWeightOptional(gear), gear.join()).toBe(true);
+        }
+    });
+
+    it('is false when something adds load, or the gear is unknown', () => {
+        const loaded = [['barbell', 'bench'], ['dumbbells'], ['band'], ['calf_station'], ['other']] as const;
+        for (const gear of loaded) expect(isWeightOptional(gear), gear.join()).toBe(false);
+        expect(isWeightOptional([])).toBe(false);
+        expect(isWeightOptional(undefined)).toBe(false);
+    });
 });

@@ -47,6 +47,8 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+      - name: Install Android platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" > /dev/null
       - run: npm ci
       - name: Build unsigned Android preview
         env:
@@ -213,11 +215,13 @@ jobs:
         run: npm audit --audit-level=high
 
   e2e:
-    # Playwright lifter loop (guest, chromium only). Roadmap 3.5.
+    # Playwright browser tests (guest) in Chromium and WebKit, Safari's engine. Roadmap 3.5.
+    # The lifter loop itself runs on chromium only.
     # Pinned: Playwright 1.59 has no chromium build for ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
     needs: test
-    timeout-minutes: 15
+    # WebKit draws without a GPU here and needs most of this.
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -232,11 +236,11 @@ jobs:
       - name: Install root dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright Chromium and WebKit
+        run: npx playwright install --with-deps chromium webkit
 
-      - name: Run Playwright (chromium)
-        run: npx playwright test --project=chromium --trace off
+      - name: Run Playwright (chromium, webkit)
+        run: npx playwright test --project=chromium --project=webkit --trace off
 
       - name: Upload Playwright report
         if: failure()
@@ -273,6 +277,9 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+
+      - name: Install Android platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" > /dev/null
 
       - name: Install root dependencies
         run: npm ci

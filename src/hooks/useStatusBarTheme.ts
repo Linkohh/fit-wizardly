@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { isNativeApp } from '@/lib/platform';
 import { useStoresHydrated } from '@/hooks/useStoresHydrated';
+import { useFoldableStore } from '@/stores/useFoldableStore';
 import { useThemeStore } from '@/stores/themeStore';
 
 /**
@@ -12,7 +13,8 @@ import { useThemeStore } from '@/stores/themeStore';
  *   edge to edge and ignores the colour).
  * - Hides the splash screen once the persisted stores have loaded
  *   (`launchAutoHide: false` in capacitor.config.ts), so the first frame people
- *   see is the real app, not the loading screen.
+ *   see is the real app, not the loading screen. It also waits for the first
+ *   fold reading, up to 250ms, so an unfolded launch does not shift layout.
  *
  * The plugins and the code that drives them (src/hooks/nativeChrome.ts) load
  * with a dynamic `import()` only on native, so none of it is in the web
@@ -24,6 +26,8 @@ import { useThemeStore } from '@/stores/themeStore';
  * Mount once, in `src/App.tsx`.
  */
 
+const FOLD_WAIT_MS = 250;
+
 function loadNativeChrome() {
   return import('./nativeChrome').catch((error: unknown) => {
     console.error('[StatusBar] Failed to load native helpers:', error);
@@ -34,6 +38,20 @@ function loadNativeChrome() {
 export function useStatusBarTheme(): void {
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
   const storesHydrated = useStoresHydrated();
+  const foldResolved = useFoldableStore((state) => state.hasResolvedInitialState);
+  const [foldWaitOver, setFoldWaitOver] = useState(false);
+  const readyToShow = storesHydrated && (foldResolved || foldWaitOver);
+
+  useEffect(() => {
+    if (!storesHydrated || !isNativeApp()) return;
+    const timer = window.setTimeout(() => setFoldWaitOver(true), FOLD_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [storesHydrated]);
+
+  useEffect(() => {
+    if (!readyToShow || !isNativeApp()) return;
+    void loadNativeChrome().then((chrome) => chrome?.hideSplashScreen());
+  }, [readyToShow]);
 
   useEffect(() => {
     if (!isNativeApp()) return;
@@ -42,7 +60,6 @@ export function useStatusBarTheme(): void {
 
   useEffect(() => {
     if (!storesHydrated || !isNativeApp()) return;
-    void loadNativeChrome().then((chrome) => chrome?.hideSplashScreen());
     // Rest-timer notification listener (Lane H Day 6). Started here because
     // this hook is the native app-start hook and runs once the stores have
     // loaded: it keeps the notification in step even when the workout is

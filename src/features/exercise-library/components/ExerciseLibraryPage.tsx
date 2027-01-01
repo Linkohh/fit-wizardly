@@ -1,8 +1,9 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Database, ShieldCheck } from 'lucide-react';
+import { Database, ShieldCheck, LayoutGrid, List } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useBookColumns } from '@/components/foldable/useBookColumns';
 import { useInteractionLifecycle } from '@/hooks/useExerciseInteraction';
 import { Exercise3DSheet } from '@/features/exercise-3d/components/Exercise3DSheet';
 import { motionFavoriteId, useFavoriteMotions } from '@/features/exercise-3d/favorites';
@@ -48,6 +49,8 @@ import { ExerciseLibraryDetailModal } from './ExerciseLibraryDetailModal';
 import { ExerciseLibraryFilters } from './ExerciseLibraryFilters';
 import { FavoritesStrip, type FavoriteItem } from './FavoritesStrip';
 
+const VIEW_KEY = 'fitwizard-exercise-view';
+
 const INITIAL_FILTERS: ExerciseLibraryFilterState = {
   search: '',
   category: 'all',
@@ -83,6 +86,7 @@ function getRelatedExercises(current: ExerciseLibraryRecord, records: ExerciseLi
 }
 
 export function ExerciseLibraryPage() {
+  const [cardGridRef, cardGridColumns] = useBookColumns();
   const { t } = useTranslation();
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
@@ -91,6 +95,13 @@ export function ExerciseLibraryPage() {
   const canFilterBy3D = isExercise3DEnabled();
   const activeOnly3D = canFilterBy3D && only3D;
   const [page, setPage] = useState(1);
+  const [view, setView] = useState<'grid' | 'list'>(() =>
+    localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'
+  );
+  const chooseView = (next: 'grid' | 'list') => {
+    setView(next);
+    localStorage.setItem(VIEW_KEY, next);
+  };
   const [selectedExercise, setSelectedExercise] = useState<ExerciseLibraryRecord | null>(null);
   const detailTrigger = useRef<HTMLElement | null>(null);
   const openFromCard = useCallback((exercise: ExerciseLibraryRecord, trigger: HTMLElement) => {
@@ -360,7 +371,7 @@ export function ExerciseLibraryPage() {
         <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl">
           {t('exercises.library.title')}
         </h1>
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+        <p className="max-w-[50ch] text-base leading-relaxed text-muted-foreground">
           {t('exercises.library.subtitle')}
         </p>
       </header>
@@ -417,6 +428,26 @@ export function ExerciseLibraryPage() {
           <p ref={resultsCountRef} tabIndex={-1} className={onlyMotionsMatch ? 'sr-only' : 'text-sm text-muted-foreground'} aria-live="polite">
             {t('exercises.library.showing', { shown: pagedRecords.length, total: filteredRecords.length })}
           </p>
+          <div role="group" aria-label={t('exercises.library.view.label')} className="flex gap-1">
+            {(['grid', 'list'] as const).map((option) => {
+              const Icon = option === 'grid' ? LayoutGrid : List;
+              return (
+                <Button
+                  key={option}
+                  type="button"
+                  variant={view === option ? 'secondary' : 'ghost'}
+                  size="icon"
+                  className="h-11 w-11"
+                  aria-pressed={view === option}
+                  aria-label={t(`exercises.library.view.${option}`)}
+                  title={t(`exercises.library.view.${option}`)}
+                  onClick={() => chooseView(option)}
+                >
+                  <Icon aria-hidden="true" className="h-4 w-4" />
+                </Button>
+              );
+            })}
+          </div>
         </div>
 
         {showRefreshNotice && (
@@ -442,10 +473,15 @@ export function ExerciseLibraryPage() {
           <ExerciseSkeletonGrid count={8} />
         ) : filteredRecords.length > 0 ? (
           <>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <div
+              ref={cardGridRef}
+              style={cardGridColumns}
+              className={view === 'list' ? 'grid gap-2 xl:grid-cols-2' : 'grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'}
+            >
               {pagedRecords.map((exercise, index) => (
                 <ExerciseLibraryCard
                   key={exercise.id}
+                  layout={view}
                   exercise={exercise}
                   onSelect={openFromCard}
                   index={index}
@@ -514,7 +550,7 @@ export function ExerciseLibraryPage() {
             variant={showCustomComposer ? 'outline' : 'default'}
             // The dark theme's purple is 3.99:1 under white text (needs 4.5:1). Purple *text* on dark
             // needs the lighter value, so the token stays; only this fill is darkened (about 4.9:1).
-            className="w-full sm:w-auto lg:min-w-[180px] dark:bg-[color-mix(in_srgb,hsl(var(--primary))_90%,black)] dark:hover:bg-[color-mix(in_srgb,hsl(var(--primary))_82%,black)]"
+            className="w-full sm:w-auto sm:self-start lg:self-auto lg:min-w-[180px] dark:bg-[color-mix(in_srgb,hsl(var(--primary))_90%,black)] dark:hover:bg-[color-mix(in_srgb,hsl(var(--primary))_82%,black)]"
             onClick={() => setShowCustomComposer((value) => !value)}
           >
             {showCustomComposer ? t('exercises.library.mine.close') : t('exercises.library.mine.add')}

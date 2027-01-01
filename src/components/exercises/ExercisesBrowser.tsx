@@ -195,6 +195,7 @@ export function ExercisesBrowser() {
                 <div className="relative max-w-md">
                     <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
+                        type="search"
                         placeholder="Search exercises (e.g., 'Bench Press', 'Chest')..."
                         className="pl-9 bg-black/20 border-white/10 focus:border-primary/50 transition-all font-medium"
                         value={filters.search}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDesktopAutoFocus } from '@/hooks/useDesktopAutoFocus';
 import { useTrainerStore } from '@/stores/trainerStore';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ export default function TemplateLibrary() {
     const { templates, deleteTemplate } = useTrainerStore();
     const navigate = useNavigate();
     const [searchQuery, setSearchQuery] = useState('');
+    const searchRef = useDesktopAutoFocus<HTMLInputElement>();
 
     const filteredTemplates = templates.filter(t =>
         t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -43,6 +45,7 @@ export default function TemplateLibrary() {
                 <div className="relative flex-1 max-w-sm">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
+                        ref={searchRef}
                         type="search"
                         placeholder="Search templates..."
                         className="pl-8"

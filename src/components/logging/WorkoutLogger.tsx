@@ -29,6 +29,8 @@ import {
     ChevronDown,
 } from 'lucide-react';
 import { usePlanStore } from '@/stores/planStore';
+import { TabletopSplitView } from '@/components/foldable/TabletopSplitView';
+import { isWeightOptional } from '@/lib/equipmentRules';
 import { SetLogger } from './SetLogger';
 import { WorkoutSummary } from './WorkoutSummary';
 import { RestTimer } from './RestTimer';
@@ -50,6 +52,7 @@ import { getExerciseDisplayName } from '@/lib/exerciseDisplay';
 import { useWorkoutTimer } from '@/hooks/useWorkoutTimer';
 import { NotificationType, useHaptics } from '@/hooks/useHaptics';
 import { useReadinessStore } from '@/stores/readinessStore';
+import { clearWorkoutPlace, readWorkoutPlace, saveWorkoutPlace } from '@/lib/workoutPlace';
 import { ReadinessCheck } from './ReadinessCheck';
 import type { ReadinessEntry } from '@/types/readiness';
 
@@ -88,6 +91,23 @@ export function WorkoutLogger() {
 
     const plan = planId ? getPlanById(planId) : null;
     const dayIndexNum = parseInt(dayIndex ?? '0', 10);
+
+    // Android may close the app mid-workout; come back to the same exercise and notes.
+    const workoutId = activeWorkout
+        ? `${activeWorkout.planId}:${activeWorkout.dayIndex}:${new Date(activeWorkout.startedAt).getTime()}`
+        : null;
+    const [placeFor, setPlaceFor] = useState<string | null>(null);
+    if (workoutId && placeFor !== workoutId) {
+        const place = readWorkoutPlace(workoutId);
+        setPlaceFor(workoutId);
+        setCurrentExerciseIndex(place && place.exercise < activeWorkout!.exercises.length ? place.exercise : 0);
+        setNotes(place?.notes ?? '');
+    }
+    useEffect(() => {
+        if (workoutId && placeFor === workoutId) {
+            saveWorkoutPlace(workoutId, { exercise: currentExerciseIndex, notes });
+        }
+    }, [workoutId, placeFor, currentExerciseIndex, notes]);
 
     // Use the extracted timer hook
     const { formattedTime } = useWorkoutTimer({
@@ -187,7 +207,10 @@ export function WorkoutLogger() {
                             <Button
                                 variant="outline"
                                 className="flex-1 min-h-[44px]"
-                                onClick={() => cancelWorkout()}
+                                onClick={() => {
+                                    cancelWorkout();
+                                    clearWorkoutPlace();
+                                }}
                             >
                                 {t('workoutResume.discard', 'Discard it and start this workout')}
                             </Button>
@@ -314,6 +337,7 @@ export function WorkoutLogger() {
         }
         haptics.notification(NotificationType.Success); // Success type
         const log = completeWorkout(difficulty, notes);
+        clearWorkoutPlace();
         setCompletedLog(log);
         setShowSummary(true);
         setShowDifficultyDialog(false);
@@ -321,6 +345,7 @@ export function WorkoutLogger() {
 
     const handleCancel = () => {
         cancelWorkout();
+        clearWorkoutPlace();
         navigate('/plan');
     };
 
@@ -334,16 +359,18 @@ export function WorkoutLogger() {
     const lastPerformance = getLastPerformance(currentExercise.exerciseId);
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+        <div className="min-h-dvh tabletop:min-h-0 bg-gradient-to-b from-background to-muted/20">
             {/* Header */}
-            <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border/50">
-                <div className="container max-w-2xl mx-auto px-4 py-3">
-                    <div className="flex items-center justify-between gap-2">
+            <header className="sticky app-shell-sticky-offset z-40 bg-background/95 backdrop-blur border-b border-border/50">
+                <div className="container max-w-2xl mx-auto px-4 py-3 book:max-w-none">
+                    {/* Half open like a book, a centred clock would sit on the fold. */}
+                    <div className="flex items-center justify-between gap-2 book:justify-start book:gap-6">
                         <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => setShowCancelDialog(true)}
-                            className="shrink-0"
+                            aria-label={t('workout.cancel')}
+                            className="shrink-0 [.app-shell-native_&]:min-h-12 [.app-shell-native_&]:min-w-12"
                         >
                             <ArrowLeft className="h-4 w-4 sm:mr-2" />
                             <span className="hidden sm:inline">{t('workout.cancel')}</span>
@@ -354,7 +381,7 @@ export function WorkoutLogger() {
                             <span className="font-semibold">{formattedTime}</span>
                         </div>
 
-                        <Badge variant="outline" className="font-semibold shrink-0">
+                        <Badge variant="outline" className="font-semibold shrink-0 book:ml-auto">
                             {completedExercises}/{totalExercises}
                         </Badge>
                     </div>
@@ -374,7 +401,8 @@ export function WorkoutLogger() {
 
             {/* Main Content */}
             {/* Main Content */}
-            <main className="container max-w-2xl mx-auto px-4 py-6 pb-32">
+            <main className="container max-w-2xl mx-auto px-4 py-6 pb-32 tabletop:pb-0 book:max-w-none book:pb-0">
+                <TabletopSplitView book top={<>
                 {/* Workout Title */}
                 <div className="mb-6">
                     <h1 className="text-2xl font-bold mb-1">{workoutDay.name}</h1>
@@ -515,6 +543,7 @@ export function WorkoutLogger() {
                         }}
                     />
                 )}
+                </>} bottom={<>
                 {/* Set Logger */}
                 <div className="space-y-4">
                     {currentExercise.sets.map((set, idx) => (
@@ -527,6 +556,7 @@ export function WorkoutLogger() {
                             loggedSet={set}
                             lastPerformance={lastPerformance?.sets[idx]}
                             defaultWeightUnit={preferredWeightUnit}
+                            weightOptional={isWeightOptional(prescription.exercise.equipment)}
                             onComplete={handleSetComplete}
                             isActive={
                                 !set.completed && currentExercise.sets.slice(0, idx).every((s) => s.completed)
@@ -563,6 +593,8 @@ export function WorkoutLogger() {
                         rows={3}
                     />
                 </div>
+
+                </>} />
 
                 {/* Cancel Dialog */}
                 <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>

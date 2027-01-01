@@ -26,7 +26,7 @@ export default function ExerciseCreditsPage() {
   const matches = named.filter(({ name }) => name.toLowerCase().includes(needle)).slice(0, RESULT_LIMIT);
 
   return (
-    <div className="container mx-auto min-h-screen max-w-3xl space-y-8 px-4 py-8">
+    <div className="container mx-auto min-h-dvh max-w-3xl space-y-8 px-4 py-8">
       <div>
         <BackButton className="mb-2" />
         <h1 className="text-3xl font-bold gradient-text">{t('credits_page.title')}</h1>

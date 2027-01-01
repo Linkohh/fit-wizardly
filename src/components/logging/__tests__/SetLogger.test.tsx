@@ -169,4 +169,22 @@ describe('SetLogger with its own saved log', () => {
         expect(padding()).toEqual(['', '', '']);
         keyboardMock.useKeyboard.mockReturnValue({ isOpen: false, height: 0 });
     });
+
+    it('lets a set be completed without weight when the move needs none', () => {
+        const onComplete = vi.fn();
+        render(<SetLogger setNumber={1} targetReps="8-12" targetRIR={2} weightOptional onComplete={onComplete} />);
+
+        fireEvent.change(screen.getByRole('spinbutton', { name: 'Reps' }), { target: { value: '12' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Complete Set' }));
+
+        expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ weight: 0, reps: 12, completed: true }));
+    });
+
+    it('still needs a weight for a loaded move', () => {
+        render(<SetLogger setNumber={1} targetReps="8-12" targetRIR={2} onComplete={vi.fn()} />);
+
+        fireEvent.change(screen.getByRole('spinbutton', { name: 'Reps' }), { target: { value: '12' } });
+
+        expect(screen.getByRole('button', { name: 'Complete Set' })).toBeDisabled();
+    });
 });

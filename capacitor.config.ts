@@ -11,6 +11,11 @@ const config: CapacitorConfig = {
     // a temporary server URL automatically. No manual IP config needed.
     androidScheme: 'https',
   },
+  // Android's large-screen guidelines ask that content can be pinched or
+  // Ctrl+scrolled larger. Off by default in Capacitor; iOS is left as it is.
+  android: {
+    zoomEnabled: true,
+  },
   // CapacitorHttp is intentionally NOT enabled (roadmap F-05). With it on, every
   // window.fetch/XHR on native was rerouted through the native HTTP stack, which
   // bypasses CORS and the WebView's normal request handling. Requests now go
