@@ -10,17 +10,18 @@
 
 export type FeatureFlag = 'circles' | 'coach' | 'exercise3d';
 
-const FLAG_ENV_KEYS: Record<
-  FeatureFlag,
-  'VITE_FEATURE_CIRCLES' | 'VITE_FEATURE_COACH' | 'VITE_FEATURE_3D_EXERCISES'
-> = {
-  circles: 'VITE_FEATURE_CIRCLES',
-  coach: 'VITE_FEATURE_COACH',
-  exercise3d: 'VITE_FEATURE_3D_EXERCISES',
+/**
+ * Each variable is named in full. A computed `import.meta.env[key]` would make
+ * Vite write every `VITE_` value on the build machine into the app.
+ */
+const FLAG_VALUES: Record<FeatureFlag, () => unknown> = {
+  circles: () => import.meta.env.VITE_FEATURE_CIRCLES,
+  coach: () => import.meta.env.VITE_FEATURE_COACH,
+  exercise3d: () => import.meta.env.VITE_FEATURE_3D_EXERCISES,
 };
 
 export function isFeatureEnabled(flag: FeatureFlag): boolean {
-  const rawValue: unknown = import.meta.env[FLAG_ENV_KEYS[flag]];
+  const rawValue = FLAG_VALUES[flag]();
   return typeof rawValue === 'string' && rawValue.trim().toLowerCase() === 'true';
 }
 
