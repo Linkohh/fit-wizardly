@@ -22,7 +22,8 @@ export function TabletopSplitView({ top, bottom, book = false, topLabel, bottomL
   const { t } = useTranslation();
   const posture = useFoldableStore((state) => state.posture);
   const hinge = useFoldableStore((state) => state.hingeRect);
-  const [ref, rect] = useContainerRect(hinge);
+  // Laptop position splits by height, so it has to know where scrolling left the element.
+  const [ref, rect] = useContainerRect(hinge, posture === 'tabletop');
 
   let container: CSSProperties | undefined;
   let topPane: CSSProperties | undefined;

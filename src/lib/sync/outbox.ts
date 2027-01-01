@@ -87,6 +87,19 @@ export function loadOutbox(): Promise<void> {
   return loadPromise;
 }
 
+/** Reads the saved list again, for a window taking over from one that has been writing it. */
+export function reloadOutbox(): Promise<void> {
+  // In line behind this window's own saves, so none is halfway through.
+  const reload = saveChain.then(() => {
+    // A list loaded earlier is out of date. One never loaded holds only new entries, which the load keeps.
+    if (loadPromise) outbox = {};
+    loadPromise = null;
+    return loadOutbox();
+  });
+  saveChain = reload.catch(() => undefined);
+  return reload;
+}
+
 /**
  * Records that an item changed locally (or was deleted, with
  * `{ deleted: true }`). Stores call this from every action that writes.

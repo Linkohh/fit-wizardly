@@ -283,3 +283,58 @@ test.describe('half open like a book', () => {
     await expect.poll(crossing(page, cardButtons)).toEqual([]);
   });
 });
+
+test.describe('half open like a laptop', () => {
+  test.use({ viewport: { width: 640, height: 854 } });
+
+  const HINGE = 427;
+
+  /** A device that starts flat, and folds when the test says so. */
+  const foldLater = (page: Page) =>
+    page.addInitScript((hinge) => {
+      let folded = false;
+      const half = (y: number) => ({ x: 0, y, width: innerWidth, height: hinge });
+      const posture = Object.defineProperty(new EventTarget(), 'type', {
+        get: () => (folded ? 'folded' : 'continuous'),
+      });
+      Object.defineProperty(navigator, 'devicePosture', { configurable: true, value: posture });
+      Object.defineProperty(window, 'viewport', {
+        configurable: true,
+        value: {
+          get segments() {
+            return folded ? [half(0), half(hinge)] : [];
+          },
+        },
+      });
+      Object.assign(window, {
+        foldNow: () => {
+          folded = true;
+          posture.dispatchEvent(new Event('change'));
+        },
+      });
+    }, HINGE);
+
+  test('the workout splits on the fold after the page was scrolled', async ({ page }) => {
+    await foldLater(page);
+    await makePlan(page);
+    await page.getByRole('button', { name: 'Start Workout' }).first().dispatchEvent('click');
+    await page.getByRole('button', { name: 'Skip For Today' }).click();
+    await expect(page.getByRole('button', { name: 'Complete Set' }).first()).toBeVisible();
+    await page.evaluate(() => scrollTo(0, 300));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+
+    await page.evaluate(() => (window as unknown as { foldNow: () => void }).foldNow());
+    await expect(page.locator('html')).toHaveAttribute('data-posture', 'tabletop');
+
+    // The lower half starts just under the fold.
+    const controls = page.getByRole('region', { name: 'Workout controls' });
+    const belowFold = async () => Math.round((await controls.boundingBox())!.y - HINGE);
+    await expect.poll(belowFold).toBeGreaterThanOrEqual(0);
+    await expect.poll(belowFold).toBeLessThanOrEqual(20);
+
+    // Still there after scrolling back up.
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(belowFold).toBeGreaterThanOrEqual(0);
+    await expect.poll(belowFold).toBeLessThanOrEqual(20);
+  });
+});

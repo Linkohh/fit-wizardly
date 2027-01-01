@@ -12,7 +12,7 @@ import { EdgeSwipeBack } from "@/components/navigation/EdgeSwipeBack";
 import { useAndroidBackButton } from "@/hooks/useAndroidBackButton";
 import { useAppLinks } from "@/hooks/useAppLinks";
 import { useResumeScreen } from "@/hooks/useResumeScreen";
-import { isSecondWindow } from "@/lib/desktop";
+import { syncTurn } from "@/lib/sync/owner";
 import { useStatusBarTheme } from "@/hooks/useStatusBarTheme";
 import { useReminderSync } from "@/hooks/useReminderSync";
 import { useThemeStore } from "@/stores/themeStore";
@@ -403,10 +403,9 @@ const App = () => {
     if (!isSupabaseConfigured()) {
       return;
     }
-    // The second Android window leaves tracking and sync to the first, which sees its changes.
-    void isSecondWindow()
-      .then(async (second) => {
-        if (second) return;
+    // Of Android's two windows, one tracks and syncs at a time; it sees the other's changes.
+    void syncTurn()
+      .then(async () => {
         const { startSyncCollections } = await import('@/lib/sync/collections');
         await startSyncCollections();
       })
@@ -424,9 +423,9 @@ const App = () => {
     }
     let cancelled = false;
     let stopSync: (() => void) | null = null;
-    void isSecondWindow()
-      .then(async (second) => {
-        if (second) return;
+    void syncTurn()
+      .then(async () => {
+        if (cancelled) return;
         const { startSync } = await import('@/lib/sync/triggers');
         if (!cancelled) stopSync = startSync(signedInUserId);
       })
