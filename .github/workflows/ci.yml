@@ -218,10 +218,19 @@ jobs:
     # Playwright browser tests (guest) in Chromium and WebKit, Safari's engine. Roadmap 3.5.
     # The lifter loop itself runs on chromium only.
     # Pinned: Playwright 1.59 has no chromium build for ubuntu-latest (26.04).
+    # Each browser has its own runner, and WebKit, which draws without a GPU here and is
+    # the slow one, is shared between two. Together the parts run every test once.
+    name: e2e (${{ matrix.browser }} ${{ matrix.part }}/${{ matrix.parts }})
     runs-on: ubuntu-24.04
     needs: test
-    # WebKit draws without a GPU here and needs most of this.
-    timeout-minutes: 30
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, part: 1, parts: 1 }
+          - { browser: webkit, part: 1, parts: 2 }
+          - { browser: webkit, part: 2, parts: 2 }
 
     steps:
       - name: Checkout
@@ -236,17 +245,17 @@ jobs:
       - name: Install root dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium and WebKit
-        run: npx playwright install --with-deps chromium webkit
+      - name: Install the Playwright browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Run Playwright (chromium, webkit)
-        run: npx playwright test --project=chromium --project=webkit --trace off
+      - name: Run Playwright
+        run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.part }}/${{ matrix.parts }} --trace off
 
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.part }}
           path: playwright-report/
           retention-days: 7
 
