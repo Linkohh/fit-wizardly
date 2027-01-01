@@ -207,7 +207,11 @@ function setGroup(page: Page, setNumber: number): Locator {
 
 async function logSet(page: Page, setNumber: number, weight: string, reps: string) {
   const set = setGroup(page, setNumber);
-  await set.getByRole('spinbutton', { name: 'Weight (lbs)' }).fill(weight);
+  const weightInput = set.getByRole('spinbutton', { name: 'Weight (lbs)' });
+  // A later set copies the one before it just after that one shows as completed. Typing in
+  // that gap appends to the copied number (42.5 was saved as 4042.5), so wait for the copy.
+  if (setNumber > 1) await expect(weightInput).not.toHaveValue('0');
+  await weightInput.fill(weight);
   await set.getByRole('spinbutton', { name: 'Reps' }).fill(reps);
   // RIR 3 ("Moderate"), set from the keyboard: Home is 0, then three steps up.
   const rir = set.getByRole('slider');

@@ -24,7 +24,7 @@ async function openWindow() {
     // Like zustand's persist: a value that is there at once is applied at once.
     const load = () => {
         const value = guarded.getItem('plans');
-        if (value instanceof Promise) return value.then((read) => void (copy = read));
+        if (typeof value !== 'string' && value !== null) return value.then((read) => void (copy = read));
         copy = value;
         return Promise.resolve();
     };
@@ -66,6 +66,29 @@ describe('two windows on the same saved data', () => {
         // Up to date again, it may save.
         await second.save('both changes');
         expect(disk.get('plans')).toBe('both changes');
+    });
+
+    // Catching up before a tap relies on zustand applying a value it is handed at once.
+    it('catches up on the spot with the real persist middleware', async () => {
+        vi.resetModules();
+        const sync = await import('./windowSync');
+        const { create } = await import('zustand');
+        const { createJSONStorage, persist } = await import('zustand/middleware');
+        const store = create<{ sets: number }>()(
+            persist(() => ({ sets: 0 }), { name: 'plans', storage: createJSONStorage(() => sync.guardForWindows(storage)) }),
+        );
+        await store.persist.rehydrate();
+        sync.setStoreLoader(async () => store);
+        await sync.preload(['plans']);
+        const stop = sync.watchOtherWindows();
+
+        // The other window saves.
+        localStorage.setItem('fitwizard-live:plans', JSON.stringify({ state: { sets: 5 }, version: 0 }));
+        localStorage.setItem('fitwizard-rev:plans', 'other:1');
+        signal('fitwizard-rev:plans', 'other:1');
+
+        expect(store.getState().sets).toBe(5);
+        stop();
     });
 
     // The shared browser storage holds only about 5 million characters for the whole app.
