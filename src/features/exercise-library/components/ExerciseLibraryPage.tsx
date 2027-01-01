@@ -3,6 +3,7 @@ import { Database, ShieldCheck, LayoutGrid, List } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useBookColumns } from '@/components/foldable/useBookColumns';
 import { useInteractionLifecycle } from '@/hooks/useExerciseInteraction';
 import { Exercise3DSheet } from '@/features/exercise-3d/components/Exercise3DSheet';
 import { motionFavoriteId, useFavoriteMotions } from '@/features/exercise-3d/favorites';
@@ -85,6 +86,7 @@ function getRelatedExercises(current: ExerciseLibraryRecord, records: ExerciseLi
 }
 
 export function ExerciseLibraryPage() {
+  const [cardGridRef, cardGridColumns] = useBookColumns();
   const { t } = useTranslation();
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
@@ -472,6 +474,8 @@ export function ExerciseLibraryPage() {
         ) : filteredRecords.length > 0 ? (
           <>
             <div
+              ref={cardGridRef}
+              style={cardGridColumns}
               className={view === 'list' ? 'grid gap-2 xl:grid-cols-2' : 'grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'}
             >
               {pagedRecords.map((exercise, index) => (

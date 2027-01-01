@@ -21,7 +21,7 @@ export function WorkoutEmptyState({ icon: Icon, message, testId }: WorkoutEmptyS
 
     return (
         <Card data-testid={testId} className="border-dashed">
-            <CardContent className="flex flex-col items-center gap-4 px-6 py-10 text-center">
+            <CardContent className="flex flex-col items-center gap-4 px-6 py-10 text-center book:items-start book:text-left">
                 <Icon className="h-12 w-12 text-muted-foreground" aria-hidden="true" />
                 <p className="max-w-xs text-base text-foreground">{message}</p>
                 <Button asChild>

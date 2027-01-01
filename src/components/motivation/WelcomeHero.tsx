@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Zap, Star, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
 import { FloatingElement } from "@/components/ui/page-transition";
+import { FoldableSplitPane } from "@/components/foldable/FoldableSplitPane";
 import { motion } from "framer-motion";
 import { InteractiveWord } from "./InteractiveWord";
 import { useRef, memo, useCallback, useEffect, useState } from "react";
@@ -301,157 +302,165 @@ export function WelcomeHero() {
 
             <motion.div
                 style={{ rotateX, rotateY, transformPerspective: 1000 }}
-                className="container max-w-5xl mx-auto text-center relative z-10"
+                className="container max-w-5xl mx-auto text-center relative z-10 book:max-w-none"
             >
-                <FloatingElement delay={0}>
-                    <AnimatedBadge />
-                </FloatingElement>
+                {/* Half open like a book: headline on one page, words and buttons on the other. */}
+                <FoldableSplitPane
+                    bookOnly
+                    className="book:items-center! book:[&>div]:px-3"
+                    primary={<>
+                        <FloatingElement delay={0}>
+                            <AnimatedBadge />
+                        </FloatingElement>
 
-                <h1
-                    className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem] font-black text-foreground mb-6 leading-[1.1] flex flex-col items-center justify-center w-full overflow-visible drop-shadow-[0_2px_6px_rgba(255,255,255,0.9)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
-                >
-                    <div
-                        className="flex items-center justify-center flex-wrap gap-2 md:gap-4"
-                    >
-                        <InteractiveWord word={t('hero.unleash')} type="unleash" />
-                        <InteractiveWord word={t('hero.your')} type="your" />
-                    </div>
-                    <span
-                        className="relative mt-2"
-                    >
-                        <span className="flex items-center justify-center gap-2 md:gap-4 text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary">
-                            <InteractiveWord word={t('hero.full')} type="full" className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary" />
-                            <InteractiveWord word={t('hero.potential')} type="potential" className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary" />
-                        </span>
-                        {/* Glow effect behind text */}
-                        {enhancedMotionEnabled ? (
-                            <motion.div
-                                data-testid="hero-text-bloom"
-                                className="absolute inset-0 bg-gradient-to-r from-primary/30 via-purple-400/30 to-secondary/30 blur-2xl -z-10"
-                                animate={{ opacity: [0.5, 0.8, 0.5], scale: [1, 1.05, 1] }}
-                                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                            />
-                        ) : (
-                            <div
-                                data-testid="hero-text-bloom"
-                                className="absolute inset-0 -z-10 bg-gradient-to-r from-primary/28 via-purple-400/24 to-secondary/28 blur-2xl opacity-70"
-                            />
-                        )}
-                    </span>
-                </h1>
-
-                <motion.p
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.6 }}
-                    className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl mx-auto leading-relaxed drop-shadow-[0_2px_4px_rgba(255,255,255,0.85)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
-                >
-                    {t('hero.description')}{' '}
-                    <motion.span
-                        className="text-foreground font-semibold hover:text-primary transition-colors duration-300"
-                    >{t('hero.tagline', 'Science-based workout plans, built around you.')}</motion.span>
-                </motion.p>
-
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.8 }}
-                    className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-4"
-                >
-                    <Link to="/wizard">
-                        <motion.div
-                            whileHover={{
-                                scale: 1.05,
-                            }}
-                            whileTap={{ scale: 0.97 }}
-                            transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                            className="rounded-full relative group"
+                        <h1
+                            className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem] book:text-5xl book:mb-0 font-black text-foreground mb-6 leading-[1.1] flex flex-col items-center justify-center w-full overflow-visible drop-shadow-[0_2px_6px_rgba(255,255,255,0.9)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
                         >
-                            <Button size="xl" className="relative h-14 px-8 text-lg font-bold rounded-full bg-gradient-to-r from-primary via-purple-500 to-secondary hover:shadow-2xl hover:shadow-primary/30 transition-all duration-500 group overflow-hidden border-0">
-                                <span className="relative z-10 flex items-center gap-2">
-                                    <Flame className="h-5 w-5 group-hover:animate-pulse" />
-                                    {t('hero.start')}
-                                    {!enhancedMotionEnabled ? (
-                                        <ArrowRight className="h-5 w-5" />
-                                    ) : (
-                                        <motion.span
-                                            className="inline-block"
-                                            animate={{ x: [0, 4, 0] }}
-                                            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                                        >
-                                            <ArrowRight className="h-5 w-5" />
-                                        </motion.span>
-                                    )}
+                            <div
+                                className="flex items-center justify-center flex-wrap gap-2 md:gap-4"
+                            >
+                                <InteractiveWord word={t('hero.unleash')} type="unleash" />
+                                <InteractiveWord word={t('hero.your')} type="your" />
+                            </div>
+                            <span
+                                className="relative mt-2"
+                            >
+                                <span className="flex items-center justify-center book:flex-wrap gap-2 md:gap-4 text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary">
+                                    <InteractiveWord word={t('hero.full')} type="full" className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary" />
+                                    <InteractiveWord word={t('hero.potential')} type="potential" className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary" />
                                 </span>
-                                {/* Animated gradient overlay */}
-                                {enhancedMotionEnabled && (
+                                {/* Glow effect behind text */}
+                                {enhancedMotionEnabled ? (
                                     <motion.div
-                                        className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0"
-                                        animate={{ x: ["-100%", "200%"] }}
-                                        transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 2, ease: "easeInOut" }}
+                                        data-testid="hero-text-bloom"
+                                        className="absolute inset-0 bg-gradient-to-r from-primary/30 via-purple-400/30 to-secondary/30 blur-2xl -z-10"
+                                        animate={{ opacity: [0.5, 0.8, 0.5], scale: [1, 1.05, 1] }}
+                                        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                                    />
+                                ) : (
+                                    <div
+                                        data-testid="hero-text-bloom"
+                                        className="absolute inset-0 -z-10 bg-gradient-to-r from-primary/28 via-purple-400/24 to-secondary/28 blur-2xl opacity-70"
                                     />
                                 )}
-                                {/* Glow ring on hover */}
-                                <div className="absolute -inset-1 bg-gradient-to-r from-primary via-purple-500 to-secondary rounded-full opacity-0 group-hover:opacity-50 blur-lg transition-opacity duration-500 -z-10" />
-                            </Button>
-                        </motion.div>
-                    </Link>
-
-                    <Link to="/plan">
-                        <motion.div
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.97 }}
-                            transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                            className="rounded-full"
+                            </span>
+                        </h1>
+                    </>}
+                    secondary={<>
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.6 }}
+                            className="text-xl md:text-2xl text-muted-foreground mb-12 book:mb-8 max-w-2xl mx-auto leading-relaxed drop-shadow-[0_2px_4px_rgba(255,255,255,0.85)] dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
                         >
-                            <Button variant="outline" size="xl" className="h-14 px-8 text-lg rounded-full border-2 border-primary/30 hover:bg-primary/5 hover:border-primary/60 transition-all duration-300 backdrop-blur-sm">
-                                {t('hero.view_plan')}
-                            </Button>
+                            {t('hero.description')}{' '}
+                            <motion.span
+                                className="text-foreground font-semibold hover:text-primary transition-colors duration-300"
+                            >{t('hero.tagline', 'Science-based workout plans, built around you.')}</motion.span>
+                        </motion.p>
+
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.8 }}
+                            className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-4"
+                        >
+                            <Link to="/wizard">
+                                <motion.div
+                                    whileHover={{
+                                        scale: 1.05,
+                                    }}
+                                    whileTap={{ scale: 0.97 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                    className="rounded-full relative group"
+                                >
+                                    <Button size="xl" className="relative h-14 px-8 text-lg font-bold rounded-full bg-gradient-to-r from-primary via-purple-500 to-secondary hover:shadow-2xl hover:shadow-primary/30 transition-all duration-500 group overflow-hidden border-0">
+                                        <span className="relative z-10 flex items-center gap-2">
+                                            <Flame className="h-5 w-5 group-hover:animate-pulse" />
+                                            {t('hero.start')}
+                                            {!enhancedMotionEnabled ? (
+                                                <ArrowRight className="h-5 w-5" />
+                                            ) : (
+                                                <motion.span
+                                                    className="inline-block"
+                                                    animate={{ x: [0, 4, 0] }}
+                                                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                                                >
+                                                    <ArrowRight className="h-5 w-5" />
+                                                </motion.span>
+                                            )}
+                                        </span>
+                                        {/* Animated gradient overlay */}
+                                        {enhancedMotionEnabled && (
+                                            <motion.div
+                                                className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/25 to-white/0"
+                                                animate={{ x: ["-100%", "200%"] }}
+                                                transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 2, ease: "easeInOut" }}
+                                            />
+                                        )}
+                                        {/* Glow ring on hover */}
+                                        <div className="absolute -inset-1 bg-gradient-to-r from-primary via-purple-500 to-secondary rounded-full opacity-0 group-hover:opacity-50 blur-lg transition-opacity duration-500 -z-10" />
+                                    </Button>
+                                </motion.div>
+                            </Link>
+
+                            <Link to="/plan">
+                                <motion.div
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.97 }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                                    className="rounded-full"
+                                >
+                                    <Button variant="outline" size="xl" className="h-14 px-8 text-lg rounded-full border-2 border-primary/30 hover:bg-primary/5 hover:border-primary/60 transition-all duration-300 backdrop-blur-sm">
+                                        {t('hero.view_plan')}
+                                    </Button>
+                                </motion.div>
+                            </Link>
+                            {showMotionButton && (
+                                needsReGrant ? (
+                                    // Returning user on iOS: tap-anywhere is active on the hero,
+                                    // show a subtle hint instead of the full button.
+                                    <motion.p
+                                        initial={{ opacity: 0, y: 8 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.4, delay: 1.8 }}
+                                        className="text-sm text-muted-foreground/70 mt-1"
+                                    >
+                                        {isRequestingPermission
+                                            ? t('hero.enabling_motion', 'Enabling motion...')
+                                            : t('hero.tap_to_resume_tilt', 'Tap to resume tilt effect')}
+                                    </motion.p>
+                                ) : (
+                                    // First-time user: show the explicit enable button.
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        className="h-10 px-6 text-sm rounded-full text-muted-foreground/70 hover:text-foreground border border-white/10 hover:border-white/20 backdrop-blur-sm transition-all duration-300"
+                                        onClick={() => {
+                                            setIsRequestingPermission(true);
+                                            void requestMotionTiltPermission()
+                                                .then((status) => {
+                                                    if (status.permission === 'granted') {
+                                                        setMobileMotionEnabled(true);
+                                                    } else {
+                                                        toast.error(t('hero.motion_tilt_denied', 'Motion tilt access was denied'));
+                                                    }
+                                                })
+                                                .finally(() => setIsRequestingPermission(false));
+                                        }}
+                                        disabled={isRequestingPermission}
+                                        aria-label={t('hero.enable_motion', 'Enable motion tilt')}
+                                    >
+                                        {isRequestingPermission
+                                            ? t('hero.enabling_motion', 'Enabling motion...')
+                                            : t('hero.enable_motion', 'Enable motion tilt')}
+                                    </Button>
+                                )
+                            )}
                         </motion.div>
-                    </Link>
-                    {showMotionButton && (
-                        needsReGrant ? (
-                            // Returning user on iOS: tap-anywhere is active on the hero,
-                            // show a subtle hint instead of the full button.
-                            <motion.p
-                                initial={{ opacity: 0, y: 8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.4, delay: 1.8 }}
-                                className="text-sm text-muted-foreground/70 mt-1"
-                            >
-                                {isRequestingPermission
-                                    ? t('hero.enabling_motion', 'Enabling motion...')
-                                    : t('hero.tap_to_resume_tilt', 'Tap to resume tilt effect')}
-                            </motion.p>
-                        ) : (
-                            // First-time user: show the explicit enable button.
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                className="h-10 px-6 text-sm rounded-full text-muted-foreground/70 hover:text-foreground border border-white/10 hover:border-white/20 backdrop-blur-sm transition-all duration-300"
-                                onClick={() => {
-                                    setIsRequestingPermission(true);
-                                    void requestMotionTiltPermission()
-                                        .then((status) => {
-                                            if (status.permission === 'granted') {
-                                                setMobileMotionEnabled(true);
-                                            } else {
-                                                toast.error(t('hero.motion_tilt_denied', 'Motion tilt access was denied'));
-                                            }
-                                        })
-                                        .finally(() => setIsRequestingPermission(false));
-                                }}
-                                disabled={isRequestingPermission}
-                                aria-label={t('hero.enable_motion', 'Enable motion tilt')}
-                            >
-                                {isRequestingPermission
-                                    ? t('hero.enabling_motion', 'Enabling motion...')
-                                    : t('hero.enable_motion', 'Enable motion tilt')}
-                            </Button>
-                        )
-                    )}
-                </motion.div>
+                    </>}
+                />
 
                 {/* Decorative floating elements */}
                 {showBackground && !atmosphereIsStatic && (

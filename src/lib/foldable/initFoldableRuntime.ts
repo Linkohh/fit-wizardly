@@ -191,6 +191,10 @@ async function startNative(run: number): Promise<void> {
   if (run !== generation) return;
   if (!fold) applyFold(initialFold);
 
+  const { foldable } = await Foldable.isDeviceFoldable();
+  if (run !== generation) return;
+  useFoldableStore.setState({ isFoldableDevice: foldable });
+
   const seenBars = barEvents;
   const initialBars = await Foldable.getBarPlacement();
   if (run !== generation) return;

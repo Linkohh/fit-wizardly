@@ -9,6 +9,7 @@ const native = vi.hoisted(() => ({
   install: vi.fn(async () => {}),
   getFoldState: vi.fn(),
   getBarPlacement: vi.fn(),
+  isDeviceFoldable: vi.fn(),
 }));
 
 vi.mock('@/lib/platform', () => ({ isNativeApp: () => native.isNative }));
@@ -21,6 +22,7 @@ vi.mock('@erkamyaman/capacitor-foldable', () => ({
     }),
     getFoldState: native.getFoldState,
     getBarPlacement: native.getBarPlacement,
+    isDeviceFoldable: native.isDeviceFoldable,
   },
 }));
 
@@ -59,6 +61,7 @@ beforeEach(() => {
   native.install.mockClear();
   native.getFoldState.mockResolvedValue({ state: 'flat', posture: 'flat', isSeparating: false });
   native.getBarPlacement.mockResolvedValue({ verticalBarEdge: null, inset: 0 });
+  native.isDeviceFoldable.mockResolvedValue({ foldable: false, supportsTabletop: false });
 
   vi.stubGlobal('matchMedia', (query: string) => ({
     get matches() {
@@ -282,6 +285,14 @@ describe('foldable runtime on native', () => {
         barInset: 84,
       }),
     );
+  });
+
+  it('notes that the device folds, whichever screen it is on', async () => {
+    native.isDeviceFoldable.mockResolvedValue({ foldable: true, supportsTabletop: true });
+
+    await initFoldableRuntime();
+
+    expect(useFoldableStore.getState().isFoldableDevice).toBe(true);
   });
 
   it('still resolves when the plugin fails', async () => {

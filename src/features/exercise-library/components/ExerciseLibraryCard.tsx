@@ -163,7 +163,7 @@ export const ExerciseLibraryCard = memo(function ExerciseLibraryCard({
               {favoriteButton}
             </div>
 
-            <div className="absolute inset-x-4 bottom-4 flex flex-wrap gap-2">
+            <div className="absolute inset-x-4 bottom-4 flex flex-wrap gap-2 book:right-36">
               {exercise.primaryMuscles[0] ? (
                 <Badge className="rounded-full border border-white/20 bg-black/70 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white">
                   {exercise.primaryMuscles[0]}

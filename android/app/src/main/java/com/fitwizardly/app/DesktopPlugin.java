@@ -84,8 +84,11 @@ public class DesktopPlugin extends Plugin {
     /** Opens the second window beside this one, or brings it forward. */
     @PluginMethod
     public void openWindow(PluginCall call) {
+        // NO_USER_ACTION: the user has not left the app. Without it, a running rest
+        // timer drops the first window into picture-in-picture beside the new one.
         getActivity().startActivity(new Intent(getContext(), WindowActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT));
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT
+                        | Intent.FLAG_ACTIVITY_NO_USER_ACTION));
         call.resolve();
     }
 

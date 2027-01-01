@@ -86,7 +86,7 @@ export default function UserGuide() {
                         </CardContent>
                     </Card>
 
-                    <div className="flex justify-center">
+                    <div className="flex justify-center book:justify-start">
                         <Button asChild className="gradient-primary text-white">
                             <Link to="/plan">Go to My Plan <ArrowRight className="ml-2 h-4 w-4" /></Link>
                         </Button>

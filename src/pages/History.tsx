@@ -27,7 +27,7 @@ export default function HistoryPage() {
                 data-testid="history-sticky-header"
                 className="sticky app-shell-sticky-offset z-10 glass-header border-b border-border/40 backdrop-blur-md"
             >
-                <div className="container max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+                <div className="container max-w-md mx-auto px-4 h-16 flex items-center justify-between book:mx-0 book:max-w-[calc(var(--fold-left)-var(--app-shell-nav-leading,0px))]">
                     <div className="flex items-center gap-3">
                         {showsOnscreenBack() && (
                             <Button asChild variant="ghost" size="icon" className="-ml-2 text-muted-foreground hover:text-foreground">
@@ -44,7 +44,7 @@ export default function HistoryPage() {
                 </div>
             </div>
 
-            <div className="container max-w-md mx-auto px-4 py-6 space-y-6">
+            <div className="container max-w-md mx-auto px-4 py-6 space-y-6 book:mx-0 book:max-w-[calc(var(--fold-left)-var(--app-shell-nav-leading,0px))]">
 
                 {/* Stats Summary (Placeholder for now) */}
                 {hasLogs && (

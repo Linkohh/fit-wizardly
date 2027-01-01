@@ -120,14 +120,23 @@ test.describe('a camera column down the right side', () => {
     await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { right: COLUMN } });
   };
 
-  /** Where something ends up: windows slide or zoom in, so let that finish first. */
+  /** Where something ends up. Windows slide in, so wait until it is on screen and has stopped. */
   const settledBox = async (target: Locator) => {
     await expect(target).toBeVisible();
-    await target.evaluate((element) =>
-      Promise.all(
-        [element, element.closest('[role$="dialog"]')!].flatMap((node) => node.getAnimations().map((a) => a.finished)),
-      ),
-    );
+    const screenWidth = target.page().viewportSize()!.width;
+    let before = '';
+    await expect
+      .poll(
+        async () => {
+          const box = (await target.boundingBox())!;
+          const now = JSON.stringify(box);
+          const settled = now === before && box.x >= 0 && box.x + box.width <= screenWidth;
+          before = now;
+          return settled;
+        },
+        { timeout: 10_000 },
+      )
+      .toBe(true);
     return (await target.boundingBox())!;
   };
 
@@ -157,7 +166,6 @@ test.describe('a camera column down the right side', () => {
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
 
     const popUp = await settledBox(page.getByRole('alertdialog'));
-    expect(popUp.x).toBeGreaterThanOrEqual(0);
     expect(popUp.x + popUp.width).toBeLessThanOrEqual(466 - COLUMN);
   });
 });
@@ -204,5 +212,74 @@ test.describe('half open like a book', () => {
           .map((element) => (element.innerText || element.getAttribute('aria-label') || element.tagName).trim().slice(0, 30));
       }, HINGE);
     await expect.poll(onTheFold).toEqual([]);
+  });
+
+  test('Home keeps its words and buttons off the fold', async ({ page }) => {
+    await fold(page);
+    await makePlan(page);
+    await page.goto('/');
+    const start = page.getByRole('link', { name: 'Start Your Evolution' });
+    await expect(start).toBeVisible();
+
+    // Every word and every button of the hero, whole on one side or the other.
+    const onTheFold = () =>
+      page.evaluate((hinge) => {
+        const hero = document.querySelector('#main-content h1')!.closest('section')!;
+        const found: string[] = [];
+        const check = (name: string, box: DOMRect) => {
+          if (box.width > 0 && ((box.left < hinge - 4 && box.right > hinge + 4) || box.right > innerWidth)) {
+            found.push(name.trim().slice(0, 30));
+          }
+        };
+        const words = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT);
+        for (let node = words.nextNode(); node; node = words.nextNode()) {
+          if (!node.textContent?.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          check(node.textContent, range.getBoundingClientRect());
+        }
+        for (const control of hero.querySelectorAll<HTMLElement>('a, button')) {
+          check(control.innerText || control.tagName, control.getBoundingClientRect());
+        }
+        return found;
+      }, HINGE);
+    await expect.poll(onTheFold).toEqual([]);
+  });
+
+  /** The buttons and links, among those matched, that run across the fold. */
+  const crossing = (page: Page, selector: string) => () =>
+    page.locator(selector).evaluateAll(
+      (controls, hinge) =>
+        controls
+          .filter((control) => {
+            const box = control.getBoundingClientRect();
+            return control.checkVisibility() && box.left < hinge - 4 && box.right > hinge + 4;
+          })
+          .map((control) => (control.getAttribute('aria-label') || control.textContent || '').trim().slice(0, 30)),
+      HINGE,
+    );
+
+  for (const [route, name] of [
+    ['/history', "Start today's workout"],
+    ['/guide', 'Go to My Plan'],
+  ] as const) {
+    test(`"${name}" is on one side of the fold`, async ({ page }) => {
+      await fold(page);
+      await makePlan(page);
+      await page.goto(route);
+      await expect(page.getByRole('link', { name })).toBeVisible();
+
+      await expect.poll(crossing(page, `#main-content a:has-text("${name}")`)).toEqual([]);
+    });
+  }
+
+  test('no exercise card button sits on the fold', async ({ page }) => {
+    await fold(page);
+    await makePlan(page);
+    await page.goto('/exercises');
+    const cardButtons = '#main-content :is([aria-label^="Open "], [aria-label^="Add to favorites"])';
+    await expect(page.locator(cardButtons).first()).toBeVisible();
+
+    await expect.poll(crossing(page, cardButtons)).toEqual([]);
   });
 });

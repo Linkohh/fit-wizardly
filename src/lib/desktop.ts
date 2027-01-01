@@ -1,5 +1,6 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { getNativePlatform } from '@/lib/platform';
+import { useFoldableStore } from '@/stores/useFoldableStore';
 
 /** The Android app's own file plugin (DesktopPlugin.java). */
 interface DesktopPlugin {
@@ -36,9 +37,10 @@ export function onFilesDropped(listener: (texts: string[]) => void): Promise<Plu
     return Desktop.addListener('filesDropped', ({ files }) => listener(files.map((file) => file.text)));
 }
 
-/** A second window is offered on Android's large screens (600dp and up). */
+/** A second window: Android's large screens (600dp and up), and foldables folded or not. */
 export function canOpenWindows(): boolean {
-    return getNativePlatform() === 'android' && Math.min(window.screen.width, window.screen.height) >= 600;
+    if (getNativePlatform() !== 'android') return false;
+    return useFoldableStore.getState().isFoldableDevice || Math.min(window.screen.width, window.screen.height) >= 600;
 }
 
 export function openNewWindow(): void {

@@ -25,6 +25,8 @@ interface FoldableState {
   hingeRect: FoldRect | null;
   barPlacement: BarPlacementSide;
   barInset: number;
+  /** The device folds, even while only its outer screen is lit. Native only. */
+  isFoldableDevice: boolean;
   isNativeCapacitor: boolean;
   hasResolvedInitialState: boolean;
 }
@@ -38,6 +40,7 @@ export const INITIAL_FOLDABLE_STATE: FoldableState = {
   hingeRect: null,
   barPlacement: 'bottom',
   barInset: 0,
+  isFoldableDevice: false,
   isNativeCapacitor: false,
   hasResolvedInitialState: false,
 };
