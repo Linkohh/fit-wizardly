@@ -47,6 +47,9 @@ export default defineConfig({
       use: {
         ...devices['Desktop Safari'],
       },
+      // CI's Linux WebKit draws the glass effects without a GPU: the same tests take about
+      // four times as long there as on a Mac, so the usual 30 s and 5 s are not enough.
+      ...(process.env.CI ? { timeout: 120_000, expect: { timeout: 30_000 } } : {}),
     },
   ],
 });
