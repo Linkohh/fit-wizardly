@@ -108,7 +108,7 @@ Circles is behind `VITE_FEATURE_CIRCLES` and off in v1. Its policies are still e
 | `api/exercise-3d.ts` | 3D guide files from our static host, allowlisted paths only, 4 MB cap | none (`EXERCISE_3D_UPSTREAM_URL` is optional and not secret) |
 
 All of them use `api/_lib/guard.ts`:
-- **CORS allowlist:** `ALLOWED_ORIGINS`, plus the deployment's own URLs, `capacitor://localhost` and `https://localhost`. Other origins get `403`; requests with no `Origin` header are allowed.
+- **CORS allowlist:** the site's own origin (whatever domain it is on), `ALLOWED_ORIGINS`, the deployment's own URLs, `capacitor://localhost` and `https://localhost`. Other origins get `403`; requests with no `Origin` header are allowed.
 - **Rate limit:** per client, in memory: 60 a minute, or 180 for `/api/exercise-3d`. This is best-effort: each function instance has its own table.
 - **No raw IPs:** the table is keyed by an `HMAC-SHA256` token of the IP. The secret is random per instance and exists only in memory.
 

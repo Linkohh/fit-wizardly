@@ -3,9 +3,9 @@ import { createHmac, randomBytes } from 'node:crypto';
 /**
  * Shared request guard for the Vercel functions in api/ (roadmap 2.3).
  *
- * - CORS: only origins on the allowlist get CORS headers. A request from any
- *   other origin gets a 403. Requests with no Origin header (same-origin GETs,
- *   server-to-server calls) are allowed.
+ * - CORS: the site's own origin and origins on the allowlist get CORS headers.
+ *   A request from any other origin gets a 403. Requests with no Origin header
+ *   (most same-origin GETs, server-to-server calls) are allowed.
  * - Rate limit: a per-IP fixed window held in memory. It is per function
  *   instance and best-effort: a cold start or a second instance starts with an
  *   empty table. Vercel firewall rate-limit rules are the long-term fix.
@@ -64,6 +64,16 @@ export function getAllowedOrigins(env: Record<string, string | undefined> = proc
   }
 
   return origins;
+}
+
+/**
+ * True when the page and this function share a host. Browsers send Origin on
+ * some same-origin requests (images with `crossorigin`, POSTs), and the site can
+ * be on a domain no VERCEL_* variable names. A page on another site cannot
+ * choose either header. Vercel serves HTTPS only.
+ */
+function isSameOrigin(origin: string, host: string | undefined): boolean {
+  return host !== undefined && normalizeOrigin(origin) === normalizeOrigin(`https://${host}`);
 }
 
 export function getClientIp(req: GuardRequest): string {
@@ -163,7 +173,10 @@ export function createApiGuard({ methods = ['GET'], limiter = createRateLimiter(
     res.setHeader('Vary', 'Origin');
 
     if (origin) {
-      if (!getAllowedOrigins(env ?? process.env).has(normalizeOrigin(origin))) {
+      const allowed =
+        isSameOrigin(origin, firstHeader(req.headers?.host)) ||
+        getAllowedOrigins(env ?? process.env).has(normalizeOrigin(origin));
+      if (!allowed) {
         sendError(res, 403, 'Origin not allowed', 'ORIGIN_NOT_ALLOWED');
         return false;
       }

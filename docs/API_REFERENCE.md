@@ -53,7 +53,7 @@ Every function calls `createApiGuard()` first.
 
 | Check | Behaviour |
 |---|---|
-| CORS | Origins allowed: `ALLOWED_ORIGINS` (comma-separated), the deployment's own Vercel URLs, and the native origins `capacitor://localhost` and `https://localhost`. Any other `Origin` gets `403 ORIGIN_NOT_ALLOWED`. Requests with no `Origin` are allowed |
+| CORS | Origins allowed: the site's own (the `Origin` matches the request's `Host` over HTTPS), `ALLOWED_ORIGINS` (comma-separated), the deployment's own Vercel URLs, and the native origins `capacitor://localhost` and `https://localhost`. Any other `Origin` gets `403 ORIGIN_NOT_ALLOWED`. Requests with no `Origin` are allowed |
 | Methods | `GET` and `OPTIONS` (preflight answers `204`), plus `HEAD` on `/api/exercise-3d`. Anything else gets `405 METHOD_NOT_ALLOWED` |
 | Rate limit | 60 requests per minute per client (180 on `/api/exercise-3d`), in memory, per function instance (best-effort). Keyed by a one-way token, never the IP itself. Over the limit: `429 RATE_LIMITED` with `Retry-After` |
 
