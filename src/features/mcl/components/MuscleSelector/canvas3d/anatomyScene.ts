@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { ViewType } from '../../../types';
 import { appearanceFor, type AppearanceState } from './appearance';
 import { ALL_MUSCLE_MESH_NAMES, idsForMeshName } from './meshMap';
+import { heightAtScreen, zoomAbout } from './pinch';
 
 export type BodySex = 'female' | 'male';
 
@@ -113,10 +114,43 @@ export function createAnatomyScene(
     requestRender();
   }
 
-  // Panning and zoom-to-cursor move up and down the body, never away from it.
+  // Two fingers zoom about the height between them (see pinch.ts).
+  const fingers = new Map<number, number>();
+  let pinch: { anchor: number; distance: number } | null = null;
+  const fingerDown = (event: PointerEvent) => {
+    controls.zoomToCursor = event.pointerType !== 'touch';
+    if (event.pointerType !== 'touch') return;
+    fingers.set(event.pointerId, event.clientY);
+    if (fingers.size !== 2) return;
+    const [first, second] = [...fingers.values()];
+    const rect = canvas.getBoundingClientRect();
+    const distance = camera.position.distanceTo(controls.target);
+    const view = { top: rect.top, height: rect.height, targetY: controls.target.y, distance, fov: FOV };
+    pinch = { anchor: heightAtScreen((first + second) / 2, view), distance };
+  };
+  const fingerUp = (event: PointerEvent) => {
+    fingers.delete(event.pointerId);
+    if (fingers.size < 2) pinch = null;
+  };
+  const wheel = () => {
+    controls.zoomToCursor = true;
+  };
+  // Capture, so the zoom mode is set before OrbitControls reads the same event.
+  canvas.addEventListener('pointerdown', fingerDown, { capture: true });
+  canvas.addEventListener('pointerup', fingerUp, { capture: true });
+  canvas.addEventListener('pointercancel', fingerUp, { capture: true });
+  canvas.addEventListener('wheel', wheel, { capture: true, passive: true });
+
+  // Panning and zooming move up and down the body, never away from it.
   controls.addEventListener('change', () => {
     const { target } = controls;
-    const y = THREE.MathUtils.clamp(target.y, 0, height);
+    let wanted = target.y;
+    if (pinch) {
+      const distance = camera.position.distanceTo(target);
+      wanted = zoomAbout(target.y, pinch.anchor, distance / pinch.distance);
+      pinch.distance = distance;
+    }
+    const y = THREE.MathUtils.clamp(wanted, 0, height);
     camera.position.x -= target.x;
     camera.position.y += y - target.y;
     camera.position.z -= target.z;
