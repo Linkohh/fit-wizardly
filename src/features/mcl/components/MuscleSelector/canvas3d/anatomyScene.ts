@@ -14,6 +14,14 @@ export interface AnatomyScene {
   setAppearance(state: AppearanceState): void;
   setView(view: ViewType): void;
   setRotationEnabled(enabled: boolean): void;
+  /** Off for anyone who would rather turn the body with buttons. */
+  setDragToTurn(enabled: boolean): void;
+  /** Below 1 moves closer; above 1 moves away. */
+  zoomBy(factor: number): void;
+  /** Turns the body; positive turns its front to the viewer's left. */
+  turnBy(radians: number): void;
+  /** Moves up (positive) or down by a share of the visible height. */
+  moveBy(fraction: number): void;
   /** The tappable muscle under a screen point (the first of the mesh's muscle IDs), or null. */
   pick(clientX: number, clientY: number): string | null;
   dispose(): void;
@@ -54,7 +62,7 @@ const isMesh = (object: THREE.Object3D): object is MuscleMesh => object instance
 
 export function createAnatomyScene(
   container: HTMLElement,
-  { onContextLost }: { onContextLost: () => void },
+  { onContextLost, onZoomChange }: { onContextLost: () => void; onZoomChange: (zoomed: boolean) => void },
 ): AnatomyScene {
   // The canvas is created here, not by React, so that a remount always gets a fresh context.
   const canvas = document.createElement('canvas');
@@ -104,14 +112,34 @@ export function createAnatomyScene(
     return Math.max((height * HEIGHT_MARGIN) / 2 / half, BODY_WIDTH / 2 / half / camera.aspect);
   };
 
+  let zoomed = false;
+  const reportZoom = () => {
+    const next = camera.position.distanceTo(controls.target) < fitDistance() * 0.95;
+    if (next === zoomed) return;
+    zoomed = next;
+    onZoomChange(next);
+  };
+
+  /** Moves the view centre up or down the body, taking the camera with it. */
+  const centreOn = (y: number) => {
+    const next = THREE.MathUtils.clamp(y, 0, height);
+    camera.position.y += next - controls.target.y;
+    controls.target.y = next;
+  };
+
+  const apply = () => {
+    controls.update();
+    reportZoom();
+    requestRender();
+  };
+
   function frameBody() {
     const distance = fitDistance();
     controls.minDistance = distance * 0.18;
     controls.maxDistance = distance * 1.25;
     controls.target.set(0, height / 2, 0);
     camera.position.set(Math.sin(YAW[view]) * distance, height / 2, Math.cos(YAW[view]) * distance);
-    controls.update();
-    requestRender();
+    apply();
   }
 
   // Two fingers zoom about the height between them (see pinch.ts).
@@ -155,6 +183,7 @@ export function createAnatomyScene(
     camera.position.y += y - target.y;
     camera.position.z -= target.z;
     target.set(0, y, 0);
+    reportZoom();
     requestRender();
   });
 
@@ -258,10 +287,34 @@ export function createAnatomyScene(
     setRotationEnabled(enabled) {
       controls.enabled = enabled;
     },
+    setDragToTurn(enabled) {
+      controls.enableRotate = enabled;
+    },
+    zoomBy(factor) {
+      pinch = null;
+      const offset = camera.position.clone().sub(controls.target);
+      const distance = THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance);
+      camera.position.copy(controls.target).add(offset.setLength(distance));
+      // Back at full size, the whole body is centred again.
+      if (distance >= fitDistance() * 0.95) centreOn(height / 2);
+      apply();
+    },
+    turnBy(radians) {
+      const offset = camera.position.clone().sub(controls.target);
+      camera.position.copy(controls.target).add(offset.applyAxisAngle(camera.up, radians));
+      apply();
+    },
+    moveBy(fraction) {
+      const distance = camera.position.distanceTo(controls.target);
+      centreOn(controls.target.y + fraction * 2 * distance * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+      apply();
+    },
     pick(clientX, clientY) {
       if (!model) return null;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return null;
+      // A tap can land before the next frame has caught up with a button press.
+      camera.updateMatrixWorld();
       raycaster.setFromCamera(
         new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, 1 - ((clientY - rect.top) / rect.height) * 2),
         camera,

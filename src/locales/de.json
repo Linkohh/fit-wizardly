@@ -455,7 +455,17 @@
             "auto_pick": "Lass FitWizard wählen",
             "auto_pick_hint": "Wählt einen ausgewogenen Ganzkörper-Fokus. Du kannst ihn auf der Karte ändern.",
             "reset_view": "Ansicht zurücksetzen",
-            "gesture_hint": "Zum Drehen ziehen. Zum Zoomen zwei Finger spreizen oder scrollen. Tippe auf einen Muskel, um ihn auszuwählen."
+            "gesture_hint": "Ziehen zum Drehen · Spreizen oder Scrollen zum Zoomen · Tippen zum Auswählen",
+            "zoom_in": "Vergrößern",
+            "zoom_out": "Verkleinern",
+            "move_up": "Nach oben",
+            "move_down": "Nach unten",
+            "turn_left": "Nach links drehen",
+            "turn_right": "Nach rechts drehen",
+            "controls_help": "Optionen zum Drehen und Zoomen",
+            "drag_to_turn": "Zum Drehen ziehen",
+            "turn_buttons": "Drehtasten",
+            "got_it": "Verstanden"
         },
         "constraints": {
             "no_injuries_continue": "Keine Verletzungen, weiter"

@@ -34,6 +34,7 @@ export const CHANGELOG: ChangelogEntry[] = [
         'The muscle selector in Create Plan has gone from a flat 2D diagram to a 3D body you can turn and zoom',
         'Choose a female or male body with the switch on the map. Your choice is remembered',
         'Tap the shape of the muscle you want, on the surface or deep layer',
+        'Zoom with buttons, add turn buttons, or switch dragging off from the help button on the map',
       ],
       improved: [
         'If a device cannot show 3D, the 2D diagram appears instead',

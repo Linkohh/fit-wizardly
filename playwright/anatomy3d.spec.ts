@@ -137,6 +137,55 @@ test('keyboard, body switch, layers and fold keep the selection', async ({ page 
   if (process.env.ANATOMY_SHOTS) await page.screenshot({ path: `${process.env.ANATOMY_SHOTS}/male-deep-back.png` });
 });
 
+test('buttons zoom and turn for anyone who would rather not drag', async ({ page }) => {
+  await page.setViewportSize({ width: 344, height: 882 });
+  await openMuscleStep(page);
+  await ready(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const shot = (name: string) =>
+    process.env.ANATOMY_SHOTS ? page.screenshot({ path: `${process.env.ANATOMY_SHOTS}/${name}.png` }) : Promise.resolve();
+
+  await expect(page.getByText(/Tap to pick/)).toBeVisible();
+  await shot('controls-first-visit');
+  await expect(button('Move up')).toHaveCount(0);
+  await button('Zoom in').click();
+  await expect(button('Move up')).toBeVisible();
+  await expect(page.getByText(/Tap to pick/)).toBeHidden();
+  await button('Move up').click();
+  await shot('controls-zoomed');
+  await button('Zoom out').click();
+  await button('Zoom out').click();
+  await expect(button('Move up')).toHaveCount(0);
+
+  await button('Move and zoom options').click();
+  await page.getByRole('switch', { name: 'Turn buttons' }).click();
+  await page.getByRole('switch', { name: 'Drag to turn' }).click();
+  await shot('controls-options');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('switch')).toHaveCount(0);
+
+  // Zoomed out twice above, so go back to the full-size view first.
+  await button('Reset view').click();
+  // Dragging is off: after a drag the chest is still where it was.
+  const point = await chest(page);
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  await page.mouse.move(point.x + 100, point.y, { steps: 5 });
+  await page.mouse.up();
+  await page.mouse.click(point.x, point.y);
+  await expect.poll(() => targets(page)).toEqual(['chest']);
+  await page.mouse.click(point.x, point.y);
+  await expect.poll(() => targets(page)).toEqual([]);
+
+  // Four turns of the button are half a circle, so the buttocks face the viewer.
+  for (let turn = 0; turn < 4; turn += 1) await button('Turn left').click();
+  const view = (await stage(page).boundingBox())!;
+  const bodyPixels = Math.min(view.height / 1.14, (view.width / 0.72) * 1.55);
+  await page.mouse.click(view.x + view.width / 2 + bodyPixels * 0.05, view.y + view.height / 2 - bodyPixels * 0.04);
+  await expect.poll(() => targets(page)).toEqual(['glutes']);
+  await shot('controls-turned');
+});
+
 test('a model that cannot load leaves the 2D diagram', async ({ page }) => {
   await page.route('**/models/*.glb', (route) => route.abort());
   await openMuscleStep(page);

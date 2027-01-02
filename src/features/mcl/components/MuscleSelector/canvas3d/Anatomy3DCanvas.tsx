@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useExercise3DBodyPref } from '@/features/exercise-3d/bodyPrefs';
 import { getMuscleById, muscles } from '../../../data/muscles';
@@ -7,6 +6,8 @@ import { getSideLabel } from '../../../lib/pairedMuscles';
 import type { Muscle, MuscleHighlight, MuscleLayer, ViewType } from '../../../types';
 import { createAnatomyScene, type AnatomyScene } from './anatomyScene';
 import { createGestureTracker } from './gestures';
+import { MapControls, MapHint } from './MapControls';
+import { useMapPrefs } from './useMapPrefs';
 
 type ClientPoint = { clientX: number; clientY: number };
 
@@ -44,6 +45,10 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
   const [ready, setReady] = useState(false);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [resetCount, setResetCount] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
+  const [prefs, updatePrefs] = useMapPrefs();
+  // Decided once: the hint's line stays for this visit, so the body never jumps.
+  const [hasHintRow] = useState(!prefs.hintSeen);
 
   // Gesture and scene callbacks outlive renders, so they read the latest props from here.
   const latest = useRef(props);
@@ -56,7 +61,10 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
     if (!host) return;
     let created: AnatomyScene;
     try {
-      created = createAnatomyScene(host, { onContextLost: () => latest.current.onUnavailable() });
+      created = createAnatomyScene(host, {
+        onContextLost: () => latest.current.onUnavailable(),
+        onZoomChange: setZoomed,
+      });
     } catch {
       latest.current.onUnavailable();
       return;
@@ -103,6 +111,24 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
       colorByGroup,
     });
   }, [scene, layer, selectedMuscles, focusedId, hoveredMuscle, highlightedMuscles, disabledMuscles, colorByGroup]);
+
+  useEffect(() => {
+    scene?.setDragToTurn(prefs.dragToTurn);
+  }, [scene, prefs.dragToTurn]);
+
+  // A finished tap, drag or wheel turn means the hint has done its job. A page scroll
+  // that starts on the body ends in "pointercancel", so it does not count.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || !ready || prefs.hintSeen) return;
+    const seen = () => updatePrefs({ hintSeen: true });
+    host.addEventListener('pointerup', seen);
+    host.addEventListener('wheel', seen, { passive: true });
+    return () => {
+      host.removeEventListener('pointerup', seen);
+      host.removeEventListener('wheel', seen);
+    };
+  }, [ready, prefs.hintSeen, updatePrefs]);
 
   useEffect(() => {
     scene?.setView(view);
@@ -196,71 +222,70 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
   };
 
   return (
-    <div className="absolute inset-0" data-testid="anatomy-3d">
-      {!ready && <div className="absolute inset-0 flex items-center justify-center p-2 sm:p-4">{fallback}</div>}
+    <div className="absolute inset-0 flex flex-col" data-testid="anatomy-3d">
+      {ready && hasHintRow && <MapHint seen={prefs.hintSeen} onDismiss={() => updatePrefs({ hintSeen: true })} />}
+      <div className="relative min-h-0 flex-1">
+        {!ready && <div className="absolute inset-0 flex items-center justify-center p-2 sm:p-4">{fallback}</div>}
 
-      <div
-        ref={hostRef}
-        className={`absolute inset-0 select-none [-webkit-touch-callout:none] ${ready ? '' : 'invisible'}`}
-        data-testid="anatomy-3d-stage"
-        data-click-feedback="off"
-        data-interaction-feedback="explicit"
-      />
+        <div
+          ref={hostRef}
+          className={`absolute inset-0 select-none [-webkit-touch-callout:none] ${ready ? '' : 'invisible'}`}
+          data-testid="anatomy-3d-stage"
+          data-click-feedback="off"
+          data-interaction-feedback="explicit"
+        />
 
-      {ready && (
-        <>
-          <div className="sr-only">
-            {reachable.map((muscle) => (
-              <button
-                key={muscle.id}
-                type="button"
-                data-muscle-id={muscle.id}
-                aria-label={labelFor(muscle)}
-                aria-pressed={selectedMuscles.includes(muscle.id)}
-                aria-disabled={disabledMuscles?.includes(muscle.id) ?? false}
-                data-interaction-feedback="explicit"
-                onClick={() => press(muscle)}
-                onFocus={() => setFocusedId(muscle.id)}
-                onBlur={() => setFocusedId(null)}
-              >
-                {labelFor(muscle)}
-              </button>
-            ))}
-          </div>
+        {ready && (
+          <>
+            <div className="sr-only">
+              {reachable.map((muscle) => (
+                <button
+                  key={muscle.id}
+                  type="button"
+                  data-muscle-id={muscle.id}
+                  aria-label={labelFor(muscle)}
+                  aria-pressed={selectedMuscles.includes(muscle.id)}
+                  aria-disabled={disabledMuscles?.includes(muscle.id) ?? false}
+                  data-interaction-feedback="explicit"
+                  onClick={() => press(muscle)}
+                  onFocus={() => setFocusedId(muscle.id)}
+                  onBlur={() => setFocusedId(null)}
+                >
+                  {labelFor(muscle)}
+                </button>
+              ))}
+            </div>
 
-          <div
-            role="group"
-            aria-label={t('exerciseGuide.bodyModelLabel')}
-            className="absolute left-2 top-2 flex gap-1 rounded-xl surface-premium surface-premium-stroke p-1"
-          >
-            {(['female', 'male'] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={sex === option}
-                onClick={() => setSex(option)}
-                className={`${CONTROL} ${sex === option ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                {t(option === 'female' ? 'exerciseGuide.bodyFemale' : 'exerciseGuide.bodyMale')}
-              </button>
-            ))}
-          </div>
+            <div
+              role="group"
+              aria-label={t('exerciseGuide.bodyModelLabel')}
+              className="absolute left-2 top-2 flex gap-1 rounded-xl surface-premium surface-premium-stroke p-1"
+            >
+              {(['female', 'male'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={sex === option}
+                  onClick={() => setSex(option)}
+                  className={`${CONTROL} ${sex === option ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                >
+                  {t(option === 'female' ? 'exerciseGuide.bodyFemale' : 'exerciseGuide.bodyMale')}
+                </button>
+              ))}
+            </div>
 
-          <button
-            type="button"
-            onClick={() => setResetCount((count) => count + 1)}
-            aria-label={t('wizard.anatomy.reset_view', 'Reset view')}
-            title={t('wizard.anatomy.reset_view', 'Reset view')}
-            className={`${CONTROL} absolute right-2 top-2 flex items-center justify-center surface-premium surface-premium-stroke text-muted-foreground hover:text-foreground`}
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          </button>
-
-          <p className="pointer-events-none absolute inset-x-0 bottom-0 px-2 text-center text-[11px] text-muted-foreground/80">
-            {t('wizard.anatomy.gesture_hint', 'Drag to turn. Pinch or scroll to zoom. Tap a muscle to pick it.')}
-          </p>
-        </>
-      )}
+            <MapControls
+              prefs={prefs}
+              onPrefs={updatePrefs}
+              zoomed={zoomed}
+              onZoom={(factor) => scene?.zoomBy(factor)}
+              onMove={(fraction) => scene?.moveBy(fraction)}
+              onTurn={(radians) => scene?.turnBy(radians)}
+              onReset={() => setResetCount((count) => count + 1)}
+            />
+          </>
+        )}
+      </div>
     </div>
   );
 };

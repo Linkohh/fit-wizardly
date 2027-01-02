@@ -7,11 +7,21 @@ const scene = vi.hoisted(() => ({
   setAppearance: vi.fn(),
   setView: vi.fn(),
   setRotationEnabled: vi.fn(),
+  setDragToTurn: vi.fn(),
+  zoomBy: vi.fn(),
+  turnBy: vi.fn(),
+  moveBy: vi.fn(),
+  onZoomChange: (_zoomed: boolean) => {},
   pick: vi.fn(() => 'biceps-left' as string | null),
   dispose: vi.fn(),
 }));
 
-vi.mock('./anatomyScene', () => ({ createAnatomyScene: () => scene }));
+vi.mock('./anatomyScene', () => ({
+  createAnatomyScene: (_host: HTMLElement, options: { onZoomChange: (zoomed: boolean) => void }) => {
+    scene.onZoomChange = options.onZoomChange;
+    return scene;
+  },
+}));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 const props = (overrides: Partial<Anatomy3DCanvasProps> = {}): Anatomy3DCanvasProps => ({
@@ -132,5 +142,66 @@ describe('Anatomy3DCanvas', () => {
     await settle();
     expect(onUnavailable).toHaveBeenCalled();
     expect(screen.getByText('2D diagram')).toBeInTheDocument();
+  });
+
+  const button = (name: string) => screen.getByRole('button', { name: `wizard.anatomy.${name}` });
+  const queryButton = (name: string) => screen.queryByRole('button', { name: `wizard.anatomy.${name}` });
+
+  it('zooms with buttons, and offers up and down only once zoomed in', async () => {
+    render(<Anatomy3DCanvas {...props()} />);
+    await settle();
+    fireEvent.click(button('zoom_in'));
+    expect(scene.zoomBy.mock.calls[0][0]).toBeLessThan(1);
+    fireEvent.click(button('zoom_out'));
+    expect(scene.zoomBy.mock.calls[1][0]).toBeGreaterThan(1);
+
+    expect(queryButton('move_up')).not.toBeInTheDocument();
+    act(() => scene.onZoomChange(true));
+    fireEvent.click(button('move_up'));
+    fireEvent.click(button('move_down'));
+    expect(scene.moveBy.mock.calls[0][0]).toBeGreaterThan(0);
+    expect(scene.moveBy.mock.calls[1][0]).toBeLessThan(0);
+  });
+
+  it('lets drag-to-turn be switched off and turn buttons on, and remembers both', async () => {
+    const { unmount } = render(<Anatomy3DCanvas {...props()} />);
+    await settle();
+    expect(scene.setDragToTurn).toHaveBeenLastCalledWith(true);
+    expect(queryButton('turn_left')).not.toBeInTheDocument();
+    fireEvent.click(button('controls_help'));
+    fireEvent.click(screen.getByRole('switch', { name: 'wizard.anatomy.drag_to_turn' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'wizard.anatomy.turn_buttons' }));
+    expect(scene.setDragToTurn).toHaveBeenLastCalledWith(false);
+    fireEvent.click(button('turn_left'));
+    fireEvent.click(button('turn_right'));
+    expect(scene.turnBy.mock.calls[0][0]).toBeGreaterThan(0);
+    expect(scene.turnBy.mock.calls[1][0]).toBeLessThan(0);
+
+    unmount();
+    render(<Anatomy3DCanvas {...props()} />);
+    await settle();
+    expect(button('turn_left')).toBeInTheDocument();
+    expect(scene.setDragToTurn).toHaveBeenLastCalledWith(false);
+  });
+
+  it('shows the hint until the body is first used, then never again', async () => {
+    const { unmount } = render(<Anatomy3DCanvas {...props()} />);
+    await settle();
+    expect(screen.getByText('wizard.anatomy.gesture_hint')).toBeInTheDocument();
+    // A page scroll that starts on the body is cancelled, not released: the hint stays.
+    pointer('pointerdown', 10, { pointerType: 'touch' });
+    pointer('pointercancel', 10, { pointerType: 'touch' });
+    expect(screen.getByText('wizard.anatomy.gesture_hint')).toBeInTheDocument();
+    pointer('pointerdown', 10);
+    pointer('pointerup', 10);
+    // Hidden where it was, so the body does not jump under the finger.
+    expect(screen.getByText('wizard.anatomy.gesture_hint')).not.toBeVisible();
+
+    unmount();
+    render(<Anatomy3DCanvas {...props()} />);
+    await settle();
+    expect(screen.queryByText('wizard.anatomy.gesture_hint')).not.toBeInTheDocument();
+    fireEvent.click(button('controls_help'));
+    expect(screen.getByText('wizard.anatomy.gesture_hint')).toBeInTheDocument();
   });
 });
