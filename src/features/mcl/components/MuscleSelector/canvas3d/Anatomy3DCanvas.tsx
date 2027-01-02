@@ -113,8 +113,9 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
   }, [scene, layer, selectedMuscles, focusedId, hoveredMuscle, highlightedMuscles, disabledMuscles, colorByGroup]);
 
   useEffect(() => {
-    scene?.setDragToTurn(prefs.dragToTurn);
-  }, [scene, prefs.dragToTurn]);
+    // With the buttons hidden, dragging is the way to turn the body.
+    scene?.setDragToTurn(prefs.dragToTurn || !prefs.showButtons);
+  }, [scene, prefs.dragToTurn, prefs.showButtons]);
 
   // A finished tap, drag or wheel turn means the hint has done its job. A page scroll
   // that starts on the body ends in "pointercancel", so it does not count.
@@ -221,6 +222,26 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
     return `${name}${off}${highlight ? ` - ${highlight.label || highlight.type}` : ''}`;
   };
 
+  const bodyToggle = (
+    <div
+      role="group"
+      aria-label={t('exerciseGuide.bodyModelLabel')}
+      className="inline-flex gap-1 rounded-xl surface-premium surface-premium-stroke p-1"
+    >
+      {(['female', 'male'] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={sex === option}
+          onClick={() => setSex(option)}
+          className={`${CONTROL} ${sex === option ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+        >
+          {t(option === 'female' ? 'exerciseGuide.bodyFemale' : 'exerciseGuide.bodyMale')}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="absolute inset-0 flex flex-col" data-testid="anatomy-3d">
       {ready && hasHintRow && <MapHint seen={prefs.hintSeen} onDismiss={() => updatePrefs({ hintSeen: true })} />}
@@ -256,23 +277,7 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
               ))}
             </div>
 
-            <div
-              role="group"
-              aria-label={t('exerciseGuide.bodyModelLabel')}
-              className="absolute left-2 top-2 flex gap-1 rounded-xl surface-premium surface-premium-stroke p-1"
-            >
-              {(['female', 'male'] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={sex === option}
-                  onClick={() => setSex(option)}
-                  className={`${CONTROL} ${sex === option ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                >
-                  {t(option === 'female' ? 'exerciseGuide.bodyFemale' : 'exerciseGuide.bodyMale')}
-                </button>
-              ))}
-            </div>
+            {prefs.showButtons && <div className="absolute left-2 top-2">{bodyToggle}</div>}
 
             <MapControls
               prefs={prefs}
@@ -282,6 +287,7 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
               onMove={(fraction) => scene?.moveBy(fraction)}
               onTurn={(radians) => scene?.turnBy(radians)}
               onReset={() => setResetCount((count) => count + 1)}
+              bodyToggle={bodyToggle}
             />
           </>
         )}

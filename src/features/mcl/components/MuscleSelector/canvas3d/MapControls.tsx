@@ -45,13 +45,16 @@ export interface MapControlsProps {
   onMove: (fraction: number) => void;
   onTurn: (radians: number) => void;
   onReset: () => void;
+  /** Female / male switch, shown in the options while the buttons are hidden. */
+  bodyToggle: React.ReactNode;
 }
 
 /**
  * Buttons around the edges of the 3D body, for anyone who would rather not drag or
- * pinch. Only zoom, reset and help are always there; the rest appear when wanted.
+ * pinch. Zoom, reset and help are there to start with; the rest appear when wanted,
+ * and everything but help can be hidden to give the body the whole map.
  */
-export function MapControls({ prefs, onPrefs, zoomed, onZoom, onMove, onTurn, onReset }: MapControlsProps) {
+export function MapControls({ prefs, onPrefs, zoomed, onZoom, onMove, onTurn, onReset, bodyToggle }: MapControlsProps) {
   const { t } = useTranslation();
   const [helpOpen, setHelpOpen] = useState(false);
   // Any button press means the person has found their way around.
@@ -60,9 +63,16 @@ export function MapControls({ prefs, onPrefs, zoomed, onZoom, onMove, onTurn, on
     if (!prefs.hintSeen) onPrefs({ hintSeen: true });
   };
 
+  const { showButtons } = prefs;
   const switches = [
-    { key: 'dragToTurn' as const, label: t('wizard.anatomy.drag_to_turn', 'Drag to turn') },
-    { key: 'turnButtons' as const, label: t('wizard.anatomy.turn_buttons', 'Turn buttons') },
+    { key: 'showButtons' as const, label: t('wizard.anatomy.show_buttons', 'Show buttons') },
+    // Without buttons, dragging is how the body turns, so these two have nothing to do.
+    ...(showButtons
+      ? [
+          { key: 'dragToTurn' as const, label: t('wizard.anatomy.drag_to_turn', 'Drag to turn') },
+          { key: 'turnButtons' as const, label: t('wizard.anatomy.turn_buttons', 'Turn buttons') },
+        ]
+      : []),
   ];
 
   return (
@@ -76,7 +86,10 @@ export function MapControls({ prefs, onPrefs, zoomed, onZoom, onMove, onTurn, on
               onClick={() => {}}
             />
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-64 space-y-3 text-sm">
+          <PopoverContent
+            align="end"
+            className="max-h-[var(--radix-popover-content-available-height)] w-64 space-y-3 overflow-y-auto text-sm"
+          >
             <p className="text-muted-foreground">
               {t('wizard.anatomy.gesture_hint', 'Drag to turn · Pinch or scroll to zoom · Tap to pick')}
             </p>
@@ -90,23 +103,40 @@ export function MapControls({ prefs, onPrefs, zoomed, onZoom, onMove, onTurn, on
                 />
               </label>
             ))}
+            {!showButtons && (
+              <>
+                {bodyToggle}
+                <button
+                  type="button"
+                  onClick={used(onReset)}
+                  className={`${SURFACE} flex min-h-11 w-full items-center justify-center gap-2 font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60`}
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  {t('wizard.anatomy.reset_view', 'Reset view')}
+                </button>
+              </>
+            )}
           </PopoverContent>
         </Popover>
-        <IconButton label={t('wizard.anatomy.reset_view', 'Reset view')} icon={RotateCcw} onClick={used(onReset)} />
-      </div>
-
-      <div className="absolute bottom-2 right-2 flex flex-col gap-1">
-        {zoomed && (
-          <>
-            <IconButton label={t('wizard.anatomy.move_up', 'Move up')} icon={ChevronUp} onClick={used(() => onMove(MOVE_STEP))} />
-            <IconButton label={t('wizard.anatomy.move_down', 'Move down')} icon={ChevronDown} onClick={used(() => onMove(-MOVE_STEP))} />
-          </>
+        {showButtons && (
+          <IconButton label={t('wizard.anatomy.reset_view', 'Reset view')} icon={RotateCcw} onClick={used(onReset)} />
         )}
-        <IconButton label={t('wizard.anatomy.zoom_in', 'Zoom in')} icon={Plus} onClick={used(() => onZoom(ZOOM_IN))} />
-        <IconButton label={t('wizard.anatomy.zoom_out', 'Zoom out')} icon={Minus} onClick={used(() => onZoom(1 / ZOOM_IN))} />
       </div>
 
-      {prefs.turnButtons && (
+      {showButtons && (
+        <div className="absolute bottom-2 right-2 flex flex-col gap-1">
+          {zoomed && (
+            <>
+              <IconButton label={t('wizard.anatomy.move_up', 'Move up')} icon={ChevronUp} onClick={used(() => onMove(MOVE_STEP))} />
+              <IconButton label={t('wizard.anatomy.move_down', 'Move down')} icon={ChevronDown} onClick={used(() => onMove(-MOVE_STEP))} />
+            </>
+        )}
+          <IconButton label={t('wizard.anatomy.zoom_in', 'Zoom in')} icon={Plus} onClick={used(() => onZoom(ZOOM_IN))} />
+          <IconButton label={t('wizard.anatomy.zoom_out', 'Zoom out')} icon={Minus} onClick={used(() => onZoom(1 / ZOOM_IN))} />
+        </div>
+      )}
+
+      {showButtons && prefs.turnButtons && (
         <div className="absolute bottom-2 left-2 flex gap-1">
           <IconButton label={t('wizard.anatomy.turn_left', 'Turn left')} icon={ChevronLeft} onClick={used(() => onTurn(TURN_STEP))} />
           <IconButton label={t('wizard.anatomy.turn_right', 'Turn right')} icon={ChevronRight} onClick={used(() => onTurn(-TURN_STEP))} />

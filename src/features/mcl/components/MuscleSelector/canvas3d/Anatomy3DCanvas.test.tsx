@@ -204,4 +204,33 @@ describe('Anatomy3DCanvas', () => {
     fireEvent.click(button('controls_help'));
     expect(screen.getByText('wizard.anatomy.gesture_hint')).toBeInTheDocument();
   });
+
+  it('hides every button but the options one when asked, and remembers it', async () => {
+    const { unmount } = render(<Anatomy3DCanvas {...props()} />);
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'wizard.anatomy.controls_help' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'wizard.anatomy.drag_to_turn' }));
+    expect(scene.setDragToTurn).toHaveBeenLastCalledWith(false);
+    fireEvent.click(screen.getByRole('switch', { name: 'wizard.anatomy.show_buttons' }));
+    // With no buttons, dragging is the way to turn, so it comes back.
+    expect(scene.setDragToTurn).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByRole('switch', { name: 'wizard.anatomy.drag_to_turn' })).not.toBeInTheDocument();
+    for (const name of ['wizard.anatomy.zoom_in', 'wizard.anatomy.zoom_out']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+    // Body choice and reset move into the options.
+    fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.bodyMale' }));
+    await settle();
+    expect(scene.load).toHaveBeenLastCalledWith('male');
+    const views = scene.setView.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'wizard.anatomy.reset_view' }));
+    expect(scene.setView.mock.calls.length).toBe(views + 1);
+
+    unmount();
+    render(<Anatomy3DCanvas {...props()} />);
+    await settle();
+    expect(screen.queryByRole('button', { name: 'wizard.anatomy.zoom_in' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'exerciseGuide.bodyMale' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'wizard.anatomy.controls_help' })).toBeInTheDocument();
+  });
 });

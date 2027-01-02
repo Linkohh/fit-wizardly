@@ -205,3 +205,32 @@ test('a device without WebGL gets the 2D diagram', async ({ page }) => {
   await expect(page.locator('svg [role="button"]').first()).toBeVisible({ timeout: 30_000 });
   await expect(stage(page)).toHaveCount(0);
 });
+
+test.describe('small phone', () => {
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true });
+
+  test('the buttons can be hidden, leaving one options button, and brought back', async ({ page }) => {
+    await openMuscleStep(page);
+    await ready(page);
+    const options = page.getByRole('button', { name: 'Move and zoom options' });
+    await options.click();
+    await page.getByRole('switch', { name: 'Show buttons' }).click();
+    // Everything in the options stays on screen.
+    for (const name of ['Female', 'Male', 'Reset view']) {
+      await expect(page.getByRole('button', { name, exact: true })).toBeInViewport();
+    }
+    await page.keyboard.press('Escape');
+    for (const name of ['Zoom in', 'Zoom out', 'Reset view', 'Female']) {
+      await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+    }
+
+    const point = await chest(page);
+    await page.touchscreen.tap(point.x, point.y);
+    await expect.poll(() => targets(page)).toContain('chest');
+
+    await options.click();
+    await page.getByRole('switch', { name: 'Show buttons' }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible();
+  });
+});

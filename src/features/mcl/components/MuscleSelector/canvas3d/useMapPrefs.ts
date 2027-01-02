@@ -4,6 +4,8 @@ import { z } from 'zod';
 const STORAGE_KEY = 'fitwizard.anatomy3d.prefs.v1';
 
 const prefsSchema = z.object({
+  /** Buttons on the map. Off leaves only the options button. */
+  showButtons: z.boolean().default(true),
   /** One finger or the mouse turns the body. */
   dragToTurn: z.boolean(),
   /** Show left and right turn buttons. */
@@ -14,7 +16,7 @@ const prefsSchema = z.object({
 
 export type MapPrefs = z.infer<typeof prefsSchema>;
 
-const DEFAULT_PREFS: MapPrefs = { dragToTurn: true, turnButtons: false, hintSeen: false };
+const DEFAULT_PREFS: MapPrefs = { showButtons: true, dragToTurn: true, turnButtons: false, hintSeen: false };
 
 function readPrefs(): MapPrefs {
   try {
