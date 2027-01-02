@@ -93,6 +93,11 @@ for (const screen of SCREENS) {
       await page.waitForTimeout(200);
       expect(await targets(page)).toEqual([]);
 
+      const before = await stage(page).screenshot();
+      await page.mouse.move(point.x, point.y);
+      await page.mouse.wheel(0, -400);
+      await expect.poll(async () => (await stage(page).screenshot()).equals(before)).toBe(false);
+
       const box = (await stage(page).boundingBox())!;
       expect(box.height).toBeGreaterThan(240);
       expect(box.x + box.width).toBeLessThanOrEqual(screen.viewport.width + 1);

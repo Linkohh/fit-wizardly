@@ -68,21 +68,30 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
     };
   }, []);
 
+  // The body on screen, so that a failed switch can stay with it.
+  const shownSex = useRef<typeof sex | null>(null);
   useEffect(() => {
-    if (!scene) return;
+    if (!scene) {
+      shownSex.current = null;
+      return;
+    }
     let cancelled = false;
     scene.load(sex).then(
       () => {
-        if (!cancelled) setReady(true);
+        if (cancelled) return;
+        shownSex.current = sex;
+        setReady(true);
       },
       () => {
-        if (!cancelled) latest.current.onUnavailable();
+        if (cancelled) return;
+        if (shownSex.current) setSex(shownSex.current);
+        else latest.current.onUnavailable();
       },
     );
     return () => {
       cancelled = true;
     };
-  }, [scene, sex]);
+  }, [scene, sex, setSex]);
 
   useEffect(() => {
     scene?.setAppearance({

@@ -113,6 +113,18 @@ describe('Anatomy3DCanvas', () => {
     expect(scene.setView.mock.calls).toEqual([['front'], ['front']]);
   });
 
+  it('keeps the body on screen when the other one cannot load', async () => {
+    const onUnavailable = vi.fn();
+    render(<Anatomy3DCanvas {...props({ onUnavailable })} />);
+    await settle();
+    scene.load.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+    fireEvent.click(screen.getByRole('button', { name: 'exerciseGuide.bodyMale' }));
+    await settle();
+    expect(onUnavailable).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'exerciseGuide.bodyFemale' })).toHaveAttribute('aria-pressed', 'true');
+    expect(window.localStorage.getItem('fitwizard.exercise3d.prefs.v1')).toContain('"female"');
+  });
+
   it('reports a model that cannot load', async () => {
     scene.load.mockImplementationOnce(() => Promise.reject(new Error('offline')));
     const onUnavailable = vi.fn();
