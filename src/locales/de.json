@@ -453,7 +453,9 @@
         },
         "anatomy": {
             "auto_pick": "Lass FitWizard wählen",
-            "auto_pick_hint": "Wählt einen ausgewogenen Ganzkörper-Fokus. Du kannst ihn auf der Karte ändern."
+            "auto_pick_hint": "Wählt einen ausgewogenen Ganzkörper-Fokus. Du kannst ihn auf der Karte ändern.",
+            "reset_view": "Ansicht zurücksetzen",
+            "gesture_hint": "Zum Drehen ziehen. Zum Zoomen zwei Finger spreizen oder scrollen. Tippe auf einen Muskel, um ihn auszuwählen."
         },
         "constraints": {
             "no_injuries_continue": "Keine Verletzungen, weiter"

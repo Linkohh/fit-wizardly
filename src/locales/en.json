@@ -544,6 +544,8 @@
         "anatomy": {
             "title": "Select Target Muscles",
             "subtitle": "Click on the diagram or list to choose the muscle groups you want to train.",
+            "reset_view": "Reset view",
+            "gesture_hint": "Drag to turn. Pinch or scroll to zoom. Tap a muscle to pick it.",
             "selected_title": "Selected focus",
             "selected_count": "{{count}} muscle groups selected",
             "selected_empty": "Choose at least one focus area to shape the split.",

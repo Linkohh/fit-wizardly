@@ -5,6 +5,7 @@ import { useWizardForm, anatomyStepSchema } from '@/hooks/useWizardForm';
 import { FormError } from '@/components/ui/form-error';
 import { MuscleSelector } from '@/features/mcl';
 import { formatIdentifierLabel } from '@/lib/displayText';
+import { isAnatomy3DEnabled } from '@/lib/featureFlags';
 import { getMclIdsForLegacyGroup, mapLegacyToMcl, mapMclToLegacy, MCL_TO_LEGACY_MAP } from '@/lib/muscleMapping';
 import { useThemeStore } from '@/stores/themeStore';
 import { useTranslation } from 'react-i18next';
@@ -84,6 +85,7 @@ export function AnatomyPanel() {
                         mobileSelectionLayout="flow"
                         showLegend={false}
                         headerControlsMode="embedded"
+                        renderMode={isAnatomy3DEnabled() ? '3d' : '2d'}
                         theme={themeMode}
                         height="100%"
                         className="w-full bg-transparent"

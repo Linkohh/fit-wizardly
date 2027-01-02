@@ -478,7 +478,9 @@
             "title": "Selecciona los Músculos Objetivo",
             "subtitle": "Haz clic en el diagrama o la lista para elegir los grupos musculares que deseas entrenar.",
             "auto_pick": "Que FitWizard elija",
-            "auto_pick_hint": "Elige un enfoque equilibrado de cuerpo completo. Puedes cambiarlo en el mapa."
+            "auto_pick_hint": "Elige un enfoque equilibrado de cuerpo completo. Puedes cambiarlo en el mapa.",
+            "reset_view": "Restablecer vista",
+            "gesture_hint": "Arrastra para girar. Pellizca o desplaza para ampliar. Toca un músculo para elegirlo."
         },
         "equipment": {
             "title": "¿Qué equipamiento tienes?",
