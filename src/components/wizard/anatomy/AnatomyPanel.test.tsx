@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   setValue: vi.fn(),
   trigger: vi.fn(),
   muscleSelectorProps: [] as Array<Record<string, unknown>>,
+  constraints: [] as string[],
+  selectedIds: [] as string[],
 }));
 
 vi.mock('@/stores/wizardStore', () => ({
@@ -16,6 +18,7 @@ vi.mock('@/stores/wizardStore', () => ({
       targetMuscles: [],
       equipment: [],
       experienceLevel: 'beginner',
+      constraints: mocks.constraints,
     },
     setTargetMuscles: mocks.setTargetMuscles,
   }),
@@ -32,7 +35,7 @@ vi.mock('@/hooks/useWizardForm', () => ({
 }));
 
 vi.mock('@/lib/muscleMapping', () => ({
-  mapLegacyToMcl: () => [],
+  mapLegacyToMcl: () => mocks.selectedIds,
   mapMclToLegacy: () => [],
 }));
 
@@ -108,5 +111,44 @@ describe('AnatomyPanel sizing', () => {
     const { container } = render(<AnatomyPanel />);
 
     expect(container.querySelector('aside')).not.toBeInTheDocument();
+  });
+});
+
+describe('AnatomyPanel limitations', () => {
+  beforeEach(() => {
+    mocks.muscleSelectorProps.length = 0;
+    mocks.constraints = [];
+    mocks.selectedIds = [];
+  });
+
+  const marked = () =>
+    (mocks.muscleSelectorProps.at(-1)?.highlightedMuscles as { muscleId: string }[]).map((h) => h.muscleId);
+
+  it('says nothing and marks nothing without a limitation', () => {
+    render(<AnatomyPanel />);
+
+    expect(marked()).toEqual([]);
+    expect(screen.queryByTestId('limitation-note')).not.toBeInTheDocument();
+  });
+
+  it('marks the muscles near each chosen limitation and names them', () => {
+    mocks.constraints = ['knee_injury', 'no_jumping', 'neck_injury'];
+
+    render(<AnatomyPanel />);
+
+    expect(marked()).toEqual(expect.arrayContaining(['rectus-femoris-left', 'sternocleidomastoid-right']));
+    const note = screen.getByTestId('limitation-note');
+    expect(note).toHaveTextContent('Knee Limitation · Neck Limitation');
+    expect(note).not.toHaveTextContent('No Jumping');
+  });
+
+  it('leaves a picked muscle its selected colour', () => {
+    mocks.constraints = ['knee_injury'];
+    mocks.selectedIds = ['rectus-femoris-left'];
+
+    render(<AnatomyPanel />);
+
+    expect(marked()).not.toContain('rectus-femoris-left');
+    expect(marked()).toContain('rectus-femoris-right');
   });
 });

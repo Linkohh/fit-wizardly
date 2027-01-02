@@ -217,7 +217,7 @@ const Anatomy3DCanvas: React.FC<Anatomy3DCanvasProps> = (props) => {
 
   const labelFor = (muscle: Muscle) => {
     const name = view === 'side' ? getSideLabel(muscle.name) : muscle.name;
-    const highlight = highlightedMuscles?.find((h) => h.muscleId === muscle.id);
+    const highlight = highlightedMuscles?.filter((h) => h.muscleId === muscle.id).pop();
     const off = disabledMuscles?.includes(muscle.id) ? ' (disabled)' : '';
     return `${name}${off}${highlight ? ` - ${highlight.label || highlight.type}` : ''}`;
   };

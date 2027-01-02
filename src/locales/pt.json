@@ -464,6 +464,8 @@
             "turn_right": "Girar para a direita",
             "controls_help": "Opções de giro e zoom",
             "drag_to_turn": "Arrastar para girar",
+            "limitation_note": "Em âmbar, os músculos próximos de",
+            "near_limitation": "Perto de uma limitação",
             "show_buttons": "Mostrar botões",
             "turn_buttons": "Botões de giro",
             "got_it": "Entendi"

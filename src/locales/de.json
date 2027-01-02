@@ -464,6 +464,8 @@
             "turn_right": "Nach rechts drehen",
             "controls_help": "Optionen zum Drehen und Zoomen",
             "drag_to_turn": "Zum Drehen ziehen",
+            "limitation_note": "Bernsteinfarben markiert Muskeln in der Nähe von",
+            "near_limitation": "In der Nähe einer Einschränkung",
             "show_buttons": "Schaltflächen anzeigen",
             "turn_buttons": "Drehtasten",
             "got_it": "Verstanden"

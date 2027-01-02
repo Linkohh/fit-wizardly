@@ -6,8 +6,10 @@ import { FormError } from '@/components/ui/form-error';
 import { MuscleSelector } from '@/features/mcl';
 import { formatIdentifierLabel } from '@/lib/displayText';
 import { isAnatomy3DEnabled } from '@/lib/featureFlags';
+import { isBodyLimitation, limitationHighlights } from '@/lib/limitationHighlights';
 import { getMclIdsForLegacyGroup, mapLegacyToMcl, mapMclToLegacy, MCL_TO_LEGACY_MAP } from '@/lib/muscleMapping';
 import { useThemeStore } from '@/stores/themeStore';
+import { CONSTRAINT_OPTIONS } from '@/types/fitness';
 import { useTranslation } from 'react-i18next';
 
 const EMPTY_TARGET_MUSCLES: string[] = [];
@@ -43,6 +45,17 @@ export function AnatomyPanel() {
     // Map Legacy Groups to MCL IDs for visualization
     const selectedMclIds = useMemo(() => mapLegacyToMcl(watchedTargetMuscles), [watchedTargetMuscles]);
 
+    // Amber around the joints named in the limitations step. A picked muscle keeps its own colour.
+    const nearLimitation = t('wizard.anatomy.near_limitation', 'Near a limitation');
+    const limitationMarks = useMemo(
+        () => limitationHighlights(selections.constraints, nearLimitation)
+            .filter((mark) => !selectedMclIds.includes(mark.muscleId)),
+        [selections.constraints, nearLimitation, selectedMclIds],
+    );
+    const limitationNames = CONSTRAINT_OPTIONS
+        .filter((option) => isBodyLimitation(option.id) && selections.constraints.includes(option.id))
+        .map((option) => option.name);
+
     // Handle selection from MCL
     const handleSelectionChange = useCallback((newMclIds: string[]) => {
         // Map back to legacy groups
@@ -69,12 +82,21 @@ export function AnatomyPanel() {
             </div>
 
             <div className="mx-auto w-full max-w-[1120px]">
+                {limitationNames.length > 0 && (
+                    <p data-testid="limitation-note" className="mb-3 flex items-start gap-2 text-sm text-muted-foreground">
+                        <span aria-hidden="true" className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500" />
+                        <span>
+                            {t('wizard.anatomy.limitation_note', 'Amber marks muscles near')}: {limitationNames.join(' · ')}
+                        </span>
+                    </p>
+                )}
                 <div
                     data-testid="anatomy-selector-shell"
                     className={`w-full ${SHELL_HEIGHT} rounded-[1.75rem] overflow-hidden surface-premium-strong surface-premium-stroke`}
                 >
                     <MuscleSelector
                         selectedMuscles={selectedMclIds}
+                        highlightedMuscles={limitationMarks}
                         onSelectionChange={handleSelectionChange}
                         getCanvasSelectionIds={getCanvasSelectionIds}
                         showPresets={true}

@@ -554,6 +554,8 @@
             "turn_right": "Turn right",
             "controls_help": "Move and zoom options",
             "drag_to_turn": "Drag to turn",
+            "limitation_note": "Amber marks muscles near",
+            "near_limitation": "Near a limitation",
             "show_buttons": "Show buttons",
             "turn_buttons": "Turn buttons",
             "got_it": "Got it",

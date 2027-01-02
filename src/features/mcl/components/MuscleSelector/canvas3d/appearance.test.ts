@@ -47,4 +47,12 @@ describe('appearanceFor', () => {
     const off = appearanceFor('biceps-left', state({ highlights, disabled: ['biceps-left'], selected: ['biceps-left'] }));
     expect(off).toMatchObject({ color: '#6B7280', pickable: false, glow: 0 });
   });
+
+  it('shows the later of two highlights, as the 2D diagram does', () => {
+    const highlights = [
+      { muscleId: 'biceps-left', type: 'injury' as const, intensity: 40 },
+      { muscleId: 'biceps-left', type: 'focus' as const, intensity: 100 },
+    ];
+    expect(appearanceFor('biceps-left', state({ highlights })).color).toBe('#8B5CF6');
+  });
 });

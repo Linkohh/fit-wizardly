@@ -70,7 +70,8 @@ export function appearanceFor(name: string, state: AppearanceState): MeshAppeara
   const muscleLayer = muscle.layer ?? 'surface';
   const active = muscleLayer === state.layer;
   const selected = ids.some((id) => state.selected.includes(id));
-  const highlight = state.highlights.find((h) => ids.includes(h.muscleId));
+  // The later highlight wins, as in the 2D diagram: a search shows over a standing mark.
+  const highlight = state.highlights.filter((h) => ids.includes(h.muscleId)).pop();
   const covering = !active && state.layer === 'deep';
 
   if (ids.every((id) => state.disabled.includes(id))) {

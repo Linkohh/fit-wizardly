@@ -234,3 +234,28 @@ test.describe('small phone', () => {
     await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible();
   });
 });
+
+test.describe('limitations', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('muscles near a chosen limitation are marked, until they are picked', async ({ page }) => {
+    await openMuscleStep(page);
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('fitwizard-wizard')!);
+      saved.state.selections = { ...saved.state.selections, constraints: ['knee_injury', 'shoulder_injury'] };
+      localStorage.setItem('fitwizard-wizard', JSON.stringify(saved));
+    });
+    await page.reload();
+    await ready(page);
+
+    await expect(page.getByTestId('limitation-note')).toHaveText(
+      'Amber marks muscles near: Shoulder Limitation · Knee Limitation',
+    );
+    const thigh = page.getByRole('button', { name: /^Rectus Femoris \(Left\)/ });
+    await expect(thigh).toHaveAccessibleName('Rectus Femoris (Left) - Near a limitation');
+
+    await thigh.press('Enter');
+    await expect.poll(() => targets(page)).toContain('quads');
+    await expect(thigh).toHaveAccessibleName('Rectus Femoris (Left)');
+  });
+});
