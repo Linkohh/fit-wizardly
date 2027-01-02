@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronRight, Code2, Compass, Heart, Scale, ShieldCheck, Sparkles, Target, UserRound } from 'lucide-react';
+import { BookOpen, ChevronRight, Code2, Compass, Heart, Scale, ShieldCheck, Sparkles, Target, UserRound, PersonStanding } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { AboutCta } from '@/components/about/AboutCta';
 import { AboutHero } from '@/components/about/AboutHero';
@@ -18,8 +18,9 @@ import { markAboutSeen } from '@/lib/aboutSeen';
 import { isNativeApp } from '@/lib/platform';
 import { FoldableSplitPane } from '@/components/foldable/FoldableSplitPane';
 
-const CREDIT_ITEMS: { key: 'exercises' | 'open_source' | 'data_privacy'; icon: LucideIcon }[] = [
+const CREDIT_ITEMS: { key: 'exercises' | 'anatomy' | 'open_source' | 'data_privacy'; icon: LucideIcon }[] = [
   { key: 'exercises', icon: Compass },
+  { key: 'anatomy', icon: PersonStanding },
   { key: 'open_source', icon: Code2 },
   { key: 'data_privacy', icon: ShieldCheck },
 ];
@@ -66,7 +67,7 @@ export default function AboutPage() {
           {CREDIT_ITEMS.map(({ key, icon: Icon }) => (
             <li key={key} className="flex items-start gap-3 text-sm text-muted-foreground">
               <Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>{t(`about.credits.${key}`)}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{t(`about.credits.${key}`)}</span>
             </li>
           ))}
         </ul>

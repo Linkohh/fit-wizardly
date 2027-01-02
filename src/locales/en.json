@@ -1393,6 +1393,7 @@
             "title": "Credits & Thanks",
             "exercises": "FitWizard and wger provide exercise guides. Choose Load demo on supported exercises to see a video or a series of images from CrossFitOS. API Ninjas provides optional online suggestions.",
             "data_privacy": "Your privacy, in plain words: your workout plans are made on your device. Exercise list updates and 3D guides come through FitWizard's own server, so the companies that supply them don't get your IP address. Like any website, our hosting provider, Vercel, receives your IP address when your device connects. Some things load straight from other companies, which do get your IP address, such as wger exercise photos and the videos you choose to play. Legal & Privacy has the full list.",
+            "anatomy": "3D muscle map: human-muscle-rig © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/). FitWizard changed the models.",
             "open_source": "Built on open source: React, Vite, Tailwind CSS, shadcn/ui, Framer Motion and Capacitor."
         },
         "closing": {

@@ -99,10 +99,10 @@ export default defineConfig(({ mode }) => {
         'robots.txt',
       ],
       workbox: {
-        // The PostHog SDK (vendor-posthog) and lazy Three.js 3D exercise player
-        // (Exercise3DViewer) load only on demand, so neither is precached on install.
+        // The PostHog SDK (vendor-posthog), Three.js (vendor-three) and the two 3D views
+        // that use it load only on demand, so none of them is precached on install.
         // The first entry is workbox's default, kept because setting globIgnores replaces it.
-        globIgnores: ['**/node_modules/**/*', '**/vendor-posthog-*.js', '**/Exercise3DViewer-*.js'],
+        globIgnores: ['**/node_modules/**/*', '**/vendor-posthog-*.js', '**/Exercise3DViewer-*.js', '**/Anatomy3DCanvas-*.js', '**/vendor-three-*.js'],
         // Exercise data is fetched on demand and cached after the
         // first online load, instead of being precached on install. The files
         // carry a content hash in their name (scripts/exercise-data-assets.mjs),
@@ -127,6 +127,26 @@ export default defineConfig(({ mode }) => {
             options: {
               cacheName: 'exercise-3d-player',
               expiration: { maxEntries: 2 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          // The 3D muscle map and Three.js, and the two body models, kept after the
+          // first visit. The model file names are versioned.
+          {
+            urlPattern: ({ url }) => /\/assets\/(Anatomy3DCanvas|vendor-three)-[^/]*\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'anatomy-3d-view',
+              expiration: { maxEntries: 4 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: ({ url }) => /^\/models\/anatomy-[^/]*\.glb$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'anatomy-3d-models',
+              expiration: { maxEntries: 4 },
               cacheableResponse: { statuses: [200] },
             },
           },
@@ -209,6 +229,11 @@ export default defineConfig(({ mode }) => {
           }
 
           if (id.includes("node_modules")) {
+            // Shared by the two lazy 3D views; named so the service worker can skip it.
+            if (id.includes("/node_modules/three/")) {
+              return "vendor-three";
+            }
+
             // Sentry (lazy, consent + DSN gated). First, so "/react/" in
             // @sentry/react paths can't pull it into vendor-react (DEBT-091).
             if (id.includes("/node_modules/@sentry/")) {

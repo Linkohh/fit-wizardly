@@ -991,6 +991,7 @@
         "version_label": "Version {{version}}",
         "credits": {
             "exercises": "FitWizard und wger bieten Übungsanleitungen an. Wähle bei unterstützten Übungen „Demo laden“, um ein Video oder eine Bildfolge von CrossFitOS zu sehen. API Ninjas liefert auf Wunsch weitere Vorschläge online.",
+            "anatomy": "3D-Muskelkarte: human-muscle-rig © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/). FitWizard hat die Modelle verändert.",
             "data_privacy": "Dein Datenschutz, einfach erklärt: Deine Trainingspläne werden auf deinem Gerät erstellt. Aktualisierungen der Übungsliste und 3D-Anleitungen kommen über den eigenen Server von FitWizard, sodass die Unternehmen dahinter deine IP-Adresse nicht erhalten. Wie bei jeder Website erhält unser Hosting-Anbieter Vercel deine IP-Adresse, wenn sich dein Gerät verbindet. Manches wird direkt von anderen Unternehmen geladen, die deine IP-Adresse erhalten, zum Beispiel Übungsfotos von wger und Videos, die du abspielst. Die vollständige Liste findest du unter Rechtliches und Datenschutz."
         },
         "whats_new": {
