@@ -63,6 +63,35 @@ describe('createApiGuard: origins', () => {
     expect(res.headers.has('access-control-allow-origin')).toBe(false);
   });
 
+  // Browsers send Origin on some same-origin requests, such as the 3D body texture
+  // (loaded with `crossorigin`). The site may be on a domain no VERCEL_* variable names.
+  it("allows the site's own origin on a domain that is not listed", () => {
+    const guard = createApiGuard({ env });
+    const res = createTestResponse();
+
+    const allowed = guard(
+      request({ origin: 'https://fitswizardbeta.vercel.app', host: 'fitswizardbeta.vercel.app' }),
+      res
+    );
+
+    expect(allowed).toBe(true);
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://fitswizardbeta.vercel.app');
+  });
+
+  it.each([
+    ['another site', 'https://evil.example'],
+    ['a look-alike name', 'https://fitswizardbeta.vercel.app.evil.example'],
+    ['plain HTTP', 'http://fitswizardbeta.vercel.app'],
+  ])('still rejects %s', (_name, origin) => {
+    const guard = createApiGuard({ env });
+    const res = createTestResponse();
+
+    const allowed = guard(request({ origin, host: 'fitswizardbeta.vercel.app' }), res);
+
+    expect(allowed).toBe(false);
+    expect(res.statusCode).toBe(403);
+  });
+
   it('allows requests with no Origin header (same-origin GET) without CORS headers', () => {
     const guard = createApiGuard({ env });
     const res = createTestResponse();
