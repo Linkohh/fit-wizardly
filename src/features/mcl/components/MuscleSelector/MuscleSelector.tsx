@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Moon, Sun, Palette, Undo2, Redo2 } from 'lucide-react';
 import { MuscleSelectorProps, ViewType, Muscle, InfoPanelState } from '../../types';
@@ -8,6 +8,8 @@ import { useTheme } from '../../hooks/useTheme';
 import { useSculptPrefs } from '../../hooks/useSculptPrefs';
 import { getPairedIds, getSideLabel } from '../../lib/pairedMuscles';
 import MuscleCanvas from './svg/MuscleCanvas';
+import { Anatomy3DBoundary } from './canvas3d/Anatomy3DBoundary';
+import { isWebGLSupported } from '@/features/exercise-3d/webgl';
 import ViewSwitcher from './ui/ViewSwitcher';
 import SculptSlider from './ui/SculptSlider';
 import LayerToggle from './ui/LayerToggle';
@@ -27,6 +29,9 @@ import { useAppleMobile } from '@/hooks/use-apple-mobile';
 import { useMotionPreferences } from '@/hooks/use-motion-preferences';
 import { useInteractionFeedback } from '@/hooks/useInteractionFeedback';
 import { getTimedTransition } from '@/lib/motion/tokens';
+
+// three.js and the body models load only where the 3D view is asked for.
+const Anatomy3DCanvas = lazy(() => import('./canvas3d/Anatomy3DCanvas'));
 
 const SEARCH_DEBOUNCE_MS = 150;
 // In the flow layout the map keeps one height while the selected list grows below it.
@@ -51,6 +56,7 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
   showSelectionSidebar = true,
   showPresets = true,
   headerControlsMode = 'full',
+  renderMode = '2d',
   colorByGroup: initialColorByGroup = true,
   theme: themeProp = 'system',
   accentColor = '#EF4444',
@@ -89,6 +95,16 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
   // View state
   const [currentView, setCurrentView] = useState<ViewType>(defaultView);
   const { sculptLevel, setSculptLevel, layer, setLayer } = useSculptPrefs();
+
+  // 3D view: once it fails, this selector stays on the 2D diagram.
+  const [has3DFailed, setHas3DFailed] = useState(false);
+  const use3D = renderMode === '3d' && !has3DFailed && isWebGLSupported();
+  const handle3DUnavailable = useCallback(() => {
+    setHas3DFailed(true);
+    setHover(null);
+  }, []);
+  // Counts view requests, so that asking for the current view turns a rotated body back.
+  const [viewRequest, setViewRequest] = useState(0);
 
   // Sync view when defaultView prop changes (for controlled usage)
   useEffect(() => {
@@ -136,6 +152,7 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
   const handleViewChange = useCallback(
     (view: ViewType) => {
       setCurrentView(view);
+      setViewRequest((count) => count + 1);
       onViewChange?.(view);
     },
     [onViewChange]
@@ -247,6 +264,7 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
       if (!result || result.muscleIds.length === 0) return;
       const next = pickViewAndLayer(result.muscleIds, { view: currentView, layer }, showSideView);
       if (next.view !== currentView) handleViewChange(next.view);
+      else setViewRequest((count) => count + 1);
       if (next.layer !== layer) setLayer(next.layer);
     },
     [currentView, layer, showSideView, handleViewChange, setLayer]
@@ -363,6 +381,40 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
     }
   }, [emit, shouldUseAppleHaptics]);
 
+  const diagram = (
+    <motion.div
+      className="w-full h-full flex items-center justify-center"
+      initial={shouldReduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={getTimedTransition('base', shouldReduceMotion)}
+    >
+      <div className="w-full h-full max-w-lg">
+        <MuscleCanvas
+          view={currentView}
+          selectedMuscles={selectedIds}
+          hoveredMuscle={hover?.muscle.id ?? null}
+          highlightedMuscles={canvasHighlights}
+          disabledMuscles={disabledMuscles}
+          colorByGroup={colorByGroup}
+          accentColor={accentColor}
+          animateHighlights={!shouldReduceMotion && animateHighlights}
+          hoverIntensity={hoverIntensity}
+          enableTouchInfo={isAppleMobile && isMobile}
+          enableTouchPreview={enableTouchPreview}
+          longPressMs={380}
+          reduceMotion={shouldReduceMotion}
+          onMuscleHover={handleMuscleHover}
+          onTouchMuscleHover={handleTouchMuscleHover}
+          onMuscleClick={handleMuscleClick}
+          onMuscleLongPress={handleMuscleLongPress}
+          customViewBox={customViewBox}
+          sculptLevel={sculptLevel}
+          layer={layer}
+        />
+      </div>
+    </motion.div>
+  );
+
   return (
     <div
       data-testid="muscle-selector-root"
@@ -469,9 +521,12 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
         {/* Sculpt controls (slim second row; the header row is too tight) */}
         {showHeader && (
           <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 md:py-2 sm:px-4 border-b border-border/30 dark:border-white/10">
-            <div data-testid="sculpt-slider" className="shrink-0">
-              <SculptSlider value={sculptLevel} onChange={setSculptLevel} />
-            </div>
+            {/* Sculpt shades the 2D diagram only. */}
+            {!use3D && (
+              <div data-testid="sculpt-slider" className="shrink-0">
+                <SculptSlider value={sculptLevel} onChange={setSculptLevel} />
+              </div>
+            )}
             <div data-testid="layer-toggle" className="shrink-0">
               <LayerToggle value={layer} onChange={setLayer} />
             </div>
@@ -509,37 +564,31 @@ export const MuscleSelector: React.FC<MuscleSelectorProps> = ({
           className={`${isFlowLayout ? FLOW_CANVAS_HEIGHT : 'flex-1'} relative overflow-hidden p-2 sm:p-4`}
           data-testid="muscle-selector-canvas-area"
         >
-          <motion.div
-            className="w-full h-full flex items-center justify-center"
-            initial={shouldReduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={getTimedTransition('base', shouldReduceMotion)}
-          >
-            <div className="w-full h-full max-w-lg">
-              <MuscleCanvas
-                view={currentView}
-                selectedMuscles={selectedIds}
-                hoveredMuscle={hover?.muscle.id ?? null}
-                highlightedMuscles={canvasHighlights}
-                disabledMuscles={disabledMuscles}
-                colorByGroup={colorByGroup}
-                accentColor={accentColor}
-                animateHighlights={!shouldReduceMotion && animateHighlights}
-                hoverIntensity={hoverIntensity}
-                enableTouchInfo={isAppleMobile && isMobile}
-                enableTouchPreview={enableTouchPreview}
-                longPressMs={380}
-                reduceMotion={shouldReduceMotion}
-                onMuscleHover={handleMuscleHover}
-                onTouchMuscleHover={handleTouchMuscleHover}
-                onMuscleClick={handleMuscleClick}
-                onMuscleLongPress={handleMuscleLongPress}
-                customViewBox={customViewBox}
-                sculptLevel={sculptLevel}
-                layer={layer}
-              />
-            </div>
-          </motion.div>
+          {use3D ? (
+            <Anatomy3DBoundary onError={handle3DUnavailable}>
+              <Suspense fallback={diagram}>
+                <Anatomy3DCanvas
+                  view={currentView}
+                  viewRequest={viewRequest}
+                  layer={layer}
+                  selectedMuscles={selectedIds}
+                  hoveredMuscle={hover?.muscle.id ?? null}
+                  highlightedMuscles={canvasHighlights}
+                  disabledMuscles={disabledMuscles}
+                  colorByGroup={colorByGroup}
+                  enableTouchPreview={enableTouchPreview}
+                  longPressMs={380}
+                  fallback={diagram}
+                  onMuscleHover={handleMuscleHover}
+                  onTouchMuscleHover={handleTouchMuscleHover}
+                  onMuscleClick={handleMuscleClick}
+                  onUnavailable={handle3DUnavailable}
+                />
+              </Suspense>
+            </Anatomy3DBoundary>
+          ) : (
+            diagram
+          )}
 
           {/* Tooltip */}
           {showTooltip && hover && (

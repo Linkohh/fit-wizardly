@@ -85,6 +85,8 @@ export interface MuscleSelectorProps {
   showPresets?: boolean;  // Phase 1 enhancement
   hoverIntensity?: 'default' | 'strong';
   headerControlsMode?: 'full' | 'embedded';
+  /** '3d' shows a rotatable body, and falls back to the 2D diagram if it cannot. */
+  renderMode?: '2d' | '3d';
 
   // Theming
   theme?: 'light' | 'dark' | 'system';

@@ -54,15 +54,16 @@ test('Enter on a focused muscle selects it without changing the step; Enter on t
   await page.keyboard.press('Enter');
   await wizardStep(page, 4);
 
-  // Focus the first enabled muscle on the body map and press Enter.
-  const muscle = page.locator('svg [role="button"][aria-pressed="false"][tabindex="0"]').first();
-  await expect(muscle).toBeVisible();
+  // Focus the first unpicked muscle of the 3D body and press Enter. Its buttons are for
+  // keyboard and screen reader users; the body itself is a picture to them.
+  const muscle = page.locator('[data-testid="anatomy-3d"] button[data-muscle-id][aria-pressed="false"]').first();
+  await expect(muscle).toBeAttached();
   const muscleName = await muscle.getAttribute('aria-label');
   expect(muscleName).toBeTruthy();
   await muscle.focus();
   await page.keyboard.press('Enter');
 
-  await expect(page.locator(`svg [role="button"][aria-label="${muscleName}"]`).first()).toHaveAttribute(
+  await expect(page.locator(`button[data-muscle-id][aria-label="${muscleName}"]`)).toHaveAttribute(
     'aria-pressed',
     'true',
   );

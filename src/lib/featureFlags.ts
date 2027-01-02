@@ -28,6 +28,15 @@ export function isFeatureEnabled(flag: FeatureFlag): boolean {
   return typeof rawValue === 'string' && rawValue.trim().toLowerCase() === 'true';
 }
 
+/**
+ * The 3D muscle map in Create Plan. Unlike the flags above it is on unless
+ * VITE_FEATURE_3D_ANATOMY is "false", which brings back the 2D diagram.
+ */
+export function isAnatomy3DEnabled(): boolean {
+  const rawValue: unknown = import.meta.env.VITE_FEATURE_3D_ANATOMY;
+  return !(typeof rawValue === 'string' && rawValue.trim().toLowerCase() === 'false');
+}
+
 function isLoopbackHost(hostname: string): boolean {
   const normalized = hostname.replace(/^\[/, '').replace(/\]$/, '');
   return (

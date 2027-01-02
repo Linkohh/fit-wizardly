@@ -478,7 +478,22 @@
             "title": "Selecciona los Músculos Objetivo",
             "subtitle": "Haz clic en el diagrama o la lista para elegir los grupos musculares que deseas entrenar.",
             "auto_pick": "Que FitWizard elija",
-            "auto_pick_hint": "Elige un enfoque equilibrado de cuerpo completo. Puedes cambiarlo en el mapa."
+            "auto_pick_hint": "Elige un enfoque equilibrado de cuerpo completo. Puedes cambiarlo en el mapa.",
+            "reset_view": "Restablecer vista",
+            "gesture_hint": "Arrastra para girar · Pellizca o desplaza para ampliar · Toca para elegir",
+            "zoom_in": "Acercar",
+            "zoom_out": "Alejar",
+            "move_up": "Subir",
+            "move_down": "Bajar",
+            "turn_left": "Girar a la izquierda",
+            "turn_right": "Girar a la derecha",
+            "controls_help": "Opciones de giro y zoom",
+            "drag_to_turn": "Arrastrar para girar",
+            "limitation_note": "En ámbar, los músculos cercanos a",
+            "near_limitation": "Cerca de una limitación",
+            "show_buttons": "Mostrar botones",
+            "turn_buttons": "Botones de giro",
+            "got_it": "Entendido"
         },
         "equipment": {
             "title": "¿Qué equipamiento tienes?",
@@ -1322,6 +1337,7 @@
         "version_label": "Versión {{version}}",
         "credits": {
             "exercises": "FitWizard y wger ofrecen guías de ejercicios. Elige Cargar demostración cuando esté disponible para ver un vídeo o una serie de imágenes de CrossFitOS. API Ninjas ofrece sugerencias opcionales en línea.",
+            "anatomy": "Mapa muscular 3D: human-muscle-rig © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/). FitWizard ha modificado los modelos.",
             "data_privacy": "Tu privacidad, en palabras sencillas: tus planes de entrenamiento se crean en tu dispositivo. Las actualizaciones de la lista de ejercicios y las guías en 3D llegan a través del propio servidor de FitWizard, así que las empresas que las proporcionan no reciben tu dirección IP. Como en cualquier sitio web, nuestro proveedor de alojamiento, Vercel, recibe tu dirección IP cuando tu dispositivo se conecta. Algunos contenidos se cargan directamente desde otras empresas, que sí reciben tu dirección IP, como las fotos de ejercicios de wger y los vídeos que decides reproducir. La lista completa está en la sección legal y de privacidad."
         },
         "whats_new": {

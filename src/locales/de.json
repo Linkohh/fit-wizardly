@@ -453,7 +453,22 @@
         },
         "anatomy": {
             "auto_pick": "Lass FitWizard wählen",
-            "auto_pick_hint": "Wählt einen ausgewogenen Ganzkörper-Fokus. Du kannst ihn auf der Karte ändern."
+            "auto_pick_hint": "Wählt einen ausgewogenen Ganzkörper-Fokus. Du kannst ihn auf der Karte ändern.",
+            "reset_view": "Ansicht zurücksetzen",
+            "gesture_hint": "Ziehen zum Drehen · Spreizen oder Scrollen zum Zoomen · Tippen zum Auswählen",
+            "zoom_in": "Vergrößern",
+            "zoom_out": "Verkleinern",
+            "move_up": "Nach oben",
+            "move_down": "Nach unten",
+            "turn_left": "Nach links drehen",
+            "turn_right": "Nach rechts drehen",
+            "controls_help": "Optionen zum Drehen und Zoomen",
+            "drag_to_turn": "Zum Drehen ziehen",
+            "limitation_note": "Bernsteinfarben markiert Muskeln in der Nähe von",
+            "near_limitation": "In der Nähe einer Einschränkung",
+            "show_buttons": "Schaltflächen anzeigen",
+            "turn_buttons": "Drehtasten",
+            "got_it": "Verstanden"
         },
         "constraints": {
             "no_injuries_continue": "Keine Verletzungen, weiter"
@@ -989,6 +1004,7 @@
         "version_label": "Version {{version}}",
         "credits": {
             "exercises": "FitWizard und wger bieten Übungsanleitungen an. Wähle bei unterstützten Übungen „Demo laden“, um ein Video oder eine Bildfolge von CrossFitOS zu sehen. API Ninjas liefert auf Wunsch weitere Vorschläge online.",
+            "anatomy": "3D-Muskelkarte: human-muscle-rig © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/). FitWizard hat die Modelle verändert.",
             "data_privacy": "Dein Datenschutz, einfach erklärt: Deine Trainingspläne werden auf deinem Gerät erstellt. Aktualisierungen der Übungsliste und 3D-Anleitungen kommen über den eigenen Server von FitWizard, sodass die Unternehmen dahinter deine IP-Adresse nicht erhalten. Wie bei jeder Website erhält unser Hosting-Anbieter Vercel deine IP-Adresse, wenn sich dein Gerät verbindet. Manches wird direkt von anderen Unternehmen geladen, die deine IP-Adresse erhalten, zum Beispiel Übungsfotos von wger und Videos, die du abspielst. Die vollständige Liste findest du unter Rechtliches und Datenschutz."
         },
         "whats_new": {
