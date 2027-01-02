@@ -22,6 +22,14 @@ function readViewportTier(): ViewportTier {
     return "desktop";
   }
 
+  // Ask the same media queries the styles use. On a foldable that has just opened,
+  // innerWidth can still hold the closed width with no later event to correct it.
+  const atLeast = (width: number) => window.matchMedia?.(`(min-width: ${width}px)`).matches;
+  if (atLeast(0)) {
+    if (atLeast(TABLET_BREAKPOINT)) return "desktop";
+    return atLeast(MOBILE_BREAKPOINT) ? "tablet" : "phone";
+  }
+
   return getViewportTier(window.innerWidth);
 }
 
@@ -35,8 +43,7 @@ export function useViewportTier() {
 
     updateViewportTier();
     window.addEventListener("resize", updateViewportTier);
-    // Unfolding can fire "resize" before innerWidth has changed, which left the layout
-    // out of step with the styles. A media query fires once the styles have switched.
+    // A media query changes when the styles switch, whether or not "resize" says so.
     const queries = [MOBILE_BREAKPOINT, TABLET_BREAKPOINT].map((width) =>
       window.matchMedia?.(`(min-width: ${width}px)`)
     );
