@@ -12,7 +12,6 @@ import type { Exercise3DRef } from '../motionMap';
 import { useFoldableStore } from '@/stores/useFoldableStore';
 import { Exercise3DFavoriteButton } from './Exercise3DFavoriteButton';
 import { Exercise3DLoadBoundary } from './Exercise3DLoadBoundary';
-import { Exercise3DNoticeGate } from './Exercise3DNoticeGate';
 
 const LazyExercise3DViewer = lazy(() => import('./Exercise3DViewer'));
 
@@ -52,22 +51,20 @@ function SheetBody({ target, title }: { target: Exercise3DTarget; title: string 
       {!available || failed ? (
         message(t('exerciseGuide.viewer3dFailed'))
       ) : (
-        <Exercise3DNoticeGate>
-          <Exercise3DLoadBoundary onError={() => setFailed(true)}>
-            <Suspense fallback={message(t('exerciseGuide.loading3d'))}>
-              <div ref={playerRef} style={player ? ({ '--player-top': `${player.top}px` } as CSSProperties) : undefined}>
-                <LazyExercise3DViewer
-                  motion={available.motion}
-                  baseUrl={available.baseUrl}
-                  exerciseName={title}
-                  heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)] tabletop:!h-[calc(var(--fold-top,50dvh)-var(--player-top,8rem))] tabletop:!min-h-0"
-                  initialMistakeId={target.mistakeId}
-                  onUnavailable={() => setFailed(true)}
-                />
-              </div>
-            </Suspense>
-          </Exercise3DLoadBoundary>
-        </Exercise3DNoticeGate>
+        <Exercise3DLoadBoundary onError={() => setFailed(true)}>
+          <Suspense fallback={message(t('exerciseGuide.loading3d'))}>
+            <div ref={playerRef} style={player ? ({ '--player-top': `${player.top}px` } as CSSProperties) : undefined}>
+              <LazyExercise3DViewer
+                motion={available.motion}
+                baseUrl={available.baseUrl}
+                exerciseName={title}
+                heroClassName="h-[min(42svh,22rem)] min-h-[14rem] supports-[height:100dvh]:h-[min(42dvh,22rem)] tabletop:!h-[calc(var(--fold-top,50dvh)-var(--player-top,8rem))] tabletop:!min-h-0"
+                initialMistakeId={target.mistakeId}
+                onUnavailable={() => setFailed(true)}
+              />
+            </div>
+          </Suspense>
+        </Exercise3DLoadBoundary>
       )}
     </>
   );

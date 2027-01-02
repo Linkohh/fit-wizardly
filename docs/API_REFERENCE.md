@@ -54,8 +54,8 @@ Every function calls `createApiGuard()` first.
 | Check | Behaviour |
 |---|---|
 | CORS | Origins allowed: `ALLOWED_ORIGINS` (comma-separated), the deployment's own Vercel URLs, and the native origins `capacitor://localhost` and `https://localhost`. Any other `Origin` gets `403 ORIGIN_NOT_ALLOWED`. Requests with no `Origin` are allowed |
-| Methods | `GET` and `OPTIONS` (preflight answers `204`). Anything else gets `405 METHOD_NOT_ALLOWED` |
-| Rate limit | 60 requests per minute per IP, in memory, per function instance (best-effort). Over the limit: `429 RATE_LIMITED` with `Retry-After` |
+| Methods | `GET` and `OPTIONS` (preflight answers `204`), plus `HEAD` on `/api/exercise-3d`. Anything else gets `405 METHOD_NOT_ALLOWED` |
+| Rate limit | 60 requests per minute per client (180 on `/api/exercise-3d`), in memory, per function instance (best-effort). Keyed by a one-way token, never the IP itself. Over the limit: `429 RATE_LIMITED` with `Retry-After` |
 
 Guard errors use `{ "error": string, "code": string }`. Handler errors use `{ "error": string }`.
 
@@ -78,6 +78,10 @@ Identical searches in progress share one request. Guard errors above also leave 
 ### `GET /api/motivation-quote`
 
 Returns one motivation quote from API Ninjas. `200 { "quote": RemoteMotivationQuote | null }`; `null` when the key is missing or the upstream fails, and the app then shows a bundled quote. A real quote is sent with `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`; a `null` is never cached. Source: `src/lib/motivation/motivationQuoteEndpoint.ts`.
+
+### `GET /api/exercise-3d/<version>/<file>`
+
+One 3D guide file (`clips/*.bin`, `rigs/*`, `equipment/*`, `skins/*.jpg`, `manifest.json`), fetched server to server from the static file host. `vercel.json` rewrites the path to `?path=`. `200` replies carry `Cache-Control: public, max-age=31536000, s-maxage=31536000, immutable`. Errors use `{ error, code }` and are never cached: `400 INVALID_ASSET_PATH`, `404 ASSET_NOT_FOUND`, `502 UPSTREAM_ERROR` or `ASSET_TOO_LARGE` (over 4 MB), `504 UPSTREAM_TIMEOUT`. Source: `src/lib/services/api/exercise3dEndpoints.ts`.
 
 ### `GET /api/proxy-wger?url=<https://wger.de/...>`
 

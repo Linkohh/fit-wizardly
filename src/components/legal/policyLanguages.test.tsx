@@ -15,8 +15,13 @@ describe('policy documents', () => {
     // No raw translation keys or unfilled placeholders reach a reader.
     expect(container.textContent).not.toMatch(/legal\.(privacy|terms)\.|\{\{\w+\}\}/);
     expect(container).toHaveTextContent('patch.linc@dotmail.com');
-    // The 3D guides' file host and both asset licences are disclosed.
-    expect(container).toHaveTextContent('Cloudflare');
+    // The 3D entry names both companies involved: our host and the file storage.
+    const guides = i18n.t('legal.privacy.recipients.exercise3d_cdn');
+    expect(container).toHaveTextContent(guides);
+    expect(guides).toContain('Vercel');
+    expect(guides).toContain('Cloudflare');
+    expect(container).toHaveTextContent(i18n.t('legal.privacy.retention.ip'));
+    // Both 3D asset licences are credited.
     expect(container).toHaveTextContent('devteamdrew');
   });
 });

@@ -107,7 +107,7 @@ The following providers receive information in connection with the features desc
 - Our servers download the exercise catalogue from wger. We search it on your device. Exercise images load directly from wger, which receives your IP address. Videos are optional. Loading a wger video shares the exercise and your IP address with wger. [Privacy policy](https://wger.de)
 
 - You can read the steps without a demo. When you choose Load demo, our server can request a movement or search CrossFitOS by exercise name. Searches you submit also go to CrossFitOS. Your device loads media directly from CrossFitOS, which receives your IP address and the requested movement. We do not save a demo preference.
-- 3D exercise guides are offered only where they are switched on. When you open one, your device downloads public motion files from our 3D file host, Cloudflare, which receives your IP address, browser or device details and the files requested. Nothing is requested before you open a guide. Downloaded files may be kept on your device for offline use. [Privacy policy](https://www.cloudflare.com/privacypolicy/)
+- 3D exercise guides are available only where they are switched on, and nothing loads until you open one. When you do, your device asks FitWizard's server for the 3D files. Our server, hosted by Vercel, gets them from Cloudflare, the company that stores them, and passes them to you. Vercel receives your IP address, as it does whenever you use our website or servers. Cloudflare sees only our server and which file was requested, not your IP address, your device details or anything about your account or workouts. The files may stay on your device so you can use the guide offline.
 
 - When local matches are limited, our servers may send your search text to API Ninjas for extra suggestions. API Ninjas also supplies daily quotes. [Privacy policy](https://api-ninjas.com)
 
@@ -149,7 +149,7 @@ We do not sell or rent your data, and we do not share it for advertising.
 
 - The sign-in token on your device: until you sign out, delete your account, or clear the app's or the browser's data.
 
-- To limit each address to 60 requests a minute, our server functions keep your IP address in memory with a request count. They never write it to disk, log it or share it, but it can stay in memory until that server instance shuts down. Vercel's own request logs follow Vercel's policy.
+- To prevent abuse, we limit how many requests each internet connection can make: 60 a minute, or 180 for 3D guide files. To count them, our server reads your IP address and immediately turns it into a scrambled code that doesn't show your address. We keep only that code and a count, in temporary memory that is erased when that server shuts down. Our own code never saves your IP address or writes it to a log. Vercel, which hosts our servers, may keep its own request logs under its own policy.
 
 - Retention periods for Sentry reports, PostHog events and Vercel Web Analytics statistics are pending confirmation, as are Sentry and PostHog IP retention settings and the Sentry and Vercel processing regions. Open Food Facts, wger, CrossFitOS and API Ninjas apply their own retention policies.
 
@@ -282,7 +282,8 @@ These are the facts in the code that the text above relies on, so the reviewer c
 | Account deletion removes every linked row | `supabase/functions/delete-account/` and the cascade checked by `supabase/tests/delete_account.test.sql` (contract 4) |
 | In-app Delete account and Erase data on this device | Profile → Details (`src/components/account/AccountDeletionSection.tsx`, Lane F Day 4, #73); wording from the Lane F Day 4 handoff. Not yet run against the deployed function (Gate 1, after L10) |
 | Email deletion within 30 days | Default chosen here; Lincoln to confirm the process and time |
-| IP kept in memory for the rate limit | `api/_lib/guard.ts`; see "Our own API functions" in `DATA_INVENTORY.md` |
+| 3D guide files come through our proxy, without the user's IP address, cookies or browser details | `src/lib/services/api/exercise3dEndpoints.ts` (only the validated file path goes upstream; `api/_tests/exercise-3d.test.ts`); the CSP in `vercel.json` does not allow the file host |
+| Only a one-way token of the IP is kept for the rate limit | `tokenizeClientIp()` in `api/_lib/guard.ts`; see "Our own API functions" in `DATA_INVENTORY.md` |
 | Crash reports and usage statistics are separate opt-ins, both off by default, revoked without a reload | `src/components/legal/ConsentModal.tsx`, `src/lib/consent.ts` (`fitwizard_crash_reports_consent`, `fitwizard_analytics_consent`), `Sentry.close()` in `src/lib/monitoring.ts`, `opt_out_capturing()` in `src/lib/analytics/track.ts`, Vercel Analytics unmount in `src/App.tsx` (#98). Nothing is sent until L6 sets the DSN and key |
 | PostHog EU, no person profiles, allow-listed properties, URLs reduced to route patterns | `buildPostHogConfig` and `scrubUrl` in `src/lib/analytics/track.ts` (#75): `api_host` `eu.i.posthog.com`, `person_profiles: 'never'`, `opt_out_persistence_by_default: true` |
 | Vercel Web Analytics: no cookies, daily-resetting hash, web only | Vercel's Web Analytics privacy page (checked by search 2026-11-28; it does not say outright that the raw IP is dropped, hence "not linked to your IP"); `!nativeApp` in `src/App.tsx` (DEBT-127, #75). Full URLs are still sent until DEBT-149 is fixed (Lane C Day 6) |

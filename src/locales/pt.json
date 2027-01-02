@@ -149,9 +149,8 @@
         "fullBodyView": "Visão completa",
         "scrub3d": "Quadro da animação",
         "resetCamera": "Redefinir câmera",
-        "notice3d": "Ao abrir o guia em 3D, arquivos públicos de movimento são baixados do servidor de recursos 3D, que recebe seu endereço IP.",
+        "privacy3dNote": "Quando você abre um guia em 3D, os arquivos chegam pelo próprio servidor do FitWizard. A empresa que armazena os arquivos 3D nunca recebe seu endereço IP, e não enviamos a ela dados da sua conta nem dos seus treinos. Como em qualquer site, nosso provedor de hospedagem, a Vercel, recebe seu endereço IP quando seu aparelho se conecta. Os guias que você já viu podem ficar no seu aparelho para uso offline.",
         "credits3d": "Corpo e movimentos 3D © 2026 Mustafa Cihat Aykaş (MIT) · Modelos de equipamentos © 2026 devteamdrew / gym3d (MIT)",
-        "load3d": "Mostrar guia 3D",
         "form3d": "Técnica 3D",
         "avoidMistake": "Evite: {{mistake}}",
         "formCues": "Dicas de execução e erros comuns",
@@ -552,7 +551,8 @@
     "about": {
         "version_label": "Versão {{version}}",
         "credits": {
-            "exercises": "FitWizard e wger oferecem guias de exercícios. Selecione Carregar demonstração quando disponível para ver um vídeo ou uma sequência de imagens do CrossFitOS. API Ninjas oferece sugestões online opcionais."
+            "exercises": "FitWizard e wger oferecem guias de exercícios. Selecione Carregar demonstração quando disponível para ver um vídeo ou uma sequência de imagens do CrossFitOS. API Ninjas oferece sugestões online opcionais.",
+            "data_privacy": "Sua privacidade, em palavras simples: seus planos de treino são criados no seu aparelho. As atualizações da lista de exercícios e os guias em 3D chegam pelo próprio servidor do FitWizard, então as empresas que os fornecem não recebem seu endereço IP. Como em qualquer site, nosso provedor de hospedagem, a Vercel, recebe seu endereço IP quando seu aparelho se conecta. Alguns conteúdos são carregados diretamente de outras empresas, que recebem seu endereço IP, como as fotos de exercícios do wger e os vídeos que você escolhe ver. A lista completa está na seção legal e de privacidade."
         },
         "whats_new": {
             "title": "Novidades",
@@ -571,7 +571,7 @@
         "privacy": {
             "recipients": {
                 "crossfitos": "Você pode ler os passos sem demonstração. Ao selecionar Carregar demonstração, nosso servidor pode solicitar um exercício ou buscá-lo pelo nome no CrossFitOS. As buscas enviadas também vão para o CrossFitOS. Seu dispositivo carrega a mídia diretamente do CrossFitOS, que recebe seu endereço IP e o movimento solicitado. Não salvamos sua preferência. Os vídeos são opcionais. Ao carregar um vídeo do wger, você compartilha o exercício e seu endereço IP com o wger.",
-                "exercise3d_cdn": "Os guias de exercícios em 3D só estão disponíveis onde foram ativados. Quando você abre um, seu aparelho baixa arquivos de movimento públicos do nosso servidor de arquivos 3D, na Cloudflare, que recebe seu endereço IP, dados do navegador ou aparelho e os arquivos solicitados. Nada é solicitado antes de você abrir um guia. Os arquivos baixados podem ficar no seu aparelho para uso offline.",
+                "exercise3d_cdn": "Os guias de exercícios em 3D só estão disponíveis onde foram ativados, e nada é carregado até você abrir um. Ao abrir, seu aparelho pede os arquivos 3D ao servidor do FitWizard. Nosso servidor, hospedado pela Vercel, busca os arquivos na Cloudflare, a empresa que os armazena, e os entrega a você. A Vercel recebe seu endereço IP, como sempre que você usa nosso site ou nossos servidores. A Cloudflare vê apenas nosso servidor e qual arquivo foi pedido, não seu endereço IP, os dados do seu aparelho nem nada sobre sua conta ou seus treinos. Os arquivos podem ficar no seu aparelho para você usar o guia offline.",
                 "title": "Prestadores de serviço e destinatários",
                 "intro": "Os prestadores a seguir recebem informações relacionadas aos recursos descritos abaixo.",
                 "supabase": "O Supabase opera contas, e-mails de acesso e o banco de dados na nuvem. Recebe seu e-mail, perfil e dados sincronizados quando você entra.",
@@ -636,7 +636,7 @@
                 "account": "Seu e-mail, perfil e o registro de exercícios vistos são mantidos até você excluir a conta.",
                 "code": "Os códigos de acesso funcionam uma única vez e expiram em pouco tempo.",
                 "session": "O token de acesso no dispositivo: até você sair, excluir a conta ou limpar os dados do app ou navegador.",
-                "ip": "Para limitar cada endereço a 60 solicitações por minuto, nossas funções de servidor mantêm seu IP na memória com uma contagem. Nunca o gravam em disco, registram ou compartilham, mas ele pode ficar na memória até a instância ser encerrada. Os registros de solicitação da própria Vercel seguem a política da Vercel.",
+                "ip": "Para evitar abusos, limitamos quantas solicitações cada conexão de internet pode fazer: 60 por minuto, ou 180 para arquivos dos guias 3D. Para contá-las, nosso servidor lê seu endereço IP e o transforma imediatamente em um código embaralhado que não mostra seu endereço. Guardamos apenas esse código e uma contagem, em memória temporária que é apagada quando esse servidor é desligado. Nosso próprio código nunca salva seu endereço IP nem o grava em um registro. A Vercel, que hospeda nossos servidores, pode manter seus próprios registros de solicitações conforme a política dela.",
                 "third_parties": "Relatórios de falhas, eventos de uso e estatísticas web são mantidos por Sentry, PostHog e Vercel pelos prazos definidos pelo nosso plano e configurações com cada um, e não além do necessário para corrigir erros e entender o uso. Você pode nos pedir os prazos atuais. Open Food Facts, wger, CrossFitOS, API Ninjas e GitHub aplicam suas próprias políticas de retenção."
             },
             "choices": {

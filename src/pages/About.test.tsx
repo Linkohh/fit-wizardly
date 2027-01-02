@@ -57,6 +57,12 @@ describe('AboutPage', () => {
     expect(document.body.textContent).not.toMatch(/\[[^\]]+\]/);
   });
 
+  it('explains how data is retrieved and what happens to IP addresses', () => {
+    renderAbout();
+    const credits = screen.getByRole('region', { name: en.about.credits.title });
+    expect(within(credits).getByText(en.about.credits.data_privacy)).toBeInTheDocument();
+  });
+
   it('shows the creator photo and a big call to action into the plan wizard', () => {
     renderAbout();
 

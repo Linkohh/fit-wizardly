@@ -6,6 +6,8 @@ const HOST = 'localhost:8080';
 const SEARCH = '/api/exercise-search-ninjas';
 const CATALOG = '/api/proxy-wger';
 const QUOTE = '/api/motivation-quote';
+const FILES_3D = '/api/exercise-3d';
+const CLIP = 'v2-f28f0b3/clips/squat-female.bin';
 
 describe('Vite API routing', () => {
   beforeEach(() => {
@@ -88,8 +90,33 @@ describe('Vite API routing', () => {
     expect(catalog.statusCode).toBe(400);
   });
 
+  it('serves a 3D file from its clean path as binary', async () => {
+    const bytes = new Uint8Array([84, 84, 70, 49]);
+    vi.mocked(fetch).mockResolvedValue(new Response(bytes));
+    const route = createDevApiRouter({}, 'http');
+    const res = createTestResponse();
+
+    expect(await route({ url: `${FILES_3D}/${CLIP}`, headers: { host: HOST } }, res)).toBe(true);
+
+    expect(vi.mocked(fetch).mock.calls[0][0]).toBe(`https://fitwizard-3d-assets.pages.dev/${CLIP}`);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(bytes);
+  });
+
+  it.each([`${FILES_3D}/${CLIP}?path=${CLIP}`, `${FILES_3D}/%E0%A4%A`, `${FILES_3D}/`])(
+    'rejects the 3D request %s before any upstream work',
+    async (url) => {
+      const route = createDevApiRouter({}, 'http');
+      const res = createTestResponse();
+      await route({ url, headers: { host: HOST } }, res);
+      expect(res.statusCode).toBe(400);
+      expect(fetch).not.toHaveBeenCalled();
+    }
+  );
+
   it('passes unrelated paths through to Vite', async () => {
     const route = createDevApiRouter({}, 'http');
     expect(await route({ url: `${SEARCH}-extra` }, createTestResponse())).toBe(false);
+    expect(await route({ url: `${FILES_3D}-extra` }, createTestResponse())).toBe(false);
   });
 });

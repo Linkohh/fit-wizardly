@@ -2,10 +2,13 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '@/lib/i18n';
-import { resetExercise3DNoticeForTests } from '@/features/exercise-3d/noticeConsent';
 import { resetWebGLSupportCacheForTests } from '@/features/exercise-3d/webgl';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 import Exercise3DBrowsePage from './Exercise3DBrowse';
+
+vi.mock('@/features/exercise-3d/components/Exercise3DViewer', () => ({
+  default: () => <div data-testid="viewer" />,
+}));
 
 const view = () => render(<Exercise3DBrowsePage />, { wrapper: MemoryRouter });
 // A role query over 680 buttons takes longer than the test timeout.
@@ -15,7 +18,6 @@ beforeEach(() => {
   vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
   vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.test/v2');
   resetWebGLSupportCacheForTests(true);
-  resetExercise3DNoticeForTests();
   usePreferencesStore.setState({ favorites: [], offlineQueue: [] });
 });
 afterEach(() => {
@@ -34,14 +36,16 @@ it('lists all 680 movements and narrows them by name and muscle', () => {
   expect(screen.getByText('No exercise matches your search.')).toBeInTheDocument();
 });
 
-it('opens a movement with the download notice before anything loads', () => {
+it('loads nothing while browsing, then opens the guide in one tap', async () => {
   const fetchSpy = vi.spyOn(globalThis, 'fetch');
   view();
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: '90/90 hip' } });
+  expect(fetchSpy).not.toHaveBeenCalled();
+
   fireEvent.click(items()[0]);
   const dialog = screen.getByRole('dialog');
-  expect(within(dialog).getByRole('button', { name: 'Show 3D guide' })).toBeInTheDocument();
-  expect(fetchSpy).not.toHaveBeenCalled();
+  expect(await within(dialog).findByTestId('viewer')).toBeInTheDocument();
+  expect(within(dialog).queryByText(/IP address/i)).not.toBeInTheDocument();
 });
 
 it('saves a movement from its row or its popup, and can show favorites only', () => {

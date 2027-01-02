@@ -149,9 +149,8 @@
         "fullBodyView": "Gesamtansicht",
         "scrub3d": "Animationsbild",
         "resetCamera": "Kamera zurücksetzen",
-        "notice3d": "Beim Öffnen der 3D-Anleitung werden öffentliche Bewegungsdateien vom 3D-Server geladen, der dabei deine IP-Adresse erhält.",
+        "privacy3dNote": "Wenn du eine 3D-Anleitung öffnest, kommen die Dateien über den eigenen Server von FitWizard zu dir. Das Unternehmen, das die 3D-Dateien speichert, erhält deine IP-Adresse nie, und wir senden ihm keine Konto- oder Trainingsdaten. Wie bei jeder Website erhält unser Hosting-Anbieter Vercel deine IP-Adresse, wenn sich dein Gerät verbindet. Bereits angesehene Anleitungen können auf deinem Gerät bleiben, damit du sie offline nutzen kannst.",
         "credits3d": "3D-Körper und Bewegungen © 2026 Mustafa Cihat Aykaş (MIT) · Gerätemodelle © 2026 devteamdrew / gym3d (MIT)",
-        "load3d": "3D-Anleitung anzeigen",
         "form3d": "3D-Technik",
         "avoidMistake": "Vermeiden: {{mistake}}",
         "formCues": "Technikhinweise und häufige Fehler",
@@ -745,7 +744,7 @@
         "privacy": {
             "recipients": {
                 "crossfitos": "Du kannst die Anleitung ohne Demo lesen. Mit „Demo laden“ kann unser Server eine Übung bei CrossFitOS anfordern oder nach ihrem Namen suchen. Auch deine Suchanfragen gehen an CrossFitOS. Beim Laden der Medien erhält CrossFitOS deine IP-Adresse und die angeforderte Übung. Wir speichern keine Demo-Einstellung. Videos sind optional. Beim Laden eines wger-Videos erhält wger die Übung und deine IP-Adresse.",
-                "exercise3d_cdn": "3D-Übungsanleitungen gibt es nur dort, wo sie aktiviert sind. Wenn du eine öffnest, lädt dein Gerät öffentliche Bewegungsdateien von unserem 3D-Dateiserver bei Cloudflare, der deine IP-Adresse, Browser- oder Gerätedaten und die angeforderten Dateien erhält. Vor dem Öffnen einer Anleitung wird nichts angefordert. Geladene Dateien können für die Offline-Nutzung auf deinem Gerät gespeichert bleiben.",
+                "exercise3d_cdn": "3D-Übungsanleitungen gibt es nur dort, wo sie aktiviert sind, und es wird nichts geladen, bis du eine öffnest. Dann fragt dein Gerät die 3D-Dateien beim Server von FitWizard an. Unser Server, den Vercel hostet, holt sie bei Cloudflare, dem Unternehmen, das sie speichert, und gibt sie an dich weiter. Vercel erhält deine IP-Adresse, wie immer, wenn du unsere Website oder unsere Server nutzt. Cloudflare sieht nur unseren Server und welche Datei angefragt wurde, nicht aber deine IP-Adresse, deine Gerätedaten oder etwas über dein Konto oder dein Training. Die Dateien können auf deinem Gerät bleiben, damit du die Anleitung offline nutzen kannst.",
                 "title": "Dienstleister und Empfänger",
                 "intro": "Die folgenden Anbieter erhalten im Zusammenhang mit den beschriebenen Funktionen Daten.",
                 "supabase": "Supabase betreibt Konten, Anmelde-E-Mails und die Cloud-Datenbank. Es erhält bei der Anmeldung deine E-Mail-Adresse, dein Profil und deine synchronisierten Daten.",
@@ -810,7 +809,7 @@
                 "account": "Deine E-Mail-Adresse, dein Profil und die Liste angesehener Übungen werden bis zur Löschung deines Kontos gespeichert.",
                 "code": "Anmeldecodes funktionieren einmal und verfallen nach kurzer Zeit.",
                 "session": "Das Anmelde-Token auf deinem Gerät: bis du dich abmeldest, dein Konto löschst oder die App- oder Browserdaten entfernst.",
-                "ip": "Um jede Adresse auf 60 Anfragen pro Minute zu begrenzen, halten unsere Serverfunktionen deine IP-Adresse mit einem Zähler im Arbeitsspeicher. Sie schreiben sie nie auf Datenträger, protokollieren oder teilen sie nicht; sie kann aber bis zum Beenden dieser Serverinstanz im Speicher bleiben. Für die eigenen Anfrageprotokolle von Vercel gilt die Richtlinie von Vercel.",
+                "ip": "Um Missbrauch zu verhindern, begrenzen wir, wie viele Anfragen jede Internetverbindung stellen kann: 60 pro Minute oder 180 für 3D-Anleitungsdateien. Zum Zählen liest unser Server deine IP-Adresse und wandelt sie sofort in einen unkenntlichen Code um, der deine Adresse nicht zeigt. Wir behalten nur diesen Code und einen Zähler, und zwar im Arbeitsspeicher, der gelöscht wird, wenn dieser Server beendet wird. Unser eigener Code speichert deine IP-Adresse nie und schreibt sie in kein Protokoll. Vercel hostet unsere Server und kann nach seiner eigenen Richtlinie eigene Anfrageprotokolle aufbewahren.",
                 "third_parties": "Absturzberichte, Nutzungsereignisse und Web-Statistiken werden von Sentry, PostHog und Vercel für die Zeiträume gespeichert, die unser Tarif und unsere Einstellungen beim jeweiligen Anbieter festlegen, und nicht länger als zur Fehlerbehebung und zum Verständnis der Nutzung nötig. Die aktuellen Zeiträume kannst du bei uns erfragen. Open Food Facts, wger, CrossFitOS, API Ninjas und GitHub wenden eigene Aufbewahrungsregeln an."
             },
             "choices": {
@@ -989,7 +988,8 @@
     "about": {
         "version_label": "Version {{version}}",
         "credits": {
-            "exercises": "FitWizard und wger bieten Übungsanleitungen an. Wähle bei unterstützten Übungen „Demo laden“, um ein Video oder eine Bildfolge von CrossFitOS zu sehen. API Ninjas liefert auf Wunsch weitere Vorschläge online."
+            "exercises": "FitWizard und wger bieten Übungsanleitungen an. Wähle bei unterstützten Übungen „Demo laden“, um ein Video oder eine Bildfolge von CrossFitOS zu sehen. API Ninjas liefert auf Wunsch weitere Vorschläge online.",
+            "data_privacy": "Dein Datenschutz, einfach erklärt: Deine Trainingspläne werden auf deinem Gerät erstellt. Aktualisierungen der Übungsliste und 3D-Anleitungen kommen über den eigenen Server von FitWizard, sodass die Unternehmen dahinter deine IP-Adresse nicht erhalten. Wie bei jeder Website erhält unser Hosting-Anbieter Vercel deine IP-Adresse, wenn sich dein Gerät verbindet. Manches wird direkt von anderen Unternehmen geladen, die deine IP-Adresse erhalten, zum Beispiel Übungsfotos von wger und Videos, die du abspielst. Die vollständige Liste findest du unter Rechtliches und Datenschutz."
         },
         "whats_new": {
             "title": "Neuigkeiten",

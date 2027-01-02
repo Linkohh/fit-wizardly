@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { getExercise3DBaseUrl, isExercise3DEnabled, isFeatureEnabled } from './featureFlags';
+
+const platform = vi.hoisted(() => ({ native: false }));
+vi.mock('@/lib/platform', () => ({ isNativeApp: () => platform.native }));
 
 describe('isFeatureEnabled', () => {
   afterEach(() => {
@@ -44,10 +47,10 @@ describe('isExercise3DEnabled', () => {
     vi.unstubAllEnvs();
   });
 
-  it('requires both VITE_FEATURE_3D_EXERCISES=true and a valid base URL', () => {
+  it('needs only VITE_FEATURE_3D_EXERCISES=true, and accepts a custom asset host', () => {
     vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
     vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', '');
-    expect(isExercise3DEnabled()).toBe(false);
+    expect(isExercise3DEnabled()).toBe(true);
 
     vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.com/3d/');
     expect(getExercise3DBaseUrl()).toBe('https://assets.example.com/3d');
@@ -83,5 +86,58 @@ describe('isExercise3DEnabled', () => {
 
     vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', 'https://assets.example.com/3d?token=abc');
     expect(getExercise3DBaseUrl()).toBeNull();
+  });
+});
+
+describe('getExercise3DBaseUrl through our own proxy', () => {
+  const PROXY = '/api/exercise-3d/v2-f28f0b3';
+
+  beforeEach(() => {
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', '');
+    vi.stubEnv('VITE_PUBLIC_APP_ORIGIN', '');
+  });
+
+  afterEach(() => {
+    platform.native = false;
+    vi.unstubAllEnvs();
+  });
+
+  it('is the default on the web', () => {
+    expect(getExercise3DBaseUrl()).toBe(PROXY);
+  });
+
+  it.each([
+    ['https://fitwizard-3d-assets.pages.dev/v2-f28f0b3', PROXY],
+    ['https://fitwizard-3d-assets.pages.dev/v2-f28f0b3/', PROXY],
+    ['https://fitwizard-3d-assets.pages.dev/v3-abcdef0', '/api/exercise-3d/v3-abcdef0'],
+    ['https://fitwizard-3d-assets.pages.dev', PROXY],
+    ['/api/exercise-3d/v2-f28f0b3/', PROXY],
+  ])('sends %s through the proxy', (configured, expected) => {
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', configured);
+    expect(getExercise3DBaseUrl()).toBe(expected);
+  });
+
+  it.each([
+    'https://fitwizard-3d-assets.pages.dev/other',
+    '/api/exercise-3d/',
+    '/api/exercise-3d/../proxy-wger',
+    '/somewhere/else',
+  ])('rejects %s', (configured) => {
+    vi.stubEnv('VITE_EXERCISE_3D_BASE_URL', configured);
+    expect(getExercise3DBaseUrl()).toBeNull();
+  });
+
+  it('uses the deployed site on native, and turns 3D off when that is missing or unsafe', () => {
+    platform.native = true;
+    vi.stubEnv('VITE_FEATURE_3D_EXERCISES', 'true');
+    expect(getExercise3DBaseUrl()).toBeNull();
+    expect(isExercise3DEnabled()).toBe(false);
+
+    vi.stubEnv('VITE_PUBLIC_APP_ORIGIN', 'http://app.example.com');
+    expect(getExercise3DBaseUrl()).toBeNull();
+
+    vi.stubEnv('VITE_PUBLIC_APP_ORIGIN', 'https://app.example.com/');
+    expect(getExercise3DBaseUrl()).toBe(`https://app.example.com${PROXY}`);
+    expect(isExercise3DEnabled()).toBe(true);
   });
 });
