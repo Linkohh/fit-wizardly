@@ -1,3 +1,6 @@
+import { apiUrl } from '@/lib/apiBase';
+import { isNativeApp } from '@/lib/platform';
+
 /**
  * Feature flags for surfaces that are not part of the v1 store release.
  *
@@ -45,34 +48,57 @@ function isPrivateLanHost(hostname: string): boolean {
   return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
 }
 
+/** The asset bundle this build is made for. Matches VERSION in scripts/export-3d-assets.mjs. */
+export const DEFAULT_EXERCISE_3D_VERSION = 'v2-f28f0b3';
+
+const EXERCISE_3D_PROXY_PATH = '/api/exercise-3d/';
+/** Our static file host. Only the proxy may contact it, so it never sees a user's IP address. */
+const EXERCISE_3D_ASSET_HOST = 'fitwizard-3d-assets.pages.dev';
+const EXERCISE_3D_VERSION_PATTERN = /^v[0-9]+-[a-f0-9]{7,40}$/;
+
+function isSafeAssetUrl(url: URL): boolean {
+  if (url.search || url.hash) return false;
+  if (url.protocol === 'https:') return true;
+  return (
+    url.protocol === 'http:' &&
+    (isLoopbackHost(url.hostname) ||
+      (Boolean(import.meta.env.DEV) && isPrivateLanHost(url.hostname)))
+  );
+}
+
 /**
- * Validated base URL for 3D exercise assets (`catalog.json`, `clips/`, `rigs/`, `skins/`, `equipment/`).
- * Requires HTTPS outside loopback hosts (or private LAN hosts during local dev) and never throws.
+ * The 3D files through our own `/api/exercise-3d` proxy. Null on native when
+ * VITE_PUBLIC_APP_ORIGIN is missing or unsafe: `/api` does not exist inside the app.
+ */
+export function resolveFirstPartyExercise3DUrl(
+  version: string = DEFAULT_EXERCISE_3D_VERSION
+): string | null {
+  if (!EXERCISE_3D_VERSION_PATTERN.test(version)) return null;
+  const url = apiUrl(`${EXERCISE_3D_PROXY_PATH}${version}`);
+  if (!isNativeApp()) return url;
+  return URL.canParse(url) && isSafeAssetUrl(new URL(url)) ? url : null;
+}
+
+/**
+ * Validated base URL for 3D exercise assets (`clips/`, `rigs/`, `skins/`, `equipment/`).
+ * Our own proxy unless VITE_EXERCISE_3D_BASE_URL names another host. A variable that still
+ * points at our static file host is sent through the proxy too. Custom hosts need HTTPS,
+ * except loopback (and private LAN hosts during local dev). Never throws.
  */
 export function getExercise3DBaseUrl(): string | null {
   const rawValue: unknown = import.meta.env.VITE_EXERCISE_3D_BASE_URL;
-  if (typeof rawValue !== 'string') return null;
+  const trimmed = typeof rawValue === 'string' ? rawValue.trim().replace(/\/+$/, '') : '';
+  if (!trimmed) return resolveFirstPartyExercise3DUrl();
 
-  const trimmed = rawValue.trim();
-  if (!trimmed) return null;
-
-  let parsed: URL;
-  try {
-    parsed = new URL(trimmed);
-  } catch {
-    return null;
+  if (trimmed.startsWith(EXERCISE_3D_PROXY_PATH)) {
+    return resolveFirstPartyExercise3DUrl(trimmed.slice(EXERCISE_3D_PROXY_PATH.length));
   }
 
-  if (parsed.search || parsed.hash) {
-    return null;
-  }
-
-  const isAllowedHttp =
-    parsed.protocol === 'http:' &&
-    (isLoopbackHost(parsed.hostname) ||
-      (Boolean(import.meta.env.DEV) && isPrivateLanHost(parsed.hostname)));
-  if (parsed.protocol !== 'https:' && !isAllowedHttp) {
-    return null;
+  if (!URL.canParse(trimmed)) return null;
+  const parsed = new URL(trimmed);
+  if (!isSafeAssetUrl(parsed)) return null;
+  if (parsed.hostname === EXERCISE_3D_ASSET_HOST) {
+    return resolveFirstPartyExercise3DUrl(parsed.pathname.slice(1) || undefined);
   }
 
   return parsed.toString().replace(/\/+$/, '');

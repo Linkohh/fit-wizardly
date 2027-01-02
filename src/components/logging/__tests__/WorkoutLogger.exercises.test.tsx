@@ -3,7 +3,6 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SetLog } from '@/types/fitness';
-import { resetExercise3DNoticeForTests } from '@/features/exercise-3d/noticeConsent';
 import { resetWebGLSupportCacheForTests } from '@/features/exercise-3d/webgl';
 import { WorkoutLogger } from '../WorkoutLogger';
 
@@ -270,7 +269,6 @@ describe('WorkoutLogger 3D form guide', () => {
     afterEach(() => {
         vi.unstubAllEnvs();
         resetWebGLSupportCacheForTests();
-        resetExercise3DNoticeForTests();
     });
 
     function enable3d() {
@@ -289,7 +287,6 @@ describe('WorkoutLogger 3D form guide', () => {
         enable3d();
         renderLogger();
         fireEvent.click(screen.getByRole('button', { name: /form3d|3D Form/ }));
-        fireEvent.click(screen.getByRole('button', { name: /load3d|Show 3D guide/ }));
         expect(await screen.findByTestId('viewer')).toHaveTextContent('barbell-bench-press|none');
         fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
 

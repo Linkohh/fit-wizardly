@@ -3,15 +3,27 @@ import { expect, test, type Page } from '@playwright/test';
 
 /** 3D form guides end to end (R-32). Run with `npm run test:playwright:3d`. */
 
-const HOST = 'fitwizard-3d-assets.pages.dev';
+const PROXY_PATH = '/api/exercise-3d/v2-f28f0b3/';
+const FILE_HOST = 'fitwizard-3d-assets.pages.dev';
 
-function trackAssetRequests(page: Page): string[] {
-  const requests: string[] = [];
+/** `proxy`: 3D files asked of our own server. `direct`: any sent to the file host, which must stay empty. */
+function trackAssetRequests(page: Page): { proxy: string[]; direct: string[] } {
+  const requests = { proxy: [] as string[], direct: [] as string[] };
   page.on('request', (request) => {
-    if (new URL(request.url()).host === HOST) requests.push(request.url());
+    const url = new URL(request.url());
+    if (url.pathname.startsWith(PROXY_PATH)) requests.proxy.push(url.pathname);
+    if (url.host === FILE_HOST) requests.direct.push(request.url());
   });
   return requests;
 }
+
+let requests: ReturnType<typeof trackAssetRequests> = { proxy: [], direct: [] };
+test.beforeEach(({ page }) => {
+  requests = trackAssetRequests(page);
+});
+test.afterEach(() => {
+  expect(requests.direct).toEqual([]);
+});
 
 async function enterApp(page: Page) {
   await page.goto('/');
@@ -26,14 +38,8 @@ async function skipOnboarding(page: Page) {
   await expect(page).not.toHaveURL(/\/onboarding$/);
 }
 
-/** Opens the 3D tab, accepting the one-time download notice if it shows. */
 async function choose3d(page: Page) {
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: '3D', exact: true }).click();
-  const show = dialog.getByRole('button', { name: 'Show 3D guide' });
-  const viewer = page.getByTestId('exercise-3d-viewer');
-  await expect(show.or(viewer)).toBeVisible();
-  if (await show.isVisible()) await show.click();
+  await page.getByRole('dialog').getByRole('button', { name: '3D', exact: true }).click();
 }
 
 async function openLibraryGuide(page: Page) {
@@ -77,25 +83,21 @@ async function createPlan(page: Page) {
   await expect(page).toHaveURL(/\/plan$/);
 }
 
-/** Opens the sheet's guide past the download notice and waits for the canvas. */
-async function showGuide(page: Page) {
-  await page.getByRole('dialog').getByRole('button', { name: 'Show 3D guide' }).click();
+/** The guide plays with nothing to accept first. */
+async function expectGuide(page: Page) {
   await expect(page.getByTestId('exercise-3d-viewer').locator('canvas')).toBeVisible();
+  await expect(page.getByRole('dialog')).not.toContainText('IP address');
 }
 
 test('library: nothing loads before 3D, then every control works', async ({ page }) => {
-  const requests = trackAssetRequests(page);
   await skipOnboarding(page);
   const dialog = await openLibraryGuide(page);
-  expect(requests).toEqual([]);
+  expect(requests.proxy).toEqual([]);
 
-  await dialog.getByRole('button', { name: '3D', exact: true }).click();
-  await expect(dialog).toContainText('receives your IP address');
-  expect(requests).toEqual([]);
-  await dialog.getByRole('button', { name: 'Show 3D guide' }).click();
+  await choose3d(page);
+  await expectGuide(page);
   const viewer = page.getByTestId('exercise-3d-viewer');
-  await expect(viewer.locator('canvas')).toBeVisible();
-  await expect.poll(() => requests.some((url) => url.endsWith('-female.bin'))).toBe(true);
+  await expect.poll(() => requests.proxy.some((url) => url.endsWith('-female.bin'))).toBe(true);
 
   await viewer.getByRole('button', { name: 'Pause animation' }).click();
   await expect(viewer.getByRole('button', { name: 'Play animation' })).toBeVisible();
@@ -132,17 +134,15 @@ test('library: nothing loads before 3D, then every control works', async ({ page
   ).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('plan and workout: notice first, then the chosen mistake', async ({ page }) => {
-  const requests = trackAssetRequests(page);
+test('plan and workout: one tap opens the chosen mistake', async ({ page }) => {
   await createPlan(page);
 
   await page.getByRole('button', { name: 'Tips' }).first().click();
   const chip = page.getByRole('button', { name: /^Avoid: / }).first();
   const label = (await chip.innerText()).replace(/^Avoid: /, '');
+  expect(requests.proxy).toEqual([]);
   await chip.click();
-  await expect(page.getByRole('dialog')).toContainText('receives your IP address');
-  expect(requests).toEqual([]);
-  await showGuide(page);
+  await expectGuide(page);
   await expect(page.getByRole('dialog').getByRole('button', { name: label })).toHaveAttribute(
     'aria-pressed',
     'true'
@@ -153,7 +153,6 @@ test('plan and workout: notice first, then the chosen mistake', async ({ page })
   await page.getByRole('button', { name: 'Start Workout' }).first().click();
   await page.getByRole('button', { name: 'Skip For Today' }).click();
   await page.getByRole('button', { name: '3D Form' }).click();
-  // Accepted once already on this visit: the guide opens straight away.
   await expect(page.getByTestId('exercise-3d-viewer').locator('canvas')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Form cues & common mistakes' }).click();
@@ -162,7 +161,7 @@ test('plan and workout: notice first, then the chosen mistake', async ({ page })
 });
 
 test('falls back cleanly when the file host is down', async ({ page }) => {
-  await page.route(`https://${HOST}/**`, (route) => route.fulfill({ status: 503, body: 'down' }));
+  await page.route('**/api/exercise-3d/**', (route) => route.fulfill({ status: 503, body: 'down' }));
   await skipOnboarding(page);
   const dialog = await openLibraryGuide(page);
   await choose3d(page);
@@ -191,8 +190,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         .filter((v) => v.impact === 'serious' || v.impact === 'critical')
         .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
     };
-    expect(await scan()).toEqual([]);
-    await showGuide(page);
+    await expectGuide(page);
     expect(await scan()).toEqual([]);
 
     await dialog.getByRole('button', { name: 'Start', exact: true }).focus();

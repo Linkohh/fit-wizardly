@@ -21,7 +21,7 @@
 
 ## Threat model in one paragraph
 
-FitWizard is a client-heavy React app (web, plus iOS and Android through Capacitor). The client is **untrusted**: anything in the bundle, including every `VITE_*` variable and the Supabase anon key, is public. The browser talks **directly** to Supabase (PostgREST, Auth, Realtime), so the database's Row Level Security (RLS) policies are the real access control. Client-side checks such as `RequireAuth` and feature flags are for user experience, not security. The only privileged server code is one Supabase Edge Function (`delete-account`) and three small Vercel functions in `api/`. Guests (not signed in) keep everything on the device and send no training data anywhere.
+FitWizard is a client-heavy React app (web, plus iOS and Android through Capacitor). The client is **untrusted**: anything in the bundle, including every `VITE_*` variable and the Supabase anon key, is public. The browser talks **directly** to Supabase (PostgREST, Auth, Realtime), so the database's Row Level Security (RLS) policies are the real access control. Client-side checks such as `RequireAuth` and feature flags are for user experience, not security. The only privileged server code is one Supabase Edge Function (`delete-account`) and a few small Vercel functions in `api/`. Guests (not signed in) keep everything on the device and send no training data anywhere.
 
 ---
 
@@ -105,12 +105,14 @@ Circles is behind `VITE_FEATURE_CIRCLES` and off in v1. Its policies are still e
 | `api/exercise-search-ninjas.ts` | Exercise search through API Ninjas | `API_NINJAS_API_KEY` (server only) |
 | `api/motivation-quote.ts` | Quote of the day | `API_NINJAS_API_KEY` |
 | `api/proxy-wger.ts` | Public wger exercise pages only, with bounded pagination | none |
+| `api/exercise-3d.ts` | 3D guide files from our static host, allowlisted paths only, 4 MB cap | none (`EXERCISE_3D_UPSTREAM_URL` is optional and not secret) |
 
-All three use `api/_lib/guard.ts`:
+All of them use `api/_lib/guard.ts`:
 - **CORS allowlist:** `ALLOWED_ORIGINS`, plus the deployment's own URLs, `capacitor://localhost` and `https://localhost`. Other origins get `403`; requests with no `Origin` header are allowed.
-- **Rate limit:** per IP, in memory. This is best-effort: each function instance has its own table.
+- **Rate limit:** per client, in memory: 60 a minute, or 180 for `/api/exercise-3d`. This is best-effort: each function instance has its own table.
+- **No raw IPs:** the table is keyed by an `HMAC-SHA256` token of the IP. The secret is random per instance and exists only in memory.
 
-None of the three functions connects to Supabase. Catalog requests contain pagination only. When the optional search provider is enabled, it receives exercise search text through the server. Treat free text as potentially sensitive. Keep request URLs out of logs and use the [server key guide](API_REFERENCE.md#workout-browsing-and-keys) for setup and rotation. Authenticated vendor requests reject redirects.
+None of these functions connects to Supabase. Catalog requests contain pagination only. When the optional search provider is enabled, it receives exercise search text through the server. Treat free text as potentially sensitive. Keep request URLs out of logs and use the [server key guide](API_REFERENCE.md#workout-browsing-and-keys) for setup and rotation. Authenticated vendor requests reject redirects.
 
 There is no other server. The dev-only Express API (`server/`) was removed on Lane F Day 5 (decision D1, roadmap 1.7); plans are written straight to Supabase under RLS.
 
@@ -122,7 +124,7 @@ Set for every path in `vercel.json`:
 
 | Header | Value (summary) |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'`; `style-src 'self' 'unsafe-inline'`; `font-src 'self'`; `img-src 'self' data:` + `fitwizard-3d-assets.pages.dev`, `*.supabase.co`, `images.openfoodfacts.org`, `wger.de`; `connect-src 'self'` + `https://fitwizard-3d-assets.pages.dev`, `https://*.supabase.co`, `wss://*.supabase.co`, `world.openfoodfacts.org`, `wger.de`; `frame-ancestors 'none'` |
+| `Content-Security-Policy` | `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'`; `style-src 'self' 'unsafe-inline'`; `font-src 'self'`; `img-src 'self' data:` + `*.supabase.co`, `images.openfoodfacts.org`, `wger.de`; `connect-src 'self'` + `https://*.supabase.co`, `wss://*.supabase.co`, `world.openfoodfacts.org`, `wger.de`; `frame-ancestors 'none'` |
 | `X-Frame-Options` | `DENY` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
@@ -139,7 +141,12 @@ Set for every path in `vercel.json`:
 
 ### 3D guide file host
 
-`vercel.json` allows exactly `https://fitwizard-3d-assets.pages.dev` in `connect-src` (clips, rigs, equipment) and `img-src` (body textures), and nowhere else. It is our Cloudflare Pages project, uploaded from `npm run export:3d-assets`. Never widen it to `*.pages.dev`; if the host changes, change the policy, the legal text and `DATA_INVENTORY.md` together. The guides stay off in production until `VITE_FEATURE_3D_EXERCISES=true` and `VITE_EXERCISE_3D_BASE_URL=https://fitwizard-3d-assets.pages.dev/v2-f28f0b3` are set.
+The browser never contacts `https://fitwizard-3d-assets.pages.dev` (our Cloudflare Pages project, uploaded from `npm run export:3d-assets`), and the CSP does not allow it. Files are requested from `/api/exercise-3d/<version>/...`, which fetches them server to server:
+- Only paths matching the export's file names are accepted, redirects are refused, and HTML or oversized replies are treated as errors.
+- The user's IP address, cookies, referrer and user agent are never forwarded.
+- Successful replies are cached for a year by the CDN and the device. Errors are never cached.
+
+`getExercise3DBaseUrl()` sends an older `VITE_EXERCISE_3D_BASE_URL` that still names the file host through the proxy too. Don't add the host back to the CSP. The guides stay off until `VITE_FEATURE_3D_EXERCISES=true`.
 
 ## Consent
 

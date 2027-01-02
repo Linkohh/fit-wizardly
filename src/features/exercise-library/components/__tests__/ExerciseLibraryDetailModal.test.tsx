@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import type { Exercise3DAvailability } from '@/features/exercise-3d';
-import { resetExercise3DNoticeForTests } from '@/features/exercise-3d/noticeConsent';
 import { ExerciseInstructions } from '../ExerciseInstructions';
 import { ExerciseLibraryDetailModal } from '../ExerciseLibraryDetailModal';
 import type { ExerciseLibraryRecord } from '../../types';
@@ -183,7 +182,6 @@ describe('ExerciseLibraryDetailModal', () => {
     mocks.isFavorite.mockReturnValue(false);
     mocks.availability3d = { status: 'unavailable', motion: null, baseUrl: null };
     mocks.viewerShouldFail = false;
-    resetExercise3DNoticeForTests();
     vi.clearAllMocks();
   });
 
@@ -358,14 +356,12 @@ describe('ExerciseLibraryDetailModal', () => {
     const modeGroup = screen.getByRole('group', { name: 'Exercise visual mode' });
     expect(modeGroup).toBeInTheDocument();
 
-    // Nothing about sources or downloads until 3D is chosen.
-    expect(screen.queryByText(/receives your IP address/i)).toBeNull();
+    // The player is not mounted, so nothing downloads, until 3D is chosen.
+    expect(screen.queryByTestId('mock-3d-viewer')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: '3D' }));
-    expect(screen.getByText(/receives your IP address/i)).toBeInTheDocument();
-    expect(screen.queryByTestId('mock-3d-viewer')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Show 3D guide' }));
     expect(await screen.findByTestId('mock-3d-viewer')).toHaveTextContent('Push-Up 3D');
+    expect(screen.queryByText(/IP address/i)).toBeNull();
     expect(screen.queryByText(/Mustafa Cihat Aykaş/i)).toBeNull();
     expect(screen.queryByText('Details')).toBeNull();
 
@@ -418,7 +414,6 @@ describe('ExerciseLibraryDetailModal', () => {
     const tricepsButton = screen.getByRole('button', { name: 'Show Triceps brachii in 3D' });
     fireEvent.click(tricepsButton);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show 3D guide' }));
     const viewer = await screen.findByTestId('mock-3d-viewer');
     expect(viewer).toHaveAttribute('data-muscle-index', '2');
     expect(tricepsButton).toHaveAttribute('aria-pressed', 'true');
@@ -441,7 +436,6 @@ describe('ExerciseLibraryDetailModal', () => {
     );
     const { rerender } = render(modal());
     fireEvent.click(screen.getByRole('button', { name: '3D' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Show 3D guide' }));
     await screen.findByTestId('mock-3d-viewer');
 
     mocks.viewportTier = 'desktop';

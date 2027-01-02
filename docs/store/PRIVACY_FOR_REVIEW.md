@@ -93,6 +93,8 @@ The following providers receive information in connection with the features desc
 
 - You can read the steps without a demo. When you choose Load demo, our server can request a movement or search CrossFitOS by exercise name. Searches you submit also go to CrossFitOS. Your device loads media directly from CrossFitOS, which receives your IP address and the requested movement. We do not save a demo preference.
 
+- 3D exercise guides are available only where they are switched on, and nothing loads until you open one. When you do, your device asks FitWizard's server for the 3D files. Our server, hosted by Vercel, gets them from Cloudflare, the company that stores them, and passes them to you. Vercel receives your IP address, as it does whenever you use our website or servers. Cloudflare sees only our server and which file was requested, not your IP address, your device details or anything about your account or workouts. The files may stay on your device so you can use the guide offline.
+
 - When local matches are limited, our servers may send your search text to API Ninjas for extra suggestions. API Ninjas also supplies daily quotes.
 
 - If you enable “Send crash reports,” Sentry (Functional Software, Inc.) receives error messages, stack traces, the affected screen area, app version, browser, operating system and page path without query parameters. Reports exclude names, email addresses, account IDs, cookies and fitness or nutrition records. Sentry receives your IP address during transmission.
@@ -143,7 +145,7 @@ We do not sell or rent your data, and we do not share it for advertising.
 
 - The sign-in token on your device: until you sign out, delete your account, or clear the app's or the browser's data.
 
-- To limit each address to 60 requests a minute, our server functions keep your IP address in memory with a request count. They never write it to disk, log it or share it, but it can stay in memory until that server instance shuts down. Vercel's own request logs follow Vercel's policy.
+- To prevent abuse, we limit how many requests each internet connection can make: 60 a minute, or 180 for 3D guide files. To count them, our server reads your IP address and immediately turns it into a scrambled code that doesn't show your address. We keep only that code and a count, in temporary memory that is erased when that server shuts down. Our own code never saves your IP address or writes it to a log. Vercel, which hosts our servers, may keep its own request logs under its own policy.
 
 - Crash reports, usage events and web analytics statistics are kept by Sentry, PostHog and Vercel for the periods set by our plan and settings with each provider, and no longer than needed to fix errors and understand usage. You may ask us for the current periods. Open Food Facts, wger, CrossFitOS, API Ninjas and GitHub apply their own retention policies.
 

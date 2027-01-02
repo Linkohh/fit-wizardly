@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   createApiGuard,
   createRateLimiter,
   getAllowedOrigins,
   getClientIp,
+  tokenizeClientIp,
   withGuardedCors,
 } from './guard';
 import { createTestResponse } from './testResponse';
@@ -122,6 +123,28 @@ describe('createApiGuard: rate limit', () => {
     const third = limiter.check('a');
     expect(third.allowed).toBe(false);
     expect(third.retryAfterSeconds).toBe(1);
+  });
+});
+
+describe('IP privacy', () => {
+  it('gives the rate limiter a one-way token, never the raw IP', () => {
+    const check = vi.fn((_key: string) => ({ allowed: true, remaining: 1, retryAfterSeconds: 0 }));
+    const guard = createApiGuard({ env, limiter: { check } });
+
+    guard(request(), createTestResponse());
+
+    const key = check.mock.calls[0][0];
+    expect(key).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(key).not.toContain('203.0.113.7');
+  });
+
+  it('is stable for one secret and different for another', () => {
+    const first = new Uint8Array(32).fill(1);
+    const second = new Uint8Array(32).fill(2);
+
+    expect(tokenizeClientIp('203.0.113.7', first)).toBe(tokenizeClientIp('203.0.113.7', first));
+    expect(tokenizeClientIp('203.0.113.7', first)).not.toBe(tokenizeClientIp('203.0.113.8', first));
+    expect(tokenizeClientIp('203.0.113.7', first)).not.toBe(tokenizeClientIp('203.0.113.7', second));
   });
 });
 

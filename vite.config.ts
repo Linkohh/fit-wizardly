@@ -1,5 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
-import type { ViteDevServer } from "vite";
+import type { Connect, PreviewServer, ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { readFileSync } from "fs";
@@ -8,11 +8,11 @@ import { VitePWA } from "vite-plugin-pwa";
 import tailwindcss from "@tailwindcss/vite";
 import { createDevApiRouter } from "./scripts/devApi";
 
-const devApiPlugin = (env: Record<string, string>) => ({
-  name: 'dev-api-plugin',
-  configureServer(server: ViteDevServer) {
-    const route = createDevApiRouter(env, server.config.server.https ? 'https' : 'http');
-    server.middlewares.use(async (req, res, next) => {
+/** Serves the api/ functions, for both `npm run dev` and `npm run preview`. */
+const devApiPlugin = (env: Record<string, string>) => {
+  const mount = (middlewares: Connect.Server, protocol: 'http' | 'https') => {
+    const route = createDevApiRouter(env, protocol);
+    middlewares.use(async (req, res, next) => {
       try {
         const handled = await route(req, {
           setHeader: (key, value) => res.setHeader(key, value),
@@ -24,8 +24,8 @@ const devApiPlugin = (env: Record<string, string>) => ({
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify(body));
           },
-          end() {
-            res.end();
+          end(body) {
+            res.end(body);
           },
         });
         if (!handled) next();
@@ -33,8 +33,18 @@ const devApiPlugin = (env: Record<string, string>) => ({
         next(error);
       }
     });
-  }
-});
+  };
+
+  return {
+    name: 'dev-api-plugin',
+    configureServer(server: ViteDevServer) {
+      mount(server.middlewares, server.config.server.https ? 'https' : 'http');
+    },
+    configurePreviewServer(server: PreviewServer) {
+      mount(server.middlewares, server.config.preview.https ? 'https' : 'http');
+    },
+  };
+};
 
 const appVersion: string = JSON.parse(
   readFileSync(path.resolve(__dirname, "package.json"), "utf-8")
@@ -47,6 +57,10 @@ export default defineConfig(({ mode }) => {
   if (env.CROSSFITOS_API_KEY) process.env.CROSSFITOS_API_KEY ??= env.CROSSFITOS_API_KEY;
   if (env.API_NINJAS_API_KEY && !process.env.API_NINJAS_API_KEY) {
     process.env.API_NINJAS_API_KEY = env.API_NINJAS_API_KEY;
+  }
+
+  if (env.EXERCISE_3D_UPSTREAM_URL) {
+    process.env.EXERCISE_3D_UPSTREAM_URL ??= env.EXERCISE_3D_UPSTREAM_URL;
   }
 
   return {
@@ -116,10 +130,13 @@ export default defineConfig(({ mode }) => {
               cacheableResponse: { statuses: [200] },
             },
           },
-          // 3D clips, rigs, skins and equipment on the asset host. The path is
-          // versioned, so a cached copy is never out of date.
+          // 3D clips, rigs, skins and equipment, through our own /api/exercise-3d
+          // proxy (or a custom asset host). The path is versioned, so a cached copy
+          // is never out of date.
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/v2-f28f0b3/'),
+            urlPattern: ({ url }) =>
+              url.pathname.startsWith('/api/exercise-3d/v2-f28f0b3/') ||
+              url.pathname.startsWith('/v2-f28f0b3/'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'exercise-3d-assets',

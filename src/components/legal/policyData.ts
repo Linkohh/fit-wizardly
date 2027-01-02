@@ -66,7 +66,7 @@ export const PRIVACY_SECTIONS: readonly PolicySection[] = [
             ['legal.privacy.recipients.open_food_facts', 'https://world.openfoodfacts.org/privacy'],
             ['legal.privacy.recipients.wger', 'https://wger.de'],
             ['legal.privacy.recipients.crossfitos'],
-            ['legal.privacy.recipients.exercise3d_cdn', 'https://www.cloudflare.com/privacypolicy/'],
+            ['legal.privacy.recipients.exercise3d_cdn'],
             ['legal.privacy.recipients.api_ninjas', 'https://api-ninjas.com'],
             ['legal.privacy.recipients.sentry', 'https://sentry.io/privacy/'],
             ['legal.privacy.recipients.posthog', 'https://posthog.com/privacy'],

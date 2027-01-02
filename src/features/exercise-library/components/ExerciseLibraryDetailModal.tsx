@@ -23,7 +23,6 @@ import { ExerciseInstructions, ExerciseWalkthrough } from './ExerciseInstruction
 import { ExerciseDemonstration } from './ExerciseDemonstration';
 import { ExerciseLibraryMedia } from './ExerciseLibraryMedia';
 
-import { Exercise3DNoticeGate } from '@/features/exercise-3d/components/Exercise3DNoticeGate';
 import { Exercise3DLoadBoundary } from '@/features/exercise-3d/components/Exercise3DLoadBoundary';
 import { TabletopSplitView } from '@/components/foldable/TabletopSplitView';
 
@@ -186,32 +185,30 @@ function DetailBody({
 
         <div ref={playerRef} />
         {show3dTab && availability3d.status === 'ready' ? (
-          <Exercise3DNoticeGate className={cn('border-b border-border', getDetailHeroClassName(surfaceMode, 'player3d'))}>
-            <Exercise3DLoadBoundary onError={handle3dUnavailable}>
-              <Suspense
-                fallback={
-                  <div
-                    role="status"
-                    className={cn(
-                      'flex items-center justify-center border-b border-border bg-background/85 text-xs font-medium text-foreground/80',
-                      getDetailHeroClassName(surfaceMode, 'player3d')
-                    )}
-                  >
-                    {t('exerciseGuide.loading3d')}
-                  </div>
-                }
-              >
-                <LazyExercise3DViewer
-                  motion={availability3d.motion}
-                  baseUrl={availability3d.baseUrl}
-                  exerciseName={displayContent.name}
-                  heroClassName={getDetailHeroClassName(surfaceMode, 'player3d')}
-                  initialMuscleIndex={requested3dMuscleIndex}
-                  onUnavailable={handle3dUnavailable}
-                />
-              </Suspense>
-            </Exercise3DLoadBoundary>
-          </Exercise3DNoticeGate>
+          <Exercise3DLoadBoundary onError={handle3dUnavailable}>
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  className={cn(
+                    'flex items-center justify-center border-b border-border bg-background/85 text-xs font-medium text-foreground/80',
+                    getDetailHeroClassName(surfaceMode, 'player3d')
+                  )}
+                >
+                  {t('exerciseGuide.loading3d')}
+                </div>
+              }
+            >
+              <LazyExercise3DViewer
+                motion={availability3d.motion}
+                baseUrl={availability3d.baseUrl}
+                exerciseName={displayContent.name}
+                heroClassName={getDetailHeroClassName(surfaceMode, 'player3d')}
+                initialMuscleIndex={requested3dMuscleIndex}
+                onUnavailable={handle3dUnavailable}
+              />
+            </Suspense>
+          </Exercise3DLoadBoundary>
         ) : (
           <ExerciseDemonstration
             id={exercise.id}

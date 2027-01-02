@@ -1,3 +1,5 @@
+import { createHmac, randomBytes } from 'node:crypto';
+
 /**
  * Shared request guard for the Vercel functions in api/ (roadmap 2.3).
  *
@@ -7,6 +9,7 @@
  * - Rate limit: a per-IP fixed window held in memory. It is per function
  *   instance and best-effort: a cold start or a second instance starts with an
  *   empty table. Vercel firewall rate-limit rules are the long-term fix.
+ * - Privacy: the table is keyed by a one-way token, never by the IP address.
  *
  * Files under api/_lib are not deployed as functions (leading underscore).
  */
@@ -24,7 +27,7 @@ export interface GuardResponse {
   setHeader: (key: string, value: string) => unknown;
   status: (code: number) => GuardResponse;
   json: (body: unknown) => unknown;
-  end: () => unknown;
+  end: (body?: Uint8Array | string) => unknown;
 }
 
 /** Always allowed: the Capacitor WebView origins (iOS, then Android). */
@@ -75,6 +78,14 @@ export function getClientIp(req: GuardRequest): string {
   }
 
   return req.socket?.remoteAddress ?? 'unknown';
+}
+
+/** Random per function instance and never stored, so tokens mean nothing once it stops. */
+const INSTANCE_RATE_KEY_SECRET = randomBytes(32);
+
+/** One-way token for an IP address, so the rate limiter never holds the address itself. */
+export function tokenizeClientIp(ip: string, secret: Uint8Array = INSTANCE_RATE_KEY_SECRET): string {
+  return createHmac('sha256', secret).update(ip).digest('base64url');
 }
 
 export interface RateLimitResult {
@@ -175,7 +186,7 @@ export function createApiGuard({ methods = ['GET'], limiter = createRateLimiter(
       return false;
     }
 
-    const rate = limiter.check(getClientIp(req));
+    const rate = limiter.check(tokenizeClientIp(getClientIp(req)));
     if (!rate.allowed) {
       res.setHeader('Retry-After', String(rate.retryAfterSeconds));
       sendError(res, 429, 'Too many requests', 'RATE_LIMITED');

@@ -19,7 +19,8 @@ export function createTestResponse() {
       response.body = body;
       return response;
     }),
-    end: vi.fn(() => {
+    end: vi.fn((body?: Uint8Array | string) => {
+      if (body !== undefined) response.body = body;
       response.ended = true;
       return response;
     }),

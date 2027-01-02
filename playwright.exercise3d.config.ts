@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * 3D form guide tests. They need the feature switched on at build time, so they
- * have their own build and server. Motion files come from the real asset host
- * (public, immutable), so these tests need network access.
+ * have their own build and server. `vite preview` serves the /api/exercise-3d
+ * proxy, which fetches the real motion files, so these tests need network access.
  */
 const PORT = 5174;
 // Optional, as in playwright.config.ts: use an already-installed Chromium.
@@ -33,7 +33,8 @@ export default defineConfig({
       `npx vite preview --outDir dist-3d-e2e --host 127.0.0.1 --port ${PORT} --strictPort`,
     env: {
       VITE_FEATURE_3D_EXERCISES: 'true',
-      VITE_EXERCISE_3D_BASE_URL: 'https://fitwizard-3d-assets.pages.dev/v2-f28f0b3',
+      // Empty: the default, our own proxy. Also overrides any value in .env.local.
+      VITE_EXERCISE_3D_BASE_URL: '',
     },
     port: PORT,
     reuseExistingServer: false,
